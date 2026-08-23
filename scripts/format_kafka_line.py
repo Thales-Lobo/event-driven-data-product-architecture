@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 RESET = "\033[0m"
 DIM = "\033[2m"
@@ -42,7 +42,7 @@ def format_line(raw: str) -> str:
 
     raw_ts, key, value = parts
     epoch_ms = int(raw_ts.removeprefix("CreateTime:"))
-    ts = datetime.fromtimestamp(epoch_ms / 1000, tz=timezone.utc).strftime("%H:%M:%S")
+    ts = datetime.fromtimestamp(epoch_ms / 1000, tz=UTC).strftime("%H:%M:%S")
 
     try:
         payload = json.loads(value)

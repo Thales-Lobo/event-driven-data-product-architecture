@@ -1,0 +1,28 @@
+# Scrapes the three application containers. The orchestrator serves no HTTP API,
+# so it exposes a dedicated metrics port instead of an application endpoint --
+# preserving the rule that it never serves the platform's HTTP surface.
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: datamesh-api
+    static_configs:
+      - targets: ["api:8000"]
+        labels:
+          service: api
+          plane: ingestion
+
+  - job_name: datamesh-catalog
+    static_configs:
+      - targets: ["catalog:8001"]
+        labels:
+          service: catalog
+          plane: publication
+
+  - job_name: datamesh-orchestrator
+    static_configs:
+      - targets: ["orchestrator:9100"]
+        labels:
+          service: orchestrator
+          plane: control

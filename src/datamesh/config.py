@@ -31,6 +31,32 @@ class Settings(BaseSettings):
     topic_data_product_recalculated: str = "data_product.recalculated"
     consumer_group_orchestrator: str = "orchestrator-service"
 
+    # --- Standards publication (see adapters/standards) ---
+    # Base URI under which every asset, run, plan and agent gets a stable,
+    # dereferenceable identifier. Standards are worthless without stable URIs:
+    # `dcat:Dataset` and `prov:Entity` are *things*, not JSON blobs, so each
+    # version must be addressable on its own.
+    catalog_base_uri: str = "http://localhost:8001"
+    catalog_publisher_name: str = "IME-USP Data Mesh Reference Implementation"
+
+    # --- OpenLineage / Marquez (operational lineage) ---
+    # Fail-open by design: lineage emission must never be able to
+    # break the data path it is describing (see infrastructure/lineage_client).
+    openlineage_url: str = "http://marquez:5000"
+    openlineage_endpoint: str = "/api/v1/lineage"
+    openlineage_namespace: str = "datamesh"
+    openlineage_enabled: bool = True
+    openlineage_timeout_seconds: float = 5.0
+
+    # --- Consumption port (BI tooling) ---
+    # Least-privilege role used by Metabase. It can read the governance-filtered
+    # views and nothing else -- see infrastructure/consumption_views.py.
+    bi_reader_password: str = "bi_reader"
+
+    # --- Prometheus metrics ---
+    metrics_enabled: bool = True
+    orchestrator_metrics_port: int = 9100
+
     @property
     def async_database_url(self) -> str:
         """Async SQLAlchemy DSN using the asyncpg driver."""

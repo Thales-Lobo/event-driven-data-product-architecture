@@ -1,0 +1,426 @@
+{
+  "uid": "datamesh-control-plane",
+  "title": "Data Mesh -- Event-Driven Control Plane",
+  "description": "Quantitative evidence for the dissertation's architectural claims: reactivity latency, control-plane throughput, and the observable safety behaviours (skipped recalculations, fail-open lineage).",
+  "tags": [
+    "datamesh",
+    "dissertation"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "editable": true,
+  "panels": [
+    {
+      "id": 1,
+      "title": "Control-plane end-to-end latency (p95)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "datamesh-prometheus"
+      },
+      "description": "Time from a Base Data change occurring to the dependent Data Product version being persisted. This is the quantitative form of the 'reactive instead of scheduled' claim: in a batch architecture this value is bounded below by the schedule interval.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "datamesh-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, product_id) (rate(datamesh_control_plane_latency_seconds_bucket[1m])))",
+          "legendFormat": "p95 {{product_id}}",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "datamesh-prometheus"
+          },
+          "expr": "histogram_quantile(0.50, sum by (le, product_id) (rate(datamesh_control_plane_latency_seconds_bucket[1m])))",
+          "legendFormat": "p50 {{product_id}}",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Kafka consume lag (p95)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "datamesh-prometheus"
+      },
+      "description": "Broker/queueing delay only. Subtract from the panel on the left to isolate processing time.",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "datamesh-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, topic) (rate(datamesh_event_consume_lag_seconds_bucket[1m])))",
+          "legendFormat": "{{topic}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Ingestion rate",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "datamesh-prometheus"
+      },
+      "description": "Base Data versions created per minute, by asset.",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "datamesh-prometheus"
+          },
+          "expr": "sum by (base_data_id) (rate(datamesh_ingestions_total[1m]) * 60)",
+          "legendFormat": "{{base_data_id}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cpm",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Recalculation rate",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "datamesh-prometheus"
+      },
+      "description": "Data Product versions produced per minute by the control plane.",
+      "gridPos": {
+        "x": 8,
+        "y": 8,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "datamesh-prometheus"
+          },
+          "expr": "sum by (product_id) (rate(datamesh_recalculations_total[1m]) * 60)",
+          "legendFormat": "{{product_id}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cpm",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Lineage emission outcome",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "datamesh-prometheus"
+      },
+      "description": "OpenLineage RunEvents per minute. Failures here must NOT correlate with a drop in the recalculation rate -- that is the fail-open guarantee, made visible.",
+      "gridPos": {
+        "x": 16,
+        "y": 8,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "datamesh-prometheus"
+          },
+          "expr": "sum by (status) (rate(datamesh_lineage_emissions_total[1m]) * 60)",
+          "legendFormat": "{{status}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cpm",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Latest version per asset",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "datamesh-prometheus"
+      },
+      "description": "Monotonic by construction: this series must never decrease.",
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 8,
+        "h": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "datamesh-prometheus"
+          },
+          "expr": "datamesh_asset_version",
+          "legendFormat": "{{kind}} / {{asset_id}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Recalculations skipped (incomplete dependencies)",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "datamesh-prometheus"
+      },
+      "description": "The deliberate 'no silent zero' path. A product with an un-ingested dependency is skipped rather than computed from partial inputs.",
+      "gridPos": {
+        "x": 8,
+        "y": 15,
+        "w": 8,
+        "h": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "datamesh-prometheus"
+          },
+          "expr": "sum by (product_id) (datamesh_recalculations_skipped_total)",
+          "legendFormat": "{{product_id}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "Events published / failed",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "datamesh-prometheus"
+      },
+      "description": "A failed event means its offset was not committed and Kafka will redeliver it (at-least-once).",
+      "gridPos": {
+        "x": 16,
+        "y": 15,
+        "w": 8,
+        "h": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "datamesh-prometheus"
+          },
+          "expr": "sum by (topic) (rate(datamesh_events_published_total[1m]) * 60)",
+          "legendFormat": "published {{topic}}",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "datamesh-prometheus"
+          },
+          "expr": "sum by (topic) (rate(datamesh_events_failed_total[1m]) * 60)",
+          "legendFormat": "failed {{topic}}",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cpm",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    }
+  ]
+}

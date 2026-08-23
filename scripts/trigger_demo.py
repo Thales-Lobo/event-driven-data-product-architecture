@@ -1,8 +1,13 @@
 """End-to-end demo driver.
 
-Sequentially triggers the heterogeneous connectors through the API and prints the
-resulting GDP after the orchestrator reacts. Run from the host once the stack is
-up: ``uv run python scripts/trigger_demo.py``.
+Sequentially triggers the heterogeneous connectors through the ingestion API and
+prints the resulting GDP after the orchestrator reacts, then shows the same facts
+re-served through established metadata standards. Run from the host once the
+stack is up: ``uv run python scripts/trigger_demo.py``.
+
+Note the two different base URLs: writes go to the ingestion container, reads to
+the catalog container. That the demo cannot use one address for both is the
+point -- the planes are genuinely separate processes.
 """
 
 from __future__ import annotations
@@ -11,18 +16,20 @@ import time
 
 import httpx
 
-API = "http://localhost:8000"
+INGESTION = "http://localhost:8000"
+CATALOG = "http://localhost:8001"
+MARQUEZ = "http://localhost:5000"
 
 
 def _ingest(connector: str) -> None:
-    resp = httpx.post(f"{API}/ingest/{connector}", timeout=30)
+    resp = httpx.post(f"{INGESTION}/ingest/{connector}", timeout=30)
     resp.raise_for_status()
     event = resp.json()
     print(f"  ingested {event['base_data_id']} v{event['version']} = {event['value']}")
 
 
 def _print_gdp(label: str) -> None:
-    resp = httpx.get(f"{API}/data-products/monthly_gdp", timeout=30)
+    resp = httpx.get(f"{CATALOG}/data-products/monthly_gdp", timeout=30)
     if resp.status_code == 404:
         print(f"  [{label}] GDP not computed yet")
         return
@@ -31,6 +38,46 @@ def _print_gdp(label: str) -> None:
         f"{e['base_data_id']}@v{e['version']}" for e in data["composition_lineage"]
     )
     print(f"  [{label}] GDP v{data['version']} = {data['value']}  (lineage: {lineage})")
+
+
+def _print_standards() -> None:
+    """Show the same version described through each published standard."""
+    jsonld = httpx.get(
+        f"{CATALOG}/data-products/monthly_gdp", params={"profile": "jsonld"}, timeout=30
+    ).json()
+    print(f"  JSON-LD    @id      : {jsonld['@id']}")
+    print(f"             @type    : {', '.join(jsonld['@type'])}")
+    # The proof that nothing was reshaped: the native keys are all still there.
+    native = httpx.get(f"{CATALOG}/data-products/monthly_gdp", timeout=30).json()
+    added = set(jsonld) - set(native)
+    print(f"             keys added to the native payload: {sorted(added)}")
+
+    dcat = httpx.get(f"{CATALOG}/data-products/monthly_gdp/dcat", timeout=30).json()
+    print(f"  DCAT 3     series   : {dcat['@type']} with {dcat['edp:versionCount']} member(s)")
+
+    prov = httpx.get(f"{CATALOG}/data-products/monthly_gdp/prov", timeout=30).json()
+    activity = next(n for n in prov["@graph"] if "provone:Execution" in n.get("@type", []))
+    used = [f"{u['edp:baseDataId']}@v{u['dcat:version']}" for u in activity["prov:qualifiedUsage"]]
+    print(f"  PROV-O     activity : {activity['@id'].rsplit('/', 3)[-3:]}")
+    print(f"             used     : {', '.join(used)}")
+    print(f"             hadPlan  : {activity['prov:qualifiedAssociation']['prov:hadPlan']['@id']}")
+    print(f"             startedBy: {activity.get('prov:wasStartedBy', {}).get('@id', 'n/a')}")
+
+    ol = httpx.get(f"{CATALOG}/data-products/monthly_gdp/openlineage", timeout=30).json()
+    print(f"  OpenLineage job     : {ol['job']['namespace']}/{ol['job']['name']}")
+    print(f"             runId    : {ol['run']['runId']}")
+
+
+def _print_marquez() -> None:
+    """Confirm the orchestrator's lineage actually reached the Marquez backend."""
+    try:
+        jobs = httpx.get(f"{MARQUEZ}/api/v1/namespaces/datamesh/jobs", timeout=10).json()
+        for job in jobs.get("jobs", []):
+            inputs = ", ".join(d["name"] for d in job.get("inputs", []))
+            outputs = ", ".join(d["name"] for d in job.get("outputs", []))
+            print(f"  {job['name']}: [{inputs}] -> [{outputs}]")
+    except httpx.HTTPError as exc:
+        print(f"  Marquez unreachable ({exc}); lineage emission is fail-open by design.")
 
 
 def main() -> None:
@@ -46,9 +93,16 @@ def main() -> None:
     _print_gdp("after API update")
 
     print("\n3) Full auditable history of the GDP indicator")
-    hist = httpx.get(f"{API}/data-products/monthly_gdp/history", timeout=30).json()
+    hist = httpx.get(f"{CATALOG}/data-products/monthly_gdp/history", timeout=30).json()
     for row in hist:
-        print(f"  v{row['version']} = {row['value']} @ {row['created_at']}")
+        trigger = row.get("triggered_by") or "-"
+        print(f"  v{row['version']} = {row['value']} @ {row['created_at']} (trigger: {trigger})")
+
+    print("\n4) The same version, described in established standards")
+    _print_standards()
+
+    print("\n5) Lineage as received by Marquez (OpenLineage backend)")
+    _print_marquez()
 
 
 if __name__ == "__main__":

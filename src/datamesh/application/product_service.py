@@ -1,39 +1,51 @@
 """Use case: reactively recompute Data Products for an updated Base Data.
 
-This is the heart of the "active metadata" control plane. Given a base_data_id
-that just changed, it:
+This is the heart of the "active metadata" control plane. Given the
+``base_data.updated`` event that just arrived, it:
 1. Finds every product *definition* that subscribes to that base data.
 2. Loads the latest version of each dependency and builds the composition
    lineage (exact versions + timestamps actually consumed).
 3. Applies the product's registered business rule.
 4. Persists a new immutable product version and emits a
    ``data_product.recalculated`` event.
+5. Publishes the same execution as OpenLineage for external lineage tooling.
 
 If a dependency has not been ingested yet, the product is skipped (it cannot be
-computed) -- an intentional, explicit gap rather than a silent zero.
+computed) -- an intentional, explicit gap rather than a silent zero. The skip is
+counted in ``datamesh_recalculations_skipped_total`` so the safety behaviour is
+observable rather than invisible.
+
+The service takes the whole *event*, not just an id, because the event carries
+the two facts provenance needs and the id alone cannot supply: when the change
+occurred (for end-to-end control-plane latency) and which exact upstream version
+triggered the run (``prov:wasStartedBy``).
 """
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+import time
+from datetime import UTC, datetime
 
 from sqlalchemy import func, select
-from sqlalchemy.ext.asyncio import async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlmodel import col
 
+from datamesh.adapters.standards import openlineage
 from datamesh.application.business_rules import get_rule
 from datamesh.config import Settings
-from datamesh.domain.events import DataProductRecalculatedEvent
+from datamesh.domain.events import BaseDataUpdatedEvent, DataProductRecalculatedEvent
 from datamesh.domain.metadata import (
     BusinessMetadata,
     CompositionLineageEntry,
     DataProductMetadata,
     GovernanceMetadata,
     OperationalMetadata,
-    ProductStatus,
     QualityStatus,
     TechnicalMetadata,
 )
+from datamesh.infrastructure import metrics
 from datamesh.infrastructure.kafka_producer import EventProducer
+from datamesh.infrastructure.lineage_client import LineageClient
 from datamesh.infrastructure.models import (
     BaseDataRecord,
     DataProductDefinition,
@@ -46,20 +58,28 @@ class ProductRecalculationService:
 
     def __init__(
         self,
-        session_factory: async_sessionmaker,
+        session_factory: async_sessionmaker[AsyncSession],
         producer: EventProducer,
         settings: Settings,
+        lineage: LineageClient | None = None,
     ) -> None:
         self._session_factory = session_factory
         self._producer = producer
         self._settings = settings
+        self._lineage = lineage
 
-    async def recalculate_for_base_data(
-        self, base_data_id: str
+    async def recalculate_for_event(
+        self, trigger: BaseDataUpdatedEvent
     ) -> list[DataProductRecalculatedEvent]:
-        """Recompute all products depending on ``base_data_id``."""
-        now = datetime.now(timezone.utc)
+        """Recompute all products depending on the base data the event announces."""
+        started = time.perf_counter()
+        started_at = datetime.now(UTC)
+        now = started_at
+        base_data_id = trigger.base_data_id
         emitted: list[DataProductRecalculatedEvent] = []
+        # Kept alongside the events so lineage can reference the rule and owner
+        # without a second query after the session closes.
+        contexts: list[tuple[DataProductRecalculatedEvent, DataProductDefinition]] = []
 
         async with self._session_factory() as session:
             # JSONB containment (@>) selects definitions whose dependency list
@@ -67,7 +87,7 @@ class ProductRecalculationService:
             definitions = (
                 await session.scalars(
                     select(DataProductDefinition).where(
-                        DataProductDefinition.dependencies.contains([base_data_id])
+                        col(DataProductDefinition.dependencies).contains([base_data_id])
                     )
                 )
             ).all()
@@ -93,6 +113,10 @@ class ProductRecalculationService:
                     )
 
                 if not complete:
+                    metrics.RECALCULATIONS_SKIPPED.labels(
+                        product_id=definition.product_id,
+                        reason="incomplete_dependencies",
+                    ).inc()
                     continue
 
                 value = get_rule(definition.rule_id)(inputs)
@@ -117,6 +141,8 @@ class ProductRecalculationService:
                     composition_lineage=lineage,
                     rule_id=definition.rule_id,
                     rule_version=definition.rule_version,
+                    triggered_by=base_data_id,
+                    triggered_by_version=trigger.version,
                 )
 
                 record = DataProductRecord(
@@ -128,16 +154,16 @@ class ProductRecalculationService:
                 )
                 session.add(record)
 
-                emitted.append(
-                    DataProductRecalculatedEvent(
-                        product_id=definition.product_id,
-                        version=next_version,
-                        value=value,
-                        triggered_by=base_data_id,
-                        composition_lineage=lineage,
-                        occurred_at=now,
-                    )
+                event = DataProductRecalculatedEvent(
+                    product_id=definition.product_id,
+                    version=next_version,
+                    value=value,
+                    triggered_by=base_data_id,
+                    composition_lineage=lineage,
+                    occurred_at=now,
                 )
+                emitted.append(event)
+                contexts.append((event, definition))
 
             await session.commit()
 
@@ -148,24 +174,92 @@ class ProductRecalculationService:
                 key=event.product_id,
                 event=event,
             )
+            metrics.EVENTS_PUBLISHED.labels(
+                topic=self._settings.topic_data_product_recalculated
+            ).inc()
+            metrics.RECALCULATIONS_TOTAL.labels(
+                product_id=event.product_id, triggered_by=base_data_id
+            ).inc()
+            metrics.ASSET_VERSION.labels(
+                kind="data_product", asset_id=event.product_id
+            ).set(event.version)
+            # The claim being measured: how long after a source changed did the
+            # dependent indicator actually become correct?
+            metrics.CONTROL_PLANE_LATENCY.labels(product_id=event.product_id).observe(
+                (event.occurred_at - trigger.occurred_at).total_seconds()
+            )
+
+        metrics.RECALCULATION_DURATION.labels(base_data_id=base_data_id).observe(
+            time.perf_counter() - started
+        )
+
+        ended_at = datetime.now(UTC)
+        for event, definition in contexts:
+            await self._emit_lineage(
+                event=event,
+                definition=definition,
+                started_at=started_at,
+                ended_at=ended_at,
+            )
         return emitted
 
-    @staticmethod
-    async def _latest_base_data(session, base_data_id: str) -> BaseDataRecord | None:
-        """Return the highest-version record for a base data id, if any."""
-        return await session.scalar(
-            select(BaseDataRecord)
-            .where(BaseDataRecord.base_data_id == base_data_id)
-            .order_by(BaseDataRecord.version.desc())
-            .limit(1)
-        )
+    async def _emit_lineage(
+        self,
+        *,
+        event: DataProductRecalculatedEvent,
+        definition: DataProductDefinition,
+        started_at: datetime,
+        ended_at: datetime,
+    ) -> None:
+        """Publish START/COMPLETE OpenLineage events describing this execution."""
+        if self._lineage is None:
+            return
+        business = BusinessMetadata.model_validate(definition.business_metadata)
+        governance = GovernanceMetadata.model_validate(definition.governance_metadata)
+        common = {
+            "base": self._settings.catalog_base_uri,
+            "namespace": self._settings.openlineage_namespace,
+            "product_id": event.product_id,
+            "version": event.version,
+            "value": event.value,
+            "rule_id": definition.rule_id,
+            "rule_version": definition.rule_version,
+            "owner_domain": governance.owner_domain,
+            "description": business.description,
+            "lineage": event.composition_lineage,
+            "triggered_by": event.triggered_by,
+        }
+        for event_type, moment in (("START", started_at), ("COMPLETE", ended_at)):
+            ok = await self._lineage.emit(
+                openlineage.product_run_event(
+                    event_type=event_type,  # type: ignore[arg-type]
+                    occurred_at=moment,
+                    **common,  # type: ignore[arg-type]
+                )
+            )
+            metrics.LINEAGE_EMISSIONS.labels(
+                event_type=event_type, status="ok" if ok else "failed"
+            ).inc()
 
     @staticmethod
-    async def _next_product_version(session, product_id: str) -> int:
+    async def _latest_base_data(
+        session: AsyncSession, base_data_id: str
+    ) -> BaseDataRecord | None:
+        """Return the highest-version record for a base data id, if any."""
+        record: BaseDataRecord | None = await session.scalar(
+            select(BaseDataRecord)
+            .where(col(BaseDataRecord.base_data_id) == base_data_id)
+            .order_by(col(BaseDataRecord.version).desc())
+            .limit(1)
+        )
+        return record
+
+    @staticmethod
+    async def _next_product_version(session: AsyncSession, product_id: str) -> int:
         """Compute the next monotonic version for a product."""
         current_max = await session.scalar(
-            select(func.max(DataProductRecord.version)).where(
-                DataProductRecord.product_id == product_id
+            select(func.max(col(DataProductRecord.version))).where(
+                col(DataProductRecord.product_id) == product_id
             )
         )
-        return (current_max or 0) + 1
+        return int(current_max or 0) + 1

@@ -1,0 +1,528 @@
+"""Catalog HTTP routes: discovery, audit, and standards publication.
+
+Every endpoint here is read-only. Three families of representation are served
+from the *same* persisted records, which is what guarantees they cannot drift:
+
+``/...``                  the platform's native JSON (unchanged from before)
+``/...?profile=jsonld``   that identical payload plus a ``@context``
+``/...(/dcat|/prov|/schema-org)``  idiomatic standard projections
+
+The middle one is the dissertation's argument made executable: interoperability
+was obtained by *declaring* what the existing keys mean, not by reshaping the
+domain model. Diffing the two responses shows the payload is byte-identical
+apart from the added JSON-LD keys.
+
+JSON-LD responses are served as ``application/ld+json``: the media type is part
+of the standard, and generic ``application/json`` would make the document
+invisible to conformant consumers.
+"""
+
+from __future__ import annotations
+
+from typing import Annotated, Any, Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi.responses import JSONResponse
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from datamesh.adapters.standards import dcat, identity, openlineage, prov
+from datamesh.adapters.standards.namespaces import json_ld_context
+from datamesh.application.catalog_service import CatalogService
+from datamesh.config import get_settings
+from datamesh.domain.metadata import BaseDataMetadata, DataProductMetadata
+from datamesh.infrastructure import metrics
+from datamesh.infrastructure.database import get_session
+from datamesh.infrastructure.models import BaseDataRecord, DataProductRecord
+
+router = APIRouter()
+_service = CatalogService()
+
+#: Media type mandated by the JSON-LD specification.
+LD_JSON = "application/ld+json"
+
+Profile = Literal["native", "jsonld"]
+SessionDep = Annotated[AsyncSession, Depends(get_session)]
+
+
+def _base() -> str:
+    return get_settings().catalog_base_uri
+
+
+def _ld(document: dict[str, Any]) -> JSONResponse:
+    return JSONResponse(content=document, media_type=LD_JSON)
+
+
+def _base_data_payload(record: BaseDataRecord) -> dict[str, Any]:
+    """The native representation this platform has always returned."""
+    return {
+        "base_data_id": record.base_data_id,
+        "version": record.version,
+        "value": record.value,
+        "reference_period": record.reference_period,
+        "metadata": record.asset_metadata,
+        "created_at": record.created_at.isoformat(),
+    }
+
+
+def _product_payload(record: DataProductRecord) -> dict[str, Any]:
+    return {
+        "product_id": record.product_id,
+        "version": record.version,
+        "value": record.value,
+        "composition_lineage": record.asset_metadata["composition_lineage"],
+        "metadata": record.asset_metadata,
+        "created_at": record.created_at.isoformat(),
+    }
+
+
+# --- System -------------------------------------------------------------------
+
+
+@router.get("/health", tags=["system"])
+async def health() -> dict[str, str]:
+    """Liveness probe used by docker-compose healthchecks."""
+    return {"status": "ok"}
+
+
+@router.get("/metrics", tags=["system"], include_in_schema=False)
+async def prometheus_metrics() -> Response:
+    """Expose the platform's Prometheus metrics for scraping."""
+    return Response(generate_latest(metrics.REGISTRY), media_type=CONTENT_TYPE_LATEST)
+
+
+@router.get("/context.jsonld", tags=["standards"])
+async def context() -> JSONResponse:
+    """Serve the platform's JSON-LD ``@context`` as a dereferenceable document.
+
+    Published standalone so consumers resolve our term definitions instead of
+    hard-coding them -- the same practice DCAT-AP follows for its own profile.
+    """
+    return _ld({"@context": json_ld_context()})
+
+
+# --- Discovery ----------------------------------------------------------------
+
+
+@router.get("/catalog", tags=["standards"])
+async def dcat_catalog(session: SessionDep) -> JSONResponse:
+    """The whole node as a DCAT 3 ``Catalog`` -- one document for a harvester.
+
+    This is what a data portal (CKAN, data.europa.eu, dados.gov.br) would consume
+    to index everything this Data Mesh node publishes.
+    """
+    base = _base()
+    series: list[dict[str, Any]] = []
+
+    for summary in await _service.list_base_data(session):
+        versions = await _service.list_base_data_versions(session, summary.asset_id)
+        series.append(
+            dcat.dataset_series(
+                base=base,
+                identifier=summary.asset_id,
+                is_product=False,
+                description=summary.description,
+                versions=[{"version": r.version, "created_at": r.created_at} for r in versions],
+                latest_version=summary.latest_version,
+                embed_context=False,
+            )
+        )
+
+    for summary in await _service.list_products(session):
+        product_versions = await _service.list_product_versions(session, summary.asset_id)
+        series.append(
+            dcat.dataset_series(
+                base=base,
+                identifier=summary.asset_id,
+                is_product=True,
+                description=summary.description,
+                versions=[
+                    {"version": r.version, "created_at": r.created_at} for r in product_versions
+                ],
+                latest_version=summary.latest_version,
+                embed_context=False,
+            )
+        )
+
+    return _ld(
+        dcat.catalog(
+            base=base, publisher=get_settings().catalog_publisher_name, series=series
+        )
+    )
+
+
+@router.get("/base-data", tags=["catalog"])
+async def list_base_data(session: SessionDep) -> dict[str, list[dict[str, Any]]]:
+    """List every Base Data asset with its latest version."""
+    return {"assets": [vars(s) for s in await _service.list_base_data(session)]}
+
+
+@router.get("/data-products", tags=["catalog"])
+async def list_products(session: SessionDep) -> dict[str, list[dict[str, Any]]]:
+    """List every Data Product that has at least one computed version."""
+    return {"products": [vars(s) for s in await _service.list_products(session)]}
+
+
+# --- Base Data ----------------------------------------------------------------
+
+
+async def _require_base_data(
+    session: AsyncSession, base_data_id: str, version: int | None
+) -> BaseDataRecord:
+    record = await _service.get_base_data(session, base_data_id, version)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Base data not found.")
+    return record
+
+
+@router.get("/base-data/{base_data_id}", tags=["catalog"])
+async def get_base_data(
+    base_data_id: str,
+    session: SessionDep,
+    profile: Annotated[Profile, Query(description="native | jsonld")] = "native",
+) -> Any:
+    """Latest version of a Base Data asset, natively or as annotated JSON-LD."""
+    record = await _require_base_data(session, base_data_id, None)
+    payload = _base_data_payload(record)
+    if profile == "native":
+        return payload
+    return _ld(
+        dcat.annotate(
+            payload,
+            resource_uri=identity.base_data_version_uri(
+                _base(), record.base_data_id, record.version
+            ),
+            types=["dcat:Dataset", "prov:Entity"],
+        )
+    )
+
+
+@router.get("/base-data/{base_data_id}/versions", tags=["catalog"])
+async def list_base_data_versions(
+    base_data_id: str, session: SessionDep
+) -> list[dict[str, Any]]:
+    """Full immutable version history of a Base Data asset."""
+    records = await _service.list_base_data_versions(session, base_data_id)
+    if not records:
+        raise HTTPException(status_code=404, detail="Base data not found.")
+    return [_base_data_payload(r) for r in records]
+
+
+@router.get("/base-data/{base_data_id}/versions/{version}", tags=["catalog"])
+async def get_base_data_version(
+    base_data_id: str,
+    version: int,
+    session: SessionDep,
+    profile: Annotated[Profile, Query(description="native | jsonld")] = "native",
+) -> Any:
+    """One specific, immutable Base Data version -- the citable unit for an audit."""
+    record = await _require_base_data(session, base_data_id, version)
+    payload = _base_data_payload(record)
+    if profile == "native":
+        return payload
+    return _ld(
+        dcat.annotate(
+            payload,
+            resource_uri=identity.base_data_version_uri(_base(), base_data_id, version),
+            types=["dcat:Dataset", "prov:Entity"],
+        )
+    )
+
+
+@router.get("/base-data/{base_data_id}/dcat", tags=["standards"])
+async def base_data_series(base_data_id: str, session: SessionDep) -> JSONResponse:
+    """The asset as a DCAT 3 ``DatasetSeries`` grouping all its versions."""
+    records = await _service.list_base_data_versions(session, base_data_id)
+    if not records:
+        raise HTTPException(status_code=404, detail="Base data not found.")
+    metadata = BaseDataMetadata.model_validate(records[-1].asset_metadata)
+    return _ld(
+        dcat.dataset_series(
+            base=_base(),
+            identifier=base_data_id,
+            is_product=False,
+            description=metadata.business.description,
+            versions=[{"version": r.version, "created_at": r.created_at} for r in records],
+            latest_version=records[-1].version,
+        )
+    )
+
+
+@router.get("/base-data/{base_data_id}/versions/{version}/dcat", tags=["standards"])
+async def base_data_version_dcat(
+    base_data_id: str, version: int, session: SessionDep
+) -> JSONResponse:
+    """One Base Data version as an idiomatic DCAT 3 ``Dataset``."""
+    record = await _require_base_data(session, base_data_id, version)
+    return _ld(
+        dcat.base_data_dataset(
+            base=_base(),
+            base_data_id=record.base_data_id,
+            version=record.version,
+            value=record.value,
+            reference_period=record.reference_period,
+            created_at=record.created_at,
+            metadata=BaseDataMetadata.model_validate(record.asset_metadata),
+            previous_version=record.version - 1 if record.version > 1 else None,
+        )
+    )
+
+
+@router.get("/base-data/{base_data_id}/prov", tags=["standards"])
+@router.get("/base-data/{base_data_id}/versions/{version}/prov", tags=["standards"])
+async def base_data_prov(
+    base_data_id: str, session: SessionDep, version: int | None = None
+) -> JSONResponse:
+    """W3C PROV-O bundle for a Base Data version (its ingestion execution)."""
+    record = await _require_base_data(session, base_data_id, version)
+    return _ld(
+        prov.base_data_provenance(
+            base=_base(),
+            base_data_id=record.base_data_id,
+            version=record.version,
+            value=record.value,
+            created_at=record.created_at,
+            metadata=BaseDataMetadata.model_validate(record.asset_metadata),
+        )
+    )
+
+
+@router.get("/base-data/{base_data_id}/schema-org", tags=["standards"])
+async def base_data_schema_org(base_data_id: str, session: SessionDep) -> JSONResponse:
+    """The asset as a schema.org ``Dataset`` (what Google Dataset Search indexes)."""
+    record = await _require_base_data(session, base_data_id, None)
+    metadata = BaseDataMetadata.model_validate(record.asset_metadata)
+    return _ld(
+        dcat.schema_org_dataset(
+            base=_base(),
+            identifier=record.base_data_id,
+            is_product=False,
+            version=record.version,
+            value=record.value,
+            created_at=record.created_at,
+            description=metadata.business.description,
+            keywords=metadata.business.semantic_tags,
+            owner_domain=metadata.governance.owner_domain,
+            sensitivity_level=metadata.governance.sensitivity_level.value,
+            reference_period=record.reference_period,
+        )
+    )
+
+
+# --- Data Products ------------------------------------------------------------
+
+
+async def _require_product(
+    session: AsyncSession, product_id: str, version: int | None
+) -> DataProductRecord:
+    record = await _service.get_product(session, product_id, version)
+    if record is None:
+        raise HTTPException(status_code=404, detail="Data product not yet computed.")
+    return record
+
+
+@router.get("/data-products/{product_id}", tags=["catalog"])
+async def get_product(
+    product_id: str,
+    session: SessionDep,
+    profile: Annotated[Profile, Query(description="native | jsonld")] = "native",
+) -> Any:
+    """Latest computed version of a Data Product with its composition lineage."""
+    record = await _require_product(session, product_id, None)
+    payload = _product_payload(record)
+    if profile == "native":
+        return payload
+    return _ld(
+        dcat.annotate(
+            payload,
+            resource_uri=identity.product_version_uri(_base(), product_id, record.version),
+            types=["dcat:Dataset", "prov:Entity"],
+        )
+    )
+
+
+@router.get("/data-products/{product_id}/history", tags=["catalog"])
+async def product_history(product_id: str, session: SessionDep) -> list[dict[str, Any]]:
+    """Every computed version -- the auditable trail of the indicator."""
+    records = await _service.list_product_versions(session, product_id)
+    if not records:
+        raise HTTPException(status_code=404, detail="Data product not yet computed.")
+    return [
+        {
+            "version": r.version,
+            "value": r.value,
+            "composition_lineage": r.asset_metadata["composition_lineage"],
+            "triggered_by": r.asset_metadata.get("triggered_by"),
+            "created_at": r.created_at.isoformat(),
+        }
+        for r in records
+    ]
+
+
+@router.get("/data-products/{product_id}/versions/{version}", tags=["catalog"])
+async def get_product_version(
+    product_id: str,
+    version: int,
+    session: SessionDep,
+    profile: Annotated[Profile, Query(description="native | jsonld")] = "native",
+) -> Any:
+    """One specific, immutable Data Product version."""
+    record = await _require_product(session, product_id, version)
+    payload = _product_payload(record)
+    if profile == "native":
+        return payload
+    return _ld(
+        dcat.annotate(
+            payload,
+            resource_uri=identity.product_version_uri(_base(), product_id, version),
+            types=["dcat:Dataset", "prov:Entity"],
+        )
+    )
+
+
+@router.get("/data-products/{product_id}/dcat", tags=["standards"])
+async def product_series(product_id: str, session: SessionDep) -> JSONResponse:
+    """The product as a DCAT 3 ``DatasetSeries`` grouping all its versions."""
+    records = await _service.list_product_versions(session, product_id)
+    if not records:
+        raise HTTPException(status_code=404, detail="Data product not yet computed.")
+    metadata = DataProductMetadata.model_validate(records[-1].asset_metadata)
+    return _ld(
+        dcat.dataset_series(
+            base=_base(),
+            identifier=product_id,
+            is_product=True,
+            description=metadata.business.description,
+            versions=[{"version": r.version, "created_at": r.created_at} for r in records],
+            latest_version=records[-1].version,
+        )
+    )
+
+
+@router.get("/data-products/{product_id}/versions/{version}/dcat", tags=["standards"])
+async def product_version_dcat(
+    product_id: str, version: int, session: SessionDep
+) -> JSONResponse:
+    """One Data Product version as an idiomatic DCAT 3 ``Dataset``."""
+    record = await _require_product(session, product_id, version)
+    return _ld(
+        dcat.product_dataset(
+            base=_base(),
+            product_id=record.product_id,
+            version=record.version,
+            value=record.value,
+            created_at=record.created_at,
+            metadata=DataProductMetadata.model_validate(record.asset_metadata),
+            previous_version=record.version - 1 if record.version > 1 else None,
+        )
+    )
+
+
+@router.get("/data-products/{product_id}/prov", tags=["standards"])
+@router.get("/data-products/{product_id}/versions/{version}/prov", tags=["standards"])
+async def product_prov(
+    product_id: str, session: SessionDep, version: int | None = None
+) -> JSONResponse:
+    """W3C PROV-O bundle for one specific execution of a Data Product.
+
+    Answers the auditor's question directly: which exact upstream versions, read
+    at which instants, under which rule version, triggered by which event,
+    produced this value?
+    """
+    record = await _require_product(session, product_id, version)
+    metadata = DataProductMetadata.model_validate(record.asset_metadata)
+    definition = await _service.get_definition(session, product_id)
+    return _ld(
+        prov.product_provenance(
+            base=_base(),
+            product_id=record.product_id,
+            version=record.version,
+            value=record.value,
+            created_at=record.created_at,
+            metadata=metadata,
+            dependencies=definition.dependencies if definition else None,
+            triggered_by=metadata.triggered_by,
+            trigger_version=metadata.triggered_by_version,
+        )
+    )
+
+
+@router.get("/data-products/{product_id}/definition", tags=["standards"])
+async def product_definition(product_id: str, session: SessionDep) -> JSONResponse:
+    """The **prospective** provenance: the specification, before any execution.
+
+    Serialized as ``prov:Plan`` / ``provone:Program`` with its declared input
+    ports. Contrast with ``/prov``, which describes one retrospective execution
+    of this very plan -- the distinction ProvONE introduced and that this
+    architecture already enforces structurally.
+    """
+    definition = await _service.get_definition(session, product_id)
+    if definition is None:
+        raise HTTPException(status_code=404, detail="Product definition not found.")
+    return _ld(
+        {
+            "@context": {**json_ld_context()},
+            **prov.plan(
+                base=_base(),
+                rule_id=definition.rule_id,
+                rule_version=definition.rule_version,
+                product_id=definition.product_id,
+                dependencies=definition.dependencies,
+            ),
+        }
+    )
+
+
+@router.get("/data-products/{product_id}/schema-org", tags=["standards"])
+async def product_schema_org(product_id: str, session: SessionDep) -> JSONResponse:
+    """The product as a schema.org ``Dataset``, with lineage as ``isBasedOn``."""
+    record = await _require_product(session, product_id, None)
+    metadata = DataProductMetadata.model_validate(record.asset_metadata)
+    return _ld(
+        dcat.schema_org_dataset(
+            base=_base(),
+            identifier=record.product_id,
+            is_product=True,
+            version=record.version,
+            value=record.value,
+            created_at=record.created_at,
+            description=metadata.business.description,
+            keywords=metadata.business.semantic_tags,
+            owner_domain=metadata.governance.owner_domain,
+            sensitivity_level=metadata.governance.sensitivity_level.value,
+            derived_from=[
+                identity.base_data_version_uri(_base(), e.base_data_id, e.version)
+                for e in metadata.composition_lineage
+            ],
+        )
+    )
+
+
+@router.get("/data-products/{product_id}/openlineage", tags=["standards"])
+async def product_openlineage(product_id: str, session: SessionDep) -> JSONResponse:
+    """The exact OpenLineage ``RunEvent`` emitted for the latest execution.
+
+    Served for inspection and for the dissertation's figures: the same document
+    the orchestrator posts to Marquez, reproducible without needing the backend
+    running (the ``runId`` is derived from the run URI, so it is identical).
+    """
+    record = await _require_product(session, product_id, None)
+    metadata = DataProductMetadata.model_validate(record.asset_metadata)
+    settings = get_settings()
+    return _ld(
+        openlineage.product_run_event(
+            event_type="COMPLETE",
+            base=_base(),
+            namespace=settings.openlineage_namespace,
+            product_id=record.product_id,
+            version=record.version,
+            value=record.value,
+            rule_id=metadata.rule_id,
+            rule_version=metadata.rule_version,
+            owner_domain=metadata.governance.owner_domain,
+            description=metadata.business.description,
+            lineage=metadata.composition_lineage,
+            triggered_by=metadata.triggered_by or "unknown",
+            occurred_at=record.created_at,
+        )
+    )

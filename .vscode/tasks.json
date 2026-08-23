@@ -69,6 +69,7 @@
       "dependsOn": [
         "📡 API Logs",
         "🔁 Orchestrator Logs",
+        "📚 Catalog Logs",
         "📨 Kafka - base_data.updated",
         "📨 Kafka - data_product.recalculated",
         "🐘 Postgres - base_data",
@@ -78,7 +79,7 @@
     },
 
     // ------------------------------------------------------------------
-    // Group 1 - Application Logs (API + Orchestrator)
+    // Group 1 - Application Logs (one per plane: ingestion, control, publication)
     // ------------------------------------------------------------------
     {
       "label": "📡 API Logs",
@@ -100,6 +101,21 @@
       "type": "shell",
       "command": "docker",
       "args": ["compose", "logs", "-f", "orchestrator"],
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "1-app-logs",
+        "clear": true,
+        "focus": false
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "📚 Catalog Logs",
+      "type": "shell",
+      "command": "docker",
+      "args": ["compose", "logs", "-f", "catalog"],
       "isBackground": true,
       "presentation": {
         "reveal": "always",
@@ -192,6 +208,19 @@
     // Palette). Not part of the default Ctrl+Shift+B build.
     // ------------------------------------------------------------------
     {
+      "label": "🏷️ Validate Metadata Standards",
+      "type": "shell",
+      "command": "uv",
+      "args": ["run", "python", "scripts/validate_standards.py"],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "4-actions",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
       "label": "🎬 Run Demo Script (trigger_demo.py)",
       "type": "shell",
       "command": "uv",
@@ -207,8 +236,11 @@
     {
       "label": "🩺 Health Check",
       "type": "shell",
-      "command": "curl",
-      "args": ["-s", "-i", "http://localhost:8000/health"],
+      "command": "bash",
+      "args": [
+        "-c",
+        "echo '--- ingestion :8000 ---'; curl -s -i http://localhost:8000/health; echo; echo '--- catalog :8001 ---'; curl -s -i http://localhost:8001/health"
+      ],
       "presentation": {
         "reveal": "always",
         "panel": "dedicated",
@@ -221,7 +253,7 @@
       "label": "🔨 Rebuild (no cache)",
       "type": "shell",
       "command": "docker",
-      "args": ["compose", "build", "--no-cache", "api", "orchestrator"],
+      "args": ["compose", "build", "--no-cache", "api", "orchestrator", "catalog"],
       "presentation": {
         "reveal": "always",
         "panel": "dedicated",

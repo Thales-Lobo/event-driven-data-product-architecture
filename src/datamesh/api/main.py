@@ -1,18 +1,19 @@
-"""FastAPI application entrypoint (the API / "Data Shop" container).
+"""FastAPI application entrypoint (the ingestion / write-side container).
 
 Lifespan responsibilities:
 * create tables (prototype convenience),
 * seed the GDP product definition,
-* start/stop the shared Kafka producer.
+* start/stop the shared Kafka producer and the OpenLineage client.
 
 This process deliberately does NOT run the Kafka consumer -- reactive
-recalculation is isolated in a separate orchestrator container (see compose).
+recalculation is isolated in the orchestrator container -- and no longer serves
+the read side, which now lives in the catalog container (see compose).
 """
 
 from __future__ import annotations
 
-from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
@@ -24,6 +25,7 @@ from datamesh.application.ingestion_service import IngestionService
 from datamesh.config import get_settings
 from datamesh.infrastructure.database import async_session_factory, init_db
 from datamesh.infrastructure.kafka_producer import EventProducer
+from datamesh.infrastructure.lineage_client import LineageClient
 
 
 @asynccontextmanager
@@ -36,11 +38,20 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     producer = EventProducer(settings.kafka_bootstrap_servers)
     await producer.start()
 
+    lineage = LineageClient(
+        base_url=settings.openlineage_url,
+        endpoint=settings.openlineage_endpoint,
+        enabled=settings.openlineage_enabled,
+        timeout_seconds=settings.openlineage_timeout_seconds,
+    )
+    await lineage.start()
+
     app.state.app_state = AppState(
         ingestion_service=IngestionService(
             session_factory=async_session_factory,
             producer=producer,
             settings=settings,
+            lineage=lineage,
         ),
         connectors=build_registry(),
     )
@@ -48,11 +59,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         yield
     finally:
         await producer.stop()
+        await lineage.stop()
 
 
 app = FastAPI(
-    title="Event-Driven Data Product Platform",
-    version="0.1.0",
+    title="Event-Driven Data Product Platform -- Ingestion",
+    version="0.2.0",
     lifespan=lifespan,
 )
 app.include_router(router)

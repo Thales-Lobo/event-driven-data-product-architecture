@@ -9,7 +9,8 @@ an authenticated endpoint.
 from __future__ import annotations
 
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlmodel import col
 
 from datamesh.domain.metadata import (
     BusinessMetadata,
@@ -37,12 +38,12 @@ _GDP_DEFINITION = DataProductDefinition(
 )
 
 
-async def seed_definitions(session_factory: async_sessionmaker) -> None:
+async def seed_definitions(session_factory: async_sessionmaker[AsyncSession]) -> None:
     """Insert the GDP product definition if it is not already present."""
     async with session_factory() as session:
         existing = await session.scalar(
             select(DataProductDefinition).where(
-                DataProductDefinition.product_id == _GDP_DEFINITION.product_id
+                col(DataProductDefinition.product_id) == _GDP_DEFINITION.product_id
             )
         )
         if existing is None:

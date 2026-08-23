@@ -1,0 +1,113 @@
+# Event-Driven Data Product Platform
+
+Reference implementation for a Master's dissertation at IME-USP (Data Mesh,
+active metadata, event-driven control plane). This is an academic prototype:
+clarity and traceability matter more than raw performance.
+
+## Commands
+
+```bash
+uv sync                                                   # host-side deps (scripts)
+docker compose up --build -d                              # start full stack
+docker compose build --no-cache api orchestrator catalog  # REQUIRED after src/ changes
+uv run python scripts/trigger_demo.py                     # end-to-end demo
+uv run python scripts/validate_standards.py               # published docs are valid RDF
+uv run ruff check . && uv run mypy src                    # lint + strict type check
+```
+
+## Critical: rebuild after changes
+
+`src/` is copied into the Docker image at build time — it is NOT bind-mounted.
+Editing any file under `src/` (including `logging_config.json`) or
+`docker-compose.yml` has NO effect until you rebuild:
+
+```bash
+docker compose down && docker compose build --no-cache api orchestrator catalog && docker compose up -d
+```
+
+If behavior doesn't match the code you just wrote, this is almost always why.
+**Forgetting `catalog` (or any one of the three) silently leaves a stale image
+running** — compose reuses an existing image rather than rebuilding it.
+
+## Architecture rules (non-negotiable)
+
+DDD layering with a strict dependency direction. Violating it defeats the whole
+point of the dissertation's structural argument:
+
+- `domain/` imports ONLY pydantic + stdlib. Never SQLAlchemy, never aiokafka.
+- `infrastructure/` knows persistence/messaging, never business rules.
+- `application/` is the only layer that may import both domain and infrastructure.
+- `api/`, `orchestrator/` and `catalog/` import `application`, never the reverse.
+- `adapters/standards/` holds the outbound projections onto external vocabularies
+  (DCAT/PROV/schema.org/OpenLineage). It may import `domain`, never
+  `infrastructure`. **Standards live at the boundary, never in the domain** —
+  adopting them required zero changes to `domain/`, and that must stay true.
+
+**Three processes, one image, three planes:**
+
+| Container | Plane | Kafka | HTTP | Writes |
+|---|---|---|---|---|
+| `api` | ingestion | produces only | serves | yes |
+| `orchestrator` | control | consumes only | none (metrics port only) | yes |
+| `catalog` | publication | **none at all** | serves | never |
+
+The API container must never consume Kafka; the orchestrator must never serve
+the platform's HTTP API; the catalog must never write and must keep zero Kafka
+dependency. Merging any two (e.g. running the consumer inside FastAPI's
+lifespan, or serving reads from `api`) breaks the core claim of the
+dissertation.
+
+## Domain invariants
+
+- Base Data and Data Product records are **immutable and versioned**. Never
+  `UPDATE` a row — always INSERT a new version.
+- `DataProductMetadata.composition_lineage` requires `min_length=1`. A product
+  cannot exist without declaring which exact upstream versions produced it.
+- All metadata models use `extra="forbid"`. Validation is computational
+  governance, not decoration — do not relax it for convenience.
+- Publish Kafka events only AFTER the DB commit succeeds.
+- Kafka messages are keyed by entity id to preserve per-entity ordering.
+- The orchestrator commits offsets only after successful processing
+  (at-least-once). Do not enable auto-commit.
+- Ordering on the write path is **commit -> Kafka -> OpenLineage**. Kafka events
+  are control-plane facts the platform depends on; lineage is descriptive and
+  emitted last, fail-open. Lineage must never be able to break the data path.
+- Run identifiers are derived, never random: a run URI is a pure function of
+  `(entity_id, version)` and its OpenLineage `runId` is that URI's UUIDv5. Re-emitting
+  lineage for an existing version must stay idempotent.
+
+## Conventions
+
+- Python 3.12+, managed with `uv`. Never `pip install` directly.
+- 100% type annotations. `from __future__ import annotations` at the top.
+- **Docstrings and code comments in English only**, even though project
+  discussion happens in Portuguese.
+- Comments explain the "why" (the architectural decision), not the "what".
+- Business rules go in the `application/business_rules.py` registry, keyed by
+  `rule_id`. Metadata stores the rule id and version, never the formula itself.
+- New source formats: add a connector class under `adapters/sources/` and
+  register it in `registry.py`. Nothing else should need to change.
+
+## Gotchas
+
+- `data/*.csv` and `data/*.txt` must not be empty — connectors raise
+  `ValueError` and the API returns a 500 that looks unrelated.
+- `monthly_gdp` needs BOTH dependencies ingested at least once, otherwise the
+  orchestrator skips it (by design — no silent zeros; counted in
+  `datamesh_recalculations_skipped_total`).
+- Postgres schema changes may require `docker compose down -v` (destroys data).
+  So does editing `docker/postgres/*.sql` — init scripts only run on a fresh volume.
+- Read endpoints moved to the catalog container (port **8001**). Port 8000 now
+  serves ingestion only.
+- JSON-LD must go in the **default** graph. Putting `@id` next to `@graph` creates
+  a named graph, and plain-`Graph` parsers then read zero triples from it.
+- Marquez 0.51 ignores `POSTGRES_USER`/`POSTGRES_PASSWORD` (its bundled
+  `marquez.dev.yml` hardcodes `marquez/marquez`) and needs `SEARCH_ENABLED=false`;
+  `marquez-web` refuses to boot without `WEB_PORT`.
+
+## Notes
+
+- `README.md` has the full architecture overview, API reference, and the GDP
+  walkthrough — read it before large changes.
+- Do not add features beyond what's asked; this backs a dissertation with a
+  defined scope.

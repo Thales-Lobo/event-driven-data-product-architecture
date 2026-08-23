@@ -143,3 +143,15 @@ class DataProductMetadata(BaseModel):
     composition_lineage: list[CompositionLineageEntry] = Field(min_length=1)
     rule_id: str
     rule_version: str = "v1.0"
+    # *Why* this version exists: the control-plane event that started the run.
+    # Recorded because provenance is incomplete without it -- lineage says what a
+    # value was computed from, the trigger says what caused it to be computed at
+    # all, which is the distinguishing property of a reactive (vs scheduled)
+    # architecture. Maps to ``prov:wasStartedBy``. Optional so records written
+    # before this field existed still validate under ``extra="forbid"``.
+    triggered_by: str | None = Field(
+        default=None, description="base_data_id whose update started this recalculation."
+    )
+    triggered_by_version: int | None = Field(
+        default=None, description="Exact version of the triggering base data."
+    )

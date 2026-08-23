@@ -1,3 +1,10 @@
+# Three application containers (ingestion / control / publication) plus the
+# infrastructure and observability stack.
+#
+# The application split is by *plane*, not by entity: `api` owns the write path,
+# `orchestrator` owns the reactive control plane, `catalog` owns the read path
+# and standards publication. They share one image and one Postgres, but never a
+# process -- and each scales on an independent axis.
 services:
   postgres:
     image: postgres:16-alpine
@@ -9,6 +16,9 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # Creates the companion databases for Marquez and Metabase.
+      # Only runs on a fresh volume -- see the note in the SQL file.
+      - ./docker/postgres:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U datamesh -d datamesh"]
       interval: 5s
@@ -33,39 +43,146 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      # Auto-created topics default to ONE partition, which caps the consumer
+      # group at a single active orchestrator -- extra replicas would sit idle.
+      # Three partitions make horizontal scaling of the control plane possible.
+      # Messages stay keyed by entity id, so per-entity ordering is preserved.
+      KAFKA_NUM_PARTITIONS: 3
     healthcheck:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1"]
       interval: 10s
       timeout: 10s
       retries: 12
 
+  # === Ingestion plane: writes Base Data, produces events, never consumes ===
   api:
     build: .
-    # --log-config applies src/datamesh/logging_config.json: shorter
-    # timestamps, no noisy client IP, no forced ANSI colors.
     command: uvicorn datamesh.api.main:app --host 0.0.0.0 --port 8000 --log-config src/datamesh/logging_config.json
     ports:
       - "8000:8000"
     environment:
       POSTGRES_HOST: postgres
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      CATALOG_BASE_URI: http://localhost:8001
+      OPENLINEAGE_URL: http://marquez:5000
     depends_on:
       postgres:
         condition: service_healthy
       kafka:
         condition: service_healthy
 
+  # === Control plane: consumes events, recomputes products, never serves HTTP ===
   orchestrator:
     build: .
     command: python -m datamesh.orchestrator.main
+    ports:
+      # Prometheus scrape port only -- not the platform's HTTP API.
+      - "9100:9100"
     environment:
       POSTGRES_HOST: postgres
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      CATALOG_BASE_URI: http://localhost:8001
+      OPENLINEAGE_URL: http://marquez:5000
     depends_on:
       postgres:
         condition: service_healthy
       kafka:
         condition: service_healthy
 
+  # === Publication plane: read-only. No Kafka dependency at all. ===
+  catalog:
+    build: .
+    command: uvicorn datamesh.catalog.main:app --host 0.0.0.0 --port 8001 --log-config src/datamesh/logging_config.json
+    ports:
+      - "8001:8001"
+    environment:
+      POSTGRES_HOST: postgres
+      CATALOG_BASE_URI: http://localhost:8001
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # === Operational lineage: OpenLineage reference implementation ===
+  marquez:
+    image: marquezproject/marquez:0.51.1
+    entrypoint: ["./entrypoint.sh"]
+    ports:
+      - "5000:5000"
+      - "5001:5001"
+    environment:
+      MARQUEZ_PORT: 5000
+      MARQUEZ_ADMIN_PORT: 5001
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      # Marquez 0.51's bundled marquez.dev.yml hardcodes the marquez/marquez
+      # credentials and ignores POSTGRES_USER/POSTGRES_PASSWORD -- the role is
+      # therefore created to match (see docker/postgres/01-init-databases.sql).
+      # OpenSearch is an optional Marquez feature that defaults to ON and would
+      # abort startup here; lineage graphs do not need it.
+      SEARCH_ENABLED: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  marquez-web:
+    image: marquezproject/marquez-web:0.51.1
+    ports:
+      - "3000:3000"
+    environment:
+      MARQUEZ_HOST: marquez
+      MARQUEZ_PORT: 5000
+      # Required by marquez-web 0.51 -- it refuses to boot without it.
+      WEB_PORT: 3000
+    depends_on:
+      - marquez
+
+  # === Consumption port: connects as bi_reader, sees only governed views ===
+  metabase:
+    image: metabase/metabase:v0.54.5
+    ports:
+      - "3001:3000"
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_HOST: postgres
+      MB_DB_PORT: 5432
+      MB_DB_DBNAME: metabase
+      MB_DB_USER: metabase
+      MB_DB_PASS: metabase
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # === Operational metrics ===
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus
+    depends_on:
+      - api
+      - catalog
+      - orchestrator
+
+  grafana:
+    image: grafana/grafana:11.5.0
+    ports:
+      - "3002:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_DEFAULT_THEME: light
+    volumes:
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./docker/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    depends_on:
+      - prometheus
+
 volumes:
   pgdata:
+  promdata:
+  grafanadata:

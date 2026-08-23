@@ -1,0 +1,146 @@
+"""Standard vocabulary namespaces and the platform's JSON-LD context.
+
+Why a ``@context`` instead of restructuring the models: JSON-LD lets an existing,
+plain JSON document become RDF by *declaring* what its keys mean, rather than by
+rewriting it. Every field name already used by ``domain/metadata.py`` is mapped
+here onto a standard URI, so the exact payload the API has always returned
+becomes machine-interoperable with a single added key.
+
+Where an existing standard genuinely does not cover a concept, we mint a term in
+our own ``edp:`` namespace and declare it in the same context. This is not a
+failure to follow standards -- it is the mechanism standards profiles themselves
+use (DCAT-AP reuses dcterms/foaf/adms and mints its own terms the same way).
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+# --- Established vocabularies -------------------------------------------------
+DCAT = "http://www.w3.org/ns/dcat#"
+DCT = "http://purl.org/dc/terms/"
+PROV = "http://www.w3.org/ns/prov#"
+FOAF = "http://xmlns.com/foaf/0.1/"
+SCHEMA = "https://schema.org/"
+DQV = "http://www.w3.org/ns/dqv#"
+ADMS = "http://www.w3.org/ns/adms#"
+SKOS = "http://www.w3.org/2004/02/skos/core#"
+ODRL = "http://www.w3.org/ns/odrl/2/"
+XSD = "http://www.w3.org/2001/XMLSchema#"
+# ProvONE extends PROV-O with the prospective/retrospective workflow
+# distinction. Included as an *optional profile* on top of PROV-O, not as the
+# primary serialization: the conceptual model is exactly right for this
+# platform, but the specification has seen little adoption outside the
+# scientific-workflow community and never became a W3C standard.
+PROVONE = "http://purl.dataone.org/provone/2015/01/15/ontology#"
+
+# --- This platform's own namespace --------------------------------------------
+# Placeholder pending a w3id.org registration (a free PR to the w3id.org repo);
+# a dissertation artifact should own a permanent, resolvable namespace URI.
+EDP = "https://w3id.org/edp#"
+
+# --- Controlled vocabularies reused instead of inventing our own --------------
+# The EU Authority Tables are the vocabularies DCAT-AP mandates; reusing them is
+# what makes `dct:accessRights` comparable across catalogs instead of a free string.
+EU_ACCESS_RIGHT = "http://publications.europa.eu/resource/authority/access-right/"
+EU_FREQUENCY = "http://publications.europa.eu/resource/authority/frequency/"
+
+#: ``sensitivity_level`` -> EU Access Right concept. RESTRICTED maps to NON_PUBLIC
+#: rather than RESTRICTED because the authority table's RESTRICTED means "available
+#: under conditions", which is not what an internal sensitivity flag asserts.
+ACCESS_RIGHTS_MAP: dict[str, str] = {
+    "public": f"{EU_ACCESS_RIGHT}PUBLIC",
+    "internal": f"{EU_ACCESS_RIGHT}NON_PUBLIC",
+    "restricted": f"{EU_ACCESS_RIGHT}NON_PUBLIC",
+}
+
+#: ``update_frequency`` -> EU Frequency concept. ``on_demand`` has no authority
+#: equivalent, so it deliberately falls through to an ``edp:`` term.
+FREQUENCY_MAP: dict[str, str] = {
+    "daily": f"{EU_FREQUENCY}DAILY",
+    "weekly": f"{EU_FREQUENCY}WEEKLY",
+    "monthly": f"{EU_FREQUENCY}MONTHLY",
+    "quarterly": f"{EU_FREQUENCY}QUARTERLY",
+    "annual": f"{EU_FREQUENCY}ANNUAL",
+    "irregular": f"{EU_FREQUENCY}IRREG",
+    "continuous": f"{EU_FREQUENCY}CONT",
+    "on_demand": f"{EDP}onDemand",
+}
+
+#: Namespace prefixes emitted at the top of every JSON-LD document we publish.
+PREFIXES: dict[str, str] = {
+    "dcat": DCAT,
+    "dct": DCT,
+    "prov": PROV,
+    "foaf": FOAF,
+    "schema": SCHEMA,
+    "dqv": DQV,
+    "adms": ADMS,
+    "skos": SKOS,
+    "odrl": ODRL,
+    "xsd": XSD,
+    "provone": PROVONE,
+    "edp": EDP,
+}
+
+#: Field-level mapping from this platform's own JSON keys to standard URIs.
+#:
+#: Read this table as the answer to "which standard covers which of our four
+#: metadata dimensions": ``dct:``/``dcat:`` cover technical + business,
+#: ``dct:``/``odrl:`` cover governance, ``prov:`` covers provenance and lineage,
+#: and ``operational`` is the dimension no standard fully covers -- freshness
+#: maps cleanly, but ``quality_status`` and ``data_quality_score`` fall back to
+#: ``edp:`` (with ``dqv:`` used for the quality *measurement* in dcat.py).
+TERM_MAP: dict[str, Any] = {
+    # technical
+    "source_system": {"@id": "dct:source"},
+    "storage_format": {"@id": "dcat:mediaType"},
+    "compression": {"@id": f"{EDP}compression"},
+    "schema_version": {"@id": "dct:conformsTo"},
+    # operational
+    "update_frequency": {"@id": "dct:accrualPeriodicity", "@type": "@id"},
+    "last_refresh": {"@id": "dct:modified", "@type": "xsd:dateTime"},
+    "data_quality_score": {"@id": f"{EDP}dataQualityScore"},
+    "quality_status": {"@id": f"{EDP}qualityStatus"},
+    # business
+    "domain": {"@id": "dcat:theme", "@type": "@id"},
+    "description": {"@id": "dct:description"},
+    "semantic_tags": {"@id": "dcat:keyword", "@container": "@set"},
+    # governance
+    "owner_domain": {"@id": "dct:publisher"},
+    "sensitivity_level": {"@id": "dct:accessRights", "@type": "@id"},
+    "access_control": {"@id": f"{EDP}accessControl"},
+    "compliance_tags": {"@id": f"{EDP}complianceTag", "@container": "@set"},
+    # provenance
+    "extraction_timestamp": {"@id": "prov:generatedAtTime", "@type": "xsd:dateTime"},
+    "reference_period": {"@id": "dct:temporal"},
+    "raw_data_pointer": {"@id": "prov:atLocation", "@type": "@id"},
+    # composition lineage: each entry is a qualified PROV usage, which is the
+    # only PROV construct able to say "this exact version, used at this instant".
+    "composition_lineage": {"@id": "prov:qualifiedUsage", "@container": "@set"},
+    "base_data_id": {"@id": f"{EDP}baseDataId"},
+    "timestamp_used": {"@id": "prov:atTime", "@type": "xsd:dateTime"},
+    # the business rule identity: PROV models exactly this as a Plan
+    "rule_id": {"@id": f"{EDP}ruleId"},
+    "rule_version": {"@id": f"{EDP}ruleVersion"},
+    # shared
+    "version": {"@id": "dcat:version"},
+    "value": {"@id": f"{EDP}observationValue"},
+    "product_id": {"@id": "dct:identifier"},
+    "created_at": {"@id": "dct:issued", "@type": "xsd:dateTime"},
+    "metadata": {"@id": f"{EDP}metadata"},
+    "technical": {"@id": f"{EDP}technical"},
+    "operational": {"@id": f"{EDP}operational"},
+    "business": {"@id": f"{EDP}business"},
+    "governance": {"@id": f"{EDP}governance"},
+    "provenance": {"@id": "prov:has_provenance"},
+}
+
+
+def json_ld_context() -> dict[str, Any]:
+    """Return the full ``@context`` served at ``GET /context.jsonld``.
+
+    Published as a standalone, dereferenceable document so consumers can resolve
+    our terms without hard-coding them -- the same way DCAT-AP publishes its own.
+    """
+    return {**PREFIXES, **TERM_MAP}
