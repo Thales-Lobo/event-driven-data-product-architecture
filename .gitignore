@@ -20,7 +20,7 @@ pip-wheel-metadata/
 venv/
 env/
 ENV/
-.python-version
+# .python-version IS tracked: it pins the interpreter for uv, CI and the Dockerfile (#18).
 
 # Testing / coverage
 .pytest_cache/
