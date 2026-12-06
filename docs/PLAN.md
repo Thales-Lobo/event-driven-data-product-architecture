@@ -3,14 +3,14 @@
 ## Current state
 
 - Active milestone: M1 Quality and CI
-- Active issue: #11 test: pytest scaffold with a coverage gate
+- Active issue: #67 ci: fail when docs/PLAN.md disagrees with GitHub issue and PR state
 - Active branch: none
-- Last merged PR: #71 chore: ruff format, broader ruff rules, mypy strict for scripts
-- Next action: branch `test/m1-pytest-scaffold` from `main`; `uv add --dev pytest pytest-asyncio
-  pytest-cov`; configure `[tool.pytest.ini_options]` (markers `unit`, `integration`, `e2e`; strict
-  markers) and `[tool.coverage]` with a `fail_under` gate; create `tests/unit`, `tests/integration`,
-  `tests/e2e` with a first unit test; add a `test` job to `ci.yml` and to `ok.needs`; extend the lint
-  job's mypy to `tests`; open the PR closing #11.
+- Last merged PR: #72 test: pytest scaffold with a coverage gate
+- Next action: branch `ci/m1-plan-sync` from `main`; write `scripts/check_plan_sync.py` (stdlib, one
+  GraphQL query through `gh`: `#N ✓` must be closed or merged, a bare `#N` open, `Last merged PR` the
+  latest PR merged into `main`; on a PR, that PR counts as merged and the issues it closes as closed)
+  with unit tests in `tests/unit/`; add a `plan` job to `ci.yml` (in `ok.needs`; pull requests,
+  pushes to `main`, a daily schedule); run it from `/resume`; open the PR closing #67.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -22,7 +22,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 | Milestone | Status | Issues |
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
-| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 · #67 · #12 · #14 · #18 · #15 · #13 · #16 · #19 · #20 · #21 · #22 |
+| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 · #12 · #14 · #18 · #15 · #13 · #16 · #19 · #20 · #21 · #22 |
 | M2 Metadata standards | planned | #37 · #63 · #23 · #24 · #25 · #26 · #27 · #28 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #39 · #40 · #41 · #42 · #43 |
@@ -52,7 +52,7 @@ harness it needs.
 1. #65 ✓ (#69 ✓) drop the generated Portuguese docs, English `docs/README.md` (R2).
 2. #66 ✓ (#70 ✓) merge-time PLAN.md updates and continuous handoff, in `CLAUDE.md` and the commands.
 3. #17 ✓ (#71 ✓) ruff format and broader rules, mypy for `scripts/` (mechanical, no behavior change).
-4. #11 pytest scaffold with a coverage gate; a `test` job joins `ok.needs`.
+4. #11 ✓ (#72 ✓) pytest scaffold with a coverage gate; a `test` job joins `ok.needs`.
 5. #67 `plan` CI job: PLAN.md must agree with GitHub issue and PR state.
 6. #12 domain unit tests (no I/O).
 7. #14 version-aware rule registry `(rule_id, rule_version)`, with unit tests.
