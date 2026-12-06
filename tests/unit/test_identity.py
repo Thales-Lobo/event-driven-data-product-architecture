@@ -1,0 +1,71 @@
+"""Published identifiers (D-014, ADR 0001 decision 7).
+
+URIs are cited by auditors and run ids are already stored in Marquez, so both are
+contracts: these tests pin their exact values rather than re-deriving them the way the
+code does.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from datamesh.adapters.standards import identity
+
+BASE = "http://catalog.test"
+
+
+@pytest.mark.parametrize(
+    ("uri", "expected"),
+    [
+        (identity.catalog_uri(BASE), f"{BASE}/catalog"),
+        (identity.base_data_series_uri(BASE, "ipi"), f"{BASE}/base-data/ipi"),
+        (
+            identity.base_data_version_uri(BASE, "ipi", 3),
+            f"{BASE}/base-data/ipi/versions/3",
+        ),
+        (identity.product_series_uri(BASE, "gdp"), f"{BASE}/data-products/gdp"),
+        (
+            identity.product_version_uri(BASE, "gdp", 2),
+            f"{BASE}/data-products/gdp/versions/2",
+        ),
+        (identity.ingestion_run_uri(BASE, "ipi", 3), f"{BASE}/runs/ingestion/ipi/3"),
+        (
+            identity.recalculation_run_uri(BASE, "gdp", 2),
+            f"{BASE}/runs/recalculation/gdp/2",
+        ),
+        (identity.plan_uri(BASE, "calc", "v2.1"), f"{BASE}/plans/calc/v2.1"),
+        (identity.agent_uri(BASE, "orchestrator"), f"{BASE}/agents/orchestrator"),
+        (
+            identity.distribution_uri(f"{BASE}/base-data/ipi/versions/3"),
+            f"{BASE}/base-data/ipi/versions/3/distribution",
+        ),
+    ],
+)
+def test_uri_layout_is_stable(uri: str, expected: str) -> None:
+    assert uri == expected
+
+
+def test_trailing_slash_on_the_base_does_not_change_identity() -> None:
+    assert identity.product_version_uri(f"{BASE}/", "gdp", 2) == (
+        identity.product_version_uri(BASE, "gdp", 2)
+    )
+
+
+def test_run_id_is_the_pinned_uuid5_of_the_run_uri() -> None:
+    # A literal, not uuid5() recomputed: changing the namespace or the input would
+    # orphan every run already stored in Marquez, and this must fail when that happens.
+    run_uri = "http://catalog.test/runs/recalculation/monthly_gdp/2"
+    assert identity.run_id(run_uri) == "d6572605-7dc3-541c-8815-19e27423dacf"
+
+
+def test_run_id_is_deterministic_and_distinct_per_version() -> None:
+    v1 = identity.recalculation_run_uri(BASE, "gdp", 1)
+    v2 = identity.recalculation_run_uri(BASE, "gdp", 2)
+    assert identity.run_id(v1) == identity.run_id(v1)
+    assert identity.run_id(v1) != identity.run_id(v2)
+
+
+def test_ingestion_and_recalculation_runs_never_share_an_id() -> None:
+    ingestion = identity.run_id(identity.ingestion_run_uri(BASE, "same", 1))
+    recalculation = identity.run_id(identity.recalculation_run_uri(BASE, "same", 1))
+    assert ingestion != recalculation
