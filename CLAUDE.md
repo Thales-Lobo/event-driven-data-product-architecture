@@ -88,6 +88,8 @@ dissertation.
 - 100% type annotations. `from __future__ import annotations` at the top.
 - **Docstrings and code comments in English only**, even though project
   discussion happens in Portuguese.
+- Documentation is Markdown only, and English docs are canonical. Never commit rendered
+  HTML or PDF under `docs/` (ignored); `docs/thesis/qualification.pdf` is the one exception.
 - Comments explain the "why" (the architectural decision), not the "what".
 - Business rules go in the `application/business_rules.py` registry, keyed by
   `rule_id`. Metadata stores the rule id and version, never the formula itself.

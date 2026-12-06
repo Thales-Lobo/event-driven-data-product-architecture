@@ -1,0 +1,32 @@
+# Documentation
+
+Markdown in this folder is the only source of truth for documentation, and English is canonical.
+Rendered HTML or PDF is never committed (`.gitignore`); the one PDF here is the qualification, which is
+a source.
+
+## Start here
+
+| Document | What it is for |
+|---|---|
+| [`PLAN.md`](PLAN.md) | Current state, next action, milestone queues, open requests to the maintainer |
+| [`DISSERTATION_CONTEXT.md`](DISSERTATION_CONTEXT.md) | The specification, distilled from the qualification with section and page references |
+| [`thesis/qualification.pdf`](thesis/qualification.pdf) | The approved qualification text (CC BY 4.0, see `NOTICE`) |
+| [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) | Where the implementation departs from the qualification, row by row, for the dissertation |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Planes, layers, data and metadata, write path, identity, observability |
+| [`adr/`](adr/) | Architecture decision records (MADR), numbered |
+
+The repository [`README.md`](../README.md) keeps the quick start, the API reference and the GDP
+walkthrough.
+
+## Planned
+
+Each arrives with the milestone that needs it.
+
+| Document | Issue |
+|---|---|
+| `SPEC.md`: metadata model specification | #28 (M2) |
+| `schemas/`: versioned JSON Schemas, validated in CI | #25 (M2) |
+| `TESTING.md`, `DEPENDENCIES.md`, `DEPLOYMENT.md` | #22 (M1) |
+| `DESIGN.md`: catalog and lineage explorer | #43 (M4) |
+| `SECURITY_MODEL.md`: threat model | #44 (M5) |
+| `evaluation/`: experiments and results | #52–#54, #64 (M6) |
