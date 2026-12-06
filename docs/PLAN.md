@@ -4,16 +4,15 @@
 
 - Active milestone: M1 Quality and CI
 - Active issue: #66 docs(repo): update PLAN.md at merge time and after every unit of work
-- Active branch: none
+- Active branch: `docs/m1-merge-time-plan`
 - Last merged PR: #69 chore(docs): drop generated documentation, English docs index
-- Next action: branch `docs/m1-merge-time-plan` from `main`; per #66, rewrite the PLAN.md rules in
-  `CLAUDE.md` (working protocol), `.claude/commands/resume.md`, `.claude/commands/handoff.md` and the
-  note under PLAN.md's `Current state` (post-merge state in the PR's last commit; changes made
-  outside the agent's PRs recorded at once; continuous handoff); open the PR closing #66.
+- Next action: on `docs/m1-merge-time-plan` (protocol edits committed), open the PR closing #66,
+  then commit the post-merge state (Last merged PR = that PR, next = #17) and merge when `ok` is green.
 - Blocked on: nothing.
 
-A cold session starts with `/resume` (`.claude/commands/resume.md`) and ends with `/handoff`. This
-block is updated as the last commit of every PR.
+This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
+of work, and a PR's last commit writes the state as it will be after that PR merges. `#N ✓` means
+closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 
 ## Milestones
 
@@ -32,12 +31,12 @@ working state.
 
 ## M0 Baseline (done)
 
-- Baseline audit recorded in #3; every finding links to the issue that tracks it.
-- Repository configured (#4): squash-only, auto-delete branches, labels, milestones, Dependabot
+- Baseline audit recorded in #3 ✓; every finding links to the issue that tracks it.
+- Repository configured (#4 ✓): squash-only, auto-delete branches, labels, milestones, Dependabot
   alerts and security updates, secret scanning and push protection, private vulnerability reporting,
   CodeQL default setup, Actions permissions, ruleset `Protect main` (required `ok`, 0 approvals).
-- PRs: #56 session state · #57 CI gate · #58 hygiene · #59 community files · #60 qualification and
-  `DISSERTATION_CONTEXT.md` · #61 `DIVERGENCE_LOG.md` (D-001..D-017) · #62 `ARCHITECTURE.md`,
+- PRs: #56 ✓ session state · #57 ✓ CI gate · #58 ✓ hygiene · #59 ✓ community files · #60 ✓ qualification and
+  `DISSERTATION_CONTEXT.md` · #61 ✓ `DIVERGENCE_LOG.md` (D-001..D-017) · #62 ✓ `ARCHITECTURE.md`,
   ADRs 0001–0002, `CLAUDE.md`.
 - Dependabot security PRs #1 ✓ (certifi, critical) and #2 ✓ (anyio: critical, high and medium
   advisories) merged; no open Dependabot alerts remain.
