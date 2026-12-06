@@ -88,6 +88,29 @@ dissertation.
 - New source formats: add a connector class under `adapters/sources/` and
   register it in `registry.py`. Nothing else should need to change.
 
+## Working protocol
+
+State lives in git, never in conversation context: the `Current state` block of `docs/PLAN.md`.
+Start a session with `/resume`, end it (or run low on context) with `/handoff`.
+
+- Branches `<type>/m<N>-<slug>` (e.g. `feat/m2-cloudevents-envelope`). Never commit to `main`
+  (the ruleset enforces it); never force-push a shared branch.
+- Conventional Commits scoped by layer or module (`feat(domain):`, `fix(orchestrator):`,
+  `docs(adr):`, `test(connectors):`, `ci:`, `chore(deps):`). One concern per commit.
+- One PR per logical unit (aim for under ~400 changed lines), opened with `gh pr create`. Body: what
+  changed, why, `Closes #N`, how it was verified, divergence-log entries, follow-ups. Squash-merge
+  once the `ok` check is green. The last commit of every PR updates `docs/PLAN.md`.
+- Every planned task is a GitHub issue in its milestone (M0–M6).
+- Architectural decisions get an ADR in `docs/adr/NNNN-title.md` (MADR): options, recommendation,
+  proceed. The maintainer may reject it in PR review.
+- Anything that extends, refines, contradicts or concretizes the qualification gets an entry in
+  `docs/DIVERGENCE_LOG.md` (append-only), cited in the PR body.
+- Every behavioral change ships with a test. Dependencies via `uv` only, each justified in the PR.
+- Escalate (issue labeled `needs:maintainer`, noted under `Blocked on`, do not proceed) only when a
+  change would break an invariant above, a decision materially alters the dissertation's argument,
+  an action is irreversible (force-push, history rewrite, deleting settings or data), or CI fails
+  for a reason that cannot be fixed without guessing the maintainer's intent.
+
 ## Gotchas
 
 - `data/*.csv` and `data/*.txt` must not be empty — connectors raise
