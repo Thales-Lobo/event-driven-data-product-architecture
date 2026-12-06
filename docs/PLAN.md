@@ -3,14 +3,14 @@
 ## Current state
 
 - Active milestone: M1 Quality and CI
-- Active issue: #67 ci: fail when docs/PLAN.md disagrees with GitHub issue and PR state
+- Active issue: #12 test(domain): unit tests for the metadata model and events
 - Active branch: none
-- Last merged PR: #72 test: pytest scaffold with a coverage gate
-- Next action: branch `ci/m1-plan-sync` from `main`; write `scripts/check_plan_sync.py` (stdlib, one
-  GraphQL query through `gh`: `#N ✓` must be closed or merged, a bare `#N` open, `Last merged PR` the
-  latest PR merged into `main`; on a PR, that PR counts as merged and the issues it closes as closed)
-  with unit tests in `tests/unit/`; add a `plan` job to `ci.yml` (in `ok.needs`; pull requests,
-  pushes to `main`, a daily schedule); run it from `/resume`; open the PR closing #67.
+- Last merged PR: #73 ci: fail when docs/PLAN.md disagrees with GitHub issue and PR state
+- Next action: branch `test/m1-domain-unit-tests` from `main`; per #12, add `tests/unit/` tests for
+  `domain/metadata.py` (`extra="forbid"` on every block, empty `composition_lineage` rejected, score
+  bounds, enum values), `domain/events.py` (JSON round-trips) and the GDP rule in
+  `application/business_rules.py` (0.4·112.5 + 0.6·340.8 = 249.48; a missing input raises), with no
+  I/O; raise `fail_under` to the new measured floor; open the PR closing #12.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -22,7 +22,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 | Milestone | Status | Issues |
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
-| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 · #12 · #14 · #18 · #15 · #13 · #16 · #19 · #20 · #21 · #22 |
+| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 · #14 · #18 · #15 · #13 · #16 · #19 · #20 · #21 · #22 |
 | M2 Metadata standards | planned | #37 · #63 · #23 · #24 · #25 · #26 · #27 · #28 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #39 · #40 · #41 · #42 · #43 |
@@ -53,7 +53,7 @@ harness it needs.
 2. #66 ✓ (#70 ✓) merge-time PLAN.md updates and continuous handoff, in `CLAUDE.md` and the commands.
 3. #17 ✓ (#71 ✓) ruff format and broader rules, mypy for `scripts/` (mechanical, no behavior change).
 4. #11 ✓ (#72 ✓) pytest scaffold with a coverage gate; a `test` job joins `ok.needs`.
-5. #67 `plan` CI job: PLAN.md must agree with GitHub issue and PR state.
+5. #67 ✓ (#73 ✓) `plan` CI job: PLAN.md must agree with GitHub issue and PR state.
 6. #12 domain unit tests (no I/O).
 7. #14 version-aware rule registry `(rule_id, rule_version)`, with unit tests.
 8. #18 image built from `uv.lock` (`uv sync --frozen`).
