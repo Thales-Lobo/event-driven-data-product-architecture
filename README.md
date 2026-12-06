@@ -546,12 +546,12 @@ these from the `environment:` block in `docker-compose.yml` instead). Copy
 
 | Variable | Default | Description |
 |---|---|---|
-| `POSTGRES_HOST` | `localhost` (compose: `postgres`) | Postgres hostname |
+| `POSTGRES_HOST` | `postgres` (`.env.example`: `localhost`) | Postgres hostname |
 | `POSTGRES_PORT` | `5432` | Postgres port |
 | `POSTGRES_USER` | `datamesh` | Postgres user |
 | `POSTGRES_PASSWORD` | `datamesh` | Postgres password |
 | `POSTGRES_DB` | `datamesh` | Postgres database name |
-| `KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` (compose: `kafka:9092`) | Kafka broker address |
+| `KAFKA_BOOTSTRAP_SERVERS` | `kafka:9092` (`.env.example`: `localhost:9092`) | Kafka broker address |
 | `CATALOG_BASE_URI` | `http://localhost:8001` | Base URI every published `@id` is minted under. Change it and every DCAT/PROV identifier follows. |
 | `OPENLINEAGE_URL` | `http://marquez:5000` | OpenLineage backend |
 | `OPENLINEAGE_ENABLED` | `true` | Set `false` to disable lineage emission entirely |
