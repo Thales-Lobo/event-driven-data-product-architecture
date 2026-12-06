@@ -12,6 +12,7 @@ Resume the project from the state recorded in git. Do not rely on any earlier co
    - `git fetch --prune && git status`
    - `gh pr list --state open` and, for each open PR, `gh pr checks <number>`
    - `gh pr list --state merged --base main --limit 3`
+   - `git show origin/main:docs/PLAN.md | python3 scripts/check_plan_sync.py --plan -`
    - `gh issue list --state open --milestone "<Active milestone title from PLAN.md>"`
 3. Reconcile. Any mismatch (a merged PR not recorded, a closed issue still bare, a missing branch)
    means the protocol slipped: trust GitHub and fix `Current state` before anything else, on the
