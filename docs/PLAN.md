@@ -3,24 +3,26 @@
 ## Current state
 
 - Active milestone: M1 Quality and CI
-- Active issue: #66 docs(repo): update PLAN.md at merge time and after every unit of work
+- Active issue: #17 chore: ruff format, broader ruff rules, mypy strict for scripts and tests
 - Active branch: none
-- Last merged PR: #69 chore(docs): drop generated documentation, English docs index
-- Next action: branch `docs/m1-merge-time-plan` from `main`; per #66, rewrite the PLAN.md rules in
-  `CLAUDE.md` (working protocol), `.claude/commands/resume.md`, `.claude/commands/handoff.md` and the
-  note under PLAN.md's `Current state` (post-merge state in the PR's last commit; changes made
-  outside the agent's PRs recorded at once; continuous handoff); open the PR closing #66.
+- Last merged PR: #70 docs(repo): merge-time PLAN.md state and continuous handoff
+- Next action: branch `chore/m1-ruff-baseline` from `main`; run `uv run ruff format .`; add
+  `[tool.ruff.lint] select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "EXE"]` to `pyproject.toml`
+  and fix the findings without changing behavior; fix the 10 `mypy` errors in
+  `scripts/validate_standards.py`; change the CI `lint` job to run `ruff format --check .`,
+  `ruff check .` and `mypy src scripts`; open the PR closing #17.
 - Blocked on: nothing.
 
-A cold session starts with `/resume` (`.claude/commands/resume.md`) and ends with `/handoff`. This
-block is updated as the last commit of every PR.
+This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
+of work, and a PR's last commit writes the state as it will be after that PR merges. `#N ✓` means
+closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 
 ## Milestones
 
 | Milestone | Status | Issues |
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
-| M1 Quality and CI | active | #65 ✓ · #66 · #17 · #11 · #67 · #12 · #14 · #18 · #15 · #13 · #16 · #19 · #20 · #21 · #22 |
+| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 · #11 · #67 · #12 · #14 · #18 · #15 · #13 · #16 · #19 · #20 · #21 · #22 |
 | M2 Metadata standards | planned | #37 · #63 · #23 · #24 · #25 · #26 · #27 · #28 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #39 · #40 · #41 · #42 · #43 |
@@ -32,12 +34,12 @@ working state.
 
 ## M0 Baseline (done)
 
-- Baseline audit recorded in #3; every finding links to the issue that tracks it.
-- Repository configured (#4): squash-only, auto-delete branches, labels, milestones, Dependabot
+- Baseline audit recorded in #3 ✓; every finding links to the issue that tracks it.
+- Repository configured (#4 ✓): squash-only, auto-delete branches, labels, milestones, Dependabot
   alerts and security updates, secret scanning and push protection, private vulnerability reporting,
   CodeQL default setup, Actions permissions, ruleset `Protect main` (required `ok`, 0 approvals).
-- PRs: #56 session state · #57 CI gate · #58 hygiene · #59 community files · #60 qualification and
-  `DISSERTATION_CONTEXT.md` · #61 `DIVERGENCE_LOG.md` (D-001..D-017) · #62 `ARCHITECTURE.md`,
+- PRs: #56 ✓ session state · #57 ✓ CI gate · #58 ✓ hygiene · #59 ✓ community files · #60 ✓ qualification and
+  `DISSERTATION_CONTEXT.md` · #61 ✓ `DIVERGENCE_LOG.md` (D-001..D-017) · #62 ✓ `ARCHITECTURE.md`,
   ADRs 0001–0002, `CLAUDE.md`.
 - Dependabot security PRs #1 ✓ (certifi, critical) and #2 ✓ (anyio: critical, high and medium
   advisories) merged; no open Dependabot alerts remain.
@@ -48,7 +50,7 @@ Ordered so mechanical changes land before tests, and the at-least-once fix gets 
 harness it needs.
 
 1. #65 ✓ (#69 ✓) drop the generated Portuguese docs, English `docs/README.md` (R2).
-2. #66 merge-time PLAN.md updates and continuous handoff, in `CLAUDE.md` and the commands.
+2. #66 ✓ (#70 ✓) merge-time PLAN.md updates and continuous handoff, in `CLAUDE.md` and the commands.
 3. #17 ruff format and broader rules, mypy for `scripts/` (mechanical, no behavior change).
 4. #11 pytest scaffold with a coverage gate; a `test` job joins `ok.needs`.
 5. #67 `plan` CI job: PLAN.md must agree with GitHub issue and PR state.

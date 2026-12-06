@@ -99,7 +99,20 @@ dissertation.
 ## Working protocol
 
 State lives in git, never in conversation context: the `Current state` block of `docs/PLAN.md`.
-Start a session with `/resume`, end it (or run low on context) with `/handoff`.
+The maintainer reads it directly, before any `/resume`, and autocompact (~400k tokens) can land
+between any two steps, so it must be true at every moment:
+
+- **Continuous handoff.** After every discrete unit of work (commit, issue filed, PR opened, CI
+  result, merge), update `Current state` before starting the next one; on a branch, commit and push
+  it. `Next action` is one sentence a cold reader can execute. `/handoff` is this routine, run
+  explicitly; `/resume` starts a session.
+- **Merge-time state.** A PR's last commit, pushed just before merging, writes the state as it will
+  be after the merge: `Last merged PR` is this PR, the issues it closes are ticked, `Active branch`
+  is none, `Next action` is the next task. Merge only when `ok` is green on that commit.
+- **Changes outside your own PRs** (merging a Dependabot PR, closing an issue by hand, a maintainer
+  decision) go into PLAN.md at once: on the active branch, or in a `docs(plan)` PR merged straight
+  away.
+- In PLAN.md, `#N ✓` means closed or merged and a bare `#N` means open (checked in CI by #67).
 
 - Branches `<type>/m<N>-<slug>` (e.g. `feat/m2-cloudevents-envelope`). Never commit to `main`
   (the ruleset enforces it); never force-push a shared branch.
@@ -107,7 +120,7 @@ Start a session with `/resume`, end it (or run low on context) with `/handoff`.
   `docs(adr):`, `test(connectors):`, `ci:`, `chore(deps):`). One concern per commit.
 - One PR per logical unit (aim for under ~400 changed lines), opened with `gh pr create`. Body: what
   changed, why, `Closes #N`, how it was verified, divergence-log entries, follow-ups. Squash-merge
-  once the `ok` check is green. The last commit of every PR updates `docs/PLAN.md`.
+  once the `ok` check is green on the merge-time PLAN.md commit.
 - Every planned task is a GitHub issue in its milestone (M0–M6).
 - Architectural decisions get an ADR in `docs/adr/NNNN-title.md` (MADR): options, recommendation,
   proceed. The maintainer may reject it in PR review.

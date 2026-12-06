@@ -4,20 +4,23 @@ description: Record the session state in docs/PLAN.md, commit it, print a 3-line
 
 # /handoff
 
-End the session so that a cold session can continue with `/resume`.
+Make `docs/PLAN.md` true right now, so that the maintainer, or a session after a compaction, can
+continue from it. Run it after every discrete unit of work, not only at the end of a session.
 
 1. Update the `Current state` block at the top of `docs/PLAN.md`. Fill in all six fields:
    - `Active milestone`, `Active issue` (number + title), `Active branch` (or "none").
-   - `Last merged PR`: the number and title, from `gh pr list --state merged --limit 1`.
+   - `Last merged PR`: number and title of the most recent PR merged into `main`
+     (`gh pr list --state merged --base main --limit 1`). In a PR's last commit before merging,
+     this PR itself.
    - `Next action`: one concrete, executable sentence (branch, files, command, issue). A reader who
      has never seen this conversation must be able to do it without asking anything.
    - `Blocked on`: the blocker and who can lift it, or "nothing".
-   Also tick finished items in the milestone checklist and the work queue.
-2. Commit only `docs/PLAN.md` with `docs(plan): handoff - <short reason>`:
+   Also tick (`✓`) finished items in the milestone table and the work queue.
+2. Commit only `docs/PLAN.md` with `docs(plan): <short reason>`:
    - on the active branch if there is one, then push it;
    - otherwise on a new branch `docs/m<N>-plan-handoff`, push, open a PR with `gh pr create`, and
-     squash-merge it once CI is green. Never commit to `main` directly.
+     squash-merge it once `ok` is green. Never commit to `main` directly.
 3. Print exactly three lines:
-   - `Done: <what this session finished>`
+   - `Done: <what was finished>`
    - `State: <milestone, branch, open PRs>`
    - `Next: <the Next action sentence>`
