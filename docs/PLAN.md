@@ -2,14 +2,14 @@
 
 ## Current state
 
-- Active milestone: M1 Quality and CI (paused for the maintainer's R1–R3 answers, 2026-12-06)
-- Active issue: #37 (R1: per-reference-period products; record the decision, implement later)
-- Active branch: `docs/m2-adr-reference-periods`
-- Last merged PR: #2 build(deps): Bump anyio from 4.14.1 to 4.14.2
-- Next action: on `docs/m2-adr-reference-periods`, write `docs/adr/0003-reference-periods.md` and
-  divergence row D-018, set ADR 0001 to `proposed`, retitle #37 and move it to M2, open issues for
-  the retroactive-correction e2e test (M2) and evaluation scenario (M6), then open the PR. After it:
-  R2 PR (drop generated docs, English `docs/README.md`), protocol PR (merge-time PLAN updates), #17.
+- Active milestone: M1 Quality and CI
+- Active issue: #65 chore(docs): drop generated documentation artifacts, English docs index (R2)
+- Active branch: none
+- Last merged PR: #68 docs(adr): data products per reference period (ADR 0003)
+- Next action: branch `chore/m1-generated-docs` from `main`; delete the untracked
+  `docs/arquitetura-e-metadados.html` and `.pdf`; add `.gitignore` rules for generated HTML and PDF
+  under `docs/` that keep `docs/thesis/qualification.pdf` tracked; replace the untracked Portuguese
+  `docs/README.md` with an English index of `docs/`; open the PR closing #65.
 - Blocked on: nothing.
 
 A cold session starts with `/resume` (`.claude/commands/resume.md`) and ends with `/handoff`. This
@@ -20,12 +20,12 @@ block is updated as the last commit of every PR.
 | Milestone | Status | Issues |
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
-| M1 Quality and CI | next | #11 · #12 · #13 · #14 · #15 · #16 · #17 · #18 · #19 · #20 · #21 · #22 |
-| M2 Metadata standards | planned | #23 · #24 · #25 · #26 · #27 · #28 |
-| M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #37 · #38 |
+| M1 Quality and CI | active | #65 · #66 · #17 · #11 · #67 · #12 · #14 · #18 · #15 · #13 · #16 · #19 · #20 · #21 · #22 |
+| M2 Metadata standards | planned | #37 · #63 · #23 · #24 · #25 · #26 · #27 · #28 |
+| M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
-| M6 Evaluation | planned | #52 · #53 · #54 · #55 |
+| M6 Evaluation | planned | #52 · #53 · #54 · #64 · #55 |
 
 Issues are the durable backlog (one per planned task, each in its GitHub milestone); this file is the
 working state.
@@ -39,30 +39,38 @@ working state.
 - PRs: #56 session state · #57 CI gate · #58 hygiene · #59 community files · #60 qualification and
   `DISSERTATION_CONTEXT.md` · #61 `DIVERGENCE_LOG.md` (D-001..D-017) · #62 `ARCHITECTURE.md`,
   ADRs 0001–0002, `CLAUDE.md`.
-- Dependabot security PR #1 (certifi, critical) merged.
+- Dependabot security PRs #1 ✓ (certifi, critical) and #2 ✓ (anyio: critical, high and medium
+  advisories) merged; no open Dependabot alerts remain.
 
 ## M1 work queue
 
 Ordered so mechanical changes land before tests, and the at-least-once fix gets the integration
 harness it needs.
 
-1. #17 ruff format and broader rules, mypy for `scripts/` (mechanical, no behavior change).
-2. #11 pytest scaffold with a coverage gate; a `test` job joins `ok.needs`.
-3. #12 domain unit tests (no I/O).
-4. #14 version-aware rule registry `(rule_id, rule_version)`, with unit tests.
-5. #18 image built from `uv.lock` (`uv sync --frozen`).
-6. #15 integration tests with testcontainers (Postgres, Kafka).
-7. #13 **at-least-once fix** (priority high), proven by an integration test that fails on today's
-   code.
-8. #16 compose end-to-end GDP propagation test.
-9. #19 full CI (format, tests, e2e, docker build).
-10. #20 gitleaks, markdownlint, lychee, pre-commit, Dependabot config, Scorecard, CodeQL choice.
-11. #21 release-please.
-12. #22 TESTING, DEPENDENCIES and DEPLOYMENT docs.
+1. #65 drop the generated Portuguese docs, English `docs/README.md` (R2).
+2. #66 merge-time PLAN.md updates and continuous handoff, in `CLAUDE.md` and the commands.
+3. #17 ruff format and broader rules, mypy for `scripts/` (mechanical, no behavior change).
+4. #11 pytest scaffold with a coverage gate; a `test` job joins `ok.needs`.
+5. #67 `plan` CI job: PLAN.md must agree with GitHub issue and PR state.
+6. #12 domain unit tests (no I/O).
+7. #14 version-aware rule registry `(rule_id, rule_version)`, with unit tests.
+8. #18 image built from `uv.lock` (`uv sync --frozen`).
+9. #15 integration tests with testcontainers (Postgres, Kafka).
+10. #13 **at-least-once fix** (priority high), proven by an integration test that fails on today's
+    code.
+11. #16 compose end-to-end GDP propagation test. It ingests **same-period** inputs only, so its
+    assertions stay valid when #37 switches to per-period products (ADR 0003).
+12. #19 full CI (format, tests, e2e, docker build).
+13. #20 gitleaks, markdownlint, lychee, pre-commit, Dependabot config, Scorecard, CodeQL choice.
+14. #21 release-please.
+15. #22 TESTING, DEPENDENCIES and DEPLOYMENT docs.
 
-Pending from M0: Dependabot #2 (anyio; critical GHSA-82r6-8w77-94w6, high GHSA-3w57-8xmc-8v26,
-medium GHSA-5p39-cfhj-2xmp) never rebased after two `@dependabot rebase` requests;
-`@dependabot recreate` was requested. Squash-merge it when its `ok` is green.
+## M2 work queue (planned)
+
+1. #37 products per reference period (ADR 0003): first, so CloudEvents, JSON Schemas and SDMX are
+   written once against the final key. Breaking schema change; document the reset.
+2. #63 end-to-end retroactive-correction test (needs #16's harness).
+3. #23 standards ADR, then #24 CloudEvents, #25 JSON Schemas, #27 SDMX/DDI, #26 ODPS/ODCS, #28 SPEC.
 
 ## Requests for the maintainer
 
@@ -70,9 +78,9 @@ Batched; work continues on everything that does not depend on them.
 
 | # | Request | Needed for | Status |
 |---|---|---|---|
-| R1 | Decide reference-period semantics and retroactive corrections (#37, D-010): per-period products, or latest-wins documented as a simplification | M3 | open |
+| R1 | Reference-period semantics and retroactive corrections (#37, D-010) | M2 | **decided** 2026-12-06: per-period products; ADR 0003, D-018; implemented in #37, tested in #63, evaluated in #64 |
 | R2 | `docs/README.md` and `docs/arquitetura-e-metadados.{html,pdf}` (Portuguese guide) are untracked and were left as they are: commit them, move them, or keep them local? | — | open |
-| R3 | Review ADR 0001, which records the pre-M0 architecture retroactively; reject any decision you disagree with | M1 | open |
+| R3 | Review ADR 0001 (pre-M0 architecture, recorded retroactively). Status set to `proposed`; a 15-line summary was given in the session of 2026-12-06 | — | open, not blocking |
 
 ## Pointers
 
@@ -80,4 +88,4 @@ Batched; work continues on everything that does not depend on them.
   [`thesis/qualification.pdf`](thesis/qualification.pdf).
 - Departures from the qualification: [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md).
 - Architecture: [`ARCHITECTURE.md`](ARCHITECTURE.md). Decisions: [`adr/`](adr/) — 0001 baseline
-  architecture · 0002 repository automation.
+  architecture (proposed) · 0002 repository automation · 0003 reference periods.
