@@ -113,7 +113,8 @@ between any two steps, so it must be true at every moment:
 - **Changes outside your own PRs** (merging a Dependabot PR, closing an issue by hand, a maintainer
   decision) go into PLAN.md at once: on the active branch, or in a `docs(plan)` PR merged straight
   away.
-- In PLAN.md, `#N ✓` means closed or merged and a bare `#N` means open (checked in CI by #67).
+- In PLAN.md, `#N ✓` means closed or merged and a bare `#N` means open. The `plan` CI job
+  (`scripts/check_plan_sync.py`) enforces all of this against GitHub.
 
 - Branches `<type>/m<N>-<slug>` (e.g. `feat/m2-cloudevents-envelope`). Never commit to `main`
   (the ruleset enforces it); never force-push a shared branch.
@@ -152,6 +153,10 @@ between any two steps, so it must be true at every moment:
 - The only required CI check is `ok`. A new CI job must be added to `ok.needs` in
   `.github/workflows/ci.yml`; never change the ruleset for it.
 - PR titles must be Conventional Commits (the `pr-title` job), Dependabot's included.
+- The `plan` job fails on a PR until its last commit writes the post-merge PLAN.md state.
+  That includes Dependabot PRs: push that commit to the Dependabot branch, then merge.
+- Mutation checks: restoring a file within the same second, at the same size, can leave a
+  stale `.pyc` that Python still trusts. Clear `__pycache__` afterwards.
 - Ruff skips its `EXE` rules on WSL, but CI runs on Linux: a script with a shebang
   must be committed executable (`git update-index --chmod=+x <file>`).
 - The image does not use `uv.lock` yet (#18), so a Docker build can resolve other
