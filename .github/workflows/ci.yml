@@ -7,6 +7,10 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Daily, so docs/PLAN.md drift caused outside a PR (an issue closed by hand) still fails
+  # a run and notifies the maintainer (#67).
+  schedule:
+    - cron: "17 6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -71,10 +75,29 @@ jobs:
       - name: Unit tests with the coverage gate
         run: uv run pytest -m unit --cov --cov-report=term-missing
 
+  plan:
+    name: plan (PLAN.md vs GitHub)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # On a PR, PLAN.md must already describe the state after this PR merges.
+      - name: docs/PLAN.md agrees with GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: python3 scripts/check_plan_sync.py ${PR_NUMBER:+--pr "$PR_NUMBER"}
+
   ok:
     name: ok
     if: always()
-    needs: [pr-title, lint, test]
+    needs: [pr-title, lint, test, plan]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
