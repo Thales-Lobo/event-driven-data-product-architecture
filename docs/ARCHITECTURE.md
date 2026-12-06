@@ -114,9 +114,12 @@ sequenceDiagram
 - **Ordering is commit → Kafka → OpenLineage.** Events are control-plane facts and are published only
   once the data they announce is durable. Lineage is descriptive and is emitted last, fail-open.
 - **Keys = entity id**, so per-entity ordering holds across 3 partitions.
-- **At-least-once:** offsets are committed after processing, never auto-committed. Known defects are
-  tracked: a failed message can be skipped (#13), publish-after-commit is not transactional (#48),
-  and redelivery can mint a duplicate version (#49). See D-016.
+- **At-least-once:** an offset is committed only for the record just processed, never
+  automatically. A failed event is retried in place: its partition is rewound to it and read again
+  after `ORCHESTRATOR_RETRY_PAUSE_SECONDS`, so nothing after it on that partition (same key) runs
+  first and no commit can skip it (D-020). The cost is head-of-line blocking: an event that always
+  fails holds its partition until the M5 dead-letter policy (#49). Still open: publish-after-commit
+  is not transactional (#48), and redelivery can mint a duplicate version (#49).
 - **No silent zeros:** a product with a missing input is skipped and counted in
   `datamesh_recalculations_skipped_total`.
 
