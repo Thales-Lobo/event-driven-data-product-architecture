@@ -18,7 +18,7 @@ docker compose up --build -d                              # start full stack
 docker compose build --no-cache api orchestrator catalog  # REQUIRED after src/ changes
 uv run python scripts/trigger_demo.py                     # end-to-end demo
 uv run python scripts/validate_standards.py               # published docs are valid RDF
-uv run ruff check . && uv run mypy src                    # lint + strict type check
+uv run ruff format --check . && uv run ruff check . && uv run mypy src scripts  # CI lint job
 ```
 
 ## Critical: rebuild after changes

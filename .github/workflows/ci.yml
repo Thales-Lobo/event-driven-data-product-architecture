@@ -47,10 +47,12 @@ jobs:
           enable-cache: true
       - name: Install (locked)
         run: uv sync --frozen
-      - name: Ruff
+      - name: Ruff format
+        run: uv run ruff format --check .
+      - name: Ruff lint
         run: uv run ruff check .
       - name: Mypy (strict)
-        run: uv run mypy src
+        run: uv run mypy src scripts
 
   ok:
     name: ok
