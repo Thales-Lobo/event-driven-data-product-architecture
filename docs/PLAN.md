@@ -3,11 +3,12 @@
 ## Current state
 
 - Active milestone: M0 Baseline
-- Active issue: #8 docs(repo): CONTRIBUTING, SECURITY, NOTICE, CODEOWNERS, templates
-- Active branch: `docs/m0-community-files`
-- Last merged PR: #58 chore(repo): repository hygiene (and Dependabot #1, certifi)
-- Next action: squash-merge `docs/m0-community-files` when `ok` is green, squash-merge Dependabot #2
-  (anyio) once its rebased `ok` is green, then branch `docs/m0-dissertation-context` for issue #9.
+- Active issue: #9 docs(thesis): DISSERTATION_CONTEXT, DIVERGENCE_LOG, track the qualification
+- Active branch: `docs/m0-dissertation-context`
+- Last merged PR: #59 docs(repo): CONTRIBUTING, SECURITY, NOTICE, CODEOWNERS and templates
+- Next action: squash-merge `docs/m0-dissertation-context` when `ok` is green, then branch
+  `docs/m0-divergence-log` and add `docs/DIVERGENCE_LOG.md` with the baseline entries from audit #3
+  (closes #9).
 - Blocked on: nothing
 
 A cold session starts with `/resume` (`.claude/commands/resume.md`) and ends with `/handoff`. This
@@ -17,7 +18,7 @@ block is updated as the last commit of every PR.
 
 | Milestone | Status | Issues |
 |---|---|---|
-| M0 Baseline | in progress | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 · #9 · #10 |
+| M0 Baseline | in progress | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 · #10 |
 | M1 Quality and CI | planned | #11 · #12 · #13 · #14 · #15 · #16 · #17 · #18 · #19 · #20 · #21 · #22 |
 | M2 Metadata standards | planned | #23 · #24 · #25 · #26 · #27 · #28 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #37 · #38 |
@@ -38,11 +39,13 @@ working state.
 3. ✓ Session-state protocol (#5, PR #56): this file, `/resume`, `/handoff`, working protocol in `CLAUDE.md`.
 4. ✓ CI gate (#6, PR #57): `ci.yml` with `pr-title`, `lint` and `ok`.
 5. → Merge the Dependabot security PRs: ✓ #1 certifi (critical GHSA-6q48-6c7w-9gw2);
-   #2 anyio (critical GHSA-82r6-8w77-94w6, high GHSA-3w57-8xmc-8v26, medium GHSA-5p39-cfhj-2xmp).
+   #2 anyio (critical GHSA-82r6-8w77-94w6, high GHSA-3w57-8xmc-8v26, medium GHSA-5p39-cfhj-2xmp)
+   waits for Dependabot to rebase it (requested twice); try `@dependabot recreate` if it stays stale.
 6. ✓ Repository hygiene (#7, PR #58): `main.py` removed, `.env.example`, `.editorconfig`, `.gitattributes`,
    narrower Docker build context.
-7. → Community files (#8); private vulnerability reporting enabled.
-8. `DISSERTATION_CONTEXT.md`, `DIVERGENCE_LOG.md`, qualification tracked (#9).
+7. ✓ Community files (#8, PR #59); private vulnerability reporting enabled.
+8. → Qualification tracked and `DISSERTATION_CONTEXT.md` (#9, this PR); `DIVERGENCE_LOG.md` in
+   the next PR.
 9. `ARCHITECTURE.md`, ADRs, `CLAUDE.md` refresh (#10); `Next action` set to the first M1 task.
 
 ## Requests for the maintainer
