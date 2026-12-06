@@ -93,7 +93,8 @@ dissertation.
   HTML or PDF under `docs/` (ignored); `docs/thesis/qualification.pdf` is the one exception.
 - Comments explain the "why" (the architectural decision), not the "what".
 - Business rules go in the `application/business_rules.py` registry, keyed by
-  `rule_id`. Metadata stores the rule id and version, never the formula itself.
+  `(rule_id, rule_version)`. Metadata stores the rule id and version, never the formula
+  itself. Never change a registered version's formula: register a new version.
 - New source formats: add a connector class under `adapters/sources/` and
   register it in `registry.py`. Nothing else should need to change.
 
