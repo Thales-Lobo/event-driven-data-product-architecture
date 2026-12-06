@@ -4,6 +4,12 @@ Reference implementation for a Master's dissertation at IME-USP (Data Mesh,
 active metadata, event-driven control plane). This is an academic prototype:
 clarity and traceability matter more than raw performance.
 
+**Start here:** `docs/PLAN.md` (current state and next action), then
+`docs/DISSERTATION_CONTEXT.md` (the specification, distilled from
+`docs/thesis/qualification.pdf`; open the PDF only for a specific section).
+Departures from the qualification go in `docs/DIVERGENCE_LOG.md`; design and
+decisions are in `docs/ARCHITECTURE.md` and `docs/adr/`.
+
 ## Commands
 
 ```bash
@@ -127,10 +133,19 @@ Start a session with `/resume`, end it (or run low on context) with `/handoff`.
 - Marquez 0.51 ignores `POSTGRES_USER`/`POSTGRES_PASSWORD` (its bundled
   `marquez.dev.yml` hardcodes `marquez/marquez`) and needs `SEARCH_ENABLED=false`;
   `marquez-web` refuses to boot without `WEB_PORT`.
+- The only required CI check is `ok`. A new CI job must be added to `ok.needs` in
+  `.github/workflows/ci.yml`; never change the ruleset for it.
+- PR titles must be Conventional Commits (the `pr-title` job), Dependabot's included.
+- Ruff skips its `EXE` rules on WSL, but CI runs on Linux: a script with a shebang
+  must be committed executable (`git update-index --chmod=+x <file>`).
+- The image does not use `uv.lock` yet (#18), so a Docker build can resolve other
+  versions than `uv sync`.
+- Known at-least-once defect (#13): after a failed message, a later successful one
+  commits past it. Do not rely on redelivery until #13 is merged.
 
 ## Notes
 
-- `README.md` has the full architecture overview, API reference, and the GDP
-  walkthrough — read it before large changes.
+- `docs/ARCHITECTURE.md` has the planes, layers and write path; `README.md` keeps
+  the API reference and the GDP walkthrough. Read both before large changes.
 - Do not add features beyond what's asked; this backs a dissertation with a
   defined scope.
