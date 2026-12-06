@@ -52,12 +52,29 @@ jobs:
       - name: Ruff lint
         run: uv run ruff check .
       - name: Mypy (strict)
-        run: uv run mypy src scripts
+        run: uv run mypy src scripts tests
+
+  test:
+    name: test (unit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - name: Install (locked)
+        run: uv sync --frozen
+      # The gate (fail_under in pyproject.toml) is a ratchet: each PR that adds tests raises it.
+      - name: Unit tests with the coverage gate
+        run: uv run pytest -m unit --cov --cov-report=term-missing
 
   ok:
     name: ok
     if: always()
-    needs: [pr-title, lint]
+    needs: [pr-title, lint, test]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -21,6 +21,9 @@ dev = [
     "ruff>=0.7",
     "mypy>=1.13",
     "rdflib>=7.6.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
 ]
 
 [build-system]
@@ -38,6 +41,33 @@ target-version = "py312"
 # pycodestyle, pyflakes, isort, bugbear, pyupgrade, simplify, ruff-specific, shebangs, and
 # blind-except: every broad `except Exception` must be deliberate and say why (`noqa: BLE001`).
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "EXE", "BLE"]
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+# anyio (via httpx) auto-loads its own async plugin; pytest-asyncio is the one this suite uses.
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib", "-p", "no:anyio"]
+# tests/conftest.py applies the marker from the directory, so CI selects a layer with -m.
+markers = [
+    "unit: no I/O, no containers; runs anywhere",
+    "integration: real Postgres and Kafka through testcontainers (needs Docker)",
+    "e2e: the full docker compose stack",
+]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source_pkgs = ["datamesh"]
+branch = true
+
+[tool.coverage.report]
+# A ratchet, not a target: set just under what the suite measures and raised by every PR that
+# adds tests, so coverage can only go up. docs/TESTING.md (#22) records the policy.
+fail_under = 2
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "@overload"]
 
 [tool.mypy]
 python_version = "3.12"
