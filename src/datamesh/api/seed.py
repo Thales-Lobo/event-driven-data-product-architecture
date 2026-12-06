@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlmodel import col
 
+from datamesh.application.business_rules import get_rule
 from datamesh.domain.metadata import (
     BusinessMetadata,
     GovernanceMetadata,
@@ -40,6 +41,8 @@ _GDP_DEFINITION = DataProductDefinition(
 
 async def seed_definitions(session_factory: async_sessionmaker[AsyncSession]) -> None:
     """Insert the GDP product definition if it is not already present."""
+    # Fail at startup, not at the first event: the definition must name executable code.
+    get_rule(_GDP_DEFINITION.rule_id, _GDP_DEFINITION.rule_version)
     async with session_factory() as session:
         existing = await session.scalar(
             select(DataProductDefinition).where(
