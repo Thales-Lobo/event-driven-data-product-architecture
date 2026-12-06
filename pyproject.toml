@@ -66,7 +66,7 @@ branch = true
 [tool.coverage.report]
 # A ratchet, not a target: set just under what the suite measures and raised by every PR that
 # adds tests, so coverage can only go up. docs/TESTING.md (#22) records the policy.
-fail_under = 12
+fail_under = 17
 show_missing = true
 skip_covered = true
 exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "@overload"]
