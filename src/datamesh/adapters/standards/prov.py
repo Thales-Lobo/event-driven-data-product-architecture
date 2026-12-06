@@ -76,7 +76,9 @@ def _bundle(
     }
 
 
-def control_plane_event_uri(base: str, event_type: str, entity_id: str, version: int) -> str:
+def control_plane_event_uri(
+    base: str, event_type: str, entity_id: str, version: int
+) -> str:
     """URI of the control-plane message that triggered an activity."""
     return f"{base.rstrip('/')}/events/{event_type}/{entity_id}/{version}"
 
@@ -156,7 +158,9 @@ def base_data_provenance(
     """
     entity_uri = identity.base_data_version_uri(base, base_data_id, version)
     activity_uri = identity.ingestion_run_uri(base, base_data_id, version)
-    source_agent_uri = identity.agent_uri(base, f"source/{metadata.technical.source_system}")
+    source_agent_uri = identity.agent_uri(
+        base, f"source/{metadata.technical.source_system}"
+    )
     extraction = metadata.provenance.extraction_timestamp
 
     graph: list[dict[str, Any]] = [
@@ -178,7 +182,9 @@ def base_data_provenance(
             "dct:title": f"Ingestion of {base_data_id} v{version}",
             "prov:startedAtTime": _typed(extraction),
             "prov:endedAtTime": _typed(created_at),
-            "prov:wasAssociatedWith": {"@id": identity.agent_uri(base, "ingestion-service")},
+            "prov:wasAssociatedWith": {
+                "@id": identity.agent_uri(base, "ingestion-service")
+            },
             "prov:generated": {"@id": entity_uri},
             "edp:sourceConnector": metadata.technical.source_system,
         },
@@ -245,7 +251,9 @@ def product_provenance(
                 "edp:baseDataId": entry.base_data_id,
                 "dcat:version": str(entry.version),
             }
-            for uri, entry in zip(upstream_uris, metadata.composition_lineage, strict=True)
+            for uri, entry in zip(
+                upstream_uris, metadata.composition_lineage, strict=True
+            )
         ],
         "prov:wasAssociatedWith": {"@id": orchestrator_uri},
         # Qualified association is what binds the run to the *versioned rule* it
@@ -280,13 +288,16 @@ def product_provenance(
             ],
         },
         activity,
-        software_agent(base, "orchestrator", "Recalculation Orchestrator (orchestrator container)"),
+        software_agent(
+            base, "orchestrator", "Recalculation Orchestrator (orchestrator container)"
+        ),
         plan(
             base=base,
             rule_id=metadata.rule_id,
             rule_version=metadata.rule_version,
             product_id=product_id,
-            dependencies=dependencies or [e.base_data_id for e in metadata.composition_lineage],
+            dependencies=dependencies
+            or [e.base_data_id for e in metadata.composition_lineage],
         ),
     ]
 
@@ -305,7 +316,9 @@ def product_provenance(
                 "edp:baseDataId": triggered_by,
                 "dcat:version": str(trigger_version),
                 "prov:wasDerivedFrom": {
-                    "@id": identity.base_data_version_uri(base, triggered_by, trigger_version)
+                    "@id": identity.base_data_version_uri(
+                        base, triggered_by, trigger_version
+                    )
                 },
             }
         )

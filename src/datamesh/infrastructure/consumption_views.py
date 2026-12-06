@@ -166,9 +166,13 @@ async def create_consumption_views(bi_password: str) -> None:
 
         # The enforcement itself: no access to the raw versioned tables.
         await conn.execute(
-            text("REVOKE ALL ON base_data, data_product, data_product_definition FROM bi_reader")
+            text(
+                "REVOKE ALL ON base_data, data_product, data_product_definition FROM bi_reader"
+            )
         )
         for view in _VIEWS:
             await conn.execute(text(f"GRANT SELECT ON {view} TO bi_reader"))
 
-    logger.info("Consumption views ready; bi_reader granted SELECT on %d views.", len(_VIEWS))
+    logger.info(
+        "Consumption views ready; bi_reader granted SELECT on %d views.", len(_VIEWS)
+    )
