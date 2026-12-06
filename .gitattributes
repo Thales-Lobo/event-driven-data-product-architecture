@@ -1,0 +1,11 @@
+# Same line endings on Windows, WSL, Linux and macOS checkouts.
+* text=auto eol=lf
+
+# Binary documents and images.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.svg text
+
+# Generated files: collapse in diffs.
+uv.lock linguist-generated=true -diff

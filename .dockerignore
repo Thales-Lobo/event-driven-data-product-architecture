@@ -35,9 +35,16 @@ build/
 .env
 .env.*
 
-# Repo metadata not needed at runtime
+# Repo metadata, docs and tooling not needed at runtime. docs/ holds multi-MB PDFs (the
+# qualification), so excluding it also keeps the build context small.
 LICENSE
 CHANGELOG.md
+docs/
+.github/
+.claude/
+CLAUDE.md
+scripts/
+tests/
 
 # Compose/Docker files themselves — irrelevant inside the image being built
 docker-compose*.yml
