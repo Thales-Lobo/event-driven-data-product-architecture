@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     topic_base_data_updated: str = "base_data.updated"
     topic_data_product_recalculated: str = "data_product.recalculated"
     consumer_group_orchestrator: str = "orchestrator-service"
+    # Pause before a failed event is retried in place (at-least-once, #13). Constant on
+    # purpose: backoff and a dead-letter topic are the M5 resilience work (#49).
+    orchestrator_retry_pause_seconds: float = 1.0
 
     # --- Standards publication (see adapters/standards) ---
     # Base URI under which every asset, run, plan and agent gets a stable,

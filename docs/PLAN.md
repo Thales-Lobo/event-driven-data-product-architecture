@@ -3,14 +3,15 @@
 ## Current state
 
 - Active milestone: M1 Quality and CI
-- Active issue: #13 fix(orchestrator): a failed event is skipped when a later message commits
+- Active issue: #16 test(e2e): compose stack propagates a GDP recalculation
 - Active branch: none
-- Last merged PR: #77 test(integration): Postgres and Kafka via testcontainers
-- Next action: branch `fix/m1-at-least-once` from `main`; extract the consume loop of
-  `orchestrator/main.py` into a function that takes the consumer and a handler (pure refactor);
-  add an integration test (real Kafka, two messages with one key, a handler that fails once on the
-  first) and show it fails on today's loop; then on failure seek back to the failed offset after a
-  bounded pause and commit only processed offsets; open the PR closing #13.
+- Last merged PR: #78 fix(orchestrator): retry a failed event in place, never commit past it
+- Next action: branch `test/m1-e2e-gdp` from `main`; add `tests/e2e/test_gdp_propagation.py` (base
+  URLs from env) that ingests `csv_industrial` and `txt_services` on :8000, polls the catalog on
+  :8001 until GDP = 249.48 with lineage at the versions the ingestions returned, then ingests
+  `api_industrial` and expects 253.16 with lineage at its new version; add an `e2e` CI job (compose
+  up postgres, kafka, api, orchestrator, catalog; `pytest -m e2e`; logs on failure; `down -v`) to
+  `ok.needs`; open the PR closing #16.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -22,7 +23,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 | Milestone | Status | Issues |
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
-| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 · #16 · #19 · #20 · #21 · #22 |
+| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 · #19 · #20 · #21 · #22 |
 | M2 Metadata standards | planned | #37 · #63 · #23 · #24 · #25 · #26 · #27 · #28 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #39 · #40 · #41 · #42 · #43 |
@@ -58,10 +59,10 @@ harness it needs.
 7. #14 ✓ (#75 ✓) version-aware rule registry `(rule_id, rule_version)`, with unit tests.
 8. #18 ✓ (#76 ✓) image built from `uv.lock` (`uv sync --frozen`).
 9. #15 ✓ (#77 ✓) integration tests with testcontainers (Postgres, Kafka).
-10. #13 **at-least-once fix** (priority high), proven by an integration test that fails on today's
+10. #13 ✓ (#78 ✓) **at-least-once fix** (priority high), proven by an integration test that fails on today's
     code.
-11. #16 compose end-to-end GDP propagation test. It ingests **same-period** inputs only, so its
-    assertions stay valid when #37 switches to per-period products (ADR 0003).
+11. #16 compose end-to-end GDP propagation test. It follows the demo, whose third reading mixes
+    periods (D-010); #37 updates it together with the demo data (ADR 0003).
 12. #19 full CI (format, tests, e2e, docker build).
 13. #20 gitleaks, markdownlint, lychee, pre-commit, Dependabot config, Scorecard, CodeQL choice.
 14. #21 release-please.

@@ -76,7 +76,8 @@ dissertation.
 - Publish Kafka events only AFTER the DB commit succeeds.
 - Kafka messages are keyed by entity id to preserve per-entity ordering.
 - The orchestrator commits offsets only after successful processing
-  (at-least-once). Do not enable auto-commit.
+  (at-least-once). Do not enable auto-commit. A failed event is retried in place
+  (seek back, pause), never skipped: see `infrastructure/kafka_consumer.py`.
 - Ordering on the write path is **commit -> Kafka -> OpenLineage**. Kafka events
   are control-plane facts the platform depends on; lineage is descriptive and
   emitted last, fail-open. Lineage must never be able to break the data path.
@@ -165,8 +166,9 @@ between any two steps, so it must be true at every moment:
 - The image installs exactly `uv.lock` (`uv sync --frozen`): a dependency change without a
   re-locked, committed `uv.lock` fails the Docker build. Bumping Python means changing
   `.python-version` and the Dockerfile's `FROM` together.
-- Known at-least-once defect (#13): after a failed message, a later successful one
-  commits past it. Do not rely on redelivery until #13 is merged.
+- An event that always fails blocks its partition, retried every
+  `ORCHESTRATOR_RETRY_PAUSE_SECONDS` (watch `datamesh_events_failed_total`) until the
+  M5 dead-letter topic (#49). Redelivery can still mint a duplicate version (#49).
 
 ## Notes
 

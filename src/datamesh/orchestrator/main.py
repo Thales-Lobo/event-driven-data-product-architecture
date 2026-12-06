@@ -20,6 +20,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from datetime import UTC, datetime
+from typing import Any
 
 from aiokafka import AIOKafkaConsumer
 from prometheus_client import start_http_server
@@ -29,6 +30,7 @@ from datamesh.config import get_settings
 from datamesh.domain.events import BaseDataUpdatedEvent
 from datamesh.infrastructure import metrics
 from datamesh.infrastructure.database import async_session_factory, init_db
+from datamesh.infrastructure.kafka_consumer import consume_at_least_once
 from datamesh.infrastructure.kafka_producer import EventProducer
 from datamesh.infrastructure.lineage_client import LineageClient
 
@@ -84,39 +86,33 @@ async def _run() -> None:
     await consumer.start()
     logger.info("Orchestrator listening on '%s'", settings.topic_base_data_updated)
 
+    async def handle(message: Any) -> None:
+        event = BaseDataUpdatedEvent.model_validate_json(message.value)
+        # Broker/queueing delay, isolated from processing time so the
+        # end-to-end latency metric can be attributed correctly.
+        metrics.EVENT_CONSUME_LAG.labels(topic=settings.topic_base_data_updated).observe(
+            (datetime.now(UTC) - event.occurred_at).total_seconds()
+        )
+        logger.info(
+            "Received update: %s v%s (value=%s)",
+            event.base_data_id,
+            event.version,
+            event.value,
+        )
+        results = await service.recalculate_for_event(event)
+        for result in results:
+            logger.info(
+                "Recalculated %s -> v%s = %s (lineage: %s)",
+                result.product_id,
+                result.version,
+                result.value,
+                [f"{e.base_data_id}@v{e.version}" for e in result.composition_lineage],
+            )
+
     try:
-        async for message in consumer:
-            try:
-                event = BaseDataUpdatedEvent.model_validate_json(message.value)
-                # Broker/queueing delay, isolated from processing time so the
-                # end-to-end latency metric can be attributed correctly.
-                metrics.EVENT_CONSUME_LAG.labels(
-                    topic=settings.topic_base_data_updated
-                ).observe((datetime.now(UTC) - event.occurred_at).total_seconds())
-                logger.info(
-                    "Received update: %s v%s (value=%s)",
-                    event.base_data_id,
-                    event.version,
-                    event.value,
-                )
-                results = await service.recalculate_for_event(event)
-                for result in results:
-                    logger.info(
-                        "Recalculated %s -> v%s = %s (lineage: %s)",
-                        result.product_id,
-                        result.version,
-                        result.value,
-                        [
-                            f"{e.base_data_id}@v{e.version}"
-                            for e in result.composition_lineage
-                        ],
-                    )
-                # Commit only after full, successful processing (at-least-once).
-                await consumer.commit()
-            except Exception:
-                metrics.EVENTS_FAILED.labels(topic=settings.topic_base_data_updated).inc()
-                logger.exception("Failed to process message; offset NOT committed.")
-                # Offset is not committed: the broker will redeliver on restart.
+        await consume_at_least_once(
+            consumer, handle, retry_pause=settings.orchestrator_retry_pause_seconds
+        )
     finally:
         await consumer.stop()
         await producer.stop()
