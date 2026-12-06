@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from datamesh.api.seed import _GDP_DEFINITION
+from datamesh.api.seed import gdp_definition
 from datamesh.application.business_rules import RuleRegistry, get_rule
 
 GDP = "calc_gdp_weighted_avg"
@@ -43,7 +43,8 @@ def test_a_missing_input_fails_loudly_instead_of_computing_a_wrong_gdp(
 
 def test_the_seeded_gdp_definition_names_a_registered_rule_version() -> None:
     # The seed checks this at API startup; here it is caught before any deployment.
-    rule = get_rule(_GDP_DEFINITION.rule_id, _GDP_DEFINITION.rule_version)
+    definition = gdp_definition()
+    rule = get_rule(definition.rule_id, definition.rule_version)
     assert rule({I: 112.5, S: 340.8}) == 249.48
 
 
