@@ -3,11 +3,14 @@
 ## Current state
 
 - Active milestone: M1 Quality and CI
-- Active issue: #66 docs(repo): update PLAN.md at merge time and after every unit of work
-- Active branch: `docs/m1-merge-time-plan`
-- Last merged PR: #69 chore(docs): drop generated documentation, English docs index
-- Next action: on `docs/m1-merge-time-plan` (protocol edits committed), open the PR closing #66,
-  then commit the post-merge state (Last merged PR = that PR, next = #17) and merge when `ok` is green.
+- Active issue: #17 chore: ruff format, broader ruff rules, mypy strict for scripts and tests
+- Active branch: none
+- Last merged PR: #70 docs(repo): merge-time PLAN.md state and continuous handoff
+- Next action: branch `chore/m1-ruff-baseline` from `main`; run `uv run ruff format .`; add
+  `[tool.ruff.lint] select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "EXE"]` to `pyproject.toml`
+  and fix the findings without changing behavior; fix the 10 `mypy` errors in
+  `scripts/validate_standards.py`; change the CI `lint` job to run `ruff format --check .`,
+  `ruff check .` and `mypy src scripts`; open the PR closing #17.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -19,7 +22,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 | Milestone | Status | Issues |
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
-| M1 Quality and CI | active | #65 ✓ · #66 · #17 · #11 · #67 · #12 · #14 · #18 · #15 · #13 · #16 · #19 · #20 · #21 · #22 |
+| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 · #11 · #67 · #12 · #14 · #18 · #15 · #13 · #16 · #19 · #20 · #21 · #22 |
 | M2 Metadata standards | planned | #37 · #63 · #23 · #24 · #25 · #26 · #27 · #28 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #39 · #40 · #41 · #42 · #43 |
@@ -47,7 +50,7 @@ Ordered so mechanical changes land before tests, and the at-least-once fix gets 
 harness it needs.
 
 1. #65 ✓ (#69 ✓) drop the generated Portuguese docs, English `docs/README.md` (R2).
-2. #66 merge-time PLAN.md updates and continuous handoff, in `CLAUDE.md` and the commands.
+2. #66 ✓ (#70 ✓) merge-time PLAN.md updates and continuous handoff, in `CLAUDE.md` and the commands.
 3. #17 ruff format and broader rules, mypy for `scripts/` (mechanical, no behavior change).
 4. #11 pytest scaffold with a coverage gate; a `test` job joins `ok.needs`.
 5. #67 `plan` CI job: PLAN.md must agree with GitHub issue and PR state.
