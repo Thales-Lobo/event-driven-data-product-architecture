@@ -1,7 +1,8 @@
 # ADR 0001: Baseline architecture
 
 - Date: 2026-12-06
-- Status: accepted. Recorded retroactively in M0; the decisions predate it (commit `301ebc6`).
+- Status: proposed. Recorded retroactively in M0; the decisions predate it (commit `301ebc6`). Awaiting
+  the maintainer's review (R3 in `docs/PLAN.md`); not to be treated as approved until then.
 
 ## Context and problem statement
 
@@ -60,5 +61,6 @@ how each one relates to the qualification text.
 - Good: every claim has a structural counterpart. Planes scale and fail independently, and standards
   are added without touching `domain/`.
 - Bad: three processes plus Kafka is heavy for a prototype. Commit-then-publish can lose an event on
-  a crash (#48). Recalculation is latest-wins and ignores reference periods (D-010, #37).
+  a crash (#48). Recalculation is latest-wins and ignores reference periods (D-010); ADR 0003
+  replaces this with products per reference period (#37).
 - The maintainer may reject any decision in review; a superseding ADR then records the change.
