@@ -59,9 +59,9 @@ jobs:
         run: uv run mypy src scripts tests
 
   test:
-    name: test (unit)
+    name: test (unit + integration)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,9 +71,11 @@ jobs:
           enable-cache: true
       - name: Install (locked)
         run: uv sync --frozen
-      # The gate (fail_under in pyproject.toml) is a ratchet: each PR that adds tests raises it.
-      - name: Unit tests with the coverage gate
-        run: uv run pytest -m unit --cov --cov-report=term-missing
+      # Integration tests start Postgres and Kafka with testcontainers (Docker is on the
+      # runner). The gate (fail_under in pyproject.toml) covers both layers and is a ratchet:
+      # each PR that adds tests raises it.
+      - name: Unit and integration tests with the coverage gate
+        run: uv run pytest -m "unit or integration" --cov --cov-report=term-missing
 
   plan:
     name: plan (PLAN.md vs GitHub)

@@ -19,7 +19,8 @@ docker compose build --no-cache api orchestrator catalog  # REQUIRED after src/ 
 uv run python scripts/trigger_demo.py                     # end-to-end demo
 uv run python scripts/validate_standards.py               # published docs are valid RDF
 uv run ruff format --check . && uv run ruff check . && uv run mypy src scripts tests  # CI lint
-uv run pytest -m unit --cov                              # unit tests + coverage gate
+uv run pytest -m unit                                    # fast, no Docker
+uv run pytest -m "unit or integration" --cov            # CI test job + gate (Docker)
 ```
 
 ## Critical: rebuild after changes
