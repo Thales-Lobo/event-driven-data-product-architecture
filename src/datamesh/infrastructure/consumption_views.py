@@ -44,7 +44,8 @@ _STATEMENTS: tuple[str, ...] = (
         asset_metadata->'governance'->>'owner_domain'      AS owner_domain,
         asset_metadata->'governance'->>'sensitivity_level' AS sensitivity_level,
         asset_metadata->'operational'->>'quality_status'   AS quality_status,
-        (asset_metadata->'operational'->>'data_quality_score')::float AS data_quality_score,
+        (asset_metadata->'operational'->>'data_quality_score')::float
+                                                           AS data_quality_score,
         asset_metadata->'provenance'->>'raw_data_pointer'  AS raw_data_pointer,
         created_at
     FROM base_data
@@ -98,7 +99,8 @@ _STATEMENTS: tuple[str, ...] = (
         bd.value                                  AS base_data_value,
         bd.reference_period                       AS base_data_reference_period
     FROM data_product dp
-    CROSS JOIN LATERAL jsonb_array_elements(dp.asset_metadata->'composition_lineage') AS edge
+    CROSS JOIN LATERAL
+        jsonb_array_elements(dp.asset_metadata->'composition_lineage') AS edge
     LEFT JOIN base_data bd
         ON bd.base_data_id = edge->>'base_data_id'
        AND bd.version = (edge->>'version')::int
@@ -167,7 +169,8 @@ async def create_consumption_views(bi_password: str) -> None:
         # The enforcement itself: no access to the raw versioned tables.
         await conn.execute(
             text(
-                "REVOKE ALL ON base_data, data_product, data_product_definition FROM bi_reader"
+                "REVOKE ALL ON base_data, data_product, data_product_definition "
+                "FROM bi_reader"
             )
         )
         for view in _VIEWS:

@@ -143,6 +143,7 @@ def base_data_run_event(
         "outputs": [],
     }
     if event_type == "COMPLETE":
+        asset_uri = identity.base_data_version_uri(base, base_data_id, version)
         event["outputs"] = [
             _dataset(
                 namespace,
@@ -165,12 +166,8 @@ def base_data_run_event(
                     # to the semantic one, so a Marquez user can jump to PROV.
                     "datamesh_asset": _facet(
                         f"{PRODUCER}/schemas/DatameshAssetFacet.json",
-                        assetUri=identity.base_data_version_uri(
-                            base, base_data_id, version
-                        ),
-                        provenanceUri=(
-                            f"{identity.base_data_version_uri(base, base_data_id, version)}/prov"
-                        ),
+                        assetUri=asset_uri,
+                        provenanceUri=f"{asset_uri}/prov",
                         observationValue=value,
                         referencePeriod=reference_period,
                     ),
@@ -285,6 +282,7 @@ def product_run_event(
     }
 
     if event_type == "COMPLETE":
+        asset_uri = identity.product_version_uri(base, product_id, version)
         event["outputs"] = [
             _dataset(
                 namespace,
@@ -305,10 +303,8 @@ def product_run_event(
                     ),
                     "datamesh_asset": _facet(
                         f"{PRODUCER}/schemas/DatameshAssetFacet.json",
-                        assetUri=identity.product_version_uri(base, product_id, version),
-                        provenanceUri=(
-                            f"{identity.product_version_uri(base, product_id, version)}/prov"
-                        ),
+                        assetUri=asset_uri,
+                        provenanceUri=f"{asset_uri}/prov",
                         observationValue=value,
                         compositionLineage=[
                             {

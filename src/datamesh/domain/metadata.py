@@ -11,12 +11,12 @@ the paper argues cannot rely on "organizational discipline" alone.
 from __future__ import annotations
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class SensitivityLevel(str, Enum):
+class SensitivityLevel(StrEnum):
     """Governance sensitivity, driving API gateway routing/restriction."""
 
     PUBLIC = "public"
@@ -24,7 +24,7 @@ class SensitivityLevel(str, Enum):
     RESTRICTED = "restricted"
 
 
-class QualityStatus(str, Enum):
+class QualityStatus(StrEnum):
     """Operational health signal exposed to downstream consumers."""
 
     PENDING = "pending"
@@ -32,7 +32,7 @@ class QualityStatus(str, Enum):
     FAILED = "failed"
 
 
-class ProductStatus(str, Enum):
+class ProductStatus(StrEnum):
     """Lifecycle status of a computed data product version."""
 
     STABLE = "stable"

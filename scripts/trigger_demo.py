@@ -54,7 +54,8 @@ def _print_standards() -> None:
 
     dcat = httpx.get(f"{CATALOG}/data-products/monthly_gdp/dcat", timeout=30).json()
     print(
-        f"  DCAT 3     series   : {dcat['@type']} with {dcat['edp:versionCount']} member(s)"
+        f"  DCAT 3     series   : {dcat['@type']} "
+        f"with {dcat['edp:versionCount']} member(s)"
     )
 
     prov = httpx.get(f"{CATALOG}/data-products/monthly_gdp/prov", timeout=30).json()
@@ -67,12 +68,10 @@ def _print_standards() -> None:
     ]
     print(f"  PROV-O     activity : {activity['@id'].rsplit('/', 3)[-3:]}")
     print(f"             used     : {', '.join(used)}")
-    print(
-        f"             hadPlan  : {activity['prov:qualifiedAssociation']['prov:hadPlan']['@id']}"
-    )
-    print(
-        f"             startedBy: {activity.get('prov:wasStartedBy', {}).get('@id', 'n/a')}"
-    )
+    plan = activity["prov:qualifiedAssociation"]["prov:hadPlan"]["@id"]
+    print(f"             hadPlan  : {plan}")
+    started_by = activity.get("prov:wasStartedBy", {}).get("@id", "n/a")
+    print(f"             startedBy: {started_by}")
 
     ol = httpx.get(f"{CATALOG}/data-products/monthly_gdp/openlineage", timeout=30).json()
     print(f"  OpenLineage job     : {ol['job']['namespace']}/{ol['job']['name']}")
@@ -108,7 +107,8 @@ def main() -> None:
     for row in hist:
         trigger = row.get("triggered_by") or "-"
         print(
-            f"  v{row['version']} = {row['value']} @ {row['created_at']} (trigger: {trigger})"
+            f"  v{row['version']} = {row['value']} @ {row['created_at']} "
+            f"(trigger: {trigger})"
         )
 
     print("\n4) The same version, described in established standards")
