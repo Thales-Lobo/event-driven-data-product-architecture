@@ -3,13 +3,13 @@
 ## Current state
 
 - Active milestone: M1 Quality and CI
-- Active issue: #65 chore(docs): drop generated documentation artifacts, English docs index (R2)
+- Active issue: #66 docs(repo): update PLAN.md at merge time and after every unit of work
 - Active branch: none
-- Last merged PR: #68 docs(adr): data products per reference period (ADR 0003)
-- Next action: branch `chore/m1-generated-docs` from `main`; delete the untracked
-  `docs/arquitetura-e-metadados.html` and `.pdf`; add `.gitignore` rules for generated HTML and PDF
-  under `docs/` that keep `docs/thesis/qualification.pdf` tracked; replace the untracked Portuguese
-  `docs/README.md` with an English index of `docs/`; open the PR closing #65.
+- Last merged PR: #69 chore(docs): drop generated documentation, English docs index
+- Next action: branch `docs/m1-merge-time-plan` from `main`; per #66, rewrite the PLAN.md rules in
+  `CLAUDE.md` (working protocol), `.claude/commands/resume.md`, `.claude/commands/handoff.md` and the
+  note under PLAN.md's `Current state` (post-merge state in the PR's last commit; changes made
+  outside the agent's PRs recorded at once; continuous handoff); open the PR closing #66.
 - Blocked on: nothing.
 
 A cold session starts with `/resume` (`.claude/commands/resume.md`) and ends with `/handoff`. This
@@ -20,7 +20,7 @@ block is updated as the last commit of every PR.
 | Milestone | Status | Issues |
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
-| M1 Quality and CI | active | #65 · #66 · #17 · #11 · #67 · #12 · #14 · #18 · #15 · #13 · #16 · #19 · #20 · #21 · #22 |
+| M1 Quality and CI | active | #65 ✓ · #66 · #17 · #11 · #67 · #12 · #14 · #18 · #15 · #13 · #16 · #19 · #20 · #21 · #22 |
 | M2 Metadata standards | planned | #37 · #63 · #23 · #24 · #25 · #26 · #27 · #28 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #39 · #40 · #41 · #42 · #43 |
@@ -47,7 +47,7 @@ working state.
 Ordered so mechanical changes land before tests, and the at-least-once fix gets the integration
 harness it needs.
 
-1. #65 drop the generated Portuguese docs, English `docs/README.md` (R2).
+1. #65 ✓ (#69 ✓) drop the generated Portuguese docs, English `docs/README.md` (R2).
 2. #66 merge-time PLAN.md updates and continuous handoff, in `CLAUDE.md` and the commands.
 3. #17 ruff format and broader rules, mypy for `scripts/` (mechanical, no behavior change).
 4. #11 pytest scaffold with a coverage gate; a `test` job joins `ok.needs`.
@@ -79,7 +79,7 @@ Batched; work continues on everything that does not depend on them.
 | # | Request | Needed for | Status |
 |---|---|---|---|
 | R1 | Reference-period semantics and retroactive corrections (#37, D-010) | M2 | **decided** 2026-12-06: per-period products; ADR 0003, D-018; implemented in #37, tested in #63, evaluated in #64 |
-| R2 | `docs/README.md` and `docs/arquitetura-e-metadados.{html,pdf}` (Portuguese guide) are untracked and were left as they are: commit them, move them, or keep them local? | — | open |
+| R2 | Untracked Portuguese guide `docs/arquitetura-e-metadados.{html,pdf}` and `docs/README.md` | — | **decided** 2026-12-06: deleted, rendered docs ignored, English `docs/README.md` (#65 ✓, #69 ✓) |
 | R3 | Review ADR 0001 (pre-M0 architecture, recorded retroactively). Status set to `proposed`; a 15-line summary was given in the session of 2026-12-06 | — | open, not blocking |
 
 ## Pointers
