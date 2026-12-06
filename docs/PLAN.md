@@ -3,11 +3,13 @@
 ## Current state
 
 - Active milestone: M0 Baseline
-- Active issue: #5 docs(plan): session-state protocol (PLAN.md, /resume, /handoff)
-- Active branch: `docs/m0-session-state`
-- Last merged PR: none yet (M0 starts from `301ebc6`)
-- Next action: open the PR for `docs/m0-session-state`, squash-merge it once mergeable, then branch
-  `ci/m0-ci-gate` and add `.github/workflows/ci.yml` (issue #6).
+- Active issue: #6 ci: minimal CI gate (`ok`) required on main
+- Active branch: `ci/m0-ci-gate`
+- Last merged PR: #56 docs(plan): session-state protocol (PLAN.md, /resume, /handoff)
+- Next action: once `ci/m0-ci-gate` is merged, create the `Protect main` ruleset with `gh api`
+  (required check `ok`, squash only, no force-push or deletion, 0 approvals), comment
+  `@dependabot rebase` on PRs #1 and #2 and squash-merge them when `ok` is green, then branch
+  `chore/m0-repo-hygiene` for issue #7.
 - Blocked on: nothing
 
 A cold session starts with `/resume` (`.claude/commands/resume.md`) and ends with `/handoff`. This
@@ -17,7 +19,7 @@ block is updated as the last commit of every PR.
 
 | Milestone | Status | Issues |
 |---|---|---|
-| M0 Baseline | in progress | #3 ✓ · #4 · #5 · #6 · #7 · #8 · #9 · #10 |
+| M0 Baseline | in progress | #3 ✓ · #4 · #5 ✓ · #6 · #7 · #8 · #9 · #10 |
 | M1 Quality and CI | planned | #11 · #12 · #13 · #14 · #15 · #16 · #17 · #18 · #19 · #20 · #21 · #22 |
 | M2 Metadata standards | planned | #23 · #24 · #25 · #26 · #27 · #28 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #37 · #38 |
@@ -35,8 +37,8 @@ working state.
    topics, labels, milestones M0–M6, Dependabot alerts and security updates, secret scanning and push
    protection, CodeQL default setup, Actions read/write and PR creation. **Pending:** the `main`
    ruleset, created right after the CI gate merges (it requires the `ok` check).
-3. → Session-state protocol (#5): this file, `/resume`, `/handoff`, working protocol in `CLAUDE.md`.
-4. CI gate (#6): `ci.yml` with `lint` and `ok`; then the `Protect main` ruleset.
+3. ✓ Session-state protocol (#5, PR #56): this file, `/resume`, `/handoff`, working protocol in `CLAUDE.md`.
+4. → CI gate (#6): `ci.yml` with `pr-title`, `lint` and `ok`; then the `Protect main` ruleset.
 5. Merge the Dependabot security PRs once CI runs on them: #1 certifi (critical GHSA-6q48-6c7w-9gw2)
    and #2 anyio (critical GHSA-82r6-8w77-94w6, high GHSA-3w57-8xmc-8v26, medium GHSA-5p39-cfhj-2xmp).
 6. Repository hygiene (#7).
