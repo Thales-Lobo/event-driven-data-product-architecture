@@ -3,15 +3,13 @@
 ## Current state
 
 - Active milestone: M1 Quality and CI
-- Active issue: #14 fix(application): version the business-rule registry by (rule_id, rule_version)
+- Active issue: #18 build(docker): build the image from uv.lock
 - Active branch: none
-- Last merged PR: #74 test(domain): unit tests for the metadata model, events and the GDP rule
-- Next action: branch `fix/m1-versioned-rule-registry` from `main`; key `_REGISTRY` in
-  `application/business_rules.py` by `(rule_id, rule_version)` (`register_rule(rule_id, version)`,
-  `get_rule(rule_id, version)` raising on an unregistered pair); register the GDP rule as `v2.1`
-  (the seed's version); pass `definition.rule_version` in `product_service.py`; update
-  `tests/unit/test_business_rules.py`; check whether it needs a divergence row (§4.4.2 rule
-  versioning); open the PR closing #14.
+- Last merged PR: #75 fix(application): version the business-rule registry by (rule_id, rule_version)
+- Next action: branch `build/m1-image-from-lock` from `main`; in `Dockerfile` copy `uv.lock`, run
+  `uv sync --frozen --no-dev --no-install-project`, pin a current uv image by version and digest,
+  align the base image's Python with CI, and fix the stale "API and orchestrator" comment (three
+  planes); rebuild and run the demo on an isolated compose project; open the PR closing #18.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -23,7 +21,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 | Milestone | Status | Issues |
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
-| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 · #18 · #15 · #13 · #16 · #19 · #20 · #21 · #22 |
+| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 · #15 · #13 · #16 · #19 · #20 · #21 · #22 |
 | M2 Metadata standards | planned | #37 · #63 · #23 · #24 · #25 · #26 · #27 · #28 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #39 · #40 · #41 · #42 · #43 |
@@ -56,7 +54,7 @@ harness it needs.
 4. #11 ✓ (#72 ✓) pytest scaffold with a coverage gate; a `test` job joins `ok.needs`.
 5. #67 ✓ (#73 ✓) `plan` CI job: PLAN.md must agree with GitHub issue and PR state.
 6. #12 ✓ (#74 ✓) domain unit tests (no I/O).
-7. #14 version-aware rule registry `(rule_id, rule_version)`, with unit tests.
+7. #14 ✓ (#75 ✓) version-aware rule registry `(rule_id, rule_version)`, with unit tests.
 8. #18 image built from `uv.lock` (`uv sync --frozen`).
 9. #15 integration tests with testcontainers (Postgres, Kafka).
 10. #13 **at-least-once fix** (priority high), proven by an integration test that fails on today's

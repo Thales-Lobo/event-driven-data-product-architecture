@@ -119,7 +119,8 @@ class ProductRecalculationService:
                     ).inc()
                     continue
 
-                value = get_rule(definition.rule_id)(inputs)
+                rule = get_rule(definition.rule_id, definition.rule_version)
+                value = rule(inputs)
                 next_version = await self._next_product_version(
                     session, definition.product_id
                 )

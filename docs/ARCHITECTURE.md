@@ -85,8 +85,9 @@ structural argument that standards and infrastructure are swappable around a sta
 - **Reference periods.** Each Base Data version carries a `reference_period`, but recalculation
   still takes the latest version of each input across periods (D-010). ADR 0003 makes products
   per reference period, with retroactive corrections as new versions of the old period (#37, M2).
-- **Rules** live in `application/business_rules.py`, keyed by `rule_id`. Metadata stores the id and
-  version, never the formula. The registry is not version-aware yet (#14).
+- **Rules** live in `application/business_rules.py`, keyed by `(rule_id, rule_version)`. Metadata
+  stores the id and version, never the formula. A registered version is immutable, versions of one
+  rule coexist, and an unregistered version fails at API startup and at recalculation (D-019).
 - **Consumption port.** Views derived from `sensitivity_level` plus a `bi_reader` role that cannot
   read the base tables: restricted assets are unreachable, not merely labelled (D-012).
 
