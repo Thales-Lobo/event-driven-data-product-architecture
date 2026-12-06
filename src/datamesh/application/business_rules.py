@@ -30,7 +30,7 @@ def get_rule(rule_id: str) -> BusinessRule:
     """Resolve a rule by id, raising if the platform is misconfigured."""
     try:
         return _REGISTRY[rule_id]
-    except KeyError as exc:  # pragma: no cover - configuration error
+    except KeyError as exc:
         raise KeyError(f"No business rule registered for id '{rule_id}'.") from exc
 
 
