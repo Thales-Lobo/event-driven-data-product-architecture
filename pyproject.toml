@@ -45,6 +45,8 @@ select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "EXE", "BLE"]
 [tool.pytest.ini_options]
 minversion = "9.0"
 testpaths = ["tests"]
+# Repository scripts are importable by their unit tests (e.g. check_plan_sync).
+pythonpath = ["scripts"]
 # anyio (via httpx) auto-loads its own async plugin; pytest-asyncio is the one this suite uses.
 addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib", "-p", "no:anyio"]
 # tests/conftest.py applies the marker from the directory, so CI selects a layer with -m.
@@ -73,6 +75,7 @@ exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "@overload"]
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
+mypy_path = "scripts"
 
 # aiokafka ships no py.typed marker; the rest of the codebase stays strict.
 [[tool.mypy.overrides]]
