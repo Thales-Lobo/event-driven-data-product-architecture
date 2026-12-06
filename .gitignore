@@ -65,6 +65,15 @@ docker-data/
 pgdata/
 
 # ==============================================================================
+# Generated documentation
+# ==============================================================================
+# Markdown is the only source of truth for documentation, and English is canonical. Rendered
+# HTML/PDF is a build output, never committed. The qualification is the one PDF that is a source.
+docs/**/*.html
+docs/**/*.pdf
+!docs/thesis/qualification.pdf
+
+# ==============================================================================
 # Editors / IDEs
 # ==============================================================================
 # .vscode/ is intentionally NOT fully ignored: tasks.json, extensions.json,
