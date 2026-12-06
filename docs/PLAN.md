@@ -2,16 +2,15 @@
 
 ## Current state
 
-- Active milestone: M1 Quality and CI
-- Active issue: #17 chore: ruff format, broader ruff rules, mypy strict for scripts and tests
-- Active branch: none
-- Last merged PR: #62 docs: ARCHITECTURE.md, ADRs 0001-0002 and CLAUDE.md refresh (closes M0)
-- Next action: branch `chore/m1-ruff-baseline` from `main`; run `uv run ruff format .`; add
-  `[tool.ruff.lint] select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "EXE"]` to `pyproject.toml`
-  and fix the findings without changing behavior; fix the 10 `mypy` errors in
-  `scripts/validate_standards.py`; change the CI `lint` job to run `ruff format --check .`,
-  `ruff check .` and `mypy src scripts`; open the PR closing #17.
-- Blocked on: nothing (R1 blocks only #37 in M3).
+- Active milestone: M1 Quality and CI (paused for the maintainer's R1–R3 answers, 2026-12-06)
+- Active issue: #37 (R1: per-reference-period products; record the decision, implement later)
+- Active branch: `docs/m2-adr-reference-periods`
+- Last merged PR: #2 build(deps): Bump anyio from 4.14.1 to 4.14.2
+- Next action: on `docs/m2-adr-reference-periods`, write `docs/adr/0003-reference-periods.md` and
+  divergence row D-018, set ADR 0001 to `proposed`, retitle #37 and move it to M2, open issues for
+  the retroactive-correction e2e test (M2) and evaluation scenario (M6), then open the PR. After it:
+  R2 PR (drop generated docs, English `docs/README.md`), protocol PR (merge-time PLAN updates), #17.
+- Blocked on: nothing.
 
 A cold session starts with `/resume` (`.claude/commands/resume.md`) and ends with `/handoff`. This
 block is updated as the last commit of every PR.
