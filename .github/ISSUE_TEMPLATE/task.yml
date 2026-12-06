@@ -1,0 +1,33 @@
+name: Task
+description: Plan a change within a milestone (maintainer's planning template).
+labels: ["type:feat"]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Why the change is needed. Link the qualification section, ADR or audit finding.
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: Task
+      description: What to build or change.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Observable acceptance criteria, including the tests that prove it.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Dissertation checks
+      options:
+        - label: It may extend, refine, contradict or concretize the qualification (DIVERGENCE_LOG entry needed).
+        - label: It is an architectural decision (ADR needed).
+        - label: It touches an architecture invariant (stop and escalate if it would break one).

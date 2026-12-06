@@ -1,0 +1,46 @@
+name: Bug report
+description: Something does not behave as the code, the README or the dissertation says it should.
+labels: ["type:fix"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Commands from a fresh `docker compose up --build -d`, if possible.
+      placeholder: |
+        1. curl -X POST http://localhost:8000/ingest/csv_industrial
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: plane
+    attributes:
+      label: Where does it show up?
+      options:
+        - api (ingestion plane)
+        - orchestrator (control plane)
+        - catalog (publication plane)
+        - Compose stack / tooling (Kafka, Postgres, Marquez, Grafana, ...)
+        - Scripts or docs
+    validations:
+      required: true
+  - type: checkboxes
+    id: invariant
+    attributes:
+      label: Invariants
+      description: See the architecture invariants in CLAUDE.md.
+      options:
+        - label: This breaks an architecture invariant (immutability, lineage, at-least-once, plane segregation, layering).
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant lines from `docker compose logs <service>`. Remove any credentials.
+      render: text

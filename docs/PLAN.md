@@ -3,11 +3,11 @@
 ## Current state
 
 - Active milestone: M0 Baseline
-- Active issue: #7 chore(repo): repository hygiene
-- Active branch: `chore/m0-repo-hygiene`
-- Last merged PR: #57 ci: minimal CI gate with the ok check
-- Next action: squash-merge `chore/m0-repo-hygiene` when `ok` is green, squash-merge Dependabot PRs
-  #1 and #2 once their rebased `ok` is green, then branch `docs/m0-community-files` for issue #8.
+- Active issue: #8 docs(repo): CONTRIBUTING, SECURITY, NOTICE, CODEOWNERS, templates
+- Active branch: `docs/m0-community-files`
+- Last merged PR: #58 chore(repo): repository hygiene (and Dependabot #1, certifi)
+- Next action: squash-merge `docs/m0-community-files` when `ok` is green, squash-merge Dependabot #2
+  (anyio) once its rebased `ok` is green, then branch `docs/m0-dissertation-context` for issue #9.
 - Blocked on: nothing
 
 A cold session starts with `/resume` (`.claude/commands/resume.md`) and ends with `/handoff`. This
@@ -17,7 +17,7 @@ block is updated as the last commit of every PR.
 
 | Milestone | Status | Issues |
 |---|---|---|
-| M0 Baseline | in progress | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 · #8 · #9 · #10 |
+| M0 Baseline | in progress | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 · #9 · #10 |
 | M1 Quality and CI | planned | #11 · #12 · #13 · #14 · #15 · #16 · #17 · #18 · #19 · #20 · #21 · #22 |
 | M2 Metadata standards | planned | #23 · #24 · #25 · #26 · #27 · #28 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #37 · #38 |
@@ -37,11 +37,11 @@ working state.
    ruleset (required `ok`, squash only, no force-push or deletion, 0 approvals).
 3. ✓ Session-state protocol (#5, PR #56): this file, `/resume`, `/handoff`, working protocol in `CLAUDE.md`.
 4. ✓ CI gate (#6, PR #57): `ci.yml` with `pr-title`, `lint` and `ok`.
-5. → Merge the Dependabot security PRs (retitled `chore(deps): ...`, rebase requested): #1 certifi (critical GHSA-6q48-6c7w-9gw2)
-   and #2 anyio (critical GHSA-82r6-8w77-94w6, high GHSA-3w57-8xmc-8v26, medium GHSA-5p39-cfhj-2xmp).
-6. → Repository hygiene (#7): `main.py` removed, `.env.example`, `.editorconfig`, `.gitattributes`,
+5. → Merge the Dependabot security PRs: ✓ #1 certifi (critical GHSA-6q48-6c7w-9gw2);
+   #2 anyio (critical GHSA-82r6-8w77-94w6, high GHSA-3w57-8xmc-8v26, medium GHSA-5p39-cfhj-2xmp).
+6. ✓ Repository hygiene (#7, PR #58): `main.py` removed, `.env.example`, `.editorconfig`, `.gitattributes`,
    narrower Docker build context.
-7. Community files (#8).
+7. → Community files (#8); private vulnerability reporting enabled.
 8. `DISSERTATION_CONTEXT.md`, `DIVERGENCE_LOG.md`, qualification tracked (#9).
 9. `ARCHITECTURE.md`, ADRs, `CLAUDE.md` refresh (#10); `Next action` set to the first M1 task.
 
