@@ -58,8 +58,16 @@ def _value_schema_facet(field_name: str, description: str) -> dict[str, Any]:
         f"{_FACET_BASE}/SchemaDatasetFacet.json",
         fields=[
             {"name": field_name, "type": "double", "description": description},
-            {"name": "version", "type": "integer", "description": "Monotonic immutable version."},
-            {"name": "reference_period", "type": "string", "description": "Period the reading refers to."},
+            {
+                "name": "version",
+                "type": "integer",
+                "description": "Monotonic immutable version.",
+            },
+            {
+                "name": "reference_period",
+                "type": "string",
+                "description": "Period the reading refers to.",
+            },
         ],
     )
 
@@ -135,6 +143,7 @@ def base_data_run_event(
         "outputs": [],
     }
     if event_type == "COMPLETE":
+        asset_uri = identity.base_data_version_uri(base, base_data_id, version)
         event["outputs"] = [
             _dataset(
                 namespace,
@@ -142,7 +151,8 @@ def base_data_run_event(
                 {
                     "schema": _value_schema_facet(base_data_id, description),
                     "documentation": _facet(
-                        f"{_FACET_BASE}/DocumentationJobFacet.json", description=description
+                        f"{_FACET_BASE}/DocumentationJobFacet.json",
+                        description=description,
                     ),
                     "version": _facet(
                         f"{_FACET_BASE}/DatasetVersionDatasetFacet.json",
@@ -156,10 +166,8 @@ def base_data_run_event(
                     # to the semantic one, so a Marquez user can jump to PROV.
                     "datamesh_asset": _facet(
                         f"{PRODUCER}/schemas/DatameshAssetFacet.json",
-                        assetUri=identity.base_data_version_uri(base, base_data_id, version),
-                        provenanceUri=(
-                            f"{identity.base_data_version_uri(base, base_data_id, version)}/prov"
-                        ),
+                        assetUri=asset_uri,
+                        provenanceUri=f"{asset_uri}/prov",
                         observationValue=value,
                         referencePeriod=reference_period,
                     ),
@@ -274,6 +282,7 @@ def product_run_event(
     }
 
     if event_type == "COMPLETE":
+        asset_uri = identity.product_version_uri(base, product_id, version)
         event["outputs"] = [
             _dataset(
                 namespace,
@@ -281,7 +290,8 @@ def product_run_event(
                 {
                     "schema": _value_schema_facet(product_id, description),
                     "documentation": _facet(
-                        f"{_FACET_BASE}/DocumentationJobFacet.json", description=description
+                        f"{_FACET_BASE}/DocumentationJobFacet.json",
+                        description=description,
                     ),
                     "version": _facet(
                         f"{_FACET_BASE}/DatasetVersionDatasetFacet.json",
@@ -293,10 +303,8 @@ def product_run_event(
                     ),
                     "datamesh_asset": _facet(
                         f"{PRODUCER}/schemas/DatameshAssetFacet.json",
-                        assetUri=identity.product_version_uri(base, product_id, version),
-                        provenanceUri=(
-                            f"{identity.product_version_uri(base, product_id, version)}/prov"
-                        ),
+                        assetUri=asset_uri,
+                        provenanceUri=f"{asset_uri}/prov",
                         observationValue=value,
                         compositionLineage=[
                             {

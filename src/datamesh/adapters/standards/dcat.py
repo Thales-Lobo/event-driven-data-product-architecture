@@ -76,7 +76,9 @@ def _publisher(base: str, owner_domain: str) -> dict[str, Any]:
     }
 
 
-def _policy(base: str, asset_uri: str, access_control: str, owner_domain: str) -> dict[str, Any]:
+def _policy(
+    base: str, asset_uri: str, access_control: str, owner_domain: str
+) -> dict[str, Any]:
     """Express ``access_control`` as an ODRL policy.
 
     DCAT-AP models access conditions with ``odrl:hasPolicy``; keeping the raw
@@ -90,7 +92,9 @@ def _policy(base: str, asset_uri: str, access_control: str, owner_domain: str) -
             {
                 "@type": "odrl:Permission",
                 "odrl:action": {"@id": "odrl:read"},
-                "odrl:assigner": {"@id": identity.agent_uri(base, f"domain/{owner_domain}")},
+                "odrl:assigner": {
+                    "@id": identity.agent_uri(base, f"domain/{owner_domain}")
+                },
                 "odrl:target": {"@id": asset_uri},
             }
         ],
@@ -118,7 +122,9 @@ def _quality(score: float | None, status: str) -> dict[str, Any] | None:
     }
 
 
-def _distribution(asset_uri: str, storage_format: str, download_url: str) -> dict[str, Any]:
+def _distribution(
+    asset_uri: str, storage_format: str, download_url: str
+) -> dict[str, Any]:
     return {
         "@id": identity.distribution_uri(asset_uri),
         "@type": "dcat:Distribution",
@@ -131,7 +137,9 @@ def _distribution(asset_uri: str, storage_format: str, download_url: str) -> dic
 # --- 1. Zero-restructuring projection -----------------------------------------
 
 
-def annotate(payload: dict[str, Any], *, resource_uri: str, types: list[str]) -> dict[str, Any]:
+def annotate(
+    payload: dict[str, Any], *, resource_uri: str, types: list[str]
+) -> dict[str, Any]:
     """Return ``payload`` unchanged, plus the JSON-LD keys that give it meaning.
 
     The whole point: no field is renamed, removed or reordered. The document that
@@ -183,13 +191,20 @@ def _common_dataset_fields(
         },
         "dct:accrualPeriodicity": {
             "@id": FREQUENCY_MAP.get(
-                operational.update_frequency, f"edp:frequency/{operational.update_frequency}"
+                operational.update_frequency,
+                f"edp:frequency/{operational.update_frequency}",
             )
         },
-        "dct:conformsTo": {"@id": f"{base.rstrip('/')}/schemas/{identifier}/{technical.schema_version}"},
+        "dct:conformsTo": {
+            "@id": f"{base.rstrip('/')}/schemas/{identifier}/{technical.schema_version}"
+        },
         "dct:source": technical.source_system,
-        "odrl:hasPolicy": _policy(base, asset_uri, governance.access_control, governance.owner_domain),
-        "dcat:distribution": [_distribution(asset_uri, technical.storage_format, asset_uri)],
+        "odrl:hasPolicy": _policy(
+            base, asset_uri, governance.access_control, governance.owner_domain
+        ),
+        "dcat:distribution": [
+            _distribution(asset_uri, technical.storage_format, asset_uri)
+        ],
         # The measured value itself has no DCAT equivalent (DCAT describes
         # datasets, not observations), so it stays in our own namespace.
         "edp:observationValue": value,
@@ -229,7 +244,9 @@ def base_data_dataset(
         value=value,
         created_at=created_at,
         previous_version=previous_version,
-        previous_uri_builder=lambda v: identity.base_data_version_uri(base, base_data_id, v),
+        previous_uri_builder=lambda v: identity.base_data_version_uri(
+            base, base_data_id, v
+        ),
         technical=metadata.technical,
         operational=metadata.operational,
         business=metadata.business,
@@ -367,7 +384,9 @@ def catalog(*, base: str, publisher: str, series: list[dict[str, Any]]) -> dict[
                     "@type": "dcat:DataService",
                     "dct:title": "Catalog HTTP API",
                     "dcat:endpointURL": {"@id": base},
-                    "dcat:endpointDescription": {"@id": f"{base.rstrip('/')}/openapi.json"},
+                    "dcat:endpointDescription": {
+                        "@id": f"{base.rstrip('/')}/openapi.json"
+                    },
                 }
             ],
             "dcat:dataset": series,

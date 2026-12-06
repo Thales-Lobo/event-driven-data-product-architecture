@@ -57,7 +57,9 @@ class CatalogService:
         summaries: list[AssetSummary] = []
         for asset_id, latest, count in rows:
             record = await self.get_base_data(session, asset_id, latest)
-            metadata = BaseDataMetadata.model_validate(record.asset_metadata) if record else None
+            metadata = (
+                BaseDataMetadata.model_validate(record.asset_metadata) if record else None
+            )
             summaries.append(
                 AssetSummary(
                     asset_id=asset_id,
@@ -73,7 +75,9 @@ class CatalogService:
         self, session: AsyncSession, base_data_id: str, version: int | None = None
     ) -> BaseDataRecord | None:
         """Return one Base Data version, or the latest when ``version`` is None."""
-        query = select(BaseDataRecord).where(col(BaseDataRecord.base_data_id) == base_data_id)
+        query = select(BaseDataRecord).where(
+            col(BaseDataRecord.base_data_id) == base_data_id
+        )
         if version is None:
             query = query.order_by(col(BaseDataRecord.version).desc()).limit(1)
         else:
@@ -112,7 +116,9 @@ class CatalogService:
         for asset_id, latest, count in rows:
             record = await self.get_product(session, asset_id, latest)
             metadata = (
-                DataProductMetadata.model_validate(record.asset_metadata) if record else None
+                DataProductMetadata.model_validate(record.asset_metadata)
+                if record
+                else None
             )
             summaries.append(
                 AssetSummary(
@@ -129,7 +135,9 @@ class CatalogService:
         self, session: AsyncSession, product_id: str, version: int | None = None
     ) -> DataProductRecord | None:
         """Return one Data Product version, or the latest when ``version`` is None."""
-        query = select(DataProductRecord).where(col(DataProductRecord.product_id) == product_id)
+        query = select(DataProductRecord).where(
+            col(DataProductRecord.product_id) == product_id
+        )
         if version is None:
             query = query.order_by(col(DataProductRecord.version).desc()).limit(1)
         else:

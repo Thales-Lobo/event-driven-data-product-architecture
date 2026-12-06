@@ -122,7 +122,9 @@ async def dcat_catalog(session: SessionDep) -> JSONResponse:
                 identifier=summary.asset_id,
                 is_product=False,
                 description=summary.description,
-                versions=[{"version": r.version, "created_at": r.created_at} for r in versions],
+                versions=[
+                    {"version": r.version, "created_at": r.created_at} for r in versions
+                ],
                 latest_version=summary.latest_version,
                 embed_context=False,
             )
@@ -137,7 +139,8 @@ async def dcat_catalog(session: SessionDep) -> JSONResponse:
                 is_product=True,
                 description=summary.description,
                 versions=[
-                    {"version": r.version, "created_at": r.created_at} for r in product_versions
+                    {"version": r.version, "created_at": r.created_at}
+                    for r in product_versions
                 ],
                 latest_version=summary.latest_version,
                 embed_context=False,
@@ -242,7 +245,9 @@ async def base_data_series(base_data_id: str, session: SessionDep) -> JSONRespon
             identifier=base_data_id,
             is_product=False,
             description=metadata.business.description,
-            versions=[{"version": r.version, "created_at": r.created_at} for r in records],
+            versions=[
+                {"version": r.version, "created_at": r.created_at} for r in records
+            ],
             latest_version=records[-1].version,
         )
     )
@@ -335,7 +340,9 @@ async def get_product(
     return _ld(
         dcat.annotate(
             payload,
-            resource_uri=identity.product_version_uri(_base(), product_id, record.version),
+            resource_uri=identity.product_version_uri(
+                _base(), product_id, record.version
+            ),
             types=["dcat:Dataset", "prov:Entity"],
         )
     )
@@ -393,7 +400,9 @@ async def product_series(product_id: str, session: SessionDep) -> JSONResponse:
             identifier=product_id,
             is_product=True,
             description=metadata.business.description,
-            versions=[{"version": r.version, "created_at": r.created_at} for r in records],
+            versions=[
+                {"version": r.version, "created_at": r.created_at} for r in records
+            ],
             latest_version=records[-1].version,
         )
     )

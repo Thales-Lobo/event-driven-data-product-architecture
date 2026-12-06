@@ -39,6 +39,8 @@ class DataProductRecalculatedEvent(BaseModel):
     product_id: str
     version: int
     value: float
-    triggered_by: str = Field(description="base_data_id that triggered the recalculation.")
+    triggered_by: str = Field(
+        description="base_data_id that triggered the recalculation."
+    )
     composition_lineage: list[CompositionLineageEntry]
     occurred_at: datetime

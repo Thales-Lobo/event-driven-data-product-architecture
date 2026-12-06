@@ -53,15 +53,25 @@ def _print_standards() -> None:
     print(f"             keys added to the native payload: {sorted(added)}")
 
     dcat = httpx.get(f"{CATALOG}/data-products/monthly_gdp/dcat", timeout=30).json()
-    print(f"  DCAT 3     series   : {dcat['@type']} with {dcat['edp:versionCount']} member(s)")
+    print(
+        f"  DCAT 3     series   : {dcat['@type']} "
+        f"with {dcat['edp:versionCount']} member(s)"
+    )
 
     prov = httpx.get(f"{CATALOG}/data-products/monthly_gdp/prov", timeout=30).json()
-    activity = next(n for n in prov["@graph"] if "provone:Execution" in n.get("@type", []))
-    used = [f"{u['edp:baseDataId']}@v{u['dcat:version']}" for u in activity["prov:qualifiedUsage"]]
+    activity = next(
+        n for n in prov["@graph"] if "provone:Execution" in n.get("@type", [])
+    )
+    used = [
+        f"{u['edp:baseDataId']}@v{u['dcat:version']}"
+        for u in activity["prov:qualifiedUsage"]
+    ]
     print(f"  PROV-O     activity : {activity['@id'].rsplit('/', 3)[-3:]}")
     print(f"             used     : {', '.join(used)}")
-    print(f"             hadPlan  : {activity['prov:qualifiedAssociation']['prov:hadPlan']['@id']}")
-    print(f"             startedBy: {activity.get('prov:wasStartedBy', {}).get('@id', 'n/a')}")
+    plan = activity["prov:qualifiedAssociation"]["prov:hadPlan"]["@id"]
+    print(f"             hadPlan  : {plan}")
+    started_by = activity.get("prov:wasStartedBy", {}).get("@id", "n/a")
+    print(f"             startedBy: {started_by}")
 
     ol = httpx.get(f"{CATALOG}/data-products/monthly_gdp/openlineage", timeout=30).json()
     print(f"  OpenLineage job     : {ol['job']['namespace']}/{ol['job']['name']}")
@@ -96,7 +106,10 @@ def main() -> None:
     hist = httpx.get(f"{CATALOG}/data-products/monthly_gdp/history", timeout=30).json()
     for row in hist:
         trigger = row.get("triggered_by") or "-"
-        print(f"  v{row['version']} = {row['value']} @ {row['created_at']} (trigger: {trigger})")
+        print(
+            f"  v{row['version']} = {row['value']} @ {row['created_at']} "
+            f"(trigger: {trigger})"
+        )
 
     print("\n4) The same version, described in established standards")
     _print_standards()

@@ -113,7 +113,9 @@ class IngestionService:
             key=payload.base_data_id,
             event=event,
         )
-        metrics.EVENTS_PUBLISHED.labels(topic=self._settings.topic_base_data_updated).inc()
+        metrics.EVENTS_PUBLISHED.labels(
+            topic=self._settings.topic_base_data_updated
+        ).inc()
 
         metrics.INGESTIONS_TOTAL.labels(
             base_data_id=payload.base_data_id,

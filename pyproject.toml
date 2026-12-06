@@ -34,6 +34,11 @@ packages = ["src/datamesh"]
 line-length = 90
 target-version = "py312"
 
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, bugbear, pyupgrade, simplify, ruff-specific, shebangs, and
+# blind-except: every broad `except Exception` must be deliberate and say why (`noqa: BLE001`).
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "EXE", "BLE"]
+
 [tool.mypy]
 python_version = "3.12"
 strict = true

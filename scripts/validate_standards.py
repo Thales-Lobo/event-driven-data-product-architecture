@@ -20,6 +20,7 @@ import urllib.error
 import urllib.request
 
 from rdflib import Graph
+from rdflib.query import ResultRow
 
 CATALOG = "http://localhost:8001"
 
@@ -85,7 +86,8 @@ def main() -> int:
     print("\nSPARQL over the published PROV-O graph (the auditor's question):")
     graph = Graph()
     graph.parse(data=_fetch("/data-products/monthly_gdp/prov"), format="json-ld")
-    rows = list(graph.query(PROVENANCE_QUERY))
+    # A SELECT query yields only ResultRow; the isinstance narrows rdflib's wider union.
+    rows = [row for row in graph.query(PROVENANCE_QUERY) if isinstance(row, ResultRow)]
     if not rows:
         failures.append("PROV query returned no rows")
         print("  FAIL: no provenance rows returned")

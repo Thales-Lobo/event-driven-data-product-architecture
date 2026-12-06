@@ -134,7 +134,9 @@ class ProductRecalculationService:
                         quality_status=QualityStatus.VALIDATED,
                         data_quality_score=98.5,
                     ),
-                    business=BusinessMetadata.model_validate(definition.business_metadata),
+                    business=BusinessMetadata.model_validate(
+                        definition.business_metadata
+                    ),
                     governance=GovernanceMetadata.model_validate(
                         definition.governance_metadata
                     ),
