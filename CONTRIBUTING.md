@@ -29,7 +29,7 @@ The working protocol is in [`CLAUDE.md`](CLAUDE.md), and the current state and b
 ## Local setup
 
 ```bash
-uv sync                          # Python 3.12+, dependencies pinned in uv.lock
+uv sync                          # Python from .python-version, dependencies pinned in uv.lock
 uv run ruff check . && uv run mypy src
 docker compose up --build -d     # full stack; see README.md for ports
 ```

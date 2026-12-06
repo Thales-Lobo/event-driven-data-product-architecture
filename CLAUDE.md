@@ -85,7 +85,8 @@ dissertation.
 
 ## Conventions
 
-- Python 3.12+, managed with `uv`. Never `pip install` directly.
+- Python 3.14 (`.python-version`, used by uv, CI and the Dockerfile; the package supports
+  3.12+), managed with `uv`. Never `pip install` directly.
 - 100% type annotations. `from __future__ import annotations` at the top.
 - **Docstrings and code comments in English only**, even though project
   discussion happens in Portuguese.
@@ -160,8 +161,9 @@ between any two steps, so it must be true at every moment:
   stale `.pyc` that Python still trusts. Clear `__pycache__` afterwards.
 - Ruff skips its `EXE` rules on WSL, but CI runs on Linux: a script with a shebang
   must be committed executable (`git update-index --chmod=+x <file>`).
-- The image does not use `uv.lock` yet (#18), so a Docker build can resolve other
-  versions than `uv sync`.
+- The image installs exactly `uv.lock` (`uv sync --frozen`): a dependency change without a
+  re-locked, committed `uv.lock` fails the Docker build. Bumping Python means changing
+  `.python-version` and the Dockerfile's `FROM` together.
 - Known at-least-once defect (#13): after a failed message, a later successful one
   commits past it. Do not rely on redelivery until #13 is merged.
 
