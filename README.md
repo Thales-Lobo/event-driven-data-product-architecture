@@ -557,6 +557,7 @@ these from the `environment:` block in `docker-compose.yml` instead). Copy
 | `OPENLINEAGE_ENABLED` | `true` | Set `false` to disable lineage emission entirely |
 | `BI_READER_PASSWORD` | `bi_reader` | Password for the least-privilege BI role |
 | `METRICS_ENABLED` | `true` | Toggle Prometheus instrumentation |
+| `ORCHESTRATOR_RETRY_PAUSE_SECONDS` | `1.0` | Pause before a failed event is retried in place (at-least-once) |
 
 ## 💻 Development
 

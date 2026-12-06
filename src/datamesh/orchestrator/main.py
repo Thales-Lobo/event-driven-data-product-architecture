@@ -110,7 +110,9 @@ async def _run() -> None:
             )
 
     try:
-        await consume_at_least_once(consumer, handle)
+        await consume_at_least_once(
+            consumer, handle, retry_pause=settings.orchestrator_retry_pause_seconds
+        )
     finally:
         await consumer.stop()
         await producer.stop()
