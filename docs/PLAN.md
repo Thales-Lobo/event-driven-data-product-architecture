@@ -4,11 +4,11 @@
 
 - Active milestone: M0 Baseline
 - Active issue: #9 docs(thesis): DISSERTATION_CONTEXT, DIVERGENCE_LOG, track the qualification
-- Active branch: `docs/m0-dissertation-context`
-- Last merged PR: #59 docs(repo): CONTRIBUTING, SECURITY, NOTICE, CODEOWNERS and templates
-- Next action: squash-merge `docs/m0-dissertation-context` when `ok` is green, then branch
-  `docs/m0-divergence-log` and add `docs/DIVERGENCE_LOG.md` with the baseline entries from audit #3
-  (closes #9).
+- Active branch: `docs/m0-divergence-log`
+- Last merged PR: #60 docs(thesis): track the qualification and distill DISSERTATION_CONTEXT.md
+- Next action: squash-merge `docs/m0-divergence-log` when `ok` is green, then branch
+  `docs/m0-architecture` for issue #10: write `docs/ARCHITECTURE.md`, ADR 0001 (baseline decisions)
+  and ADR 0002 (repository automation), refresh `CLAUDE.md`, and set this field to the first M1 task.
 - Blocked on: nothing
 
 A cold session starts with `/resume` (`.claude/commands/resume.md`) and ends with `/handoff`. This
@@ -44,8 +44,8 @@ working state.
 6. ✓ Repository hygiene (#7, PR #58): `main.py` removed, `.env.example`, `.editorconfig`, `.gitattributes`,
    narrower Docker build context.
 7. ✓ Community files (#8, PR #59); private vulnerability reporting enabled.
-8. → Qualification tracked and `DISSERTATION_CONTEXT.md` (#9, this PR); `DIVERGENCE_LOG.md` in
-   the next PR.
+8. ✓ Qualification tracked and `DISSERTATION_CONTEXT.md` (#9, PR #60); → `DIVERGENCE_LOG.md` with
+   baseline entries D-001..D-017 (#9).
 9. `ARCHITECTURE.md`, ADRs, `CLAUDE.md` refresh (#10); `Next action` set to the first M1 task.
 
 ## Requests for the maintainer
