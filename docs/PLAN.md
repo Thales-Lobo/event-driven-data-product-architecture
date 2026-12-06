@@ -3,15 +3,14 @@
 ## Current state
 
 - Active milestone: M1 Quality and CI
-- Active issue: #15 test(integration): Postgres and Kafka via testcontainers
+- Active issue: #13 fix(orchestrator): a failed event is skipped when a later message commits
 - Active branch: none
-- Last merged PR: #76 build(docker): build the image from uv.lock
-- Next action: branch `test/m1-integration-testcontainers` from `main`; `uv add --dev
-  testcontainers` (check advisories); in `tests/integration/` add session fixtures for Postgres 16 and
-  Kafka 3.8 (KRaft) plus tests that ingestion INSERTs an immutable version and publishes a keyed
-  `base_data.updated` only after the commit, and that recalculation writes a new product version
-  with the exact upstream versions and never updates in place; add an `integration` CI job to
-  `ok.needs`; open the PR closing #15.
+- Last merged PR: #77 test(integration): Postgres and Kafka via testcontainers
+- Next action: branch `fix/m1-at-least-once` from `main`; extract the consume loop of
+  `orchestrator/main.py` into a function that takes the consumer and a handler (pure refactor);
+  add an integration test (real Kafka, two messages with one key, a handler that fails once on the
+  first) and show it fails on today's loop; then on failure seek back to the failed offset after a
+  bounded pause and commit only processed offsets; open the PR closing #13.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -23,7 +22,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 | Milestone | Status | Issues |
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
-| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 · #13 · #16 · #19 · #20 · #21 · #22 |
+| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 · #16 · #19 · #20 · #21 · #22 |
 | M2 Metadata standards | planned | #37 · #63 · #23 · #24 · #25 · #26 · #27 · #28 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #39 · #40 · #41 · #42 · #43 |
@@ -58,7 +57,7 @@ harness it needs.
 6. #12 ✓ (#74 ✓) domain unit tests (no I/O).
 7. #14 ✓ (#75 ✓) version-aware rule registry `(rule_id, rule_version)`, with unit tests.
 8. #18 ✓ (#76 ✓) image built from `uv.lock` (`uv sync --frozen`).
-9. #15 integration tests with testcontainers (Postgres, Kafka).
+9. #15 ✓ (#77 ✓) integration tests with testcontainers (Postgres, Kafka).
 10. #13 **at-least-once fix** (priority high), proven by an integration test that fails on today's
     code.
 11. #16 compose end-to-end GDP propagation test. It ingests **same-period** inputs only, so its
