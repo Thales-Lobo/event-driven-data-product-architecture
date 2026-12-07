@@ -68,9 +68,9 @@ that reason. What these events contain, and how they share run identity with PRO
 ## What the governed numbers say: Metabase
 
 Metabase connects as `bi_reader`, a role that can read the consumption views and nothing else. A
-`sensitivity_level` is enforced, not just described: restricted assets are absent from the asset
-views, and the raw tables are out of reach (why: [`ARCHITECTURE.md`](ARCHITECTURE.md#data-and-metadata),
-D-012). One gap is open: `v_lineage_edges` still shows a restricted input's value (#115).
+`sensitivity_level` is enforced, not just described: restricted assets have no row in the asset
+views, a restricted input appears in the lineage only with its value withheld, and the raw tables
+are out of reach (why: [`ARCHITECTURE.md`](ARCHITECTURE.md#data-and-metadata), D-012, D-024).
 
 ```bash
 # The raw versioned table is unreachable for bi_reader:
@@ -81,14 +81,18 @@ docker compose exec -e PGPASSWORD=bi_reader postgres \
 # The governed views work. Services revenue is restricted, so it is not in them at all:
 docker compose exec -e PGPASSWORD=bi_reader postgres \
   psql -U bi_reader -d datamesh -c 'SELECT DISTINCT base_data_id FROM v_base_data_internal;'
+
+# In the lineage, services revenue keeps its place as GDP's input, without its value:
+docker compose exec -e PGPASSWORD=bi_reader postgres \
+  psql -U bi_reader -d datamesh -c 'SELECT DISTINCT base_data_id, base_data_value, base_data_sensitivity_level FROM v_lineage_edges;'
 ```
 
 | View | Holds |
 |---|---|
 | `v_base_data_public`, `v_data_product_public` | Public assets only |
 | `v_base_data_internal`, `v_data_product_internal` | Public and internal assets, never restricted ones |
-| `v_lineage_edges` | The composition lineage flattened into one row per input of each product version, each joined to the input's value in its own period (restricted inputs included until #115) |
-| `v_control_plane_timeline` | Each product version with its trigger and `reaction_seconds` |
+| `v_lineage_edges` | The composition lineage flattened into one row per input of each product version, each joined to the input's value in its own period. A restricted input's value is withheld, and `base_data_sensitivity_level` says why |
+| `v_control_plane_timeline` | Each visible product version with its trigger and `reaction_seconds` |
 
 `v_lineage_edges` is the evidence that the JSONB metadata is a queryable catalog, not an opaque blob.
 

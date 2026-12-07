@@ -110,8 +110,11 @@ structural argument that standards and infrastructure are swappable around a sta
   stores the id and version, never the formula. A registered version is immutable, versions of one
   rule coexist, and an unregistered version fails at API startup and at recalculation (D-019).
 - **Consumption port.** Views derived from `sensitivity_level` plus a `bi_reader` role that cannot
-  read the base tables: restricted assets are unreachable, not merely labelled (D-012). One view
-  still leaks a restricted input's value, the lineage view (#115).
+  read the base tables: restricted data is unreachable, not merely labelled (D-012). Each asset is
+  governed by its own sensitivity. A restricted product has no row in any view. A restricted input
+  of a visible product keeps its lineage edge (id, period, version) with its value withheld, so
+  the audit trail stays complete without exposing the data (D-024). A test reads every view as
+  `bi_reader` and fails on any restricted value.
 
 ## Control plane
 
