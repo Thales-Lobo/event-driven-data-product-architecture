@@ -70,7 +70,7 @@ Installed by `uv sync`, never in the image.
 | gitleaks 8.30.1 | pre-commit hook; CI image by digest | Secrets in staged changes and in the full history |
 | zizmor 1.33.1 | pre-commit hook | Security lint for GitHub Actions workflows |
 | markdownlint-cli2 0.24.2 | pre-commit hook; CI action | Markdown style (`.markdownlint-cli2.yaml`) |
-| lychee 0.24.2 | CI action | Links in every Markdown file (`lychee.toml`) |
+| lychee 0.24.2 | CI action | Links and their anchors in every Markdown file (`lychee.toml`) |
 | release-please | CI action | The changelog and the release PR (ADR 0002, decision 8) |
 | OpenSSF Scorecard | CI action | Supply-chain score of `main` |
 
