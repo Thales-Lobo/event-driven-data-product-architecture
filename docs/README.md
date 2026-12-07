@@ -16,6 +16,7 @@ a source.
 | [`adr/`](adr/) | Architecture decision records (MADR), numbered |
 | [`TESTING.md`](TESTING.md) | The three test layers, how to run each, mutation checks, the coverage ratchet |
 | [`DEPENDENCIES.md`](DEPENDENCIES.md) | Every dependency and image with its reason; the update policy |
+| [`DEPLOYMENT.md`](DEPLOYMENT.md) | Running the stack: containers, ports, environment, resets, troubleshooting |
 
 The repository [`README.md`](../README.md) keeps the quick start, the API reference and the GDP
 walkthrough.
@@ -28,7 +29,6 @@ Each arrives with the milestone that needs it.
 |---|---|
 | `SPEC.md`: metadata model specification | #28 (M2) |
 | `schemas/`: versioned JSON Schemas, validated in CI | #25 (M2) |
-| `DEPLOYMENT.md`: running the stack, ports, environment, resets | #22 (M1) |
 | `DESIGN.md`: catalog and lineage explorer | #43 (M4) |
 | `SECURITY_MODEL.md`: threat model | #44 (M5) |
 | `evaluation/`: experiments and results | #52–#54, #64 (M6) |
