@@ -26,7 +26,7 @@ with active metadata and a reactive event-driven control plane.**
 - [🚀 Overview](#-overview)
 - [🧱 Architecture](#-architecture)
 - [🧩 Core Concepts](#-core-concepts)
-- [🏷️ Metadata Standards](#️-metadata-standards)
+- [🏷 Metadata Standards](#-metadata-standards)
 - [📂 Project Structure](#-project-structure)
 - [📋 Prerequisites](#-prerequisites)
 - [⚡ Getting Started](#-getting-started)
@@ -63,7 +63,7 @@ auditability and traceability described in the dissertation.
 
 That internal model is then **published through established standards** —
 DCAT 3, Dublin Core, schema.org, W3C PROV-O and OpenLineage — without changing
-a single line of `domain/`. See [Metadata Standards](#️-metadata-standards).
+a single line of `domain/`. See [Metadata Standards](#-metadata-standards).
 
 ## 🧱 Architecture
 
@@ -161,7 +161,7 @@ flowchart LR
 | **Retrospective Provenance** | Each `data_product` version — *what actually happened*, once. Published as `prov:Activity` / `provone:Execution` / OpenLineage `Run`. |
 | **Standards at the Edges** | Standard vocabularies are a representation concern, projected at the publication boundary (`adapters/standards/`). Adopting them required **zero** changes to `domain/`. |
 
-## 🏷️ Metadata Standards
+## 🏷 Metadata Standards
 
 The internal model stays optimized for computational governance (strict Pydantic
 validation, immutability, monotonic versioning). Interoperability is achieved by
