@@ -3,14 +3,14 @@
 ## Current state
 
 - Active milestone: M1 Quality and CI
-- Active issue: #20 ci: gitleaks, markdownlint, lychee, pre-commit, Dependabot, Scorecard, CodeQL
+- Active issue: #21 release-please
 - Active branch: none
-- Last merged PR: #82 ci: pre-commit hooks and a full-history gitleaks scan, required through ok
-- Next action: last of #20's three PRs: on branch `ci/m1-supply-chain` from `main`, add
-  `.github/dependabot.yml` (security updates only, as in wardlight: uv, github-actions, docker,
-  pre-commit), the OpenSSF Scorecard workflow, and README badges (CI, Scorecard); record in ADR 0002
-  that CodeQL stays on default setup (an advanced workflow excludes it and adds nothing here); open
-  the PR closing #20.
+- Last merged PR: #84 ci: Dependabot security updates, Scorecard and badges; CodeQL stays on default setup
+- Next action: on branch `ci/m1-release-please` from `main`, add `release-please-config.json` and
+  its manifest (version from `pyproject.toml`, which the release PR bumps together with `uv.lock`)
+  and a release workflow modelled on wardlight's `release.yml`; settle how the `plan` job treats
+  release-please PRs, which cannot carry the agent's post-merge PLAN.md commit, and record it in ADR
+  0002; open the PR closing #21. The first release PR is left for the maintainer to merge.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -22,7 +22,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 | Milestone | Status | Issues |
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
-| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 · #21 · #22 |
+| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 · #22 · #83 |
 | M2 Metadata standards | planned | #37 · #63 · #23 · #24 · #25 · #26 · #27 · #28 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #39 · #40 · #41 · #42 · #43 |
@@ -64,10 +64,12 @@ harness it needs.
     latest-wins and per-period semantics (maintainer, 2026-12-06): two 2026-01 readings, then a
     revised 2026-01 industrial reading; the February reading is not used. #63 extends it.
 12. #19 ✓ (#80 ✓) full CI: every job behind `ok`, and the `test` job on Python 3.14 and 3.12.
-13. #20 in three PRs: the `docs` job, markdownlint and lychee (#81 ✓); pre-commit hooks with
-    gitleaks and zizmor (#82 ✓); Dependabot config, Scorecard, badges and the CodeQL choice.
+13. #20 ✓ in three PRs: the `docs` job, markdownlint and lychee (#81 ✓); pre-commit hooks with
+    gitleaks and zizmor (#82 ✓); Dependabot security updates, Scorecard, badges, and CodeQL kept on
+    default setup (#84 ✓, ADR 0002).
 14. #21 release-please.
 15. #22 TESTING, DEPENDENCIES and DEPLOYMENT docs.
+16. #83 dependency pass, last in the milestone (ADR 0002: Dependabot opens security updates only).
 
 ## M2 work queue (planned)
 

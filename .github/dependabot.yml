@@ -1,0 +1,61 @@
+# Dependabot: security updates only, as in wardlight (docs/adr/0002, decision 4).
+# `open-pull-requests-limit: 0` turns version updates off; security updates still open PRs, with
+# these labels and a Conventional Commit title (`fix(deps): ...`, which the pr-title job accepts).
+# Version updates are done deliberately, in a dependency pass at the end of each milestone.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 7
+    labels: ["type:fix", "area:security"]
+    commit-message:
+      prefix: fix
+      include: scope
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 7
+    labels: ["type:fix", "area:security"]
+    commit-message:
+      prefix: fix
+      include: scope
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 7
+    labels: ["type:fix", "area:security"]
+    commit-message:
+      prefix: fix
+      include: scope
+  - package-ecosystem: docker-compose
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 7
+    labels: ["type:fix", "area:security"]
+    commit-message:
+      prefix: fix
+      include: scope
+  - package-ecosystem: pre-commit
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 7
+    labels: ["type:fix", "area:security"]
+    commit-message:
+      prefix: fix
+      include: scope
