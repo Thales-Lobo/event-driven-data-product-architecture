@@ -4,7 +4,7 @@
 
 - Active milestone: M2 Metadata standards
 - Active issue: #37 products per reference period (ADR 0003), part 2 of 2
-- Active branch: none
+- Active branch: `feat/m2-products-per-period`
 - Last merged PR: #92 feat!: Base Data and recalculation per reference period (#37, part 1)
 - Next action: part 2 of #37 on branch `feat/m2-products-per-period` from `main`: key products
   `(product_id, reference_period, version)` with versions numbered per period; give product URIs,
