@@ -14,6 +14,7 @@ decisions are in `docs/ARCHITECTURE.md` and `docs/adr/`.
 
 ```bash
 uv sync                                                   # host-side deps (scripts)
+uv run pre-commit install                                 # once: hooks on commit (the CI hooks job)
 docker compose up --build -d                              # start full stack
 docker compose build --no-cache api orchestrator catalog  # REQUIRED after src/ changes
 uv run python scripts/trigger_demo.py                     # end-to-end demo

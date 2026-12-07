@@ -5,12 +5,12 @@
 - Active milestone: M1 Quality and CI
 - Active issue: #20 ci: gitleaks, markdownlint, lychee, pre-commit, Dependabot, Scorecard, CodeQL
 - Active branch: none
-- Last merged PR: #81 ci: docs job with markdownlint and lychee, required through ok
-- Next action: second of #20's three PRs (mirroring wardlight, whose gitleaks runs in pre-commit):
-  on branch `ci/m1-pre-commit` from `main`, add `.pre-commit-config.yaml` (file hygiene, ruff,
-  gitleaks, zizmor, markdownlint, conventional commits) and `.gitleaks.toml`, a `hooks` CI job
-  running `uvx pre-commit run --all-files` in `ok.needs`, fix what the hooks find, and record a
-  one-time full-history gitleaks scan in the PR body.
+- Last merged PR: #82 ci: pre-commit hooks and a full-history gitleaks scan, required through ok
+- Next action: last of #20's three PRs: on branch `ci/m1-supply-chain` from `main`, add
+  `.github/dependabot.yml` (security updates only, as in wardlight: uv, github-actions, docker,
+  pre-commit), the OpenSSF Scorecard workflow, and README badges (CI, Scorecard); record in ADR 0002
+  that CodeQL stays on default setup (an advanced workflow excludes it and adds nothing here); open
+  the PR closing #20.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -65,7 +65,7 @@ harness it needs.
     revised 2026-01 industrial reading; the February reading is not used. #63 extends it.
 12. #19 ✓ (#80 ✓) full CI: every job behind `ok`, and the `test` job on Python 3.14 and 3.12.
 13. #20 in three PRs: the `docs` job, markdownlint and lychee (#81 ✓); pre-commit hooks with
-    gitleaks and zizmor; Dependabot config, Scorecard, badges and the CodeQL choice.
+    gitleaks and zizmor (#82 ✓); Dependabot config, Scorecard, badges and the CodeQL choice.
 14. #21 release-please.
 15. #22 TESTING, DEPENDENCIES and DEPLOYMENT docs.
 

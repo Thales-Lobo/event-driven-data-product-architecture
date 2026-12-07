@@ -1,0 +1,8 @@
+# gitleaks configuration: the default rule set. Runs in pre-commit (staged changes) and in CI
+# (the full history). Project-specific rules and allowlisted placeholders go here.
+# Docs: https://github.com/gitleaks/gitleaks
+
+title = "event-driven-data-product-architecture secret scanning"
+
+[extend]
+useDefault = true
