@@ -1,7 +1,8 @@
 # ADR 0002: Repository automation and the CI gate
 
 - Date: 2026-12-06
-- Status: accepted. Amended 2026-12-07: decision 4 records what #20 resolved.
+- Status: accepted. Amended 2026-12-07: decision 4 records what #20 resolved, and decision 8
+  adds releases (#21).
 
 ## Context and problem statement
 
@@ -39,6 +40,16 @@ other repository (wardlight, its ADR 0004), adapted to this project.
    in `NOTICE`.
 7. **Merging:** the agent squash-merges its own PRs once `ok` is green. The maintainer reviews
    asynchronously and can revert. Escalation rules are in `CLAUDE.md`.
+8. **Releases: release-please**, from the Conventional Commit history. The manifest starts at
+   `0.0.0`, so the first release is 0.1.0, the version `pyproject.toml` already carries. The release
+   PR writes `CHANGELOG.md` and bumps `pyproject.toml` and `uv.lock`. **Merging it is the
+   maintainer's call**, because a release is published. The release workflow dispatches CI on it,
+   since PRs opened with `GITHUB_TOKEN` trigger no workflows. The `plan` job checks a release PR like
+   `main` and skips release merges when finding the last merged PR: release-please rewrites its
+   branch, so the PR cannot carry a PLAN.md commit, and a release changes nothing PLAN.md records.
+   - Considered: tagging by hand (rejected: the changelog would be rewritten by hand from a history
+     that Conventional Commits already describe); publishing an image on release, as wardlight does
+     (not needed: the prototype runs from source with Compose).
 
 ## Consequences
 
