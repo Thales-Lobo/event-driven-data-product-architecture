@@ -3,14 +3,14 @@
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #63 end-to-end retroactive-correction test (§5.3)
-- Active branch: `test/m2-retroactive-correction`
-- Last merged PR: #93 feat!: Data Products per reference period, DCAT 3 series (#37, part 2)
-- Next action: on `test/m2-retroactive-correction`, turn the two tests in
-  `tests/e2e/test_gdp_propagation.py` into §5.3's single scenario (January inputs, February
-  industrial skipped and counted, January revision), with the lineage diff between January GDP v1
-  and v2 and v2's trigger; then the maintainer's session order (2026-12-07): the documentation
-  restructure before the rest of M2.
+- Active issue: documentation restructure (maintainer, 2026-12-07); its issues come from the audit
+- Active branch: none
+- Last merged PR: #94 test(e2e): §5.3's retroactive correction as one ordered scenario
+- Next action: the documentation restructure, before the rest of M2 (maintainer, 2026-12-07):
+  audit `README.md` and `docs/`, post the proposed split as an M2 issue with one issue per new or
+  rewritten document, then implement it on `docs/m2-*` branches. Alongside: remove every citation
+  of the maintainer's other repository, and answer the carry-over items (per-layer coverage gates,
+  permanent mutation testing, #86's diagnosis and options, the M1 reconciliation).
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -23,7 +23,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 · #23 · #24 · #25 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #23 · #24 · #25 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -75,16 +75,19 @@ harness it needs.
 
 ## M2 work queue
 
-Ordering approved by the maintainer (2026-12-06).
+Ordering approved by the maintainer (2026-12-06); item 3 is theirs (2026-12-07).
 
 1. #37 ✓ products per reference period (ADR 0003): first, so CloudEvents, JSON Schemas and SDMX
    are written once against the final key. In two PRs, cut by entity so no intermediate `main` has
    colliding identifiers: #92 ✓ Base Data and recalculation per period, with the inverted
    period-mixing case end to end, the demo and the reset (D-021); #93 ✓ products per period and the
    DCAT 3 series, period and revision levels (D-022).
-2. #63 end-to-end retroactive-correction test: extends the e2e test from #16 ✓, not a second harness.
-3. #23 standards ADR, then #24 CloudEvents, #25 JSON Schemas, #27 SDMX/DDI, #26 ODPS/ODCS, #28 SPEC.
-4. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
+2. #63 ✓ (#94 ✓) §5.3's retroactive correction as one ordered end-to-end scenario, extending the
+   test from #16 ✓; a skip is observed through the orchestrator's metrics (D-023).
+3. Documentation restructure (maintainer, 2026-12-07): before the standards work, so #23–#28 land
+   in the document whose question they answer instead of in the README. Issues come from the audit.
+4. #23 standards ADR, then #24 CloudEvents, #25 JSON Schemas, #27 SDMX/DDI, #26 ODPS/ODCS, #28 SPEC.
+5. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer
 
@@ -93,7 +96,7 @@ Batched; work continues on everything that does not depend on them (approved by 
 
 | # | Request | Needed for | Status |
 |---|---|---|---|
-| R1 | Reference-period semantics and retroactive corrections (#37 ✓, D-010) | M2 | **decided** 2026-12-06: per-period products; ADR 0003, D-018; implemented in #37 ✓ (D-021, D-022), tested in #63, evaluated in #64 |
+| R1 | Reference-period semantics and retroactive corrections (#37 ✓, D-010) | M2 | **decided** 2026-12-06: per-period products; ADR 0003, D-018; implemented in #37 ✓ (D-021, D-022), tested in #63 ✓ (D-023), evaluated in #64 |
 | R2 | Untracked Portuguese guide `docs/arquitetura-e-metadados.{html,pdf}` and `docs/README.md` | — | **decided** 2026-12-06: deleted, rendered docs ignored, English `docs/README.md` (#65 ✓, #69 ✓) |
 | R3 | Review ADR 0001 (pre-M0 architecture, recorded retroactively). Status set to `proposed`; a 15-line summary was re-sent on 2026-12-06 after the first was not seen | — | open, not blocking |
 | R4 | First release PR #86 (0.1.0, `CHANGELOG.md` and the manifest only): approve its held CI run ("Approve and run workflows"), then merge when ready. The agent may not approve it | — | open, not blocking |
