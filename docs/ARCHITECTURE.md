@@ -30,7 +30,7 @@ The application is one Docker image run as three processes. The split is by **pl
 | Container | Plane | Kafka | HTTP | Writes | Scales with |
 |---|---|---|---|---|---|
 | `api` | ingestion | produces only | `:8000` | Base Data, definitions | number and frequency of sources |
-| `orchestrator` | control | consumes only | metrics port `:9100` only | Data Products | product fan-out |
+| `orchestrator` | control | consumes `base_data.updated`, produces `data_product.recalculated` | metrics port `:9100` only | Data Products | product fan-out |
 | `catalog` | publication | **none** | `:8001` | never writes data | consumer query volume |
 
 ```mermaid
@@ -83,10 +83,14 @@ structural argument that standards and infrastructure are swappable around a sta
 |---|---|---|
 | `domain/` | pydantic, stdlib | metadata model, events, ingestion contract |
 | `infrastructure/` | `domain`, `config`, drivers | SQLModel tables, engine, Kafka producer, OpenLineage transport, metrics, views |
-| `application/` | `domain`, `infrastructure`, `adapters` | use cases (ingest, recalculate, catalog reads), rule registry |
+| `application/` | `domain`, `config`, `infrastructure`, `adapters` | use cases (ingest, recalculate, catalog reads), rule registry |
 | `adapters/sources/` | `domain` | inbound connectors: CSV, TXT, mock API |
 | `adapters/standards/` | `domain` | outbound projections: JSON-LD context, DCAT 3, PROV-O, schema.org, OpenLineage |
-| `api/`, `orchestrator/`, `catalog/` | `application` (+ infrastructure to wire it) | process entrypoints, composition roots |
+| `api/`, `orchestrator/`, `catalog/` | any layer above, to wire it; never one another | process entrypoints, composition roots |
+
+`tests/unit/test_architecture.py` reads every import in the package and fails on one this table
+forbids. It also checks the plane rules: nothing the catalog loads reaches Kafka code, nothing the
+api loads reaches a Kafka consumer, and nothing the orchestrator loads reaches a web framework.
 
 ## Data and metadata
 

@@ -12,7 +12,7 @@ checked against a deliberate mutation before it is merged.
 
 | Layer | Directory | What it exercises | Needs | Run it |
 |---|---|---|---|---|
-| Unit | `tests/unit/` | Domain models, events, rules, identity, the standards projections, connectors, the PLAN.md checker; no I/O | nothing | `uv run pytest -m unit` |
+| Unit | `tests/unit/` | Domain models, events, rules, identity, the standards projections, connectors, the layering and plane rules on the import graph, the PLAN.md checker; no I/O | nothing | `uv run pytest -m unit` |
 | Integration | `tests/integration/` | The write path, the consumer, the catalog's reads and the governance views against real Postgres 16 and Kafka 3.9 | Docker | `uv run pytest -m integration` |
 | End-to-end | `tests/e2e/` | The running Compose stack, over HTTP only, through all three planes | the stack up | `uv run pytest -m e2e` |
 

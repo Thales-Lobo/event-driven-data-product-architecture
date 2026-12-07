@@ -64,3 +64,12 @@ how each one relates to the qualification text.
   a crash (#48). Recalculation is latest-wins and ignores reference periods (D-010); ADR 0003
   replaces this with products per reference period (#37).
 - The maintainer may reject any decision in review; a superseding ADR then records the change.
+
+## Confirmation
+
+Decisions 1 and 2 are checked on the import graph by `tests/unit/test_architecture.py` (#110):
+each layer imports only the layers it may, the domain only pydantic and the standard library, and
+no process imports another; nothing the catalog loads reaches Kafka code, nothing the api loads
+reaches a Kafka consumer, and nothing the orchestrator loads reaches a web framework. A forbidden
+import fails the unit suite. That the catalog never writes data is a property of what it runs,
+not of what it imports: review checks it until each plane gets its own database role (#46).
