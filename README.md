@@ -230,7 +230,7 @@ by what — using nothing but the HTTP response.
 
 | Standard | Status | Verdict here |
 |---|---|---|
-| [DCAT 3](https://www.w3.org/TR/vocab-dcat-3/) | W3C Rec (Aug 2024) | ✅ backbone — `dcat:DatasetSeries` models "one asset, many immutable releases" exactly |
+| [DCAT 3](https://www.w3.org/TR/vocab-dcat-3/) | W3C Rec (Aug 2024) | ✅ backbone — `dcat:DatasetSeries` of periods, each with its immutable revisions as versions |
 | [Dublin Core](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/) | ISO 15836 | ✅ as vocabulary inside DCAT, never standalone |
 | [schema.org](https://schema.org/Dataset) | de facto | ✅ web discovery (Google Dataset Search indexes it) |
 | [JSON-LD 1.1](https://www.w3.org/TR/json-ld11/) | W3C Rec | ✅ the mechanism, not a vocabulary |
@@ -364,13 +364,14 @@ payload plus `@context`/`@id`/`@type`):
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/base-data` · `/data-products` | Discovery listings |
-| `GET` | `/base-data/{id}` | Latest revision of the latest period + full metadata |
-| `GET` | `/base-data/{id}/versions` · `/periods/{P}/versions/{v}` | Full history · one citable version |
-| `GET` | `/data-products/{id}` | Latest computed version + `composition_lineage` |
-| `GET` | `/data-products/{id}/history` · `/versions/{v}` | Auditable trail · one version |
+| `GET` | `/{base-data\|data-products}/{id}` | Latest revision of the latest period + full metadata (and `composition_lineage`) |
+| `GET` | `/{base-data\|data-products}/{id}/periods/{P}` | Current value of one period: its latest revision |
+| `GET` | `/{base-data\|data-products}/{id}/periods/{P}/versions/{v}` | One citable, immutable version |
+| `GET` | `/base-data/{id}/versions` · `/data-products/{id}/history` | Full history, by period then revision |
 
-A Base Data version is identified by its reference period `{P}` (`YYYY-MM`) and its revision `{v}`
-within that period ([ADR 0003](docs/adr/0003-reference-periods.md)).
+Every version is identified by its reference period `{P}` (`YYYY-MM`) and its revision `{v}`
+within that period ([ADR 0003](docs/adr/0003-reference-periods.md)): January's correction is
+January v2, whatever happened to February.
 
 Standard projections (all served as `application/ld+json`):
 
@@ -378,10 +379,11 @@ Standard projections (all served as `application/ld+json`):
 |---|---|---|
 | `GET` | `/context.jsonld` | The platform's JSON-LD `@context`, dereferenceable |
 | `GET` | `/catalog` | DCAT 3 `Catalog` — one document for a harvester |
-| `GET` | `/{base-data\|data-products}/{id}/dcat` | DCAT 3 `DatasetSeries` |
-| `GET` | `/base-data/{id}/periods/{P}/versions/{v}/dcat` · `/data-products/{id}/versions/{v}/dcat` | DCAT 3 `Dataset` |
+| `GET` | `/{base-data\|data-products}/{id}/dcat` | DCAT 3 `DatasetSeries`, one member per period |
+| `GET` | `/{base-data\|data-products}/{id}/periods/{P}/dcat` | DCAT 3 `Dataset` for the period, its revisions as `dcat:hasVersion` |
+| `GET` | `/{base-data\|data-products}/{id}/periods/{P}/versions/{v}/dcat` | DCAT 3 `Dataset` for one revision (`dct:isVersionOf` its period) |
 | `GET` | `/{base-data\|data-products}/{id}/prov` | W3C PROV-O bundle (latest) |
-| `GET` | `/base-data/{id}/periods/{P}/versions/{v}/prov` · `/data-products/{id}/versions/{v}/prov` | PROV-O for **one specific execution** |
+| `GET` | `/{base-data\|data-products}/{id}/periods/{P}/versions/{v}/prov` | PROV-O for **one specific execution** |
 | `GET` | `/{base-data\|data-products}/{id}/schema-org` | schema.org `Dataset` |
 | `GET` | `/data-products/{id}/definition` | **Prospective** provenance: `prov:Plan` / `provone:Program` |
 | `GET` | `/data-products/{id}/openlineage` | The exact `RunEvent` posted to Marquez |
@@ -494,7 +496,7 @@ curl http://localhost:8001/data-products/monthly_gdp/history
 
 # 7) The same execution, as W3C PROV-O — which exact versions, read when,
 #    under which rule version, triggered by which event
-curl http://localhost:8001/data-products/monthly_gdp/versions/2/prov
+curl http://localhost:8001/data-products/monthly_gdp/periods/2026-01/versions/2/prov
 ```
 
 Or simply run `uv run python scripts/trigger_demo.py`, which performs all of

@@ -61,8 +61,8 @@ def _print_standards() -> None:
 
     dcat = httpx.get(f"{CATALOG}/data-products/monthly_gdp/dcat", timeout=30).json()
     print(
-        f"  DCAT 3     series   : {dcat['@type']} "
-        f"with {dcat['edp:versionCount']} member(s)"
+        f"  DCAT 3     series   : {dcat['@type']} of {dcat['edp:periodCount']} "
+        f"period(s), {dcat['edp:versionCount']} version(s) in all"
     )
 
     prov = httpx.get(f"{CATALOG}/data-products/monthly_gdp/prov", timeout=30).json()
@@ -73,7 +73,7 @@ def _print_standards() -> None:
         u["prov:entity"]["@id"].split("/base-data/", 1)[-1]
         for u in activity["prov:qualifiedUsage"]
     ]
-    print(f"  PROV-O     activity : {activity['@id'].rsplit('/', 3)[-3:]}")
+    print(f"  PROV-O     activity : {activity['@id'].split('/runs/', 1)[-1]}")
     print(f"             used     : {', '.join(used)}")
     plan = activity["prov:qualifiedAssociation"]["prov:hadPlan"]["@id"]
     print(f"             hadPlan  : {plan}")
