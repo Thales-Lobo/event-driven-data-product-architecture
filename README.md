@@ -1,3 +1,4 @@
+<!-- markdownlint-disable-file MD041 -->
 <div align="center">
 
 # 🌐 Event-Driven Data Product Platform
@@ -126,7 +127,6 @@ flowchart LR
     Cat -. metrics .-> GRAF
 ```
 
-
 > **Container segregation is deliberate, and the split is by *plane*, not by
 > entity.** The three application containers share one Docker image and run as
 > fully independent processes:
@@ -236,7 +236,7 @@ by what — using nothing but the HTTP response.
 | [JSON-LD 1.1](https://www.w3.org/TR/json-ld11/) | W3C Rec | ✅ the mechanism, not a vocabulary |
 | [W3C PROV-O](https://www.w3.org/TR/prov-o/) | W3C Rec | ✅ semantic provenance |
 | [OpenLineage](https://openlineage.io/) | LF AI & Data | ✅ operational lineage — what industry tooling actually reads |
-| [ProvONE](https://purl.dataone.org/provone-v1-dev) | DataONE, ~2016 | ⚠️ conceptual model adopted (prospective/retrospective), spec is niche and never became a W3C standard — classes emitted as an optional profile *on top of* PROV-O |
+| [ProvONE](https://github.com/DataONEorg/sem-prov-ontologies/tree/main/provenance/ProvONE) | DataONE, ~2016 | ⚠️ conceptual model adopted (prospective/retrospective), spec is niche and never became a W3C standard — classes emitted as an optional profile *on top of* PROV-O |
 | [DQV](https://www.w3.org/TR/vocab-dqv/) | W3C **Note** | ⚠️ weakest link in the stack; used because DCAT-AP uses it |
 
 ## 📂 Project Structure
@@ -278,7 +278,8 @@ event-driven-data-product-architecture/
 ## 📋 Prerequisites
 
 - **Docker** + **Docker Compose v2** (`docker compose version`)
-- **[uv](https://docs.astral.sh/uv/)** — used to run host-side scripts (the demo driver) with the exact pinned dependencies from `uv.lock`
+- **[uv](https://docs.astral.sh/uv/)** — used to run host-side scripts (the demo driver) with the exact pinned
+  dependencies from `uv.lock`
 - (Optional, for the VS Code workflow) **VS Code** with the recommended extensions from `.vscode/extensions.json`
 
 ## ⚡ Getting Started
@@ -580,6 +581,7 @@ docker compose build --no-cache api orchestrator catalog && docker compose up -d
 The `data/*.csv` / `data/*.txt` mock files are missing or empty inside the
 built image. Confirm their content on the host, then force a clean rebuild
 (the image caches the `COPY data ./data` layer):
+
 ```bash
 cat data/industrial_production.csv    # should NOT be empty
 docker compose build --no-cache api orchestrator
@@ -604,16 +606,19 @@ Any change to `src/datamesh/**` (including `logging_config.json` or
 rebuild — the running containers are still executing the old code. Close all
 open VS Code task terminals first (old ones may still be attached to
 containers that no longer exist), then:
+
 ```bash
 docker compose down
 docker compose build --no-cache api orchestrator
 docker compose up -d
 ```
+
 Press `Ctrl+Shift+B` again afterwards to relaunch the terminals fresh.
 
 **Changes to `src/` have no effect / stale behaviour**
 Compose reuses an existing image instead of rebuilding it, so forgetting even
 one of the three application containers silently leaves old code running:
+
 ```bash
 docker compose build --no-cache api orchestrator catalog && docker compose up -d
 ```
@@ -636,11 +641,13 @@ separately refuses to boot without `WEB_PORT`. Note the init SQL only runs on a
 **fresh** volume — after editing it, `docker compose down -v`.
 
 **Containers keep restarting**
+
 ```bash
 docker compose ps
 docker compose logs postgres
 docker compose logs kafka
 ```
+
 Most often a stale `pgdata` volume from an earlier schema. Reset with
 `docker compose down -v` (⚠️ deletes all persisted data) and start again.
 
