@@ -30,10 +30,7 @@ with active metadata and a reactive event-driven control plane.**
 - [📋 Prerequisites](#-prerequisites)
 - [⚡ Getting Started](#-getting-started)
 - [🔭 One-Key Observability Workflow (VS Code)](#-one-key-observability-workflow-vs-code)
-- [📡 API Reference](#-api-reference)
 - [📈 Observability & Tooling](#-observability--tooling)
-- [📊 Walkthrough: The GDP Case Study](#-walkthrough-the-gdp-case-study)
-- [🔄 Simulating New Data Arriving](#-simulating-new-data-arriving)
 - [💻 Development](#-development)
 - [🎓 Academic Context](#-academic-context)
 - [📄 License](#-license)
@@ -220,8 +217,9 @@ uv run python scripts/trigger_demo.py
 uv run python scripts/validate_standards.py
 ```
 
-Ports, environment variables, resets and troubleshooting are in
-[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+What each step of the demo shows, and how to run it by hand: [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md).
+Every endpoint, by the question it answers: [`docs/API.md`](docs/API.md). Ports, environment
+variables, resets and troubleshooting: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 If you use VS Code, steps 2–3 (plus six live observability terminals) are a
 single keystroke away — see the next section.
@@ -259,52 +257,6 @@ Additional on-demand tasks (via **`Ctrl+Shift+P` → "Tasks: Run Task"**):
 - `🔨 Rebuild (no cache)` (all three application containers)
 - `🛑 Stop Stack`
 - `🔥 Stop and Wipe Volumes (reset Postgres data)`
-
-## 📡 API Reference
-
-### Ingestion container — `http://localhost:8000`
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/health` | Liveness probe |
-| `GET` | `/metrics` | Prometheus metrics |
-| `GET` | `/connectors` | List available source connectors |
-| `POST` | `/ingest/{connector_name}` | Run a connector, persist a Base Data version, emit `base_data.updated` |
-
-Available connectors: `csv_industrial`, `txt_services`, `api_industrial`,
-`api_industrial_revision`.
-
-### Catalog container — `http://localhost:8001`
-
-Native representations (add `?profile=jsonld` to any of them for the identical
-payload plus `@context`/`@id`/`@type`):
-
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/base-data` · `/data-products` | Discovery listings |
-| `GET` | `/{base-data\|data-products}/{id}` | Latest revision of the latest period + full metadata (and `composition_lineage`) |
-| `GET` | `/{base-data\|data-products}/{id}/periods/{P}` | Current value of one period: its latest revision |
-| `GET` | `/{base-data\|data-products}/{id}/periods/{P}/versions/{v}` | One citable, immutable version |
-| `GET` | `/base-data/{id}/versions` · `/data-products/{id}/history` | Full history, by period then revision |
-
-Every version is identified by its reference period `{P}` (`YYYY-MM`) and its revision `{v}`
-within that period ([ADR 0003](docs/adr/0003-reference-periods.md)): January's correction is
-January v2, whatever happened to February.
-
-Standard projections (all served as `application/ld+json`):
-
-| Method | Path | Standard |
-|---|---|---|
-| `GET` | `/context.jsonld` | The platform's JSON-LD `@context`, dereferenceable |
-| `GET` | `/catalog` | DCAT 3 `Catalog` — one document for a harvester |
-| `GET` | `/{base-data\|data-products}/{id}/dcat` | DCAT 3 `DatasetSeries`, one member per period |
-| `GET` | `/{base-data\|data-products}/{id}/periods/{P}/dcat` | DCAT 3 `Dataset` for the period, its revisions as `dcat:hasVersion` |
-| `GET` | `/{base-data\|data-products}/{id}/periods/{P}/versions/{v}/dcat` | DCAT 3 `Dataset` for one revision (`dct:isVersionOf` its period) |
-| `GET` | `/{base-data\|data-products}/{id}/prov` | W3C PROV-O bundle (latest) |
-| `GET` | `/{base-data\|data-products}/{id}/periods/{P}/versions/{v}/prov` | PROV-O for **one specific execution** |
-| `GET` | `/{base-data\|data-products}/{id}/schema-org` | schema.org `Dataset` |
-| `GET` | `/data-products/{id}/definition` | **Prospective** provenance: `prov:Plan` / `provone:Program` |
-| `GET` | `/data-products/{id}/openlineage` | The exact `RunEvent` posted to Marquez |
 
 ## 📈 Observability & Tooling
 
@@ -368,75 +320,6 @@ a queryable catalog, not an opaque blob) and `v_control_plane_timeline`.
 **First run** requires Metabase's setup wizard. Add the database with:
 host `postgres`, port `5432`, database `datamesh`, user `bi_reader`,
 password `bi_reader`.
-
-## 📊 Walkthrough: The GDP Case Study
-
-The formula (dissertation Eq. 4.1): `GDP = 0.4 × industrial_production + 0.6 × services_revenue`
-
-```bash
-# 1) Ingest both dependencies of monthly_gdp, for January 2026
-curl -X POST http://localhost:8000/ingest/csv_industrial   # → base_industrial_production 2026-01 v1 = 112.5
-curl -X POST http://localhost:8000/ingest/txt_services      # → base_services_revenue 2026-01 v1 = 340.8
-
-# 2) The orchestrator reacts automatically — check the computed product
-#    (reads are served by the catalog container, on :8001)
-curl http://localhost:8001/data-products/monthly_gdp
-```
-
-Expected result: GDP for 2026-01, `v1 = 0.4×112.5 + 0.6×340.8 = 249.48`, with
-`composition_lineage` pinned at 2026-01 v1 of both inputs.
-
-```bash
-# 3) A revised January industrial figure arrives via the mock API
-curl -X POST http://localhost:8000/ingest/api_industrial_revision   # → base_industrial_production 2026-01 v2 = 113.0
-
-# 4) monthly_gdp recalculates on its own — no manual trigger
-curl http://localhost:8001/data-products/monthly_gdp
-```
-
-Expected result: GDP for 2026-01, `v2 = 0.4×113.0 + 0.6×340.8 = 249.68`, with lineage now
-pinned at `base_industrial_production` 2026-01 **v2** (the revision) while
-`base_services_revenue` stays at 2026-01 v1 (it wasn't revised): the lineage tracks *exactly*
-which versions fed each computation, and the revision is found through it.
-
-```bash
-# 5) February industrial production arrives, but there is no February services revenue
-curl -X POST http://localhost:8000/ingest/api_industrial     # → base_industrial_production 2026-02 v1 = 121.7
-```
-
-Expected result: no GDP for 2026-02. A product value is computed from inputs of one period
-only ([ADR 0003](docs/adr/0003-reference-periods.md)), so the orchestrator skips the period
-(`datamesh_recalculations_skipped_total`) rather than mixing February with January.
-
-```bash
-# 6) Full auditable history
-curl http://localhost:8001/data-products/monthly_gdp/history
-
-# 7) The same execution, as W3C PROV-O — which exact versions, read when,
-#    under which rule version, triggered by which event
-curl http://localhost:8001/data-products/monthly_gdp/periods/2026-01/versions/2/prov
-```
-
-Or simply run `uv run python scripts/trigger_demo.py`, which performs all of
-the above and prints a formatted summary.
-
-## 🔄 Simulating New Data Arriving
-
-**File-backed sources (`csv_industrial`, `txt_services`):** append a new row
-to the underlying file, then rebuild and re-ingest — the connectors always
-read the *last* row.
-
-```bash
-echo "2026-02,118.9" >> data/industrial_production.csv
-docker compose build --no-cache api orchestrator catalog && docker compose up -d
-curl -X POST http://localhost:8000/ingest/csv_industrial
-```
-
-**Mock API sources (`api_industrial`, `api_industrial_revision`):** each is one canned
-reading registered in `src/datamesh/adapters/sources/registry.py`: industrial production for
-2026-02 (121.7), and a revised figure for 2026-01 (113.0). The revision is a new version of a
-period that already has data, the retroactive-correction case of ADR 0003; the end-to-end test
-uses it. Another reading is another registration of the same class, with no new code.
 
 ## 💻 Development
 

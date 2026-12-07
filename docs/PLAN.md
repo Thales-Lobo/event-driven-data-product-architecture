@@ -3,13 +3,13 @@
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #99 `docs/WALKTHROUGH.md` and `docs/API.md` (restructure, #95)
+- Active issue: #100 `docs/OBSERVABILITY.md` (restructure, #95)
 - Active branch: none
-- Last merged PR: #111 docs: METADATA_STANDARDS.md, how the metadata maps onto standards
-- Next action: #99 on `docs/m2-walkthrough-api` from `main`: write `docs/WALKTHROUGH.md` (the
-  GDP case in §5.3's order, each step naming the test that proves it, values checked by running
-  `scripts/trigger_demo.py`) and `docs/API.md` (endpoints grouped by the reader's question), and
-  remove the README's walkthrough, simulating-data and API sections in the same PR.
+- Last merged PR: #112 docs: WALKTHROUGH.md and API.md out of the README
+- Next action: #100 on `docs/m2-observability` from `main`: write `docs/OBSERVABILITY.md`
+  (Grafana and Prometheus, Marquez, Metabase as `bi_reader`, the VS Code workflow and its manual
+  equivalents), run every command in it against the stack, and remove the README's observability
+  and VS Code sections and DEPLOYMENT's watching section in the same PR.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -22,7 +22,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 · #100 · #101 · #102 · #103 · #109 · #110 · #104 · #23 · #24 · #25 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 · #101 · #102 · #103 · #109 · #110 · #104 · #23 · #24 · #25 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -87,7 +87,7 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    land in the document whose question they answer instead of in the README. The audit and the
    split are in #95. Landing order: #96 ✓ (#105 ✓) anchors checked · #97 ✓ (#106 ✓) conventions
    cite their authority · #107 ✓ (#108 ✓) the JSON-LD context declares every key, a defect found
-   by the fact check of #98 ✓ (#111 ✓) `METADATA_STANDARDS.md` · #99 `WALKTHROUGH.md` and `API.md` ·
+   by the fact check of #98 ✓ (#111 ✓) `METADATA_STANDARDS.md` · #99 ✓ (#112 ✓) `WALKTHROUGH.md` and `API.md` ·
    #100 `OBSERVABILITY.md` · #101 README entry point and hub (closes #95).
 4. Carried over (maintainer, 2026-12-07): #102 coverage gated per architectural layer, #103
    mutation testing as a permanent measure. Found by the fact check of #98 ✓: #109

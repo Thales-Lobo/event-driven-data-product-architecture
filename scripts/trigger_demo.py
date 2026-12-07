@@ -31,10 +31,12 @@ def _ingest(connector: str) -> None:
     )
 
 
-def _print_gdp(label: str) -> None:
-    resp = httpx.get(f"{CATALOG}/data-products/monthly_gdp", timeout=30)
+def _print_gdp(label: str, period: str = "2026-01") -> None:
+    # One period's current value, not the product's latest: once February has a GDP,
+    # the latest is February's, and the story here is January's.
+    resp = httpx.get(f"{CATALOG}/data-products/monthly_gdp/periods/{period}", timeout=30)
     if resp.status_code == 404:
-        print(f"  [{label}] GDP not computed yet")
+        print(f"  [{label}] no GDP for {period}")
         return
     data = resp.json()
     lineage = ", ".join(
@@ -98,27 +100,25 @@ def _print_marquez() -> None:
 
 
 def main() -> None:
+    # The order of the qualification's evaluation scenario (§5.3), which the end-to-end
+    # test and docs/WALKTHROUGH.md follow too.
     print("1) Ingest industrial production (CSV) + services revenue (TXT)")
     _ingest("csv_industrial")
     _ingest("txt_services")
     time.sleep(2)  # allow the orchestrator to react
     _print_gdp("after first ingest")
 
-    print("\n2) A revised January figure arrives via the mock API -> auto recalculation")
+    print("\n2) February industrial production, with no February services revenue yet")
+    _ingest("api_industrial")
+    time.sleep(2)
+    _print_gdp("after February", "2026-02")
+    print("  (a period missing an input is skipped, never mixed with another; ADR 0003)")
+    _print_gdp("January, untouched")
+
+    print("\n3) A revised January figure arrives via the mock API -> auto recalculation")
     _ingest("api_industrial_revision")
     time.sleep(2)
     _print_gdp("after the revision")
-
-    print("\n3) February industrial production, with no February services revenue yet")
-    _ingest("api_industrial")
-    time.sleep(2)
-    _print_gdp("after February")
-    history = httpx.get(f"{CATALOG}/data-products/monthly_gdp/history", timeout=30)
-    february = [r for r in history.json() if r["reference_period"] == "2026-02"]
-    print(
-        f"  February GDP versions: {len(february)} "
-        "(a period missing an input is skipped, never mixed; ADR 0003)"
-    )
 
     print("\n4) Full auditable history of the GDP indicator")
     hist = httpx.get(f"{CATALOG}/data-products/monthly_gdp/history", timeout=30).json()

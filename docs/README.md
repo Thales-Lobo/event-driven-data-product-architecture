@@ -13,14 +13,15 @@ a source.
 | [`thesis/qualification.pdf`](thesis/qualification.pdf) | The approved qualification text (CC BY 4.0, see `NOTICE`) |
 | [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) | Where the implementation departs from the qualification, row by row, for the dissertation |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Planes, layers, data and metadata, write path, identity, observability |
+| [`WALKTHROUGH.md`](WALKTHROUGH.md) | The GDP case step by step: what the platform does when a source changes, and the test behind each step |
+| [`API.md`](API.md) | Every endpoint on both planes, grouped by the question it answers |
 | [`METADATA_STANDARDS.md`](METADATA_STANDARDS.md) | How the metadata maps onto DCAT 3, PROV-O, OpenLineage and the rest, and where it deliberately does not |
 | [`adr/`](adr/) | Architecture decision records (MADR), numbered |
 | [`TESTING.md`](TESTING.md) | The three test layers, how to run each, mutation checks, the coverage ratchet |
 | [`DEPENDENCIES.md`](DEPENDENCIES.md) | Every dependency and image with its reason; the update policy |
 | [`DEPLOYMENT.md`](DEPLOYMENT.md) | Running the stack: containers, ports, environment, resets, troubleshooting |
 
-The repository [`README.md`](../README.md) keeps the quick start, the API reference and the GDP
-walkthrough.
+The repository [`README.md`](../README.md) keeps the quick start.
 
 ## Planned
 
