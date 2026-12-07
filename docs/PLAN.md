@@ -62,7 +62,7 @@ harness it needs.
     code.
 11. #16 ✓ (#79 ✓) compose end-to-end harness and GDP propagation test. Its scenario holds under both
     latest-wins and per-period semantics (maintainer, 2026-12-06): two 2026-01 readings, then a
-    revised 2026-01 industrial reading; the February reading is not used. #63 extends it.
+    revised 2026-01 industrial reading; the February reading is not used. #63 ✓ extends it.
 12. #19 ✓ (#80 ✓) full CI: every job behind `ok`, and the `test` job on Python 3.14 and 3.12.
 13. #20 ✓ in three PRs: the `docs` job, markdownlint and lychee (#81 ✓); pre-commit hooks with
     gitleaks and zizmor (#82 ✓); Dependabot security updates, Scorecard, badges, and CodeQL kept on
