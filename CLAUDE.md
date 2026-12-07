@@ -161,9 +161,10 @@ between any two steps, so it must be true at every moment:
 - PR titles must be Conventional Commits (the `pr-title` job), Dependabot's included.
 - The `plan` job fails on a PR until its last commit writes the post-merge PLAN.md state.
   That includes Dependabot PRs: push that commit to the Dependabot branch, then merge.
-- Release PRs (branch `release-please--branches--main`) are the maintainer's to merge, and never
-  pushed to: release-please rewrites that branch. The `plan` job checks them like `main`, and a
-  release merge never becomes `Last merged PR` (ADR 0002, decision 8).
+- Release PRs (branch `release-please--…`) are the maintainer's to merge, and never pushed to:
+  release-please rewrites that branch. Their CI waits for the maintainer's "Approve and run
+  workflows", which the agent must not give. The `plan` job checks them like `main`, and a release
+  merge never becomes `Last merged PR` (ADR 0002, decision 8).
 - Mutation checks: restoring a file within the same second, at the same size, can leave a
   stale `.pyc` that Python still trusts. Clear `__pycache__` afterwards.
 - Ruff skips its `EXE` rules on WSL, but CI runs on Linux: a script with a shebang

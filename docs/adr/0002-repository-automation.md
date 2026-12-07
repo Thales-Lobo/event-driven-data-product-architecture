@@ -43,13 +43,19 @@ other repository (wardlight, its ADR 0004), adapted to this project.
 8. **Releases: release-please**, from the Conventional Commit history. The manifest starts at
    `0.0.0`, so the first release is 0.1.0, the version `pyproject.toml` already carries. The release
    PR writes `CHANGELOG.md` and bumps `pyproject.toml` and `uv.lock`. **Merging it is the
-   maintainer's call**, because a release is published. The release workflow dispatches CI on it,
-   since PRs opened with `GITHUB_TOKEN` trigger no workflows. The `plan` job checks a release PR like
-   `main` and skips release merges when finding the last merged PR: release-please rewrites its
-   branch, so the PR cannot carry a PLAN.md commit, and a release changes nothing PLAN.md records.
+   maintainer's call**, because a release is published. The release PR is opened with
+   `GITHUB_TOKEN`, so GitHub holds its CI run until the maintainer approves it ("Approve and run
+   workflows"); that approval is the human gate before a release, and the agent does not give it.
+   The `plan` job checks a release PR like `main` and skips release merges when finding the last
+   merged PR: release-please rewrites its branch, so the PR cannot carry a PLAN.md commit, and a
+   release changes nothing PLAN.md records.
    - Considered: tagging by hand (rejected: the changelog would be rewritten by hand from a history
      that Conventional Commits already describe); publishing an image on release, as wardlight does
-     (not needed: the prototype runs from source with Compose).
+     (not needed: the prototype runs from source with Compose); dispatching CI on the release branch,
+     as #85 first did (rejected: those checks are not associated with the PR, so they cannot satisfy
+     the required `ok`, which the first release PR, #86, showed); a personal access token or GitHub
+     App for release-please, so the PR runs CI without approval (rejected for now: a long-lived
+     secret to skip a click the maintainer makes before releasing anyway).
 
 ## Consequences
 
