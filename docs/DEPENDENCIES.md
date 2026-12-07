@@ -59,7 +59,7 @@ Installed by `uv sync`, never in the image.
 | `rdflib` | `scripts/validate_standards.py`: the published JSON-LD documents really parse as RDF |
 | `pytest` | Test runner for the three layers (`docs/TESTING.md`) |
 | `pytest-asyncio` | Async tests (the write path, the consumer loop) |
-| `pytest-cov` | The coverage gate |
+| `pytest-cov` | Coverage of the unit and integration runs, written as `coverage json` for the per-layer gate |
 | `testcontainers` | Real Postgres and Kafka for the integration layer |
 | `pre-commit` | Runs the hooks in `.pre-commit-config.yaml`, locally and in CI |
 
