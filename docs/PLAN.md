@@ -3,15 +3,14 @@
 ## Current state
 
 - Active milestone: M1 Quality and CI
-- Active issue: #16 test(e2e): compose stack propagates a GDP recalculation
-- Active branch: `test/m1-e2e-gdp` (e2e test written and mutation-checked against the old scenario;
-  being restructured per the maintainer's correction of 2026-12-06)
-- Last merged PR: #78 fix(orchestrator): retry a failed event in place, never commit past it
-- Next action: on `test/m1-e2e-gdp`, register `api_industrial_revision` (a revised 2026-01
-  industrial reading) with a unit test; make `tests/e2e/test_gdp_propagation.py` ingest
-  `csv_industrial` + `txt_services` (GDP 249.48), then the revision, and expect a new GDP version
-  (249.68) whose lineage pins the revised version; add the `e2e` CI job to `ok.needs`; write the
-  post-merge PLAN state; open the PR closing #16.
+- Active issue: #19 ci: lint, types, tests and docker build jobs behind `ok`
+- Active branch: none
+- Last merged PR: #79 test(e2e): a revised reading propagates to GDP through the three planes
+- Next action: branch `ci/m1-full-ci` from `main`. Every job #19 lists already runs behind `ok`
+  (pr-title, format, lint, types, unit + integration with coverage, e2e, whose image build is the
+  docker build), all actions SHA-pinned; the one gap is that `requires-python >=3.12` and the
+  README badge claim 3.12+ while CI tests only 3.14, so add a 3.12 leg to the `test` job, then open
+  the PR closing #19.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -23,7 +22,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 | Milestone | Status | Issues |
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
-| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 · #19 · #20 · #21 · #22 |
+| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 · #20 · #21 · #22 |
 | M2 Metadata standards | planned | #37 · #63 · #23 · #24 · #25 · #26 · #27 · #28 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #39 · #40 · #41 · #42 · #43 |
@@ -61,10 +60,10 @@ harness it needs.
 9. #15 ✓ (#77 ✓) integration tests with testcontainers (Postgres, Kafka).
 10. #13 ✓ (#78 ✓) **at-least-once fix** (priority high), proven by an integration test that fails on today's
     code.
-11. #16 compose end-to-end harness and GDP propagation test. Its scenario holds under both
+11. #16 ✓ (#79 ✓) compose end-to-end harness and GDP propagation test. Its scenario holds under both
     latest-wins and per-period semantics (maintainer, 2026-12-06): two 2026-01 readings, then a
     revised 2026-01 industrial reading; the February reading is not used. #63 extends it.
-12. #19 full CI (format, tests, e2e, docker build).
+12. #19 full CI: all jobs exist after #79 ✓; remaining gap, a Python 3.12 test leg.
 13. #20 gitleaks, markdownlint, lychee, pre-commit, Dependabot config, Scorecard, CodeQL choice.
 14. #21 release-please.
 15. #22 TESTING, DEPENDENCIES and DEPLOYMENT docs.
