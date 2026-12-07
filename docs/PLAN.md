@@ -7,10 +7,10 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #103 mutation testing as a permanent test-adequacy measure
-- Active branch: none
+- Active branch: `test/m2-mutation-survivors`
 - Last merged PR: #121 ci: mutation testing, with the baseline score per module
-- Next action: #103, second PR, on `test/m2-mutation-survivors` from `main`: check that the
-  `Mutation` run on `main` matches the baseline in `docs/TESTING.md`; then tests that kill the
+- Next action: #103, second PR, on `test/m2-mutation-survivors` (the `Mutation` run on `main`
+  reproduced the baseline exactly): tests that kill the
   logic survivors, computed in the test body (a trailing slash on the base changes no identifier,
   in `test_identity.py` and across every projection; a quality score as a DQV measurement; a Base
   Data's first version revises nothing); rerun, triage the survivors by kind in TESTING.md, and
