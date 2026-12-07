@@ -62,6 +62,7 @@ Installed by `uv sync`, never in the image.
 | `pytest-cov` | Coverage of the unit and integration runs, written as `coverage json` for the per-layer gate |
 | `testcontainers` | Real Postgres and Kafka for the integration layer |
 | `pre-commit` | Runs the hooks in `.pre-commit-config.yaml`, locally and in CI |
+| `mutmut` | Mutation score of the unit suite over the layers without I/O (the `Mutation` workflow, `docs/TESTING.md`). Chosen over Cosmic Ray, whose 8.9.0 declares Python up to 3.13 and runs each mutant in a fresh process; mutmut 3.10.0 declares 3.14, runs the 1934 mutants in about 25 s, and filters the mutants `mypy` rejects. It brings `libcst`, `setproctitle` and `textual` (its terminal browser) with their dependencies; none has a known advisory |
 
 `httpx` also drives the host-side demo, `scripts/trigger_demo.py`, and the end-to-end tests.
 
