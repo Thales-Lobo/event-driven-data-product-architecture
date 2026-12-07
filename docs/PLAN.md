@@ -76,7 +76,7 @@ Ordering approved by the maintainer (2026-12-06).
    written once against the final key. Breaking schema change; document the reset. Includes the
    inverted period-mixing case: a 2026-02 industrial reading without 2026-02 services yields no
    2026-02 GDP (the skip is observable).
-2. #63 end-to-end retroactive-correction test: extends #16's test, not a second harness.
+2. #63 end-to-end retroactive-correction test: extends the e2e test from #16 ✓, not a second harness.
 3. #23 standards ADR, then #24 CloudEvents, #25 JSON Schemas, #27 SDMX/DDI, #26 ODPS/ODCS, #28 SPEC.
 
 ## Requests for the maintainer
