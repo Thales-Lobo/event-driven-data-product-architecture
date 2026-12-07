@@ -86,6 +86,14 @@ _STATEMENTS: tuple[str, ...] = (
     # tool needs to chart lineage, and it proves the JSONB metadata is a queryable
     # catalog rather than an opaque blob. An upstream version is identified by
     # (base_data_id, reference_period, version) (ADR 0003), so the join needs all three.
+    #
+    # Governance applies per edge, by the *input's* own sensitivity, not only the
+    # product's: an internal product may be computed from a restricted input (§4.4.3).
+    # The edge stays, so the lineage keeps its shape (which input, period and version
+    # produced this value, and so which input's revision changed it); the restricted
+    # input's value is withheld, and its label says why the cell is empty (#115, D-024).
+    # Dropping the edge instead would make the lineage claim fewer inputs than the
+    # product has: an audit trail that is wrong, not merely incomplete.
     f"""
     CREATE OR REPLACE VIEW v_lineage_edges AS
     SELECT
@@ -101,7 +109,14 @@ _STATEMENTS: tuple[str, ...] = (
         edge->>'reference_period'                 AS base_data_reference_period,
         (edge->>'version')::int                   AS base_data_version,
         (edge->>'timestamp_used')::timestamptz    AS timestamp_used,
-        bd.value                                  AS base_data_value
+        CASE
+            WHEN bd.asset_metadata->'governance'->>'sensitivity_level'
+                 IN {_VISIBLE_TIERS} THEN bd.value
+        END                                       AS base_data_value,
+        -- Appended last: CREATE OR REPLACE VIEW may only add columns at the end, and
+        -- the view is replaced in place on every catalog start.
+        bd.asset_metadata->'governance'->>'sensitivity_level'
+                                                  AS base_data_sensitivity_level
     FROM data_product dp
     CROSS JOIN LATERAL
         jsonb_array_elements(dp.asset_metadata->'composition_lineage') AS edge
@@ -115,8 +130,10 @@ _STATEMENTS: tuple[str, ...] = (
     # Time between the triggering Base Data version being written and the
     # dependent product version being persisted: the reactivity claim, queryable.
     # An event for period P only recomputes P, so the trigger's period is the
-    # product's own.
-    """
+    # product's own. Filtered by the product's sensitivity like every other view
+    # (#115): it carries the product's value. The trigger is named, as in the lineage,
+    # but no trigger value is read.
+    f"""
     CREATE OR REPLACE VIEW v_control_plane_timeline AS
     SELECT
         dp.product_id,
@@ -133,10 +150,13 @@ _STATEMENTS: tuple[str, ...] = (
         ON trigger_bd.base_data_id = dp.asset_metadata->>'triggered_by'
        AND trigger_bd.reference_period = dp.reference_period
        AND trigger_bd.version = (dp.asset_metadata->>'triggered_by_version')::int
+    WHERE dp.asset_metadata->'governance'->>'sensitivity_level' IN {_VISIBLE_TIERS}
     """,
 )
 
-_VIEWS = (
+#: Every view ``bi_reader`` may read: the whole consumption port. The integration test
+#: that queries the port as ``bi_reader`` iterates this, so a view added here is covered.
+CONSUMPTION_VIEWS = (
     "v_base_data_internal",
     "v_base_data_public",
     "v_data_product_internal",
@@ -152,44 +172,52 @@ async def create_views(conn: AsyncConnection) -> None:
         await conn.execute(text(statement))
 
 
+async def grant_bi_reader(conn: AsyncConnection, bi_password: str) -> None:
+    """Create the least-privilege ``bi_reader`` role and grant it the views only.
+
+    Idempotent. An explicit REVOKE on the base tables makes the boundary auditable
+    instead of implicit.
+    """
+    await conn.execute(
+        text(
+            """
+            DO $$
+            BEGIN
+                IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'bi_reader') THEN
+                    CREATE ROLE bi_reader LOGIN;
+                END IF;
+                EXECUTE format(
+                    'GRANT CONNECT ON DATABASE %I TO bi_reader', current_database()
+                );
+            END
+            $$;
+            """
+        )
+    )
+    await conn.execute(text(f"ALTER ROLE bi_reader WITH PASSWORD '{bi_password}'"))
+    await conn.execute(text("GRANT USAGE ON SCHEMA public TO bi_reader"))
+
+    # The enforcement itself: no access to the raw versioned tables.
+    await conn.execute(
+        text(
+            "REVOKE ALL ON base_data, data_product, data_product_definition "
+            "FROM bi_reader"
+        )
+    )
+    for view in CONSUMPTION_VIEWS:
+        await conn.execute(text(f"GRANT SELECT ON {view} TO bi_reader"))
+
+
 async def create_consumption_views(bi_password: str) -> None:
     """Create the governance-filtered views and the least-privilege BI role.
 
-    Idempotent: safe to run on every catalog startup. The role is granted SELECT
-    on the views *only* -- an explicit REVOKE on the base tables makes the
-    boundary auditable instead of implicit.
+    Idempotent: safe to run on every catalog startup.
     """
     async with engine.begin() as conn:
         await create_views(conn)
-
-        # Least-privilege consumption role, created idempotently.
-        await conn.execute(
-            text(
-                """
-                DO $$
-                BEGIN
-                    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'bi_reader') THEN
-                        CREATE ROLE bi_reader LOGIN;
-                    END IF;
-                END
-                $$;
-                """
-            )
-        )
-        await conn.execute(text(f"ALTER ROLE bi_reader WITH PASSWORD '{bi_password}'"))
-        await conn.execute(text("GRANT CONNECT ON DATABASE datamesh TO bi_reader"))
-        await conn.execute(text("GRANT USAGE ON SCHEMA public TO bi_reader"))
-
-        # The enforcement itself: no access to the raw versioned tables.
-        await conn.execute(
-            text(
-                "REVOKE ALL ON base_data, data_product, data_product_definition "
-                "FROM bi_reader"
-            )
-        )
-        for view in _VIEWS:
-            await conn.execute(text(f"GRANT SELECT ON {view} TO bi_reader"))
+        await grant_bi_reader(conn, bi_password)
 
     logger.info(
-        "Consumption views ready; bi_reader granted SELECT on %d views.", len(_VIEWS)
+        "Consumption views ready; bi_reader granted SELECT on %d views.",
+        len(CONSUMPTION_VIEWS),
     )
