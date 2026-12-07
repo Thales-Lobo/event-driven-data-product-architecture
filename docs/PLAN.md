@@ -3,14 +3,15 @@
 ## Current state
 
 - Active milestone: M1 Quality and CI
-- Active issue: #19 ci: lint, types, tests and docker build jobs behind `ok`
+- Active issue: #20 ci: gitleaks, markdownlint, lychee, pre-commit, Dependabot, Scorecard, CodeQL
 - Active branch: none
-- Last merged PR: #79 test(e2e): a revised reading propagates to GDP through the three planes
-- Next action: branch `ci/m1-full-ci` from `main`. Every job #19 lists already runs behind `ok`
-  (pr-title, format, lint, types, unit + integration with coverage, e2e, whose image build is the
-  docker build), all actions SHA-pinned; the one gap is that `requires-python >=3.12` and the
-  README badge claim 3.12+ while CI tests only 3.14, so add a 3.12 leg to the `test` job, then open
-  the PR closing #19.
+- Last merged PR: #80 ci: test on Python 3.12 as well as 3.14
+- Next action: #20 in two PRs. First, on branch `ci/m1-docs-secrets-checks` from `main`: add
+  `.markdownlint-cli2.yaml` (and fix README's 10 existing findings), `lychee.toml` and
+  `.gitleaks.toml`, with a `docs` job (markdownlint, lychee) and a `secrets` job (gitleaks, full
+  history) in `ok.needs`. Second: `.pre-commit-config.yaml`, `.github/dependabot.yml`, the
+  Scorecard workflow and README badges, plus the CodeQL decision recorded in ADR 0002 (default
+  setup stays unless a reason appears).
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -22,7 +23,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 | Milestone | Status | Issues |
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
-| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 · #20 · #21 · #22 |
+| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 · #21 · #22 |
 | M2 Metadata standards | planned | #37 · #63 · #23 · #24 · #25 · #26 · #27 · #28 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #39 · #40 · #41 · #42 · #43 |
@@ -63,7 +64,7 @@ harness it needs.
 11. #16 ✓ (#79 ✓) compose end-to-end harness and GDP propagation test. Its scenario holds under both
     latest-wins and per-period semantics (maintainer, 2026-12-06): two 2026-01 readings, then a
     revised 2026-01 industrial reading; the February reading is not used. #63 extends it.
-12. #19 full CI: all jobs exist after #79 ✓; remaining gap, a Python 3.12 test leg.
+12. #19 ✓ (#80 ✓) full CI: every job behind `ok`, and the `test` job on Python 3.14 and 3.12.
 13. #20 gitleaks, markdownlint, lychee, pre-commit, Dependabot config, Scorecard, CodeQL choice.
 14. #21 release-please.
 15. #22 TESTING, DEPENDENCIES and DEPLOYMENT docs.
