@@ -2,15 +2,17 @@
 
 ## Current state
 
-- Active milestone: M1 Quality and CI
-- Active issue: #83 chore(deps): dependency pass at the end of M1
+- Active milestone: M2 Metadata standards
+- Active issue: #37 products per reference period (ADR 0003)
 - Active branch: none
-- Last merged PR: #89 docs: DEPLOYMENT.md, moved out of the README
-- Next action: last task of M1: on branch `chore/m1-dependency-pass` from `main`, run `uv lock
-  --upgrade` and review the diff, bump action SHAs and pre-commit revisions (`uv run pre-commit
-  autoupdate --freeze`), pin the `Dockerfile` base image by digest, consider the image tags (patch
-  and minor only unless a major is justified), check every new version for advisories, commit ruff
-  format changes separately, and open the PR closing #83. Then mark M1 done and start M2 with #37.
+- Last merged PR: #91 chore(deps): M1 dependency pass
+- Next action: #37 is a breaking change across every layer, so split it into PRs that each keep
+  `ok` green: (1) domain, storage keys and the orchestrator's period selection and skip, with unit
+  and integration tests and the inverted February case end to end; (2) identity URIs, catalog routes
+  and the four projections, plus the e2e test's paths; (3) demo data, `trigger_demo.py`, the reset
+  in README and CLAUDE.md, ARCHITECTURE.md and the divergence row superseding D-010 and D-018. Start
+  (1) on branch `feat/m2-reference-periods` from `main`, beginning with an issue comment on #37 that
+  records the split.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -22,8 +24,8 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 | Milestone | Status | Issues |
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
-| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 |
-| M2 Metadata standards | planned | #37 · #63 · #23 · #24 · #25 · #26 · #27 · #28 |
+| M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
+| M2 Metadata standards | active | #37 · #63 · #23 · #24 · #25 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -44,7 +46,7 @@ working state.
 - Dependabot security PRs #1 ✓ (certifi, critical) and #2 ✓ (anyio: critical, high and medium
   advisories) merged; no open Dependabot alerts remain.
 
-## M1 work queue
+## M1 Quality and CI (done)
 
 Ordered so mechanical changes land before tests, and the at-least-once fix gets the integration
 harness it needs.
@@ -70,9 +72,10 @@ harness it needs.
 14. #21 ✓ (#85 ✓, #87 ✓) release-please; release PRs are the maintainer's to approve and merge, and
     the `plan` job checks them like `main` (ADR 0002, decision 8).
 15. #22 ✓ in two PRs: `TESTING.md` and `DEPENDENCIES.md` (#88 ✓); `DEPLOYMENT.md` out of the README (#89 ✓).
-16. #83 dependency pass, last in the milestone (ADR 0002: Dependabot opens security updates only).
+16. #83 ✓ (#91 ✓) dependency pass: the Python lock, setup-uv, the base image by digest, Compose
+    images within their major; the majors go to #90.
 
-## M2 work queue (planned)
+## M2 work queue
 
 Ordering approved by the maintainer (2026-12-06).
 
@@ -82,6 +85,7 @@ Ordering approved by the maintainer (2026-12-06).
    2026-02 GDP (the skip is observable).
 2. #63 end-to-end retroactive-correction test: extends the e2e test from #16 ✓, not a second harness.
 3. #23 standards ADR, then #24 CloudEvents, #25 JSON Schemas, #27 SDMX/DDI, #26 ODPS/ODCS, #28 SPEC.
+4. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer
 

@@ -21,9 +21,12 @@ it in the PR body (`CLAUDE.md`).
   affected by twelve advisories.
 - **Dependabot opens security updates only** (`.github/dependabot.yml`; ADR 0002, decision 4). Version
   updates happen in one deliberate **dependency pass at the end of each milestone** (#83 for M1).
-- **Everything outside uv is pinned too.** Actions are pinned to commit SHAs, pre-commit hooks to
-  frozen commit SHAs, the uv binary in the `Dockerfile` by digest, and the gitleaks image in CI by
-  digest. Compose images are pinned by tag; the `Dockerfile` base image gets its digest in #83.
+- **Everything outside uv is pinned too.** Actions are pinned to commit SHAs and pre-commit hooks
+  to frozen commit SHAs. The `Dockerfile` pins its base image and the uv binary by digest, and CI
+  pins the gitleaks image by digest. Compose images are pinned by tag.
+  Resolve a tag to its commit with `git ls-remote --tags <repo> '<tag>*'` (the `^{}` line for an
+  annotated tag). Do not trust `pre-commit autoupdate --freeze` blindly: in the M1 pass it
+  proposed gitleaks v8.30.0 over the pinned v8.30.1, and a tag object instead of a commit.
 
 ## Runtime
 
@@ -75,10 +78,10 @@ Installed by `uv sync`, never in the image.
 
 | Image | Why |
 |---|---|
-| `python:3.14-slim` | Base of the single application image the three planes run |
+| `python:3.14-slim` (by digest) | Base of the single application image the three planes run |
 | `postgres:16-alpine` | Base Data, Data Products, definitions, consumption views; also hosts the Marquez and Metabase databases |
-| `apache/kafka:3.8.0` | The event bus, single node in KRaft mode, three partitions |
+| `apache/kafka:3.9.2` | The event bus, single node in KRaft mode, three partitions |
 | `marquezproject/marquez:0.51.1` and `marquez-web:0.51.1` | OpenLineage backend and lineage graph UI |
-| `metabase/metabase:v0.54.5` | BI over the governed consumption views, through a least-privilege role |
-| `prom/prometheus:v3.1.0` | Scrapes the three planes' metrics |
-| `grafana/grafana:11.5.0` | The control-plane dashboard |
+| `metabase/metabase:v0.54.24` | BI over the governed consumption views, through a least-privilege role |
+| `prom/prometheus:v3.16.0` | Scrapes the three planes' metrics |
+| `grafana/grafana:11.6.16` | The control-plane dashboard |

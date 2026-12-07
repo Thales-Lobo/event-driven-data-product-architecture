@@ -1,6 +1,7 @@
 # Install once with `uv run pre-commit install` (installs the pre-commit and commit-msg hooks).
 # CI runs the same hooks over every file (the `hooks` job), so a skipped install is still caught.
-# Revisions are commit SHAs (`pre-commit autoupdate --freeze`), like the SHA-pinned CI actions.
+# Revisions are commit SHAs, like the SHA-pinned CI actions. Check `pre-commit autoupdate --freeze`
+# against `git ls-remote --tags`: it can settle on an older tag and pins annotated tag objects.
 default_install_hook_types: [pre-commit, commit-msg]
 default_stages: [pre-commit]
 
