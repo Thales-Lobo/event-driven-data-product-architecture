@@ -1,0 +1,198 @@
+"""The layering and the plane rules, as checks on the import graph (#110).
+
+ADR 0001's first two decisions carry the dissertation's structural argument: one
+dependency direction around a domain that knows no standard and no infrastructure, and
+three processes, one per plane. Review alone cannot keep them true, so these tests read
+every import in ``src/datamesh`` and fail on one the architecture forbids: an
+architecture fitness function.
+
+The layers are the ones declared in ``pyproject.toml`` (``[tool.datamesh.coverage]``),
+where every module belongs to exactly one (``test_coverage_by_layer.py``). The graph is
+read with ``ast``: every ``import``, at module level, inside a function or under
+``TYPE_CHECKING``. The package imports nothing dynamically, so the static graph is the
+whole graph.
+"""
+
+from __future__ import annotations
+
+import ast
+import sys
+from collections.abc import Iterable, Iterator
+from functools import cache
+from pathlib import Path
+
+import coverage_by_layer as cbl
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+PACKAGE = ROOT / cbl.SOURCE_ROOT
+LAYERS = cbl.load_layers(ROOT / "pyproject.toml")
+
+#: The layers of the package each layer may import, as docs/ARCHITECTURE.md ("Layers")
+#: states them. The process packages are composition roots: they wire any inner layer,
+#: and never import one another, since each runs in its own container (ADR 0001,
+#: decision 2).
+INNER = frozenset(
+    {
+        "domain",
+        "config",
+        "adapters/sources",
+        "adapters/standards",
+        "infrastructure",
+        "application",
+    }
+)
+ALLOWED: dict[str, frozenset[str]] = {
+    "domain": frozenset(),
+    "config": frozenset(),
+    "adapters/sources": frozenset({"domain"}),
+    "adapters/standards": frozenset({"domain"}),
+    "infrastructure": frozenset({"domain", "config"}),
+    "application": INNER - {"application"},
+    "api": INNER,
+    "orchestrator": INNER,
+    "catalog": INNER,
+}
+
+
+@cache
+def _modules() -> dict[str, Path]:
+    """Every module of the package, by dotted name (a package by its ``__init__``)."""
+    modules = {}
+    for path in sorted(PACKAGE.rglob("*.py")):
+        parts = path.relative_to(PACKAGE.parent).with_suffix("").parts
+        modules[".".join(parts[:-1] if parts[-1] == "__init__" else parts)] = path
+    return modules
+
+
+@cache
+def _graph() -> dict[str, frozenset[str]]:
+    """Each module of the package -> every dotted name it imports."""
+    graph = {}
+    for module, path in _modules().items():
+        names: set[str] = set()
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Import):
+                names.update(alias.name for alias in node.names)
+            elif isinstance(node, ast.ImportFrom):
+                # The package imports absolutely; resolving a relative import is left out
+                # rather than left untested.
+                assert node.level == 0, f"{module}: a relative import, write it absolute"
+                assert node.module is not None
+                names.add(node.module)
+                # "from package import module" loads that module too.
+                names.update(f"{node.module}.{alias.name}" for alias in node.names)
+        graph[module] = frozenset(names)
+    return graph
+
+
+def _layer(path: Path) -> str | None:
+    """The layer a file of the package is in; None for a docstring-only ``__init__``."""
+    file = cbl.SOURCE_ROOT + path.relative_to(PACKAGE).as_posix()
+    claimed = [layer.name for layer in LAYERS if layer.contains(file)]
+    return claimed[0] if claimed else None
+
+
+def _layer_of(name: str) -> str | None:
+    """The layer an imported name falls in, or None when it is not the package's."""
+    parts = name.split(".")
+    for end in range(len(parts), 1, -1):  # the longest prefix that is a module of ours
+        path = _modules().get(".".join(parts[:end]))
+        if path is not None:
+            return _layer(path)
+    return None
+
+
+def _imports(modules: Iterable[str]) -> Iterator[tuple[str, str]]:
+    for module in sorted(modules):
+        for name in sorted(_graph()[module]):
+            yield module, name
+
+
+def _in_layer(layer: str) -> set[str]:
+    return {m for m, path in _modules().items() if _layer(path) == layer}
+
+
+def _reachable(process: str) -> set[str]:
+    """Every module of the package that a process package loads, directly or not."""
+    modules = _modules()
+    seen: set[str] = set()
+    stack = [m for m in modules if m == process or m.startswith(f"{process}.")]
+    while stack:
+        module = stack.pop()
+        if module in seen:
+            continue
+        seen.add(module)
+        for name in _graph()[module]:
+            parts = name.split(".")
+            # Importing a.b.c runs a/__init__ and a/b/__init__ as well.
+            stack.extend(
+                prefix
+                for end in range(1, len(parts) + 1)
+                if (prefix := ".".join(parts[:end])) in modules
+            )
+    return seen
+
+
+def test_every_declared_layer_has_a_rule() -> None:
+    assert set(ALLOWED) == {layer.name for layer in LAYERS}
+
+
+@pytest.mark.parametrize("layer", sorted(ALLOWED))
+def test_a_layer_imports_only_the_layers_it_may(layer: str) -> None:
+    forbidden = [
+        f"{module} imports {name} ({target})"
+        for module, name in _imports(_in_layer(layer))
+        if (target := _layer_of(name)) is not None
+        and target != layer
+        and target not in ALLOWED[layer]
+    ]
+    assert forbidden == []
+
+
+def test_the_domain_imports_only_pydantic_and_the_standard_library() -> None:
+    # What makes "adopting the standards changed nothing in domain/" checkable: the domain
+    # cannot import a standard's library, a driver or a framework in the first place.
+    allowed = {"datamesh", "pydantic", "__future__", *sys.stdlib_module_names}
+    foreign = [
+        f"{module} imports {name}"
+        for module, name in _imports(_in_layer("domain"))
+        if name.split(".")[0] not in allowed
+    ]
+    assert foreign == []
+
+
+def test_the_catalog_reaches_no_kafka_code() -> None:
+    # The publication plane keeps zero Kafka dependency, so discovery does not depend on
+    # the broker being up (ADR 0001, decision 2).
+    reached = _reachable("datamesh.catalog")
+    kafka = [
+        f"{module} imports {name}"
+        for module, name in _imports(reached)
+        if "kafka" in name.lower()
+    ]
+    assert kafka == []
+
+
+def test_the_ingestion_plane_never_consumes_kafka() -> None:
+    # A consumer in the api process would put the control plane inside request handling,
+    # which ADR 0001 rejected.
+    reached = _reachable("datamesh.api")
+    consumers = [
+        f"{module} imports {name}"
+        for module, name in _imports(reached)
+        if name in {"aiokafka.AIOKafkaConsumer", "datamesh.infrastructure.kafka_consumer"}
+    ]
+    assert consumers == []
+
+
+def test_the_control_plane_serves_no_http_api() -> None:
+    # Its one port is the metrics endpoint, which prometheus_client serves without a web
+    # framework. Serving the platform's API from it would merge two planes.
+    reached = _reachable("datamesh.orchestrator")
+    frameworks = [
+        f"{module} imports {name}"
+        for module, name in _imports(reached)
+        if name.split(".")[0] in {"fastapi", "starlette", "uvicorn"}
+    ]
+    assert frameworks == []
