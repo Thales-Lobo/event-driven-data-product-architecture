@@ -4,13 +4,13 @@
 
 - Active milestone: M2 Metadata standards
 - Active issue: #63 end-to-end retroactive-correction test (§5.3)
-- Active branch: none
+- Active branch: `test/m2-retroactive-correction`
 - Last merged PR: #93 feat!: Data Products per reference period, DCAT 3 series (#37, part 2)
-- Next action: #63 on branch `test/m2-retroactive-correction` from `main`: turn the two tests in
-  `tests/e2e/test_gdp_propagation.py` into §5.3's single scenario, in the issue's order (January
-  inputs, February industrial skipped, January revision), adding what they do not assert yet: the
-  lineage diff between January GDP v1 and v2 is exactly the industrial entry, and v2's trigger is
-  the revision. The barrier and the `/periods/{P}` paths from #92 ✓ and #93 ✓ stay.
+- Next action: on `test/m2-retroactive-correction`, turn the two tests in
+  `tests/e2e/test_gdp_propagation.py` into §5.3's single scenario (January inputs, February
+  industrial skipped and counted, January revision), with the lineage diff between January GDP v1
+  and v2 and v2's trigger; then the maintainer's session order (2026-12-07): the documentation
+  restructure before the rest of M2.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
