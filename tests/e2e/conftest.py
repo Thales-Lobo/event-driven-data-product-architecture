@@ -1,9 +1,9 @@
 """The running compose stack, reached over HTTP exactly as a client would.
 
-Nothing here imports the platform: these tests see only the ingestion plane (writes) and
-the publication plane (reads), and the control plane only through what it causes. The
-stack must already be up (``docker compose up -d api orchestrator catalog``); the base
-URLs default to the compose ports and can be overridden for another deployment.
+Nothing here imports the platform: these tests see only the ingestion plane (writes), the
+publication plane (reads), and the control plane through what it causes and the metrics it
+reports. The stack must already be up (``docker compose up -d api orchestrator catalog``);
+the base URLs default to the compose ports and can be overridden for another deployment.
 """
 
 from __future__ import annotations
@@ -22,25 +22,27 @@ PROPAGATION_TIMEOUT = float(os.environ.get("E2E_PROPAGATION_TIMEOUT", "60"))
 POLL_INTERVAL = 0.5
 
 
-def _wait_until_healthy(client: httpx.Client) -> None:
+def _wait_until_healthy(client: httpx.Client, probe: str) -> None:
     deadline = time.monotonic() + STARTUP_TIMEOUT
     while True:
         try:
-            if client.get("/health").status_code == 200:
+            if client.get(probe).status_code == 200:
                 return
         except httpx.TransportError:
             pass
         if time.monotonic() > deadline:
             pytest.fail(
-                f"{client.base_url} did not answer /health within {STARTUP_TIMEOUT:.0f}s;"
+                f"{client.base_url} did not answer {probe} within {STARTUP_TIMEOUT:.0f}s;"
                 " start the stack with `docker compose up -d api orchestrator catalog`."
             )
         time.sleep(POLL_INTERVAL)
 
 
-def _client(variable: str, default: str) -> Iterator[httpx.Client]:
+def _client(
+    variable: str, default: str, probe: str = "/health"
+) -> Iterator[httpx.Client]:
     with httpx.Client(base_url=os.environ.get(variable, default), timeout=30) as client:
-        _wait_until_healthy(client)
+        _wait_until_healthy(client, probe)
         yield client
 
 
@@ -54,6 +56,16 @@ def ingestion() -> Iterator[httpx.Client]:
 def catalog() -> Iterator[httpx.Client]:
     """The publication plane (``catalog``): read-only."""
     yield from _client("E2E_CATALOG_URL", "http://localhost:8001")
+
+
+@pytest.fixture(scope="session")
+def control_plane() -> Iterator[httpx.Client]:
+    """The control plane's metrics (``orchestrator``), the only HTTP it serves.
+
+    A recalculation the orchestrator skips leaves nothing in the catalog: its metrics are
+    where a test sees that an event was handled, and what it decided.
+    """
+    yield from _client("E2E_METRICS_URL", "http://localhost:9100", probe="/metrics")
 
 
 def eventually(
