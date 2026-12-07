@@ -92,7 +92,8 @@ structural argument that standards and infrastructure are swappable around a sta
   stores the id and version, never the formula. A registered version is immutable, versions of one
   rule coexist, and an unregistered version fails at API startup and at recalculation (D-019).
 - **Consumption port.** Views derived from `sensitivity_level` plus a `bi_reader` role that cannot
-  read the base tables: restricted assets are unreachable, not merely labelled (D-012).
+  read the base tables: restricted assets are unreachable, not merely labelled (D-012). One view
+  still leaks a restricted input's value, the lineage view (#115).
 
 ## Control plane
 
@@ -136,7 +137,7 @@ one execution alike (D-014). How each dimension maps onto which standard, and wh
 
 ## Observability
 
-Prometheus scrapes the three planes. The headline metric is `datamesh_control_plane_latency_seconds`,
-the event-to-product latency the qualification asks to measure (§4.10.1). Grafana shows it from a
-provisioned dashboard, and `v_control_plane_timeline` exposes the same figure in SQL. Marquez renders
-the OpenLineage graph. The M4 ADR (#39) decides the rest.
+The three planes expose Prometheus metrics; the headline is the event-to-product latency the
+qualification asks to measure (§4.10.1). Lineage goes to Marquez as OpenLineage, fail-open, and BI
+reads only the governed views. What each tool shows, and what the latency does and does not cover
+today (#114), is [`OBSERVABILITY.md`](OBSERVABILITY.md). The M4 ADR (#39) decides the rest.
