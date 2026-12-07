@@ -3,14 +3,14 @@
 ## Current state
 
 - Active milestone: M1 Quality and CI
-- Active issue: #22 docs: TESTING, DEPENDENCIES and DEPLOYMENT
+- Active issue: #83 chore(deps): dependency pass at the end of M1
 - Active branch: none
-- Last merged PR: #88 docs: TESTING and DEPENDENCIES; coverage gate raised to 43%
-- Next action: second and last PR of #22: on branch `docs/m1-deployment` from `main`, write
-  `docs/DEPLOYMENT.md` from the README's Ports, Manual Observability, Environment Variables,
-  Development and Troubleshooting sections (fixing their stale rebuild commands, which omit
-  `catalog`, and the stale `uv sync --all-extras` / `mypy src`), leave short pointers and an updated
-  table of contents in the README, index it in `docs/README.md`, and open the PR closing #22.
+- Last merged PR: #89 docs: DEPLOYMENT.md, moved out of the README
+- Next action: last task of M1: on branch `chore/m1-dependency-pass` from `main`, run `uv lock
+  --upgrade` and review the diff, bump action SHAs and pre-commit revisions (`uv run pre-commit
+  autoupdate --freeze`), pin the `Dockerfile` base image by digest, consider the image tags (patch
+  and minor only unless a major is justified), check every new version for advisories, commit ruff
+  format changes separately, and open the PR closing #83. Then mark M1 done and start M2 with #37.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -22,7 +22,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 | Milestone | Status | Issues |
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
-| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 · #83 |
+| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 |
 | M2 Metadata standards | planned | #37 · #63 · #23 · #24 · #25 · #26 · #27 · #28 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #39 · #40 · #41 · #42 · #43 |
@@ -69,7 +69,7 @@ harness it needs.
     default setup (#84 ✓, ADR 0002).
 14. #21 ✓ (#85 ✓, #87 ✓) release-please; release PRs are the maintainer's to approve and merge, and
     the `plan` job checks them like `main` (ADR 0002, decision 8).
-15. #22 in two PRs: `TESTING.md` and `DEPENDENCIES.md` (#88 ✓); `DEPLOYMENT.md` out of the README.
+15. #22 ✓ in two PRs: `TESTING.md` and `DEPENDENCIES.md` (#88 ✓); `DEPLOYMENT.md` out of the README (#89 ✓).
 16. #83 dependency pass, last in the milestone (ADR 0002: Dependabot opens security updates only).
 
 ## M2 work queue (planned)
