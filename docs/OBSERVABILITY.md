@@ -31,7 +31,7 @@ login on a provisioned dashboard, **Data Mesh -- Event-Driven Control Plane**:
 | Recalculations skipped | Products not computed because an input had no reading for the period | `datamesh_recalculations_skipped_total` |
 | Events published / failed | Per topic; a failure is retried in place, never skipped | `datamesh_events_published_total`, `datamesh_events_failed_total` |
 | Lineage emission outcome | OpenLineage posts by result; a failure never stops the data path | `datamesh_lineage_emissions_total` |
-| Latest version per asset | The last version number written | `datamesh_asset_version` (no longer meaningful across periods: #113) |
+| Revisions per period | The version last written for each asset and reference period; above 1, the period was corrected | `datamesh_asset_version` |
 
 **What the latency measures today.** The interval runs from the moment ingestion *starts* writing a
 Base Data version to the moment the orchestrator *starts* recomputing the product. It covers the
