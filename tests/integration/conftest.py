@@ -28,6 +28,7 @@ from datamesh.domain.ingestion import IngestionPayload
 from datamesh.domain.metadata import (
     BusinessMetadata,
     GovernanceMetadata,
+    SensitivityLevel,
     TechnicalMetadata,
 )
 from datamesh.infrastructure.kafka_producer import EventProducer
@@ -204,7 +205,12 @@ async def consume(
     return records
 
 
-def payload(base_data_id: str, value: float, period: str = "2026-01") -> IngestionPayload:
+def payload(
+    base_data_id: str,
+    value: float,
+    period: str = "2026-01",
+    sensitivity: SensitivityLevel = SensitivityLevel.INTERNAL,
+) -> IngestionPayload:
     return IngestionPayload(
         base_data_id=base_data_id,
         value=value,
@@ -212,5 +218,5 @@ def payload(base_data_id: str, value: float, period: str = "2026-01") -> Ingesti
         raw_data_pointer=f"file:///test/{base_data_id}/{period}",
         technical=TechnicalMetadata(source_system="integration_test"),
         business=BusinessMetadata(domain="test", description="integration test reading"),
-        governance=GovernanceMetadata(owner_domain="test"),
+        governance=GovernanceMetadata(owner_domain="test", sensitivity_level=sensitivity),
     )

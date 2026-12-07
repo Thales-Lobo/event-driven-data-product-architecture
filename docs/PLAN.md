@@ -6,13 +6,13 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #115 `v_lineage_edges` exposes restricted inputs to `bi_reader` (priority high)
+- Active issue: #102 coverage reported and gated per architectural layer
 - Active branch: none
-- Last merged PR: #117 docs: the README as an entry point, `docs/README.md` as the hub
-- Next action: #115 on `fix/m2-lineage-view-governance` from `main`: first an integration test that
-  queries every consumption view as `bi_reader` and fails on today's `v_lineage_edges` (restricted
-  `base_services_revenue` values); then fix the view, choosing in the PR between dropping the edge
-  and nulling its value and version; add a D-012 follow-up row if the semantics refine it.
+- Last merged PR: #118 fix(infrastructure): no consumption view shows a restricted asset's data
+- Next action: #102 on `test/m2-coverage-per-layer` from `main`: report coverage per layer (`domain`,
+  `application`, `infrastructure`, `adapters`, the three entrypoints) from the coverage data CI
+  already produces, gate each layer with its own ratchet in the `test` job, and record the policy
+  and the per-layer numbers in `docs/TESTING.md` in place of the single global gate.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -25,7 +25,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 · #102 · #103 · #109 · #110 · #113 · #104 · #23 · #24 · #25 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 · #103 · #109 · #110 · #113 · #104 · #23 · #24 · #25 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -94,10 +94,11 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    #100 ✓ (#116 ✓) `OBSERVABILITY.md` · #101 ✓ (#117 ✓) README entry point and hub.
 4. Carried over (maintainer, 2026-12-07): #102 coverage gated per architectural layer, #103
    mutation testing as a permanent measure. Found by the fact check of #98 ✓: #109
-   `validate_standards.py` in CI, #110 the layering and plane rules as tests. Found by #100 ✓: #115
-   (priority high, first after #101 ✓) `v_lineage_edges` shows a restricted input's value to
-   `bi_reader`, against D-012; #113 `datamesh_asset_version` is no longer monotonic with per-period
-   versions; #114 (M4, before #52) the event-to-product latency stops when recalculation starts.
+   `validate_standards.py` in CI, #110 the layering and plane rules as tests. Found by #100 ✓: #115 ✓
+   (#118 ✓, D-024) `v_lineage_edges` showed a restricted input's value to `bi_reader`, and the
+   timeline view a restricted product, against D-012; #113 `datamesh_asset_version` is no longer
+   monotonic with per-period versions; #114 (M4, before #52) the event-to-product latency stops
+   when recalculation starts.
 5. #23 standards ADR, then #24 CloudEvents, #25 JSON Schemas, #27 SDMX/DDI, #26 ODPS/ODCS, #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
