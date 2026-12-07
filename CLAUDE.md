@@ -46,8 +46,9 @@ point of the dissertation's structural argument:
 
 - `domain/` imports ONLY pydantic + stdlib. Never SQLAlchemy, never aiokafka.
 - `infrastructure/` knows persistence/messaging, never business rules.
-- `application/` is the only layer that may import both domain and infrastructure.
-- `api/`, `orchestrator/` and `catalog/` import `application`, never the reverse.
+- `application/` is the only inner layer that may import both domain and infrastructure.
+- `api/`, `orchestrator/` and `catalog/` import `application`, never the reverse. They are
+  composition roots: they may wire any inner layer, and never import one another.
 - `adapters/standards/` holds the outbound projections onto external vocabularies
   (DCAT/PROV/schema.org/OpenLineage). It may import `domain`, never
   `infrastructure`. **Standards live at the boundary, never in the domain** —
@@ -58,14 +59,15 @@ point of the dissertation's structural argument:
 | Container | Plane | Kafka | HTTP | Writes |
 |---|---|---|---|---|
 | `api` | ingestion | produces only | serves | yes |
-| `orchestrator` | control | consumes only | none (metrics port only) | yes |
+| `orchestrator` | control | consumes; produces `data_product.recalculated` | none (metrics port only) | yes |
 | `catalog` | publication | **none at all** | serves | never |
 
 The API container must never consume Kafka; the orchestrator must never serve
 the platform's HTTP API; the catalog must never write and must keep zero Kafka
 dependency. Merging any two (e.g. running the consumer inside FastAPI's
 lifespan, or serving reads from `api`) breaks the core claim of the
-dissertation.
+dissertation. `tests/unit/test_architecture.py` fails on an import that breaks
+the layering or a plane rule.
 
 ## Domain invariants
 

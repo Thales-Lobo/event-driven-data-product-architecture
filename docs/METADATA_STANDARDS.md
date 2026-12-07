@@ -183,7 +183,7 @@ not: `variableMeasured` carries the value, `isAccessibleForFree` follows `sensit
 | The annotation is lossless | `tests/unit/test_jsonld_context.py` |
 | Identifiers are derived and period-qualified | `tests/unit/test_identity.py` |
 | Every projection keeps a version inside its own period | `tests/unit/test_projections.py` |
-| `domain/` knows no standard | `domain/` imports only pydantic and the standard library: checked by review today, by a test with #110 |
+| `domain/` knows no standard | `tests/unit/test_architecture.py`: `domain/` imports only pydantic and the standard library, and `adapters/standards/` only `domain` |
 
 `validate_standards.py` runs in CI, in the `e2e (compose stack)` job after the end-to-end tests,
 which leave the data every endpoint it reads needs (#109). It also runs by hand and in the demo.
