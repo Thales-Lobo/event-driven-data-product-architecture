@@ -3,7 +3,8 @@
 Standards are only interoperable if the things they describe have URIs. A
 ``dcat:Dataset`` or a ``prov:Entity`` is a *resource*, not a JSON blob, so each
 immutable version must be addressable on its own -- that is what lets an auditor
-cite "the value of monthly_gdp v2" and have the citation still resolve later.
+cite "the value of monthly_gdp for 2026-01, v2" and have the citation still resolve
+later.
 
 Run identifiers are **derived**, not random: the URI of a run is a pure function
 of the key of the version it produced, and its OpenLineage ``runId`` is the UUIDv5
@@ -11,11 +12,12 @@ of that same URI. One execution therefore carries the same identity in both
 serializations (W3C PROV and OpenLineage) by construction, rather than by a
 lookup table that could drift.
 
-A Base Data version is keyed ``(base_data_id, reference_period, version)``
-(ADR 0003): its version counts the revisions of one period, so January and
-February each have a v1. Every identifier of a Base Data version therefore
-includes the period; without it, two different readings would share a URI and
-two different ingestions a ``runId``.
+Every version is keyed ``(id, reference_period, version)`` (ADR 0003): a version
+counts the revisions of one period, so January and February each have a v1.
+Every identifier of a version therefore includes the period; without it, two
+different readings would share a URI and two different runs a ``runId``. The
+three levels are also the DCAT 3 shape: a series (the asset), one dataset per
+period, and the revisions of that period.
 """
 
 from __future__ import annotations
@@ -36,6 +38,11 @@ def base_data_series_uri(base: str, base_data_id: str) -> str:
     return f"{base.rstrip('/')}/base-data/{base_data_id}"
 
 
+def base_data_period_uri(base: str, base_data_id: str, reference_period: str) -> str:
+    """URI of one period of an asset, the ``dcat:Dataset`` its revisions version."""
+    return f"{base.rstrip('/')}/base-data/{base_data_id}/periods/{reference_period}"
+
+
 def base_data_version_uri(
     base: str, base_data_id: str, reference_period: str, version: int
 ) -> str:
@@ -51,9 +58,19 @@ def product_series_uri(base: str, product_id: str) -> str:
     return f"{base.rstrip('/')}/data-products/{product_id}"
 
 
-def product_version_uri(base: str, product_id: str, version: int) -> str:
+def product_period_uri(base: str, product_id: str, reference_period: str) -> str:
+    """URI of one period of a product, the ``dcat:Dataset`` its revisions version."""
+    return f"{base.rstrip('/')}/data-products/{product_id}/periods/{reference_period}"
+
+
+def product_version_uri(
+    base: str, product_id: str, reference_period: str, version: int
+) -> str:
     """URI of one immutable Data Product version."""
-    return f"{base.rstrip('/')}/data-products/{product_id}/versions/{version}"
+    return (
+        f"{base.rstrip('/')}/data-products/{product_id}"
+        f"/periods/{reference_period}/versions/{version}"
+    )
 
 
 def distribution_uri(asset_uri: str) -> str:
@@ -70,9 +87,13 @@ def ingestion_run_uri(
     )
 
 
-def recalculation_run_uri(base: str, product_id: str, version: int) -> str:
+def recalculation_run_uri(
+    base: str, product_id: str, reference_period: str, version: int
+) -> str:
     """URI of the ``prov:Activity`` that produced a Data Product version."""
-    return f"{base.rstrip('/')}/runs/recalculation/{product_id}/{version}"
+    return (
+        f"{base.rstrip('/')}/runs/recalculation/{product_id}/{reference_period}/{version}"
+    )
 
 
 def plan_uri(base: str, rule_id: str, rule_version: str) -> str:

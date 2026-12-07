@@ -12,9 +12,16 @@ dissertation's argument:
 3. :func:`schema_org_dataset` -- the web-discovery projection (Google Dataset
    Search indexes schema.org ``Dataset``, not DCAT).
 
-DCAT 3 is used rather than DCAT 2 specifically for ``dcat:DatasetSeries``, which
-was introduced to model exactly what this platform produces: an evolving sequence
-of immutable, individually-citable releases of the same logical asset.
+DCAT 3 is used rather than DCAT 2 specifically for ``dcat:DatasetSeries`` and its
+versioning terms, which model exactly what this platform produces (ADR 0003,
+decision 8). Each asset has three levels:
+
+* the asset is a ``dcat:DatasetSeries``, one member per reference period
+  (``dcat:seriesMember``, ``dcat:first``, ``dcat:last``);
+* a period is a ``dcat:Dataset`` with ``dct:temporal``, whose revisions are its
+  versions (``dcat:hasVersion``, ``dcat:hasCurrentVersion``);
+* a revision is an immutable, individually citable ``dcat:Dataset``
+  (``dct:isVersionOf`` its period, ``dcat:previousVersion`` the revision before).
 """
 
 from __future__ import annotations
@@ -153,33 +160,60 @@ def annotate(
 # --- 2. Idiomatic DCAT 3 projection -------------------------------------------
 
 
+def _series_uri(base: str, identifier: str, is_product: bool) -> str:
+    if is_product:
+        return identity.product_series_uri(base, identifier)
+    return identity.base_data_series_uri(base, identifier)
+
+
+def _period_uri(base: str, identifier: str, is_product: bool, period: str) -> str:
+    if is_product:
+        return identity.product_period_uri(base, identifier, period)
+    return identity.base_data_period_uri(base, identifier, period)
+
+
+def _version_uri(
+    base: str, identifier: str, is_product: bool, period: str, version: int
+) -> str:
+    if is_product:
+        return identity.product_version_uri(base, identifier, period, version)
+    return identity.base_data_version_uri(base, identifier, period, version)
+
+
+def _temporal(period: str) -> dict[str, str]:
+    return {"@type": "dct:PeriodOfTime", "skos:prefLabel": period}
+
+
 def _common_dataset_fields(
     *,
     base: str,
-    asset_uri: str,
-    series_uri: str,
     identifier: str,
+    is_product: bool,
+    reference_period: str,
     version: int,
     value: float,
     created_at: datetime,
-    previous_version: int | None,
-    previous_uri_builder: Any,
     technical: Any,
     operational: Any,
     business: Any,
     governance: Any,
 ) -> dict[str, Any]:
-    """Fields shared by the Base Data and Data Product DCAT projections."""
+    """Fields shared by the Base Data and Data Product DCAT projections of a revision."""
+    asset_uri = _version_uri(base, identifier, is_product, reference_period, version)
     quality = _quality(operational.data_quality_score, operational.quality_status.value)
     fields: dict[str, Any] = {
         "@id": asset_uri,
         "@type": ["dcat:Dataset", "prov:Entity"],
         "dct:identifier": identifier,
-        "dct:title": f"{identifier} (v{version})",
+        "dct:title": f"{identifier} {reference_period} (v{version})",
         "dct:description": business.description,
         "dcat:version": str(version),
-        # DCAT 3: this individual release belongs to an evolving series.
-        "dcat:inSeries": {"@id": series_uri},
+        # DCAT 3: this revision is a version of its period's dataset, which is the
+        # series member; revisions of one period never mix with another's.
+        "dct:isVersionOf": {
+            "@id": _period_uri(base, identifier, is_product, reference_period)
+        },
+        "dct:temporal": _temporal(reference_period),
         "dct:issued": _typed(created_at),
         "dct:publisher": _publisher(base, governance.owner_domain),
         "dcat:theme": _theme(base, business.domain),
@@ -214,8 +248,12 @@ def _common_dataset_fields(
         fields["dct:modified"] = _typed(operational.last_refresh)
     if quality is not None:
         fields["dqv:hasQualityMeasurement"] = quality
-    if previous_version is not None:
-        fields["dcat:previousVersion"] = {"@id": previous_uri_builder(previous_version)}
+    if version > 1:
+        fields["dcat:previousVersion"] = {
+            "@id": _version_uri(
+                base, identifier, is_product, reference_period, version - 1
+            )
+        }
     return fields
 
 
@@ -228,39 +266,22 @@ def base_data_dataset(
     reference_period: str,
     created_at: datetime,
     metadata: BaseDataMetadata,
-    previous_version: int | None = None,
     embed_context: bool = True,
 ) -> dict[str, Any]:
-    """Project one immutable Base Data version as a DCAT 3 ``Dataset``.
-
-    ``previous_version`` is the previous revision of the same ``reference_period``.
-    """
-    asset_uri = identity.base_data_version_uri(
-        base, base_data_id, reference_period, version
-    )
-    series_uri = identity.base_data_series_uri(base, base_data_id)
-
+    """Project one immutable Base Data version as a DCAT 3 ``Dataset``."""
     dataset = _common_dataset_fields(
         base=base,
-        asset_uri=asset_uri,
-        series_uri=series_uri,
         identifier=base_data_id,
+        is_product=False,
+        reference_period=reference_period,
         version=version,
         value=value,
         created_at=created_at,
-        previous_version=previous_version,
-        previous_uri_builder=lambda v: identity.base_data_version_uri(
-            base, base_data_id, reference_period, v
-        ),
         technical=metadata.technical,
         operational=metadata.operational,
         business=metadata.business,
         governance=metadata.governance,
     )
-    dataset["dct:temporal"] = {
-        "@type": "dct:PeriodOfTime",
-        "skos:prefLabel": reference_period,
-    }
     # Provenance: a Base Data version was produced by an ingestion run and is
     # attributed to the external system it came from -- not to this platform.
     dataset["prov:wasGeneratedBy"] = {
@@ -282,27 +303,18 @@ def product_dataset(
     value: float,
     created_at: datetime,
     metadata: DataProductMetadata,
-    previous_version: int | None = None,
     embed_context: bool = True,
 ) -> dict[str, Any]:
-    """Project one immutable Data Product version as a DCAT 3 ``Dataset``.
-
-    ``previous_version`` is the previous version of the same period, which the
-    caller looks up because product versions still count across periods (#37).
-    """
-    asset_uri = identity.product_version_uri(base, product_id, version)
-    series_uri = identity.product_series_uri(base, product_id)
-
+    """Project one immutable Data Product version as a DCAT 3 ``Dataset``."""
+    period = metadata.reference_period
     dataset = _common_dataset_fields(
         base=base,
-        asset_uri=asset_uri,
-        series_uri=series_uri,
         identifier=product_id,
+        is_product=True,
+        reference_period=period,
         version=version,
         value=value,
         created_at=created_at,
-        previous_version=previous_version,
-        previous_uri_builder=lambda v: identity.product_version_uri(base, product_id, v),
         technical=metadata.technical,
         operational=metadata.operational,
         business=metadata.business,
@@ -316,17 +328,62 @@ def product_dataset(
         )
         for entry in metadata.composition_lineage
     ]
-    dataset["dct:temporal"] = {
-        "@type": "dct:PeriodOfTime",
-        "skos:prefLabel": metadata.reference_period,
-    }
     dataset["prov:wasDerivedFrom"] = [{"@id": uri} for uri in upstream]
     dataset["dct:source"] = [{"@id": uri} for uri in upstream]
     dataset["prov:wasGeneratedBy"] = {
-        "@id": identity.recalculation_run_uri(base, product_id, version)
+        "@id": identity.recalculation_run_uri(base, product_id, period, version)
     }
     dataset["prov:generatedAtTime"] = _typed(created_at)
     dataset["prov:wasAttributedTo"] = {"@id": identity.agent_uri(base, "orchestrator")}
+    return _with_context(dataset) if embed_context else dataset
+
+
+def _span(versions: list[dict[str, Any]], fields: dict[str, Any]) -> dict[str, Any]:
+    """Issued at the first creation, modified at the last, whatever the member order.
+
+    Members are ordered by period, but a correction of January is created after
+    February, so the order of members is not the order of creation.
+    """
+    if versions:
+        created = [v["created_at"] for v in versions]
+        fields["dct:issued"] = _typed(min(created))
+        fields["dct:modified"] = _typed(max(created))
+    return fields
+
+
+def period_dataset(
+    *,
+    base: str,
+    identifier: str,
+    is_product: bool,
+    reference_period: str,
+    description: str,
+    versions: list[dict[str, Any]],
+    embed_context: bool = True,
+) -> dict[str, Any]:
+    """Project one period of an asset as the DCAT 3 ``Dataset`` its revisions version.
+
+    ``versions`` are this period's revisions, oldest first, each with ``version``
+    and ``created_at``; the last one is the current version.
+    """
+    uris = [
+        _version_uri(base, identifier, is_product, reference_period, v["version"])
+        for v in versions
+    ]
+    dataset: dict[str, Any] = {
+        "@id": _period_uri(base, identifier, is_product, reference_period),
+        "@type": "dcat:Dataset",
+        "dct:identifier": f"{identifier}/{reference_period}",
+        "dct:title": f"{identifier} {reference_period}",
+        "dct:description": description,
+        "dct:temporal": _temporal(reference_period),
+        "dcat:inSeries": {"@id": _series_uri(base, identifier, is_product)},
+        "dcat:hasVersion": [{"@id": uri} for uri in uris],
+        "edp:versionCount": len(versions),
+    }
+    if uris:
+        dataset["dcat:hasCurrentVersion"] = {"@id": uris[-1]}
+    _span(versions, dataset)
     return _with_context(dataset) if embed_context else dataset
 
 
@@ -339,47 +396,33 @@ def dataset_series(
     versions: list[dict[str, Any]],
     embed_context: bool = True,
 ) -> dict[str, Any]:
-    """Project a logical asset as a DCAT 3 ``DatasetSeries``.
+    """Project a logical asset as a DCAT 3 ``DatasetSeries`` of reference periods.
 
     ``dcat:DatasetSeries`` (new in DCAT 3) is the reason this platform can be
-    described in a standard at all: it is the only catalog construct that models
-    "one logical asset, many immutable dated releases", which is precisely the
-    versioning invariant the dissertation enforces.
+    described in a standard at all: it models "one logical asset, many dated
+    releases". The releases are the periods (a month of an indicator), and each
+    period carries its own immutable revisions (:func:`period_dataset`), which is
+    precisely the versioning invariant the dissertation enforces.
 
-    ``versions`` are ordered so the last one is the current version; each carries
-    ``version`` and ``created_at``, and a Base Data version also its
-    ``reference_period``, which is part of its key.
+    ``versions`` are every revision of the asset, each with ``reference_period``,
+    ``version`` and ``created_at``.
     """
-    series_uri = (
-        identity.product_series_uri(base, identifier)
-        if is_product
-        else identity.base_data_series_uri(base, identifier)
-    )
-
-    def version_uri(v: dict[str, Any]) -> str:
-        if is_product:
-            return identity.product_version_uri(base, identifier, v["version"])
-        return identity.base_data_version_uri(
-            base, identifier, v["reference_period"], v["version"]
-        )
-
-    members = [{"@id": version_uri(v)} for v in versions]
+    periods = sorted({v["reference_period"] for v in versions})
+    members = [_period_uri(base, identifier, is_product, p) for p in periods]
     series: dict[str, Any] = {
-        "@id": series_uri,
+        "@id": _series_uri(base, identifier, is_product),
         "@type": "dcat:DatasetSeries",
         "dct:identifier": identifier,
         "dct:title": identifier,
         "dct:description": description,
-        "dcat:seriesMember": members,
+        "dcat:seriesMember": [{"@id": uri} for uri in members],
+        "edp:periodCount": len(periods),
         "edp:versionCount": len(versions),
     }
-    if versions:
-        series["dcat:hasCurrentVersion"] = {"@id": version_uri(versions[-1])}
-        # A revision of an earlier period is created after later periods, so the
-        # member order is not the creation order.
-        created = [v["created_at"] for v in versions]
-        series["dct:issued"] = _typed(min(created))
-        series["dct:modified"] = _typed(max(created))
+    if members:
+        series["dcat:first"] = {"@id": members[0]}
+        series["dcat:last"] = {"@id": members[-1]}
+    _span(versions, series)
     return _with_context(series) if embed_context else series
 
 
@@ -445,16 +488,12 @@ def schema_org_dataset(
     schema.org, not DCAT). Both are generated from the same source record, so
     they cannot drift.
     """
-    asset_uri = (
-        identity.product_version_uri(base, identifier, version)
-        if is_product
-        else identity.base_data_version_uri(base, identifier, reference_period, version)
-    )
+    asset_uri = _version_uri(base, identifier, is_product, reference_period, version)
     document: dict[str, Any] = {
         "@context": "https://schema.org/",
         "@type": "Dataset",
         "@id": asset_uri,
-        "name": f"{identifier} (v{version})",
+        "name": f"{identifier} {reference_period} (v{version})",
         "identifier": identifier,
         "description": description,
         "version": str(version),

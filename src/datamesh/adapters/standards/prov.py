@@ -217,7 +217,6 @@ def product_provenance(
     value: float,
     created_at: datetime,
     metadata: DataProductMetadata,
-    previous_version: int | None = None,
     dependencies: list[str] | None = None,
     triggered_by: str | None = None,
     trigger_version: int | None = None,
@@ -229,13 +228,10 @@ def product_provenance(
     upstream version is bound by a ``prov:Usage`` carrying the timestamp at which
     it was read, so re-running the rule against those exact entities must
     reproduce the value.
-
-    ``previous_version`` is the version this one revises: the previous version of
-    the same period, which the caller looks up because product versions still count
-    across periods (#37).
     """
-    entity_uri = identity.product_version_uri(base, product_id, version)
-    activity_uri = identity.recalculation_run_uri(base, product_id, version)
+    period = metadata.reference_period
+    entity_uri = identity.product_version_uri(base, product_id, period, version)
+    activity_uri = identity.recalculation_run_uri(base, product_id, period, version)
     plan_id = identity.plan_uri(base, metadata.rule_id, metadata.rule_version)
     orchestrator_uri = identity.agent_uri(base, "orchestrator")
 
@@ -284,7 +280,7 @@ def product_provenance(
             "dct:identifier": product_id,
             "dcat:version": str(version),
             "edp:observationValue": value,
-            "dct:temporal": metadata.reference_period,
+            "dct:temporal": period,
             "prov:wasGeneratedBy": {"@id": activity_uri},
             "prov:generatedAtTime": _typed(created_at),
             "prov:wasAttributedTo": {"@id": orchestrator_uri},
@@ -318,11 +314,7 @@ def product_provenance(
     # period P only ever recomputes P, so the trigger's period is the product's.
     if triggered_by is not None and trigger_version is not None:
         event_uri = control_plane_event_uri(
-            base,
-            "base_data.updated",
-            triggered_by,
-            metadata.reference_period,
-            trigger_version,
+            base, "base_data.updated", triggered_by, period, trigger_version
         )
         activity["prov:wasStartedBy"] = {"@id": event_uri}
         graph.append(
@@ -334,15 +326,17 @@ def product_provenance(
                 "dcat:version": str(trigger_version),
                 "prov:wasDerivedFrom": {
                     "@id": identity.base_data_version_uri(
-                        base, triggered_by, metadata.reference_period, trigger_version
+                        base, triggered_by, period, trigger_version
                     )
                 },
             }
         )
 
-    if previous_version is not None:
+    if version > 1:
+        # Versions count the revisions of one period, so v2 of January revises
+        # January's v1, never another month's value.
         graph[0]["prov:wasRevisionOf"] = {
-            "@id": identity.product_version_uri(base, product_id, previous_version)
+            "@id": identity.product_version_uri(base, product_id, period, version - 1)
         }
 
     # Upstream entities are referenced (not fully described) so the bundle stays
