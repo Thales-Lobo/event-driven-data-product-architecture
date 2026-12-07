@@ -5,11 +5,9 @@
 - Active milestone: M1 Quality and CI
 - Active issue: #22 docs: TESTING, DEPENDENCIES and DEPLOYMENT
 - Active branch: none
-- Last merged PR: #85 ci: release-please on main, with release PRs checked like main
-- Next action: once release-please has opened the first release PR, check that its dispatched CI
-  passes `plan` and record it under Requests for the maintainer (it is the maintainer's to merge).
-  Then, on branch `docs/m1-testing-deps-deployment` from `main`, write `docs/TESTING.md` (the
-  three layers and how to run each, markers from directories, the coverage ratchet, mutation
+- Last merged PR: #87 fix(ci): release PRs get CI from the maintainer's approval, not a dispatch
+- Next action: on branch `docs/m1-testing-deps-deployment` from `main`, write `docs/TESTING.md`
+  (the three layers and how to run each, markers from directories, the coverage ratchet, mutation
   checks), `docs/DEPENDENCIES.md` (every runtime and dev dependency with its reason, the Dependabot
   policy and the milestone dependency pass) and `docs/DEPLOYMENT.md` (Compose, ports, environment,
   resets), moving those sections out of the README, and link them from `docs/README.md`; open the
@@ -70,8 +68,8 @@ harness it needs.
 13. #20 ✓ in three PRs: the `docs` job, markdownlint and lychee (#81 ✓); pre-commit hooks with
     gitleaks and zizmor (#82 ✓); Dependabot security updates, Scorecard, badges, and CodeQL kept on
     default setup (#84 ✓, ADR 0002).
-14. #21 ✓ (#85 ✓) release-please; release PRs are the maintainer's to merge, and the `plan` job
-    checks them like `main` (ADR 0002, decision 8).
+14. #21 ✓ (#85 ✓, #87 ✓) release-please; release PRs are the maintainer's to approve and merge, and
+    the `plan` job checks them like `main` (ADR 0002, decision 8).
 15. #22 TESTING, DEPENDENCIES and DEPLOYMENT docs.
 16. #83 dependency pass, last in the milestone (ADR 0002: Dependabot opens security updates only).
 
@@ -96,6 +94,7 @@ Batched; work continues on everything that does not depend on them (approved by 
 | R1 | Reference-period semantics and retroactive corrections (#37, D-010) | M2 | **decided** 2026-12-06: per-period products; ADR 0003, D-018; implemented in #37, tested in #63, evaluated in #64 |
 | R2 | Untracked Portuguese guide `docs/arquitetura-e-metadados.{html,pdf}` and `docs/README.md` | — | **decided** 2026-12-06: deleted, rendered docs ignored, English `docs/README.md` (#65 ✓, #69 ✓) |
 | R3 | Review ADR 0001 (pre-M0 architecture, recorded retroactively). Status set to `proposed`; a 15-line summary was re-sent on 2026-12-06 after the first was not seen | — | open, not blocking |
+| R4 | First release PR #86 (0.1.0, `CHANGELOG.md` and the manifest only): approve its held CI run ("Approve and run workflows"), then merge when ready. The agent may not approve it | — | open, not blocking |
 
 ## Pointers
 
