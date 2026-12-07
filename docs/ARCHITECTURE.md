@@ -1,9 +1,26 @@
 # Architecture
 
-How the platform is built, and why. The specification is the qualification text, distilled in
-[`DISSERTATION_CONTEXT.md`](DISSERTATION_CONTEXT.md). Where this design departs from it is recorded in
-[`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) (`D-0NN` below), and decisions are recorded in [`adr/`](adr/).
-The endpoints are in [`API.md`](API.md), and the GDP case step by step in [`WALKTHROUGH.md`](WALKTHROUGH.md).
+**Question:** how is the platform built, and why that way? **Reader:** the examining committee,
+and anyone judging the design or changing it. It is source material for the dissertation's
+architecture chapter (the qualification's Ch. 4). The specification is the qualification, distilled
+in [`DISSERTATION_CONTEXT.md`](DISSERTATION_CONTEXT.md); where this design departs from it is in
+[`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) (`D-0NN` below); decisions are in [`adr/`](adr/).
+
+## Concepts
+
+The vocabulary the rest of this document uses: what each term became in the code, and where it is
+defined (a qualification section, or the decision that introduced it).
+
+| Term | Here | Defined in |
+|---|---|---|
+| **Base Data** | An immutable, versioned reading from one external source, kept close to its original form (e.g. `base_industrial_production`) | §4.1 |
+| **Data Product** | An immutable, versioned composition of Base Data by a versioned business rule (e.g. `monthly_gdp` by `calc_gdp_weighted_avg` v2.1) | §4.2 |
+| **Reference period** | The month a version is about (`YYYY-MM`). A version is keyed by `(id, reference_period, version)`, so a correction is a new version of its period | Listing 4.1's `reference_period`; ADR 0003 |
+| **Four metadata dimensions** | Technical, operational, business and governance blocks, plus provenance on Base Data, each validated with `extra="forbid"` before it is stored | §2.4, §4.4 |
+| **Composition lineage** | The exact input id, reference period, version and `timestamp_used` a product version was computed from; at least one entry, or the product is invalid | §4.4.2 |
+| **Active metadata** | Metadata that *starts* a computation (a product declares its inputs; an input's new version triggers the product) rather than only describing one afterwards | §3.5; requirement AU (§2.7) |
+| **Control plane** | The orchestrator: it consumes `base_data.updated` and recomputes each dependent product, with no human step | §2.6, §4.6 |
+| **Plane** | One process with one responsibility (ingestion, control, publication), from one shared image | ADR 0001, D-001 |
 
 ## Three planes, one image
 
@@ -74,14 +91,15 @@ structural argument that standards and infrastructure are swappable around a sta
 ## Data and metadata
 
 - **Immutable versions.** `base_data` and `data_product` rows are never updated. Each change INSERTs a
-  row with the next integer `version`, unique per `(id, version)` (D-003).
+  row with the next integer `version` of its reference period, unique per
+  `(id, reference_period, version)` (D-003, ADR 0003).
 - **Prospective vs retrospective.** `data_product_definition` says what *should* run: dependencies,
   `rule_id`, `rule_version`, business and governance metadata. The orchestrator executes it, and
   the catalog publishes it as `prov:Plan`. Each `data_product` row records what *did* run.
 - **Four dimensions + provenance** in JSONB, validated by Pydantic models with `extra="forbid"`
   before persistence (D-004, D-008). `technical`, `operational`, `business` and `governance` blocks;
   Base Data adds `provenance`. Products add `composition_lineage` (`min_length=1`: exact upstream
-  id, version and timestamp), `rule_id`, `rule_version` and `triggered_by[_version]` (D-005).
+  id, reference period, version and timestamp), `rule_id`, `rule_version` and `triggered_by[_version]` (D-005).
 - **Reference periods** (ADR 0003, D-021, D-022). `reference_period` is a `YYYY-MM` month. Base
   Data and products are identified by `(id, reference_period, version)`, so a retroactive
   correction is a new version of the old period. An event for period P recomputes P only, from
@@ -117,7 +135,8 @@ sequenceDiagram
 
 - **Ordering is commit → Kafka → OpenLineage.** Events are control-plane facts and are published only
   once the data they announce is durable. Lineage is descriptive and is emitted last, fail-open.
-- **Keys = entity id**, so per-entity ordering holds across 3 partitions.
+- **Keys = entity id**, so per-entity ordering holds across 3 partitions. The producer is
+  idempotent, so its own retries neither duplicate nor reorder an event.
 - **At-least-once:** an offset is committed only for the record just processed, never
   automatically. A failed event is retried in place: its partition is rewound to it and read again
   after `ORCHESTRATOR_RETRY_PAUSE_SECONDS`, so nothing after it on that partition (same key) runs

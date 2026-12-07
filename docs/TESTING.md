@@ -1,5 +1,9 @@
 # Testing
 
+**Question:** how do we know the code does what the dissertation claims? **Reader:** a reviewer or
+committee member weighing that evidence, and a developer adding a test. It is source material for
+the evaluation's argument that the tests are adequate.
+
 Three layers, each in its own directory, each answering a different question. A test proves a
 claim of the dissertation only if it fails when that claim is broken, so every test here is
 checked against a deliberate mutation before it is merged.

@@ -1,20 +1,30 @@
 # Deployment
 
-How to run the platform locally with Docker Compose, configure it and reset it. The quick start
-stays in the [README](../README.md#-getting-started); watching the stack work is
-[OBSERVABILITY.md](OBSERVABILITY.md); tests are in [TESTING.md](TESTING.md).
+**Question:** how do I run, configure and reset the stack, and fix it when it misbehaves?
+**Reader:** an operator or evaluator on a single machine with Docker. Watching the running stack
+is [`OBSERVABILITY.md`](OBSERVABILITY.md); the tests are in [`TESTING.md`](TESTING.md).
+
+## Prerequisites
+
+- **Docker** with **Compose v2** (`docker compose version`).
+- **[uv](https://docs.astral.sh/uv/)**, for the host-side scripts (the demo, the standards
+  validation, the watchers). It installs the Python in `.python-version` and the dependencies
+  pinned in `uv.lock`; nothing else is installed on the host.
+- Optional: **VS Code** with the extensions recommended in `.vscode/extensions.json`, for the
+  one-key workflow in [`OBSERVABILITY.md`](OBSERVABILITY.md#in-vs-code-one-key).
+- The ports in [Ports](#ports) free on `localhost`.
 
 ## The stack
 
-Ten containers. The three application containers run the same image, one per plane, and never share
-a process ([ARCHITECTURE.md](ARCHITECTURE.md)):
+Ten containers. The three application containers run the same image, one per plane; what each
+plane may and may not do is in [`ARCHITECTURE.md`](ARCHITECTURE.md#three-planes-one-image).
 
 | Container | Role |
 |---|---|
-| `api` | Ingestion plane: writes Base Data, produces events, never consumes |
-| `orchestrator` | Control plane: consumes events, recomputes Data Products, serves no HTTP API |
-| `catalog` | Publication plane: read-only, no Kafka dependency at all |
-| `postgres` | The single database, plus the Marquez and Metabase databases |
+| `api` | The ingestion plane |
+| `orchestrator` | The control plane |
+| `catalog` | The publication plane |
+| `postgres` | The platform's database, plus the Marquez and Metabase databases |
 | `kafka` | The event bus (KRaft, single node, three partitions) |
 | `marquez`, `marquez-web` | OpenLineage backend and lineage graph |
 | `metabase` | BI over the governed consumption views |
@@ -27,13 +37,23 @@ docker compose up --build -d                                   # everything
 docker compose up --build --detach --wait api orchestrator catalog   # the three planes only
 ```
 
-`src/` is copied into the image at build time, not mounted. After **any** change under `src/`
-(including `logging_config.json`) or to `docker-compose.yml`, rebuild all three application
-containers; compose silently reuses a stale image for any one you leave out:
+### Rebuild after a change
+
+`src/` and `data/` are copied into the image at build time, not mounted. After **any** change
+under `src/` (including `src/datamesh/logging_config.json`) or to `docker-compose.yml`, rebuild all
+three application containers. Compose silently reuses a stale image for any one you leave out, and
+keeps running the old code:
 
 ```bash
 docker compose down && docker compose build --no-cache api orchestrator catalog && docker compose up -d
 ```
+
+A change under `data/` is read only by the ingestion plane's connectors, so rebuilding `api` is
+enough (`docker compose build api && docker compose up -d api`). In VS Code, close the task
+terminals first (they may be attached to containers that no longer
+exist), and press `Ctrl+Shift+B` afterwards to open them again.
+
+### Stop and reset
 
 `docker compose down` stops the stack and keeps the data. `docker compose down -v` also deletes
 the volumes, and with them **all persisted data**. It is needed after a Postgres schema change
@@ -76,15 +96,9 @@ these from the `environment:` block in `docker-compose.yml` instead). Copy
 ## Troubleshooting
 
 **`500 Internal Server Error` on `/ingest/csv_industrial` — "CSV source is empty"**
-The `data/*.csv` / `data/*.txt` mock files are missing or empty inside the
-built image. Confirm their content on the host, then force a clean rebuild
-(the image caches the `COPY data ./data` layer):
-
-```bash
-cat data/industrial_production.csv    # should NOT be empty
-docker compose build --no-cache api orchestrator catalog
-docker compose up -d
-```
+The `data/*.csv` or `data/*.txt` file is missing or empty inside the built image. Confirm it is
+not empty on the host (`cat data/industrial_production.csv`), then
+[rebuild](#rebuild-after-a-change).
 
 **`monthly_gdp` never appears / stays 404**
 It needs *both* dependencies ingested at least once **for the same reference period**. Check
@@ -109,32 +123,12 @@ polling `/health` (which itself depends on the Kafka producer connecting)
 before the observability terminals open. If it still happens, just retry the
 ingestion — messages aren't lost, only delayed.
 
-**Terminals still show the old log format / old task layout after an edit**
-Any change to `src/datamesh/**` (including `logging_config.json` or
-`orchestrator/main.py`) or to `docker-compose.yml` only takes effect after a
-rebuild — the running containers are still executing the old code. Close all
-open VS Code task terminals first (old ones may still be attached to
-containers that no longer exist), then:
-
-```bash
-docker compose down
-docker compose build --no-cache api orchestrator catalog
-docker compose up -d
-```
-
-Press `Ctrl+Shift+B` again afterwards to relaunch the terminals fresh.
-
-**Changes to `src/` have no effect / stale behaviour**
-Compose reuses an existing image instead of rebuilding it, so forgetting even
-one of the three application containers silently leaves old code running:
-
-```bash
-docker compose build --no-cache api orchestrator catalog && docker compose up -d
-```
+**A change has no effect: old behaviour, old log format, old task layout**
+The running image predates the change: [rebuild](#rebuild-after-a-change).
 
 **`/data-products/...` returns 404 on port 8000**
-Read endpoints moved to the catalog container. Use `http://localhost:8001`.
-Port 8000 now serves ingestion only.
+Port 8000 is the ingestion plane, which serves no reads. Reads are on the catalog, port 8001
+([`API.md`](API.md)).
 
 **A `/prov` document parses but yields 0 triples**
 JSON-LD statements must live in the *default* graph. Putting `@id` next to

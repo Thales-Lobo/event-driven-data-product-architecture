@@ -127,4 +127,4 @@ git checkout data/services_revenue.txt   # put the sample back
 
 The mock API connectors are canned readings registered in `src/datamesh/adapters/sources/registry.py`.
 Another reading is another registration of the same class. A new source *format* is a new connector
-class registered there, and nothing else changes.
+class ([`CONTRIBUTING.md`](../CONTRIBUTING.md#where-everything-lives)).

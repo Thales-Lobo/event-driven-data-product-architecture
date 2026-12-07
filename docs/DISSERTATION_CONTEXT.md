@@ -1,5 +1,8 @@
 # Dissertation context
 
+**Question:** what does the qualification specify? **Reader:** anyone checking the implementation
+against the dissertation without opening the PDF, the agent first among them.
+
 Distilled from [`thesis/qualification.pdf`](thesis/qualification.pdf), the approved qualifying-examination
 text (IME-USP, May 2026, CC BY 4.0). This is the routine reference: open the PDF only for a specific
 section. `§` is the section and `p.` is the **printed** page number (PDF page = printed page + 12).

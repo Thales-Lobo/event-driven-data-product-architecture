@@ -1,5 +1,9 @@
 # Divergence log
 
+**Question:** where does the implementation depart from the qualification, and what must change
+in the dissertation text because of it? **Reader:** the author writing the dissertation, and the
+committee checking that text and code agree.
+
 Where this implementation **extends, refines, contradicts or concretizes** the qualification text
 ([`thesis/qualification.pdf`](thesis/qualification.pdf), distilled in
 [`DISSERTATION_CONTEXT.md`](DISSERTATION_CONTEXT.md)), including decisions the text left open. It is an
