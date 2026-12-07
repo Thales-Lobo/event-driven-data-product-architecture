@@ -4,7 +4,7 @@
 
 - Active milestone: M2 Metadata standards
 - Active issue: #97 conventions cite their defining authority (restructure, #95)
-- Active branch: none
+- Active branch: `docs/m2-conventions-authority`
 - Last merged PR: #105 ci(docs): the link checker verifies anchors
 - Next action: #97 on `docs/m2-conventions-authority` from `main`: remove every mention of the
   maintainer's other repository (`git grep -i` over the whole tree: ADR 0002, `dependabot.yml`,
