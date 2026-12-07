@@ -93,7 +93,7 @@ Batched; work continues on everything that does not depend on them (approved by 
 
 | # | Request | Needed for | Status |
 |---|---|---|---|
-| R1 | Reference-period semantics and retroactive corrections (#37, D-010) | M2 | **decided** 2026-12-06: per-period products; ADR 0003, D-018; implemented in #37 ✓ (D-021, D-022), tested in #63, evaluated in #64 |
+| R1 | Reference-period semantics and retroactive corrections (#37 ✓, D-010) | M2 | **decided** 2026-12-06: per-period products; ADR 0003, D-018; implemented in #37 ✓ (D-021, D-022), tested in #63, evaluated in #64 |
 | R2 | Untracked Portuguese guide `docs/arquitetura-e-metadados.{html,pdf}` and `docs/README.md` | — | **decided** 2026-12-06: deleted, rendered docs ignored, English `docs/README.md` (#65 ✓, #69 ✓) |
 | R3 | Review ADR 0001 (pre-M0 architecture, recorded retroactively). Status set to `proposed`; a 15-line summary was re-sent on 2026-12-06 after the first was not seen | — | open, not blocking |
 | R4 | First release PR #86 (0.1.0, `CHANGELOG.md` and the manifest only): approve its held CI run ("Approve and run workflows"), then merge when ready. The agent may not approve it | — | open, not blocking |
