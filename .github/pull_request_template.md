@@ -8,6 +8,13 @@
 
 Closes #
 
+## What I need to understand to defend this
+
+<!-- Architecturally significant changes only (an ADR, an invariant, a plane boundary, the metadata
+model or its standards projections, the write path, the event contracts, the evaluation): the claim
+it supports, the trade-off and the alternative a committee would raise, the evidence, and where it
+lands in the dissertation. Delete this section otherwise. -->
+
 ## Verification
 
 <!-- Commands run and what they showed. -->

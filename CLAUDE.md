@@ -130,9 +130,18 @@ between any two steps, so it must be true at every moment:
 - One PR per logical unit (aim for under ~400 changed lines), opened with `gh pr create`. Body: what
   changed, why, `Closes #N`, how it was verified, divergence-log entries, follow-ups. Squash-merge
   once the `ok` check is green on the merge-time PLAN.md commit.
+- An architecturally significant PR (an ADR, an invariant, a plane boundary, the metadata model or
+  its standards projections, the write path, the event contracts, the evaluation) also has a section
+  **What I need to understand to defend this**, written for the maintainer: the claim it supports,
+  the trade-off and the alternative a committee would raise, the evidence, and where it lands in
+  the dissertation.
 - Every planned task is a GitHub issue in its milestone (M0–M6).
-- Architectural decisions get an ADR in `docs/adr/NNNN-title.md` (MADR): options, recommendation,
-  proceed. The maintainer may reject it in PR review.
+- Architectural decisions get an ADR in `docs/adr/NNNN-title.md` (MADR 4): options, recommendation,
+  proceed, and a Confirmation section naming the test or check that fails when the decision is
+  broken. The maintainer may reject it in PR review.
+- A convention is justified on its merits or by the authority that defines it (Conventional
+  Commits, Semantic Versioning, Keep a Changelog, MADR, OpenSSF, the relevant data standard),
+  never by another repository (ADR 0002, decision 9).
 - Anything that extends, refines, contradicts or concretizes the qualification gets an entry in
   `docs/DIVERGENCE_LOG.md` (append-only), cited in the PR body.
 - Every behavioral change ships with a test. Dependencies via `uv` only, each justified in the PR.
