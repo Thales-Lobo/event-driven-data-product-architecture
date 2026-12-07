@@ -77,21 +77,47 @@ still trusts, so clear `__pycache__` after a mutation check.
 
 ## Coverage
 
+Coverage is gated **per architectural layer**, not as one total (#102). A single number cannot see
+one layer regress while another improves: a drop in `domain/`, which carries the invariants, would
+hide behind integration tests raising `infrastructure/`. Each layer in
+[`ARCHITECTURE.md`](ARCHITECTURE.md#layers) has its own gate in `pyproject.toml`
+(`[tool.datamesh.coverage]`), and `scripts/coverage_by_layer.py` fails when any layer is below it:
+
 ```bash
-uv run pytest -m "unit or integration" --cov
+uv run pytest -m "unit or integration" --cov --cov-report=json:coverage.json
+uv run pytest -m unit --cov --cov-report=json:coverage-unit.json
+uv run python scripts/coverage_by_layer.py --all coverage.json --unit coverage-unit.json
 ```
 
-Coverage measures the unit and integration layers (`source_pkgs = ["datamesh"]`, with branch
-coverage). End-to-end tests run inside containers and are not measured. The gate, `fail_under` in
-`pyproject.toml`, is a **ratchet**: it is set to the measured total, rounded down, and every PR that
-adds tests raises it, so coverage can only go up. Lowering it needs a reason recorded in the PR.
-It is 64% as of #115.
+| Layer | Measured by | Gate | Why this measure |
+|---|---|---:|---|
+| `domain` | unit only | 100% | No I/O: its claims must be proven by tests that cannot pass by accident through a database |
+| `adapters/standards` | unit only | 92% | No I/O, as `domain` |
+| `adapters/sources` | unit + integration | 85% | |
+| `application` | unit + integration | 81% | The use cases are exercised against real Postgres and Kafka |
+| `infrastructure` | unit + integration | 77% | |
+| `config` | unit + integration | 100% | |
+| `api`, `orchestrator`, `catalog` | unit + integration | 22%, 0%, 0% | The entrypoints run inside containers, so only the end-to-end tests reach them, and those are not measured. The gates record this gap rather than hide it in a total |
+
+- **A ratchet per layer.** Each gate is the layer's measured coverage, rounded down. The PR that
+  improves a layer raises its gate, and the report says when one can be raised ("raise the gate to
+  N"). Lowering a gate needs a reason recorded in the PR.
+- **Every module is in exactly one layer.** The script fails on a file with code that no layer, or
+  two, claims, and a unit test checks the map against the package. So the total cannot fall further
+  than the layers do: it is reported (64.12% as of #102), not gated.
+- **Coverage is branch coverage** (`branch = true`), computed as coverage.py does: covered lines
+  and branches over all lines and branches. Its input is the `coverage json` of each run.
+
+Coverage measures what the tests *execute*, not what they *check*. Deleting
+`tests/unit/test_metadata.py`, 52 tests of the domain's validation, leaves `domain` at 100%:
+other unit tests execute the same lines. Whether the tests would notice a wrong line is what
+mutation testing measures (#103).
 
 ## In CI
 
 | Job | Runs |
 |---|---|
-| `test (unit + integration, py3.14)` and `(py3.12)` | Both layers with the coverage gate, on the pinned and the minimum supported Python |
+| `test (unit + integration, py3.14)` and `(py3.12)` | Both layers, then the unit layer alone, then the coverage gate per layer (its table is in the job summary), on the pinned and the minimum supported Python |
 | `e2e (compose stack)` | Builds the image, starts the three planes with Postgres and Kafka, runs `-m e2e`, prints the service logs on failure, always tears down with volumes. Marquez is left out, which also shows that lineage emission is fail-open |
 | `lint` | `ruff format --check`, `ruff check`, `mypy src scripts tests` |
 | `docs` | markdownlint over every Markdown file, then lychee (`lychee.toml`) over every link in them: relative file links, their anchors (`file.md#section`, within and across files), and external URLs (2xx or 429 accepted, three retries). Excluded, each for a reason given in `lychee.toml`: `localhost` (the stack is not running in the job), URL templates such as `{version}`, repository pages that need a login or do not exist before a release, and the generated `CHANGELOG.md`. The link check also runs daily, so link rot is reported when no PR is open |
