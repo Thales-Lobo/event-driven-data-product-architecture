@@ -119,6 +119,25 @@ jobs:
         if: always()
         run: docker compose down --volumes
 
+  docs:
+    name: docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Markdown lint
+        uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
+      # Also runs on the daily schedule, so link rot is reported even when no PR is open.
+      - name: Link check
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config lychee.toml './**/*.md'
+          fail: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   plan:
     name: plan (PLAN.md vs GitHub)
     runs-on: ubuntu-latest
@@ -141,7 +160,7 @@ jobs:
   ok:
     name: ok
     if: always()
-    needs: [pr-title, lint, test, e2e, plan]
+    needs: [pr-title, lint, test, e2e, docs, plan]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

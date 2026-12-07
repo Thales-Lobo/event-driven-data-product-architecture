@@ -5,13 +5,12 @@
 - Active milestone: M1 Quality and CI
 - Active issue: #20 ci: gitleaks, markdownlint, lychee, pre-commit, Dependabot, Scorecard, CodeQL
 - Active branch: none
-- Last merged PR: #80 ci: test on Python 3.12 as well as 3.14
-- Next action: #20 in two PRs. First, on branch `ci/m1-docs-secrets-checks` from `main`: add
-  `.markdownlint-cli2.yaml` (and fix README's 10 existing findings), `lychee.toml` and
-  `.gitleaks.toml`, with a `docs` job (markdownlint, lychee) and a `secrets` job (gitleaks, full
-  history) in `ok.needs`. Second: `.pre-commit-config.yaml`, `.github/dependabot.yml`, the
-  Scorecard workflow and README badges, plus the CodeQL decision recorded in ADR 0002 (default
-  setup stays unless a reason appears).
+- Last merged PR: #81 ci: docs job with markdownlint and lychee, required through ok
+- Next action: second of #20's three PRs (mirroring wardlight, whose gitleaks runs in pre-commit):
+  on branch `ci/m1-pre-commit` from `main`, add `.pre-commit-config.yaml` (file hygiene, ruff,
+  gitleaks, zizmor, markdownlint, conventional commits) and `.gitleaks.toml`, a `hooks` CI job
+  running `uvx pre-commit run --all-files` in `ok.needs`, fix what the hooks find, and record a
+  one-time full-history gitleaks scan in the PR body.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -65,7 +64,8 @@ harness it needs.
     latest-wins and per-period semantics (maintainer, 2026-12-06): two 2026-01 readings, then a
     revised 2026-01 industrial reading; the February reading is not used. #63 extends it.
 12. #19 ✓ (#80 ✓) full CI: every job behind `ok`, and the `test` job on Python 3.14 and 3.12.
-13. #20 gitleaks, markdownlint, lychee, pre-commit, Dependabot config, Scorecard, CodeQL choice.
+13. #20 in three PRs: the `docs` job, markdownlint and lychee (#81 ✓); pre-commit hooks with
+    gitleaks and zizmor; Dependabot config, Scorecard, badges and the CodeQL choice.
 14. #21 release-please.
 15. #22 TESTING, DEPENDENCIES and DEPLOYMENT docs.
 

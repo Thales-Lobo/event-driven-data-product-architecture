@@ -1,0 +1,12 @@
+# lychee link checker (the `docs` CI job; wardlight's settings).
+no_progress = true
+max_retries = 3
+timeout = 20
+accept = ["200..=299", "429"]
+exclude_all_private = true
+exclude = [
+  '^https?://(127\.0\.0\.1|localhost)',
+  '\{[a-z_]+\}', # URL templates such as .../versions/{version}
+  '^https://github\.com/Thales-Lobo/event-driven-data-product-architecture/(releases|security/advisories/new|actions)',
+]
+exclude_path = [".venv", "node_modules", "CHANGELOG.md"]
