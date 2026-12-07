@@ -13,6 +13,7 @@ a source.
 | [`thesis/qualification.pdf`](thesis/qualification.pdf) | The approved qualification text (CC BY 4.0, see `NOTICE`) |
 | [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) | Where the implementation departs from the qualification, row by row, for the dissertation |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Planes, layers, data and metadata, write path, identity, observability |
+| [`METADATA_STANDARDS.md`](METADATA_STANDARDS.md) | How the metadata maps onto DCAT 3, PROV-O, OpenLineage and the rest, and where it deliberately does not |
 | [`adr/`](adr/) | Architecture decision records (MADR), numbered |
 | [`TESTING.md`](TESTING.md) | The three test layers, how to run each, mutation checks, the coverage ratchet |
 | [`DEPENDENCIES.md`](DEPENDENCIES.md) | Every dependency and image with its reason; the update policy |
