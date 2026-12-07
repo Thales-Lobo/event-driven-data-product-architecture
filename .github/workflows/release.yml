@@ -1,0 +1,43 @@
+name: Release
+
+# release-please keeps a release PR with the changelog and the next version (Conventional
+# Commits), bumped in pyproject.toml and uv.lock. Merging it, which is the maintainer's call,
+# tags the release and publishes the GitHub release. Nothing else is published.
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: release-please
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # release-please: tags, releases, changelog commits
+      pull-requests: write # release-please: the release PR
+      issues: write # release-please: labels on the release PR
+      actions: write # dispatch CI on the release PR branch
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+      # PRs opened with GITHUB_TOKEN do not trigger workflows, so the release PR would never get
+      # the required `ok` check. workflow_dispatch is allowed with GITHUB_TOKEN: run CI on its
+      # branch. The `plan` job then checks it like main (scripts/check_plan_sync.py).
+      - name: Run CI on the release PR
+        if: steps.release.outputs.pr != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.release.outputs.pr }}
+        run: |
+          branch=$(jq -r '.headBranchName' <<<"$PR")
+          gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$branch"
