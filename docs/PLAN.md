@@ -7,12 +7,12 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #115 `v_lineage_edges` exposes restricted inputs to `bi_reader` (priority high)
-- Active branch: none
+- Active branch: `fix/m2-lineage-view-governance`
 - Last merged PR: #117 docs: the README as an entry point, `docs/README.md` as the hub
-- Next action: #115 on `fix/m2-lineage-view-governance` from `main`: first an integration test that
-  queries every consumption view as `bi_reader` and fails on today's `v_lineage_edges` (restricted
-  `base_services_revenue` values); then fix the view, choosing in the PR between dropping the edge
-  and nulling its value and version; add a D-012 follow-up row if the semantics refine it.
+- Next action: #115 on `fix/m2-lineage-view-governance`: an integration test that queries every
+  consumption view as `bi_reader` (it fails today on `v_lineage_edges`, and on
+  `v_control_plane_timeline`, which has no sensitivity filter at all); then the view fix, the
+  semantics argued in the PR, and a D-012 follow-up row.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
