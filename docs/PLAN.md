@@ -4,7 +4,7 @@
 
 - Active milestone: M2 Metadata standards
 - Active issue: #99 `docs/WALKTHROUGH.md` and `docs/API.md` (restructure, #95)
-- Active branch: none
+- Active branch: `docs/m2-walkthrough-api`
 - Last merged PR: #111 docs: METADATA_STANDARDS.md, how the metadata maps onto standards
 - Next action: #99 on `docs/m2-walkthrough-api` from `main`: write `docs/WALKTHROUGH.md` (the
   GDP case in §5.3's order, each step naming the test that proves it, values checked by running
