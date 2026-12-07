@@ -7,6 +7,8 @@ code does.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import pytest
 
 from datamesh.adapters.standards import identity
@@ -14,55 +16,53 @@ from datamesh.adapters.standards import identity
 BASE = "http://catalog.test"
 
 
-@pytest.mark.parametrize(
-    ("uri", "expected"),
-    [
-        (identity.catalog_uri(BASE), f"{BASE}/catalog"),
-        (identity.base_data_series_uri(BASE, "ipi"), f"{BASE}/base-data/ipi"),
-        (
-            identity.base_data_period_uri(BASE, "ipi", "2026-01"),
-            f"{BASE}/base-data/ipi/periods/2026-01",
-        ),
-        (
-            identity.base_data_version_uri(BASE, "ipi", "2026-01", 3),
-            f"{BASE}/base-data/ipi/periods/2026-01/versions/3",
-        ),
-        (identity.product_series_uri(BASE, "gdp"), f"{BASE}/data-products/gdp"),
-        (
-            identity.product_period_uri(BASE, "gdp", "2026-01"),
-            f"{BASE}/data-products/gdp/periods/2026-01",
-        ),
-        (
-            identity.product_version_uri(BASE, "gdp", "2026-01", 2),
-            f"{BASE}/data-products/gdp/periods/2026-01/versions/2",
-        ),
-        (
-            identity.ingestion_run_uri(BASE, "ipi", "2026-01", 3),
-            f"{BASE}/runs/ingestion/ipi/2026-01/3",
-        ),
-        (
-            identity.recalculation_run_uri(BASE, "gdp", "2026-01", 2),
-            f"{BASE}/runs/recalculation/gdp/2026-01/2",
-        ),
-        (identity.plan_uri(BASE, "calc", "v2.1"), f"{BASE}/plans/calc/v2.1"),
-        (identity.agent_uri(BASE, "orchestrator"), f"{BASE}/agents/orchestrator"),
-        (
-            identity.distribution_uri(
-                f"{BASE}/data-products/gdp/periods/2026-01/versions/2"
-            ),
-            f"{BASE}/data-products/gdp/periods/2026-01/versions/2/distribution",
-        ),
-        (identity.dataset_version("2026-01", 3), "2026-01/v3"),
-    ],
-)
-def test_uri_layout_is_stable(uri: str, expected: str) -> None:
-    assert uri == expected
+# Each minting function, its arguments after the base, and the path it must produce.
+LAYOUT: list[tuple[Callable[..., str], tuple[object, ...], str]] = [
+    (identity.catalog_uri, (), "/catalog"),
+    (identity.base_data_series_uri, ("ipi",), "/base-data/ipi"),
+    (identity.base_data_period_uri, ("ipi", "2026-01"), "/base-data/ipi/periods/2026-01"),
+    (
+        identity.base_data_version_uri,
+        ("ipi", "2026-01", 3),
+        "/base-data/ipi/periods/2026-01/versions/3",
+    ),
+    (identity.product_series_uri, ("gdp",), "/data-products/gdp"),
+    (
+        identity.product_period_uri,
+        ("gdp", "2026-01"),
+        "/data-products/gdp/periods/2026-01",
+    ),
+    (
+        identity.product_version_uri,
+        ("gdp", "2026-01", 2),
+        "/data-products/gdp/periods/2026-01/versions/2",
+    ),
+    (identity.ingestion_run_uri, ("ipi", "2026-01", 3), "/runs/ingestion/ipi/2026-01/3"),
+    (
+        identity.recalculation_run_uri,
+        ("gdp", "2026-01", 2),
+        "/runs/recalculation/gdp/2026-01/2",
+    ),
+    (identity.plan_uri, ("calc", "v2.1"), "/plans/calc/v2.1"),
+    (identity.agent_uri, ("orchestrator",), "/agents/orchestrator"),
+]
 
 
-def test_trailing_slash_on_the_base_does_not_change_identity() -> None:
-    assert identity.product_version_uri(f"{BASE}/", "gdp", "2026-01", 2) == (
-        identity.product_version_uri(BASE, "gdp", "2026-01", 2)
-    )
+# CATALOG_BASE_URI is configuration: with or without a trailing slash, one catalog. The
+# URI is minted in the test body, not in the parameter list: a value computed while
+# pytest collects is never checked against a mutant (docs/TESTING.md).
+@pytest.mark.parametrize("base", [BASE, f"{BASE}/"])
+@pytest.mark.parametrize(("mint", "args", "path"), LAYOUT, ids=[p for _, _, p in LAYOUT])
+def test_uri_layout_is_stable(
+    mint: Callable[..., str], args: tuple[object, ...], path: str, base: str
+) -> None:
+    assert mint(base, *args) == f"{BASE}{path}"
+
+
+def test_a_distribution_and_a_dataset_version_are_named_after_their_version() -> None:
+    version = f"{BASE}/data-products/gdp/periods/2026-01/versions/2"
+    assert identity.distribution_uri(version) == f"{version}/distribution"
+    assert identity.dataset_version("2026-01", 3) == "2026-01/v3"
 
 
 def test_run_id_is_the_pinned_uuid5_of_the_run_uri() -> None:

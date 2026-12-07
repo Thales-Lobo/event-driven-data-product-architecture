@@ -12,6 +12,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from datamesh.adapters.standards import dcat, identity, openlineage, prov
+from datamesh.adapters.standards.namespaces import PREFIXES
 from datamesh.domain.metadata import (
     BaseDataMetadata,
     BusinessMetadata,
@@ -269,3 +270,114 @@ def test_openlineage_keeps_the_same_product_version_of_two_periods_apart() -> No
         for event in (january, february)
     ]
     assert versions == ["2026-01/v1", "2026-02/v1"]
+
+
+def _documents(base: str) -> list[dict[str, Any]]:
+    """One document of each projection that mints identifiers, for one base URI."""
+    product = _product("2026-01")
+    return [
+        dcat.base_data_dataset(
+            base=base,
+            base_data_id=I,
+            version=2,
+            value=113.0,
+            reference_period="2026-01",
+            created_at=AT,
+            metadata=_base_data("2026-01"),
+        ),
+        dcat.product_dataset(
+            base=base,
+            product_id="monthly_gdp",
+            version=2,
+            value=249.68,
+            created_at=AT,
+            metadata=product,
+        ),
+        prov.base_data_provenance(
+            base=base,
+            base_data_id=I,
+            version=2,
+            value=113.0,
+            created_at=AT,
+            metadata=_base_data("2026-01"),
+        ),
+        prov.product_provenance(
+            base=base,
+            product_id="monthly_gdp",
+            version=2,
+            value=249.68,
+            created_at=AT,
+            metadata=product,
+            triggered_by=I,
+            trigger_version=2,
+        ),
+        openlineage.base_data_run_event(
+            event_type="COMPLETE",
+            base=base,
+            namespace="datamesh",
+            base_data_id=I,
+            version=2,
+            value=113.0,
+            reference_period="2026-01",
+            source_system="FIESP_Inbound_API",
+            owner_domain="economic_indicators",
+            description="Industrial production.",
+            occurred_at=AT,
+        ),
+        openlineage.product_run_event(
+            event_type="COMPLETE",
+            base=base,
+            namespace="datamesh",
+            product_id="monthly_gdp",
+            reference_period="2026-01",
+            version=2,
+            value=249.68,
+            rule_id="calc_gdp_weighted_avg",
+            rule_version="v2.1",
+            owner_domain="economic_indicators",
+            description="Monthly GDP.",
+            lineage=product.composition_lineage,
+            triggered_by=I,
+            occurred_at=AT,
+        ),
+    ]
+
+
+def test_a_trailing_slash_on_the_base_changes_no_published_identifier() -> None:
+    # CATALOG_BASE_URI is configuration: "http://host/" and "http://host" are one
+    # catalog, and every URI an auditor has cited must survive either spelling.
+    assert _documents(f"{BASE}/") == _documents(BASE)
+
+
+def test_the_catalog_is_one_dcat_catalog_with_its_api_and_every_series() -> None:
+    # The document a harvester starts from: pinned whole, because every term in it is
+    # what a harvester reads. The base carries a trailing slash, as configuration may.
+    series = [{"@id": f"{BASE}/data-products/monthly_gdp"}]
+    document = dcat.catalog(base=f"{BASE}/", publisher="IME-USP", series=series)
+
+    assert document == {
+        "@context": PREFIXES,
+        "@id": f"{BASE}/catalog",
+        "@type": "dcat:Catalog",
+        "dct:title": "Event-Driven Data Product Platform Catalog",
+        "dct:description": (
+            "Base Data assets and Data Products published by the event-driven "
+            "Data Mesh reference implementation."
+        ),
+        "dct:publisher": {
+            "@id": f"{BASE}/agents/platform",
+            "@type": "foaf:Agent",
+            "foaf:name": "IME-USP",
+        },
+        "dct:conformsTo": {"@id": "http://www.w3.org/ns/dcat#"},
+        "dcat:service": [
+            {
+                "@id": f"{BASE}/catalog#api",
+                "@type": "dcat:DataService",
+                "dct:title": "Catalog HTTP API",
+                "dcat:endpointURL": {"@id": BASE},
+                "dcat:endpointDescription": {"@id": f"{BASE}/openapi.json"},
+            }
+        ],
+        "dcat:dataset": series,
+    }

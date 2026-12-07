@@ -8,13 +8,10 @@ cold session resuming the work (`/resume`).
 - Active milestone: M2 Metadata standards
 - Active issue: #103 mutation testing as a permanent test-adequacy measure
 - Active branch: none
-- Last merged PR: #121 ci: mutation testing, with the baseline score per module
-- Next action: #103, second PR, on `test/m2-mutation-survivors` from `main`: check that the
-  `Mutation` run on `main` matches the baseline in `docs/TESTING.md`; then tests that kill the
-  logic survivors, computed in the test body (a trailing slash on the base changes no identifier,
-  in `test_identity.py` and across every projection; a quality score as a DQV measurement; a Base
-  Data's first version revises nothing); rerun, triage the survivors by kind in TESTING.md, and
-  file an issue for the vocabulary-term survivors.
+- Last merged PR: #122 fix(standards): normalize dcat:endpointURL like every other identifier
+- Next action: #103, third PR, on `test/m2-mutation-survivors` (merge `main` into it first): the
+  remaining logic-survivor tests, computed in the test body; rerun mutmut, triage the survivors by
+  kind in TESTING.md, and file issues for the vocabulary-term and OpenLineage survivors.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -95,7 +92,8 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    by the fact check of #98 ✓ (#111 ✓) `METADATA_STANDARDS.md` · #99 ✓ (#112 ✓) `WALKTHROUGH.md` and `API.md` ·
    #100 ✓ (#116 ✓) `OBSERVABILITY.md` · #101 ✓ (#117 ✓) README entry point and hub.
 4. Carried over (maintainer, 2026-12-07): #102 ✓ (#120 ✓) coverage gated per architectural
-   layer, #103 mutation testing as a permanent measure (tool and baseline: #121 ✓). Found by the fact check of #98 ✓: #109
+   layer, #103 mutation testing as a permanent measure (tool and baseline: #121 ✓; a trailing slash in
+   `CATALOG_BASE_URI` published a second `dcat:endpointURL`, fixed in #122 ✓). Found by the fact check of #98 ✓: #109
    `validate_standards.py` in CI, #110 the layering and plane rules as tests. Found by #100 ✓: #115 ✓
    (#118 ✓, D-024) `v_lineage_edges` showed a restricted input's value to `bi_reader`, and the
    timeline view a restricted product, against D-012; #113 `datamesh_asset_version` is no longer

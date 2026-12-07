@@ -171,9 +171,10 @@ equivalent mutant, one that changes no behaviour, counts as survived, so the sco
 
 The standards projections build JSON-LD out of vocabulary terms. Their tests check what the
 dissertation claims about them (which version a link names, which period it stays in), not every
-term: a misspelled `dqv:isMeasurementOf` survives, and so does a base URI with a trailing slash,
-because no test uses one. The survivors are triaged in #103: each kind is explained as equivalent,
-followed by a test, or followed by an issue when the test would be large.
+term: a misspelled `dqv:isMeasurementOf` survives. So did a base URI with a trailing slash, because
+no test used one; the test that now does found a defect, a second IRI for the catalog's API endpoint
+(#122). The survivors are triaged in #103: each kind is explained as equivalent, followed by a
+test, or followed by an issue when the test would be large.
 
 ## In CI
 
