@@ -4,12 +4,12 @@
 
 - Active milestone: M2 Metadata standards
 - Active issue: #101 README entry point and `docs/README.md` hub (closes #95)
-- Active branch: none
+- Active branch: `docs/m2-readme-hub`
 - Last merged PR: #116 docs: OBSERVABILITY.md out of the README
-- Next action: #101 on `docs/m2-readme-hub` from `main`: cut the README to an entry point with a
-  routing table (diagram and badges kept), make `docs/README.md` the hub by reader and dissertation
-  chapter, move the glossary into ARCHITECTURE and fix its stale `(id, version)` key, give every
-  document a question-and-reader first line, and audit internal links; then #115.
+- Next action: #101 on `docs/m2-readme-hub`: cut the README to an entry point with a routing table
+  (diagram and badges kept), make `docs/README.md` the hub by reader and dissertation chapter, move
+  the glossary into ARCHITECTURE and fix its stale `(id, version)` key, give every document a
+  question-and-reader first line, and audit internal links; then #115.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
