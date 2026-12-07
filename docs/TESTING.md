@@ -65,7 +65,7 @@ checked against a deliberate mutation before it is merged.
   case that differs, inverted, in the issue that makes the change. The GDP end-to-end test
   (#16) holds under both latest-wins and per-period products (ADR 0003) for this reason.
 
-## Mutation checks
+## Mutation checks in each PR
 
 Every behavioural test is shown to fail on the code it guards before it is merged, and the PR body
 records how: run against the previous version of the code, or with the guarded line changed (an
@@ -74,6 +74,10 @@ assertion removed, or against the broken code, is not a test of that behaviour.
 
 Restoring a file within the same second and at the same size can leave a stale `.pyc` that Python
 still trusts, so clear `__pycache__` after a mutation check.
+
+These checks prove the claim a PR is about, including at the integration and end-to-end layers,
+where no tool can run the stack. [Mutation score](#mutation-score) measures the unit suite as a
+whole.
 
 ## Coverage
 
@@ -110,8 +114,66 @@ uv run python scripts/coverage_by_layer.py --all coverage.json --unit coverage-u
 
 Coverage measures what the tests *execute*, not what they *check*. Deleting
 `tests/unit/test_metadata.py`, 52 tests of the domain's validation, leaves `domain` at 100%:
-other unit tests execute the same lines. Whether the tests would notice a wrong line is what
-mutation testing measures (#103).
+other unit tests execute the same lines. Whether the tests would notice a wrong line is what the
+[mutation score](#mutation-score) measures.
+
+## Mutation score
+
+A *mutant* is the code with one small fault: `>` for `>=`, a string changed, an argument
+dropped. The tests *kill* it when one of them fails. The mutation score is the share of mutants
+killed. It rests on two hypotheses: programmers write code close to correct, and tests that detect
+simple faults also detect the complex faults they combine into, the *coupling effect* (DeMillo,
+Lipton and Sayward, 1978). It is the adequacy criterion of the field's surveys (Jia and Harman,
+2011; Papadakis et al., 2019). Coverage says a line was executed; a killed mutant says it was
+checked.
+
+**How it runs.** [mutmut](https://github.com/boxed/mutmut) mutates the layers without I/O,
+`domain`, `adapters/standards` (identity included) and the rule registry, and runs the unit tests
+against each mutant (`[tool.mutmut]` in `pyproject.toml`). The `Mutation` workflow runs on every
+push to `main` that touches them, weekly, and on demand. It writes the score per module to the job
+summary and every mutant's status to an artifact. It takes about 25 seconds, but it is not a PR
+check: the score is a measure to triage against, not a gate.
+
+```bash
+uv run mutmut run                                       # resumable; mutants/ is ignored by git
+uv run mutmut results --all true > mutants/results.txt
+uv run python scripts/mutation_report.py mutants/results.txt
+uv run mutmut show <mutant>                             # the diff of one mutant
+```
+
+**How the score is computed** (`scripts/mutation_report.py`): detected (killed, timed out) over
+detected plus undetected (survived, or no unit test reaches the function). Mutants that
+`mypy --strict` rejects are left out. CI type-checks every PR, so such a change can never be
+merged: it is *stillborn*, the treatment Papadakis et al. give a mutant the compiler rejects. An
+equivalent mutant, one that changes no behaviour, counts as survived, so the score is a lower bound.
+
+**What it cannot see.**
+
+- mutmut mutates function bodies only. The domain's invariants are declarations on its models
+  (`min_length=1` on `composition_lineage`, `extra="forbid"`, field constraints), so `domain`
+  yields three mutants, its validators. The declarations are guarded by
+  `tests/unit/test_metadata.py` and by the checks in each PR.
+- A test runs against a mutant only from its body. A value computed while pytest *collects*, such
+  as an argument of `@pytest.mark.parametrize`, is computed before any mutant is active, so it is
+  checked against the original code only. Compute what a test asserts inside the test.
+
+**Baseline** (#103, mutmut 3.10.0, `main` at f00e12c):
+
+| Module | Mutants | Detected | Survived | No tests | Stillborn | Score |
+|---|---:|---:|---:|---:|---:|---:|
+| `domain.metadata` | 3 | 3 | 0 | 0 | 0 | 100.0% |
+| `application.business_rules` | 16 | 8 | 2 | 0 | 6 | 80.0% |
+| `adapters.standards.dcat` | 817 | 92 | 292 | 185 | 248 | 16.2% |
+| `adapters.standards.prov` | 587 | 68 | 348 | 0 | 171 | 16.3% |
+| `adapters.standards.openlineage` | 473 | 34 | 289 | 0 | 150 | 10.5% |
+| `adapters.standards.identity` | 38 | 3 | 28 | 3 | 4 | 8.8% |
+| **Total** | 1934 | 208 | 959 | 188 | 579 | 15.4% |
+
+The standards projections build JSON-LD out of vocabulary terms. Their tests check what the
+dissertation claims about them (which version a link names, which period it stays in), not every
+term: a misspelled `dqv:isMeasurementOf` survives, and so does a base URI with a trailing slash,
+because no test uses one. The survivors are triaged in #103: each kind is explained as equivalent,
+followed by a test, or followed by an issue when the test would be large.
 
 ## In CI
 
@@ -122,4 +184,5 @@ mutation testing measures (#103).
 | `lint` | `ruff format --check`, `ruff check`, `mypy src scripts tests` |
 | `docs` | markdownlint over every Markdown file, then lychee (`lychee.toml`) over every link in them: relative file links, their anchors (`file.md#section`, within and across files), and external URLs (2xx or 429 accepted, three retries). Excluded, each for a reason given in `lychee.toml`: `localhost` (the stack is not running in the job), URL templates such as `{version}`, repository pages that need a login or do not exist before a release, and the generated `CHANGELOG.md`. The link check also runs daily, so link rot is reported when no PR is open |
 
-All of them are required through the single `ok` check (ADR 0002).
+All of them are required through the single `ok` check (ADR 0002). Two workflows run outside it,
+on `main` and on a schedule: `Mutation` ([mutation score](#mutation-score)) and Scorecard.
