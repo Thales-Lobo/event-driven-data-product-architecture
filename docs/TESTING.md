@@ -212,7 +212,7 @@ What survives, by kind:
 | Job | Runs |
 |---|---|
 | `test (unit + integration, py3.14)` and `(py3.12)` | Both layers, then the unit layer alone, then the coverage gate per layer (its table is in the job summary), on the pinned and the minimum supported Python |
-| `e2e (compose stack)` | Builds the image, starts the three planes with Postgres and Kafka, runs `-m e2e`, prints the service logs on failure, always tears down with volumes. Marquez is left out, which also shows that lineage emission is fail-open |
+| `e2e (compose stack)` | Builds the image, starts the three planes with Postgres and Kafka, runs `-m e2e`, then `scripts/validate_standards.py` over the data they leave (every published document is valid RDF, and the auditor's SPARQL query answers), prints the service logs on failure, always tears down with volumes. Marquez is left out, which also shows that lineage emission is fail-open |
 | `lint` | `ruff format --check`, `ruff check`, `mypy src scripts tests` |
 | `docs` | markdownlint over every Markdown file, then lychee (`lychee.toml`) over every link in them: relative file links, their anchors (`file.md#section`, within and across files), and external URLs (2xx or 429 accepted, three retries). Excluded, each for a reason given in `lychee.toml`: `localhost` (the stack is not running in the job), URL templates such as `{version}`, repository pages that need a login or do not exist before a release, and the generated `CHANGELOG.md`. The link check also runs daily, so link rot is reported when no PR is open |
 

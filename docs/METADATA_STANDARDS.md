@@ -185,7 +185,8 @@ not: `variableMeasured` carries the value, `isAccessibleForFree` follows `sensit
 | Every projection keeps a version inside its own period | `tests/unit/test_projections.py` |
 | `domain/` knows no standard | `domain/` imports only pydantic and the standard library: checked by review today, by a test with #110 |
 
-`validate_standards.py` is run by hand and by the demo; #109 runs it in CI.
+`validate_standards.py` runs in CI, in the `e2e (compose stack)` job after the end-to-end tests,
+which leave the data every endpoint it reads needs (#109). It also runs by hand and in the demo.
 
 ## What comes next
 

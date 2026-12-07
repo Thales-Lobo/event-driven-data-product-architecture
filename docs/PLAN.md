@@ -6,12 +6,14 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #109 `validate_standards.py` in CI
+- Active issue: #110 the layering and plane rules as executable checks
 - Active branch: none
-- Last merged PR: #125 test(standards): the projections' unchecked claims, and the survivors triaged
-- Next action: #109, on `ci/m2-validate-standards`: run `scripts/validate_standards.py` in the
-  `e2e (compose stack)` job after the end-to-end tests, show that a broken projection fails the
-  step, and say so in `METADATA_STANDARDS.md` and `TESTING.md`.
+- Last merged PR: #126 ci: validate the published standard documents in the e2e job
+- Next action: #110, on `test/m2-layering-rules`: unit tests that read the import graph of
+  `src/datamesh` and fail on a forbidden import (`domain/` beyond pydantic and the standard library,
+  `adapters/standards/` importing `infrastructure`, anything reachable from `datamesh.catalog`
+  reaching Kafka), each shown to fail on a deliberate violation, with ADR 0001 or
+  `ARCHITECTURE.md` pointing to them.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -24,7 +26,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 · #110 · #113 · #119 · #123 · #124 · #104 · #23 · #24 · #25 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 · #113 · #119 · #123 · #124 · #104 · #23 · #24 · #25 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -96,8 +98,8 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    `CATALOG_BASE_URI` published a second `dcat:endpointURL`, fixed in #122 ✓; the unchecked claims
    tested and the survivors triaged, 15.4% to 48.8%: #125 ✓). Found by #103 ✓: #123 every DCAT and
    PROV-O term published is defined in its vocabulary; #124 OpenLineage events validated against
-   the spec's schemas (two `_schemaURL`s do not resolve). Found by the fact check of #98 ✓: #109
-   `validate_standards.py` in CI, #110 the layering and plane rules as tests. Found by #100 ✓: #115 ✓
+   the spec's schemas (two `_schemaURL`s do not resolve). Found by the fact check of #98 ✓: #109 ✓
+   (#126 ✓) `validate_standards.py` in CI, #110 the layering and plane rules as tests. Found by #100 ✓: #115 ✓
    (#118 ✓, D-024) `v_lineage_edges` showed a restricted input's value to `bi_reader`, and the
    timeline view a restricted product, against D-012; #113 `datamesh_asset_version` is no longer
    monotonic with per-period versions; #114 (M4, before #52) the event-to-product latency stops
