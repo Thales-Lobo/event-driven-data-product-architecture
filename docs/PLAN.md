@@ -5,13 +5,12 @@
 - Active milestone: M1 Quality and CI
 - Active issue: #22 docs: TESTING, DEPENDENCIES and DEPLOYMENT
 - Active branch: none
-- Last merged PR: #87 fix(ci): release PRs get CI from the maintainer's approval, not a dispatch
-- Next action: on branch `docs/m1-testing-deps-deployment` from `main`, write `docs/TESTING.md`
-  (the three layers and how to run each, markers from directories, the coverage ratchet, mutation
-  checks), `docs/DEPENDENCIES.md` (every runtime and dev dependency with its reason, the Dependabot
-  policy and the milestone dependency pass) and `docs/DEPLOYMENT.md` (Compose, ports, environment,
-  resets), moving those sections out of the README, and link them from `docs/README.md`; open the
-  PR closing #22.
+- Last merged PR: #88 docs: TESTING and DEPENDENCIES; coverage gate raised to 43%
+- Next action: second and last PR of #22: on branch `docs/m1-deployment` from `main`, write
+  `docs/DEPLOYMENT.md` from the README's Ports, Manual Observability, Environment Variables,
+  Development and Troubleshooting sections (fixing their stale rebuild commands, which omit
+  `catalog`, and the stale `uv sync --all-extras` / `mypy src`), leave short pointers and an updated
+  table of contents in the README, index it in `docs/README.md`, and open the PR closing #22.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -70,7 +69,7 @@ harness it needs.
     default setup (#84 ✓, ADR 0002).
 14. #21 ✓ (#85 ✓, #87 ✓) release-please; release PRs are the maintainer's to approve and merge, and
     the `plan` job checks them like `main` (ADR 0002, decision 8).
-15. #22 TESTING, DEPENDENCIES and DEPLOYMENT docs.
+15. #22 in two PRs: `TESTING.md` and `DEPENDENCIES.md` (#88 ✓); `DEPLOYMENT.md` out of the README.
 16. #83 dependency pass, last in the milestone (ADR 0002: Dependabot opens security updates only).
 
 ## M2 work queue (planned)
