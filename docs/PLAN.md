@@ -4,14 +4,14 @@
 
 - Active milestone: M1 Quality and CI
 - Active issue: #16 test(e2e): compose stack propagates a GDP recalculation
-- Active branch: none
+- Active branch: `test/m1-e2e-gdp` (e2e test written and mutation-checked against the old scenario;
+  being restructured per the maintainer's correction of 2026-12-06)
 - Last merged PR: #78 fix(orchestrator): retry a failed event in place, never commit past it
-- Next action: branch `test/m1-e2e-gdp` from `main`; add `tests/e2e/test_gdp_propagation.py` (base
-  URLs from env) that ingests `csv_industrial` and `txt_services` on :8000, polls the catalog on
-  :8001 until GDP = 249.48 with lineage at the versions the ingestions returned, then ingests
-  `api_industrial` and expects 253.16 with lineage at its new version; add an `e2e` CI job (compose
-  up postgres, kafka, api, orchestrator, catalog; `pytest -m e2e`; logs on failure; `down -v`) to
-  `ok.needs`; open the PR closing #16.
+- Next action: on `test/m1-e2e-gdp`, register `api_industrial_revision` (a revised 2026-01
+  industrial reading) with a unit test; make `tests/e2e/test_gdp_propagation.py` ingest
+  `csv_industrial` + `txt_services` (GDP 249.48), then the revision, and expect a new GDP version
+  (249.68) whose lineage pins the revised version; add the `e2e` CI job to `ok.needs`; write the
+  post-merge PLAN state; open the PR closing #16.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -61,8 +61,9 @@ harness it needs.
 9. #15 ✓ (#77 ✓) integration tests with testcontainers (Postgres, Kafka).
 10. #13 ✓ (#78 ✓) **at-least-once fix** (priority high), proven by an integration test that fails on today's
     code.
-11. #16 compose end-to-end GDP propagation test. It follows the demo, whose third reading mixes
-    periods (D-010); #37 updates it together with the demo data (ADR 0003).
+11. #16 compose end-to-end harness and GDP propagation test. Its scenario holds under both
+    latest-wins and per-period semantics (maintainer, 2026-12-06): two 2026-01 readings, then a
+    revised 2026-01 industrial reading; the February reading is not used. #63 extends it.
 12. #19 full CI (format, tests, e2e, docker build).
 13. #20 gitleaks, markdownlint, lychee, pre-commit, Dependabot config, Scorecard, CodeQL choice.
 14. #21 release-please.
@@ -70,20 +71,25 @@ harness it needs.
 
 ## M2 work queue (planned)
 
+Ordering approved by the maintainer (2026-12-06).
+
 1. #37 products per reference period (ADR 0003): first, so CloudEvents, JSON Schemas and SDMX are
-   written once against the final key. Breaking schema change; document the reset.
-2. #63 end-to-end retroactive-correction test (needs #16's harness).
+   written once against the final key. Breaking schema change; document the reset. Includes the
+   inverted period-mixing case: a 2026-02 industrial reading without 2026-02 services yields no
+   2026-02 GDP (the skip is observable).
+2. #63 end-to-end retroactive-correction test: extends #16's test, not a second harness.
 3. #23 standards ADR, then #24 CloudEvents, #25 JSON Schemas, #27 SDMX/DDI, #26 ODPS/ODCS, #28 SPEC.
 
 ## Requests for the maintainer
 
-Batched; work continues on everything that does not depend on them.
+Batched; work continues on everything that does not depend on them (approved by the maintainer,
+2026-12-06).
 
 | # | Request | Needed for | Status |
 |---|---|---|---|
 | R1 | Reference-period semantics and retroactive corrections (#37, D-010) | M2 | **decided** 2026-12-06: per-period products; ADR 0003, D-018; implemented in #37, tested in #63, evaluated in #64 |
 | R2 | Untracked Portuguese guide `docs/arquitetura-e-metadados.{html,pdf}` and `docs/README.md` | — | **decided** 2026-12-06: deleted, rendered docs ignored, English `docs/README.md` (#65 ✓, #69 ✓) |
-| R3 | Review ADR 0001 (pre-M0 architecture, recorded retroactively). Status set to `proposed`; a 15-line summary was given in the session of 2026-12-06 | — | open, not blocking |
+| R3 | Review ADR 0001 (pre-M0 architecture, recorded retroactively). Status set to `proposed`; a 15-line summary was re-sent on 2026-12-06 after the first was not seen | — | open, not blocking |
 
 ## Pointers
 
