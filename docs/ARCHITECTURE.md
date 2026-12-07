@@ -3,7 +3,7 @@
 How the platform is built, and why. The specification is the qualification text, distilled in
 [`DISSERTATION_CONTEXT.md`](DISSERTATION_CONTEXT.md). Where this design departs from it is recorded in
 [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) (`D-0NN` below), and decisions are recorded in [`adr/`](adr/).
-The README keeps the API reference and the GDP walkthrough.
+The endpoints are in [`API.md`](API.md), and the GDP case step by step in [`WALKTHROUGH.md`](WALKTHROUGH.md).
 
 ## Three planes, one image
 
