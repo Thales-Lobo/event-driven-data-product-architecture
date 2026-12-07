@@ -3,14 +3,17 @@
 ## Current state
 
 - Active milestone: M1 Quality and CI
-- Active issue: #21 release-please
+- Active issue: #22 docs: TESTING, DEPENDENCIES and DEPLOYMENT
 - Active branch: none
-- Last merged PR: #84 ci: Dependabot security updates, Scorecard and badges; CodeQL stays on default setup
-- Next action: on branch `ci/m1-release-please` from `main`, add `release-please-config.json` and
-  its manifest (version from `pyproject.toml`, which the release PR bumps together with `uv.lock`)
-  and a release workflow modelled on wardlight's `release.yml`; settle how the `plan` job treats
-  release-please PRs, which cannot carry the agent's post-merge PLAN.md commit, and record it in ADR
-  0002; open the PR closing #21. The first release PR is left for the maintainer to merge.
+- Last merged PR: #85 ci: release-please on main, with release PRs checked like main
+- Next action: once release-please has opened the first release PR, check that its dispatched CI
+  passes `plan` and record it under Requests for the maintainer (it is the maintainer's to merge).
+  Then, on branch `docs/m1-testing-deps-deployment` from `main`, write `docs/TESTING.md` (the
+  three layers and how to run each, markers from directories, the coverage ratchet, mutation
+  checks), `docs/DEPENDENCIES.md` (every runtime and dev dependency with its reason, the Dependabot
+  policy and the milestone dependency pass) and `docs/DEPLOYMENT.md` (Compose, ports, environment,
+  resets), moving those sections out of the README, and link them from `docs/README.md`; open the
+  PR closing #22.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -22,7 +25,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 | Milestone | Status | Issues |
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
-| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 · #22 · #83 |
+| M1 Quality and CI | active | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 · #83 |
 | M2 Metadata standards | planned | #37 · #63 · #23 · #24 · #25 · #26 · #27 · #28 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #39 · #40 · #41 · #42 · #43 |
@@ -67,7 +70,8 @@ harness it needs.
 13. #20 ✓ in three PRs: the `docs` job, markdownlint and lychee (#81 ✓); pre-commit hooks with
     gitleaks and zizmor (#82 ✓); Dependabot security updates, Scorecard, badges, and CodeQL kept on
     default setup (#84 ✓, ADR 0002).
-14. #21 release-please.
+14. #21 ✓ (#85 ✓) release-please; release PRs are the maintainer's to merge, and the `plan` job
+    checks them like `main` (ADR 0002, decision 8).
 15. #22 TESTING, DEPENDENCIES and DEPLOYMENT docs.
 16. #83 dependency pass, last in the milestone (ADR 0002: Dependabot opens security updates only).
 
