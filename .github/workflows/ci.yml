@@ -59,9 +59,15 @@ jobs:
         run: uv run mypy src scripts tests
 
   test:
-    name: test (unit + integration)
+    name: test (unit + integration, py${{ matrix.python }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The pinned interpreter (.python-version, the image) and the declared minimum
+        # (requires-python, the README badge): every version the project claims is tested.
+        python: ["3.14", "3.12"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -69,8 +75,18 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: true
+          # Sets UV_PYTHON, which takes precedence over .python-version.
+          python-version: ${{ matrix.python }}
       - name: Install (locked)
         run: uv sync --frozen
+      # Without this, a leg that silently fell back to .python-version would test 3.14 twice
+      # and still pass.
+      - name: Interpreter is the matrix version
+        env:
+          EXPECTED: ${{ matrix.python }}
+        run: >-
+          uv run python -c "import os, platform; v = platform.python_version(); print(v);
+          assert v.startswith(os.environ['EXPECTED'] + '.'), v"
       # Integration tests start Postgres and Kafka with testcontainers (Docker is on the
       # runner). The gate (fail_under in pyproject.toml) covers both layers and is a ratchet:
       # each PR that adds tests raises it.
