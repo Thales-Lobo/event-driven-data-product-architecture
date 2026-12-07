@@ -18,8 +18,9 @@ checked against a deliberate mutation before it is merged.
   (`tests/integration/conftest.py`). Each test gets truncated tables and its own topics, so tests
   never see each other's rows or events.
 - **End-to-end** tests import nothing from the platform. They write only through the ingestion
-  plane (:8000) and read only from the catalog (:8001), so whatever they observe can only have
-  crossed the control plane through Kafka. Start the stack first:
+  plane (:8000) and read only the catalog (:8001) and the orchestrator's metrics (:9100), so
+  whatever they observe can only have crossed the control plane through Kafka. Start the stack
+  first:
 
   ```bash
   docker compose up --build --detach --wait api orchestrator catalog
@@ -31,7 +32,8 @@ checked against a deliberate mutation before it is merged.
   |---|---|---|
   | `E2E_INGESTION_URL` | `http://localhost:8000` | Ingestion plane |
   | `E2E_CATALOG_URL` | `http://localhost:8001` | Publication plane |
-  | `E2E_STARTUP_TIMEOUT` | `120` | Seconds to wait for `/health` |
+  | `E2E_METRICS_URL` | `http://localhost:9100` | Control plane's metrics, where a skipped recalculation shows |
+  | `E2E_STARTUP_TIMEOUT` | `120` | Seconds to wait for `/health` (`/metrics` for the orchestrator) |
   | `E2E_PROPAGATION_TIMEOUT` | `60` | Seconds to wait for a product to reflect an event |
 
 ## Conventions
@@ -45,10 +47,12 @@ checked against a deliberate mutation before it is merged.
 - **Assert what the platform converges to.** The control plane is asynchronous, so an end-to-end
   assertion polls for a state within a bound (`eventually` in `tests/e2e/conftest.py`), never after
   a fixed sleep, and does not depend on the order in which differently keyed events are consumed.
-- **Prove an absence with a barrier, not a sleep.** To show that an event caused nothing, ingest a
-  second event with the same key whose effect is visible. Both are on one partition, which the
-  orchestrator consumes in order, so once the second event's effect shows, the first has been handled
-  (the February case in `tests/e2e/test_gdp_propagation.py`).
+- **Prove an absence once the event is handled, not after a sleep.** A skipped recalculation
+  leaves nothing in the catalog, so the test waits for the orchestrator to report the event handled
+  (`datamesh_recalculation_duration_seconds_count` for that Base Data: one observation per event,
+  recomputed or skipped, after its commit) and then asserts that nothing appeared. One Base Data's
+  events share a key, hence a partition, and are handled in order (step 2 of
+  `tests/e2e/test_gdp_propagation.py`, which also asserts the skip is counted).
 - **Assert relative to what the platform returned.** End-to-end tests compare lineage with the
   versions their own ingestions returned, never with absolute version numbers, so they also hold on
   a stack that already has history.
