@@ -64,6 +64,7 @@ def _bundle(
     """
     return {
         "@context": {**PREFIXES},
+        "@id": bundle_uri,
         "@graph": [
             {
                 "@id": bundle_uri,
