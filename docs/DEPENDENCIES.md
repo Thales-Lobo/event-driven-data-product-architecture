@@ -24,6 +24,9 @@ it in the PR body (`CLAUDE.md`).
 - **Everything outside uv is pinned too.** Actions are pinned to commit SHAs, pre-commit hooks to
   frozen commit SHAs, the uv binary in the `Dockerfile` by digest, and the gitleaks image in CI by
   digest. Compose images are pinned by tag; the `Dockerfile` base image gets its digest in #83.
+  Resolve a tag to its commit with `git ls-remote --tags <repo> '<tag>*'` (the `^{}` line for an
+  annotated tag). Do not trust `pre-commit autoupdate --freeze` blindly: in the M1 pass it
+  proposed gitleaks v8.30.0 over the pinned v8.30.1, and a tag object instead of a commit.
 
 ## Runtime
 
