@@ -188,7 +188,8 @@ between any two steps, so it must be true at every moment:
 
 ## Notes
 
-- `docs/ARCHITECTURE.md` has the planes, layers and write path; `README.md` keeps
-  the API reference and the GDP walkthrough. Read both before large changes.
+- `docs/ARCHITECTURE.md` has the planes, layers and write path; `docs/README.md` routes to every
+  other document by the question it answers. Read ARCHITECTURE before large changes. A fact lives in
+  one document; others link to it (this file is the one deliberate restatement).
 - Do not add features beyond what's asked; this backs a dissertation with a
   defined scope.

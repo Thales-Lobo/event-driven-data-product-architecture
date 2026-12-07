@@ -1,37 +1,58 @@
 # Documentation
 
-Markdown in this folder is the only source of truth for documentation, and English is canonical.
-Rendered HTML or PDF is never committed (`.gitignore`); the one PDF here is the qualification, which is
-a source.
+**Question:** which document answers my question? **Reader:** anyone past the repository
+[`README.md`](../README.md). Each document opens with the one question it answers and its reader.
+"Feeds" names the part of the dissertation it is source material for, by the qualification's
+section ([`DISSERTATION_CONTEXT.md`](DISSERTATION_CONTEXT.md)).
 
-## Start here
+## Using the platform
 
-| Document | What it is for |
-|---|---|
-| [`PLAN.md`](PLAN.md) | Current state, next action, milestone queues, open requests to the maintainer |
-| [`DISSERTATION_CONTEXT.md`](DISSERTATION_CONTEXT.md) | The specification, distilled from the qualification with section and page references |
-| [`thesis/qualification.pdf`](thesis/qualification.pdf) | The approved qualification text (CC BY 4.0, see `NOTICE`) |
-| [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) | Where the implementation departs from the qualification, row by row, for the dissertation |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Planes, layers, data and metadata, write path, identity, observability |
-| [`WALKTHROUGH.md`](WALKTHROUGH.md) | The GDP case step by step: what the platform does when a source changes, and the test behind each step |
-| [`API.md`](API.md) | Every endpoint on both planes, grouped by the question it answers |
-| [`OBSERVABILITY.md`](OBSERVABILITY.md) | Watching the platform work: control-plane metrics in Grafana, lineage in Marquez, governed BI in Metabase, the VS Code workflow |
-| [`METADATA_STANDARDS.md`](METADATA_STANDARDS.md) | How the metadata maps onto DCAT 3, PROV-O, OpenLineage and the rest, and where it deliberately does not |
-| [`adr/`](adr/) | Architecture decision records (MADR), numbered |
-| [`TESTING.md`](TESTING.md) | The three test layers, how to run each, mutation checks, the coverage ratchet |
-| [`DEPENDENCIES.md`](DEPENDENCIES.md) | Every dependency and image with its reason; the update policy |
-| [`DEPLOYMENT.md`](DEPLOYMENT.md) | Running the stack: containers, ports, environment, resets, troubleshooting |
+| Document | Answers | Feeds |
+|---|---|---|
+| [`WALKTHROUGH.md`](WALKTHROUGH.md) | What does the platform do, step by step, when a source changes, and which test proves each step? | The GDP case study (§5.3) |
+| [`API.md`](API.md) | Which endpoint answers which question, on which plane? | Discovery (§4.8) |
+| [`OBSERVABILITY.md`](OBSERVABILITY.md) | How do I watch it work: its speed, its lineage, its governed numbers? | The event-to-product latency (§4.10) |
+| [`DEPLOYMENT.md`](DEPLOYMENT.md) | How do I run, configure and reset the stack, and fix it when it misbehaves? | — |
 
-The repository [`README.md`](../README.md) keeps the quick start.
+## Understanding the design
+
+| Document | Answers | Feeds |
+|---|---|---|
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | How is the platform built, and why that way? | The proposed architecture (Ch. 4) |
+| [`METADATA_STANDARDS.md`](METADATA_STANDARDS.md) | How does the metadata map onto established standards, and where does it deliberately not? | Standards and the metadata model (§2.5, §4.4) |
+| [`adr/`](adr/) | Which decision was taken, against which alternatives, and what fails if it is broken? | The decisions each chapter cites |
+
+## The dissertation
+
+| Document | Answers | Feeds |
+|---|---|---|
+| [`DISSERTATION_CONTEXT.md`](DISSERTATION_CONTEXT.md) | What does the qualification specify? | — (it is the specification) |
+| [`thesis/qualification.pdf`](thesis/qualification.pdf) | The approved qualification text itself (CC BY 4.0, see `NOTICE`) | — |
+| [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) | Where does the implementation depart from the qualification, and what must the text say instead? | Every chapter: each row names the section to rewrite |
+
+## Developing
+
+| Document | Answers | Feeds |
+|---|---|---|
+| [`CONTRIBUTING.md`](../CONTRIBUTING.md) | How is the project developed, and where does everything live? | — |
+| [`TESTING.md`](TESTING.md) | How do we know the code does what the dissertation claims? | The evaluation's test adequacy |
+| [`DEPENDENCIES.md`](DEPENDENCIES.md) | Why is each dependency here, and how is it kept pinned, safe and current? | — |
+| [`PLAN.md`](PLAN.md) | Where does the work stand, and what happens next? | — |
+| [`CLAUDE.md`](../CLAUDE.md) | The invariants and working protocol, as the agent's always-loaded instructions; it restates the plane rules on purpose and points here for the rest | — |
+| [`SECURITY.md`](../SECURITY.md) | How do I report a vulnerability? | — |
 
 ## Planned
 
 Each arrives with the milestone that needs it.
 
-| Document | Issue |
-|---|---|
-| `SPEC.md`: metadata model specification | #28 (M2) |
-| `schemas/`: versioned JSON Schemas, validated in CI | #25 (M2) |
-| `DESIGN.md`: catalog and lineage explorer | #43 (M4) |
-| `SECURITY_MODEL.md`: threat model | #44 (M5) |
-| `evaluation/`: experiments and results | #52–#54, #64 (M6) |
+| Document | Answers | Feeds | Issue |
+|---|---|---|---|
+| `SPEC.md` | What exactly is the metadata model, field by field? | The metadata model (§4.4) | #28 (M2) |
+| `schemas/` | Which JSON Schemas validate the metadata, versioned and checked in CI? | Validation (§4.4.4) | #25 (M2) |
+| `DESIGN.md` | How is the catalog and lineage explorer designed? | Discovery and the web UI (§4.8) | #43 (M4) |
+| `SECURITY_MODEL.md` | What are the threats, and what mitigates each? | Access control (§4.4.3), requirement SE | #44 (M5) |
+| `evaluation/` | What did the experiments measure, and how can they be rerun? | The evaluation (§4.10, §5.3) | #52–#54, #64 (M6) |
+
+Markdown here is the only source of truth for documentation, and English is canonical. Rendered
+HTML or PDF is never committed (`.gitignore`); the qualification PDF is the one exception, because
+it is a source.

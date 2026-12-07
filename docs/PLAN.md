@@ -1,5 +1,8 @@
 # Plan and status
 
+**Question:** where does the work stand, and what happens next? **Reader:** the maintainer, and a
+cold session resuming the work (`/resume`).
+
 ## Current state
 
 - Active milestone: M2 Metadata standards

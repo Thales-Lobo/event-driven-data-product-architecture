@@ -1,5 +1,8 @@
 # Dependencies
 
+**Question:** why is each dependency here, and how is it kept pinned, safe and current?
+**Reader:** a developer adding or bumping one, and a reviewer auditing the supply chain.
+
 Every dependency is here with the reason it exists. Adding one means adding a row, and justifying
 it in the PR body (`CLAUDE.md`).
 
