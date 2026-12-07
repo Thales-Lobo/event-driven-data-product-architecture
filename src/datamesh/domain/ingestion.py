@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict
 from datamesh.domain.metadata import (
     BusinessMetadata,
     GovernanceMetadata,
+    ReferencePeriod,
     TechnicalMetadata,
 )
 
@@ -25,7 +26,7 @@ class IngestionPayload(BaseModel):
 
     base_data_id: str
     value: float
-    reference_period: str
+    reference_period: ReferencePeriod
     raw_data_pointer: str
     technical: TechnicalMetadata
     business: BusinessMetadata

@@ -10,10 +10,19 @@ the paper argues cannot rely on "organizational discipline" alone.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import datetime
 from enum import StrEnum
+from typing import Annotated, Self
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+
+#: The period an observation refers to (ADR 0003, decision 6): a month, ``YYYY-MM``.
+#: It is the case study's frequency, ISO 8601, and a valid SDMX ``TIME_PERIOD``.
+#: Products align their inputs by *equality* of this string, so one spelling per
+#: month is enforced here rather than normalized later: ``2026-1`` or ``2026-01-31``
+#: would otherwise be a different period.
+ReferencePeriod = Annotated[str, StringConstraints(pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$")]
 
 
 class SensitivityLevel(StrEnum):
@@ -89,7 +98,7 @@ class Provenance(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     extraction_timestamp: datetime
-    reference_period: str
+    reference_period: ReferencePeriod
     raw_data_pointer: str = Field(
         description="Immutable pointer to the exact raw file/record ingested."
     )
@@ -98,7 +107,8 @@ class Provenance(BaseModel):
 class CompositionLineageEntry(BaseModel):
     """A single upstream dependency actually consumed by a product version.
 
-    Captures not merely *which* base data was used, but the exact ``version`` and
+    Captures not merely *which* base data was used, but the exact version -- the
+    ``(reference_period, version)`` pair that identifies it (ADR 0003) -- and
     ``timestamp_used``. This is what enables re-runability: an auditor can prove
     why an indicator held value X at moment Y even after sources were revised.
     """
@@ -106,8 +116,28 @@ class CompositionLineageEntry(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     base_data_id: str
+    reference_period: ReferencePeriod
     version: int
     timestamp_used: datetime
+
+
+def require_aligned(
+    reference_period: str, lineage: Sequence[CompositionLineageEntry]
+) -> None:
+    """Reject lineage whose inputs refer to a period other than the product's.
+
+    A value computed from January industrial production and February services revenue
+    is not a GDP figure for either month (ADR 0003). Enforcing alignment in the model
+    makes such a value impossible to persist or announce, whatever the caller does.
+    """
+    for entry in lineage:
+        if entry.reference_period != reference_period:
+            msg = (
+                f"composition_lineage entry {entry.base_data_id} "
+                f"{entry.reference_period} v{entry.version} does not refer to the "
+                f"product's period {reference_period}"
+            )
+            raise ValueError(msg)
 
 
 class BaseDataMetadata(BaseModel):
@@ -132,6 +162,7 @@ class DataProductMetadata(BaseModel):
     ``composition_lineage`` is enforced with ``min_length=1``: a product cannot
     be persisted without declaring at least one upstream dependency, making the
     lineage a hard structural invariant rather than optional documentation.
+    Every entry must refer to the product's own ``reference_period``.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -140,6 +171,9 @@ class DataProductMetadata(BaseModel):
     operational: OperationalMetadata
     business: BusinessMetadata
     governance: GovernanceMetadata
+    # Absent from the qualification's Listing 4.2; ADR 0003 adds it, because a product
+    # value is an observation of one period, exactly like the inputs it is computed from.
+    reference_period: ReferencePeriod
     composition_lineage: list[CompositionLineageEntry] = Field(min_length=1)
     rule_id: str
     rule_version: str = "v1.0"
@@ -155,3 +189,8 @@ class DataProductMetadata(BaseModel):
     triggered_by_version: int | None = Field(
         default=None, description="Exact version of the triggering base data."
     )
+
+    @model_validator(mode="after")
+    def _lineage_is_aligned(self) -> Self:
+        require_aligned(self.reference_period, self.composition_lineage)
+        return self
