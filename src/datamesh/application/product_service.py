@@ -130,7 +130,7 @@ class ProductRecalculationService:
                 rule = get_rule(definition.rule_id, definition.rule_version)
                 value = rule(inputs)
                 next_version = await self._next_product_version(
-                    session, definition.product_id
+                    session, definition.product_id, period
                 )
 
                 metadata = DataProductMetadata(
@@ -273,11 +273,14 @@ class ProductRecalculationService:
         return record
 
     @staticmethod
-    async def _next_product_version(session: AsyncSession, product_id: str) -> int:
-        """Compute the next monotonic version for a product."""
+    async def _next_product_version(
+        session: AsyncSession, product_id: str, reference_period: str
+    ) -> int:
+        """Compute the next version of one period of a product (ADR 0003)."""
         current_max = await session.scalar(
             select(func.max(col(DataProductRecord.version))).where(
-                col(DataProductRecord.product_id) == product_id
+                col(DataProductRecord.product_id) == product_id,
+                col(DataProductRecord.reference_period) == reference_period,
             )
         )
         return int(current_max or 0) + 1
