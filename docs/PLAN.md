@@ -4,15 +4,15 @@
 
 - Active milestone: M2 Metadata standards
 - Active issue: #37 products per reference period (ADR 0003)
-- Active branch: none
+- Active branch: `feat/m2-reference-periods`
 - Last merged PR: #91 chore(deps): M1 dependency pass
-- Next action: #37 is a breaking change across every layer, so split it into PRs that each keep
-  `ok` green: (1) domain, storage keys and the orchestrator's period selection and skip, with unit
-  and integration tests and the inverted February case end to end; (2) identity URIs, catalog routes
-  and the four projections, plus the e2e test's paths; (3) demo data, `trigger_demo.py`, the reset
-  in README and CLAUDE.md, ARCHITECTURE.md and the divergence row superseding D-010 and D-018. Start
-  (1) on branch `feat/m2-reference-periods` from `main`, beginning with an issue comment on #37 that
-  records the split.
+- Next action: implement part 1 of #37 on `feat/m2-reference-periods`, as re-cut in the issue's
+  latest comment (by entity, so no intermediate `main` has colliding identifiers): Base Data keyed
+  `(id, reference_period, version)` with its URIs, run ids and catalog routes; `YYYY-MM` validation;
+  the orchestrator recomputing period P only and skipping when a dependency lacks P; the period on
+  lineage entries, product metadata and the recalculated event; products keep series-wide versions.
+  Tests: unit, integration, and the inverted February case end to end. Parts 2 (products per period,
+  DCAT series) and 3 (demo data, docs) follow.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
