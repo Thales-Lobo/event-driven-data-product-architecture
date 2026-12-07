@@ -30,18 +30,28 @@ def _utcnow() -> datetime:
 
 
 class BaseDataRecord(SQLModel, table=True):
-    """An immutable, versioned Base Data reading."""
+    """An immutable, versioned Base Data reading.
+
+    Identified by ``(base_data_id, reference_period, version)`` (ADR 0003): ``version``
+    counts the revisions of one period, so a corrected January figure is "January,
+    revision 2" rather than the next number of a series-wide sequence.
+    """
 
     __tablename__ = "base_data"
     __table_args__ = (
-        UniqueConstraint("base_data_id", "version", name="uq_base_data_version"),
+        UniqueConstraint(
+            "base_data_id",
+            "reference_period",
+            "version",
+            name="uq_base_data_period_version",
+        ),
     )
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     base_data_id: str = Field(index=True)
+    reference_period: str
     version: int = Field(default=1, index=True)
     value: float
-    reference_period: str
     # 4-dimensional BaseDataMetadata serialized as JSONB.
     asset_metadata: dict[str, Any] = Field(sa_column=Column(JSONB, nullable=False))
     created_at: datetime = Field(
@@ -76,6 +86,9 @@ class DataProductRecord(SQLModel, table=True):
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     product_id: str = Field(index=True)
+    # The period every input of this version refers to (ADR 0003). A column, not only
+    # metadata, because the orchestrator and the catalog select by it.
+    reference_period: str = Field(index=True)
     version: int = Field(default=1, index=True)
     value: float
     # Full DataProductMetadata (including composition_lineage) as JSONB.

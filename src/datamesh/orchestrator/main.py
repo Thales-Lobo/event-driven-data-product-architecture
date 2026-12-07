@@ -94,19 +94,24 @@ async def _run() -> None:
             (datetime.now(UTC) - event.occurred_at).total_seconds()
         )
         logger.info(
-            "Received update: %s v%s (value=%s)",
+            "Received update: %s %s v%s (value=%s)",
             event.base_data_id,
+            event.reference_period,
             event.version,
             event.value,
         )
         results = await service.recalculate_for_event(event)
         for result in results:
             logger.info(
-                "Recalculated %s -> v%s = %s (lineage: %s)",
+                "Recalculated %s %s -> v%s = %s (lineage: %s)",
                 result.product_id,
+                result.reference_period,
                 result.version,
                 result.value,
-                [f"{e.base_data_id}@v{e.version}" for e in result.composition_lineage],
+                [
+                    f"{e.base_data_id}@{e.reference_period}/v{e.version}"
+                    for e in result.composition_lineage
+                ],
             )
 
     try:
