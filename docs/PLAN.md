@@ -86,12 +86,12 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
 3. #95 documentation restructure (maintainer, 2026-12-07): before the standards work, so #23–#28
    land in the document whose question they answer instead of in the README. The audit and the
    split are in #95. Landing order: #96 ✓ (#105 ✓) anchors checked · #97 ✓ (#106 ✓) conventions
-   cite their authority · #107 ✓ (#108 ✓) the JSON-LD context declares every key, a defect found by
-   #98's fact check · #98 ✓ (#111 ✓) `METADATA_STANDARDS.md` · #99 `WALKTHROUGH.md` and `API.md` · #100
-   `OBSERVABILITY.md` · #101 README entry point and hub (closes #95).
+   cite their authority · #107 ✓ (#108 ✓) the JSON-LD context declares every key, a defect found
+   by the fact check of #98 ✓ (#111 ✓) `METADATA_STANDARDS.md` · #99 `WALKTHROUGH.md` and `API.md` ·
+   #100 `OBSERVABILITY.md` · #101 README entry point and hub (closes #95).
 4. Carried over (maintainer, 2026-12-07): #102 coverage gated per architectural layer, #103
-   mutation testing as a permanent measure. Found by #98's fact check: #109 `validate_standards.py`
-   in CI, #110 the layering and plane rules as tests.
+   mutation testing as a permanent measure. Found by the fact check of #98 ✓: #109
+   `validate_standards.py` in CI, #110 the layering and plane rules as tests.
 5. #23 standards ADR, then #24 CloudEvents, #25 JSON Schemas, #27 SDMX/DDI, #26 ODPS/ODCS, #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
