@@ -30,6 +30,7 @@ The working protocol is in [`CLAUDE.md`](CLAUDE.md), and the current state and b
 
 ```bash
 uv sync                          # Python from .python-version, dependencies pinned in uv.lock
-uv run ruff check . && uv run mypy src
+uv run pre-commit install        # hooks on commit: hygiene, ruff, gitleaks, zizmor, markdownlint
+uv run ruff check . && uv run mypy src scripts tests
 docker compose up --build -d     # full stack; see README.md for ports
 ```
