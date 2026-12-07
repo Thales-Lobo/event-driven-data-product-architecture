@@ -89,7 +89,7 @@ dissertation.
 ## Conventions
 
 - Python 3.14 (`.python-version`, used by uv, CI and the Dockerfile; the package supports
-  3.12+), managed with `uv`. Never `pip install` directly.
+  3.12+, and the CI `test` job runs on both), managed with `uv`. Never `pip install` directly.
 - 100% type annotations. `from __future__ import annotations` at the top.
 - **Docstrings and code comments in English only**, even though project
   discussion happens in Portuguese.
