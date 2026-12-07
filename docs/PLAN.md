@@ -7,9 +7,9 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #103 mutation testing as a permanent test-adequacy measure
-- Active branch: none
+- Active branch: `test/m2-mutation-testing`
 - Last merged PR: #120 ci: gate coverage per architectural layer, not as one total
-- Next action: #103 on `test/m2-mutation-testing` from `main`: choose the tool (mutmut or Cosmic Ray:
+- Next action: #103 on `test/m2-mutation-testing`: choose the tool (mutmut or Cosmic Ray:
   Python 3.14, pytest, maintenance, advisories), run it over `domain`, `adapters/standards`, the
   rule registry and identity from the unit tests, add a scheduled and on-demand workflow that
   publishes scores and survivors, and write the TESTING.md section with the first scores.
