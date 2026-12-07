@@ -4,7 +4,7 @@
 
 - Active milestone: M2 Metadata standards
 - Active issue: #98 `docs/METADATA_STANDARDS.md` (restructure, #95)
-- Active branch: none
+- Active branch: `docs/m2-metadata-standards`
 - Last merged PR: #108 fix(standards): the JSON-LD context declares every key a payload carries
 - Next action: #98 on `docs/m2-metadata-standards` from `main`: write
   `docs/METADATA_STANDARDS.md` for its question and reader (#95's table), from the README's
@@ -22,7 +22,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 · #96 ✓ · #97 ✓ · #107 ✓ · #98 · #99 · #100 · #101 · #102 · #103 · #104 · #23 · #24 · #25 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 · #96 ✓ · #97 ✓ · #107 ✓ · #98 · #99 · #100 · #101 · #102 · #103 · #109 · #110 · #104 · #23 · #24 · #25 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -90,7 +90,8 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    #98's fact check · #98 `METADATA_STANDARDS.md` · #99 `WALKTHROUGH.md` and `API.md` · #100
    `OBSERVABILITY.md` · #101 README entry point and hub (closes #95).
 4. Carried over (maintainer, 2026-12-07): #102 coverage gated per architectural layer, #103
-   mutation testing as a permanent measure.
+   mutation testing as a permanent measure. Found by #98's fact check: #109 `validate_standards.py`
+   in CI, #110 the layering and plane rules as tests.
 5. #23 standards ADR, then #24 CloudEvents, #25 JSON Schemas, #27 SDMX/DDI, #26 ODPS/ODCS, #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
