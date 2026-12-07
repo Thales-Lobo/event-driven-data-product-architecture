@@ -152,6 +152,12 @@ jobs:
         run: docker compose up --build --detach --wait api orchestrator catalog
       - name: End-to-end tests
         run: uv run pytest -m e2e
+      # The evidence for the interoperability claim: an independent RDF parser (rdflib) reads every
+      # kind of published document, and a SPARQL query over a product's PROV-O must answer the
+      # auditor's question. The end-to-end tests leave January on the stack, so every endpoint the
+      # script reads exists.
+      - name: Published documents are valid RDF
+        run: uv run python scripts/validate_standards.py
       - name: Service logs
         if: failure()
         run: docker compose logs --no-color --timestamps
