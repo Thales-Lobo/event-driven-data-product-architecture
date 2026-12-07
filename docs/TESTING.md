@@ -85,7 +85,7 @@ Coverage measures the unit and integration layers (`source_pkgs = ["datamesh"]`,
 coverage). End-to-end tests run inside containers and are not measured. The gate, `fail_under` in
 `pyproject.toml`, is a **ratchet**: it is set to the measured total, rounded down, and every PR that
 adds tests raises it, so coverage can only go up. Lowering it needs a reason recorded in the PR.
-It is 63% as of #37 (part 2).
+It is 64% as of #115.
 
 ## In CI
 
