@@ -123,9 +123,11 @@ class IngestionService:
             base_data_id=payload.base_data_id,
             source_system=payload.technical.source_system,
         ).inc()
-        metrics.ASSET_VERSION.labels(kind="base_data", asset_id=payload.base_data_id).set(
-            next_version
-        )
+        metrics.ASSET_VERSION.labels(
+            kind="base_data",
+            asset_id=payload.base_data_id,
+            reference_period=payload.reference_period,
+        ).set(next_version)
         metrics.INGESTION_DURATION.labels(base_data_id=payload.base_data_id).observe(
             time.perf_counter() - started
         )

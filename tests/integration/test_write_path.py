@@ -237,3 +237,34 @@ async def test_a_period_without_every_input_publishes_no_product(
         "datamesh_recalculations_skipped_total", labels
     )
     assert (skipped_after or 0) - (skipped_before or 0) == 1
+
+
+def _version(kind: str, asset_id: str, period: str) -> float | None:
+    labels = {"kind": kind, "asset_id": asset_id, "reference_period": period}
+    return REGISTRY.get_sample_value("datamesh_asset_version", labels)
+
+
+async def test_a_later_period_does_not_move_an_earlier_periods_version_back(
+    session_factory: SessionFactory,
+    producer: CommitCheckingProducer,
+    settings: Settings,
+) -> None:
+    # The issue's order (#113): January's second version, then February's first. With one
+    # series per asset, February's v1 set it back from 2 to 1.
+    await seed_definitions(session_factory)
+    ingestion = IngestionService(session_factory, producer, settings)
+    recalculation = ProductRecalculationService(session_factory, producer, settings)
+    await ingestion.ingest(payload(S, 340.8))
+    for reading in (
+        payload(I, 112.5),
+        payload(I, 113.0),
+        payload(S, 352.1, period="2026-02"),
+        payload(I, 121.7, period="2026-02"),
+    ):
+        await recalculation.recalculate_for_event(await ingestion.ingest(reading))
+
+    assert [_version("base_data", I, p) for p in ("2026-01", "2026-02")] == [2.0, 1.0]
+    assert [_version("data_product", GDP, p) for p in ("2026-01", "2026-02")] == [
+        2.0,
+        1.0,
+    ]

@@ -267,13 +267,13 @@
     },
     {
       "id": 6,
-      "title": "Latest version per asset",
+      "title": "Revisions per period",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
         "uid": "datamesh-prometheus"
       },
-      "description": "Monotonic by construction: this series must never decrease.",
+      "description": "One series per asset and reference period, at the version last written: how many revisions the period has. Above 1, the period was corrected after its first reading (a retroactive correction). A series never decreases.",
       "gridPos": {
         "x": 0,
         "y": 15,
@@ -287,7 +287,7 @@
             "uid": "datamesh-prometheus"
           },
           "expr": "datamesh_asset_version",
-          "legendFormat": "{{kind}} / {{asset_id}}",
+          "legendFormat": "{{kind}} / {{asset_id}} / {{reference_period}}",
           "refId": "A"
         }
       ],
