@@ -11,6 +11,8 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+import pytest
+
 from datamesh.adapters.standards import dcat, identity, openlineage, prov
 from datamesh.adapters.standards.namespaces import PREFIXES
 from datamesh.domain.metadata import (
@@ -21,6 +23,7 @@ from datamesh.domain.metadata import (
     GovernanceMetadata,
     OperationalMetadata,
     Provenance,
+    SensitivityLevel,
     TechnicalMetadata,
 )
 
@@ -111,14 +114,24 @@ def test_a_product_cites_each_input_and_its_trigger_in_the_products_period() -> 
     assert entity["prov:wasRevisionOf"] == {
         "@id": f"{BASE}/data-products/monthly_gdp/periods/2026-02/versions/1"
     }
-    assert entity["prov:wasGeneratedBy"] == {
-        "@id": f"{BASE}/runs/recalculation/monthly_gdp/2026-02/2"
-    }
+    run_uri = f"{BASE}/runs/recalculation/monthly_gdp/2026-02/2"
+    assert entity["prov:wasGeneratedBy"] == {"@id": run_uri}
     # Pinned literally: January's and February's v2 events are different messages.
     event_uri = f"{BASE}/events/base_data.updated/{I}/2026-02/2"
-    assert _node(bundle, event_uri)["prov:wasDerivedFrom"] == {
+    run = _node(bundle, run_uri)
+    assert run["prov:wasStartedBy"] == {"@id": event_uri}
+    event = _node(bundle, event_uri)
+    assert event["prov:wasDerivedFrom"] == {
         "@id": identity.base_data_version_uri(BASE, I, "2026-02", 2)
     }
+    # Each input is cited at the exact version used, in the run and as an entity.
+    assert event["dcat:version"] == "2"
+    assert [u["dcat:version"] for u in run["prov:qualifiedUsage"]] == ["2", "1"]
+    inputs = [
+        _node(bundle, identity.base_data_version_uri(BASE, b, "2026-02", v))
+        for b, v in ((I, 2), (S, 1))
+    ]
+    assert [node["dcat:version"] for node in inputs] == ["2", "1"]
 
 
 def test_a_products_first_version_of_a_period_revises_nothing() -> None:
@@ -217,6 +230,27 @@ def test_a_period_has_its_revisions_as_versions_and_the_last_as_current() -> Non
         "@id": f"{gdp}/periods/2026-01/versions/2"
     }
     assert period["dct:temporal"]["skos:prefLabel"] == "2026-01"
+
+
+def test_the_current_version_and_the_last_period_are_the_latest_of_three() -> None:
+    # Three of each: with two, the second element and the last are the same one.
+    versions = [
+        {"reference_period": p, "version": v, "created_at": AT}
+        for p in ("2026-01", "2026-02", "2026-03")
+        for v in (1, 2, 3)
+    ]
+    common: dict[str, Any] = {
+        "base": BASE,
+        "identifier": I,
+        "is_product": False,
+        "description": "",
+    }
+    series = dcat.dataset_series(**common, versions=versions)
+    march = [v for v in versions if v["reference_period"] == "2026-03"]
+    period = dcat.period_dataset(**common, reference_period="2026-03", versions=march)
+    uri = f"{BASE}/base-data/{I}/periods/2026-03"
+    assert series["dcat:last"] == {"@id": uri}
+    assert period["dcat:hasCurrentVersion"] == {"@id": f"{uri}/versions/3"}
 
 
 def test_openlineage_keeps_the_same_revision_of_two_periods_apart() -> None:
@@ -349,6 +383,50 @@ def test_a_trailing_slash_on_the_base_changes_no_published_identifier() -> None:
     assert _documents(f"{BASE}/") == _documents(BASE)
 
 
+def test_a_quality_score_is_published_as_a_dqv_measurement_and_its_absence_as_none() -> (
+    None
+):
+    scored = _base_data("2026-01").model_copy(
+        update={"operational": OperationalMetadata(data_quality_score=87.5)}
+    )
+    common: dict[str, Any] = {
+        "base": BASE,
+        "base_data_id": I,
+        "version": 1,
+        "value": 112.5,
+        "reference_period": "2026-01",
+        "created_at": AT,
+    }
+    dataset = dcat.base_data_dataset(**common, metadata=scored)
+    unscored = dcat.base_data_dataset(**common, metadata=_base_data("2026-01"))
+
+    assert dataset["dqv:hasQualityMeasurement"] == {
+        "@type": "dqv:QualityMeasurement",
+        "dqv:isMeasurementOf": {
+            "@id": "edp:dataQualityScoreMetric",
+            "@type": "dqv:Metric",
+            "skos:prefLabel": "Platform data quality score (0-100)",
+        },
+        "dqv:value": 87.5,
+        "edp:qualityStatus": "pending",
+    }
+    # No score is no measurement, never a measurement of nothing.
+    assert "dqv:hasQualityMeasurement" not in unscored
+
+
+def test_a_base_datas_first_version_of_a_period_revises_nothing() -> None:
+    bundle = prov.base_data_provenance(
+        base=BASE,
+        base_data_id=I,
+        version=1,
+        value=112.5,
+        created_at=AT,
+        metadata=_base_data("2026-02"),
+    )
+    entity = _node(bundle, identity.base_data_version_uri(BASE, I, "2026-02", 1))
+    assert "prov:wasRevisionOf" not in entity
+
+
 def test_the_catalog_is_one_dcat_catalog_with_its_api_and_every_series() -> None:
     # The document a harvester starts from: pinned whole, because every term in it is
     # what a harvester reads. The base carries a trailing slash, as configuration may.
@@ -381,3 +459,305 @@ def test_the_catalog_is_one_dcat_catalog_with_its_api_and_every_series() -> None
         ],
         "dcat:dataset": series,
     }
+
+
+def test_schema_org_publishes_a_reading_as_a_dataset_search_engines_index() -> None:
+    uri = f"{BASE}/data-products/monthly_gdp/periods/2026-01/versions/2"
+    inputs = [identity.base_data_version_uri(BASE, I, "2026-01", 2)]
+    common: dict[str, Any] = {
+        "base": BASE,
+        "identifier": "monthly_gdp",
+        "is_product": True,
+        "version": 2,
+        "value": 249.68,
+        "created_at": AT,
+        "description": "Monthly GDP.",
+        "keywords": ["gdp"],
+        "owner_domain": "macro",
+        "reference_period": "2026-01",
+    }
+    internal = dcat.schema_org_dataset(
+        **common, sensitivity_level="internal", derived_from=inputs
+    )
+    public = dcat.schema_org_dataset(**common, sensitivity_level="public")
+
+    assert internal == {
+        "@context": "https://schema.org/",
+        "@type": "Dataset",
+        "@id": uri,
+        "name": "monthly_gdp 2026-01 (v2)",
+        "identifier": "monthly_gdp",
+        "description": "Monthly GDP.",
+        "version": "2",
+        "keywords": ["gdp"],
+        "datePublished": "2026-03-01T08:00:00+00:00",
+        "dateModified": "2026-03-01T08:00:00+00:00",
+        "isAccessibleForFree": False,
+        "creator": {"@type": "Organization", "name": "macro"},
+        "publisher": {"@type": "Organization", "name": "macro"},
+        "variableMeasured": {
+            "@type": "PropertyValue",
+            "name": "monthly_gdp",
+            "value": 249.68,
+        },
+        "distribution": {
+            "@type": "DataDownload",
+            "encodingFormat": "application/json",
+            "contentUrl": uri,
+        },
+        "temporalCoverage": "2026-01",
+        "isBasedOn": [{"@type": "Dataset", "@id": inputs[0]}],
+    }
+    # Only a public reading is free to access, and no lineage is no isBasedOn.
+    assert public["isAccessibleForFree"] is True
+    assert "isBasedOn" not in public
+
+
+@pytest.mark.parametrize(
+    ("level", "right"),
+    [
+        (SensitivityLevel.PUBLIC, "PUBLIC"),
+        (SensitivityLevel.INTERNAL, "NON_PUBLIC"),
+        (SensitivityLevel.RESTRICTED, "NON_PUBLIC"),
+    ],
+)
+def test_a_dataset_states_its_sensitivity_as_an_eu_access_right(
+    level: SensitivityLevel, right: str
+) -> None:
+    # The catalog lists a restricted asset and says it is restricted (D-024): the
+    # statement is this term, from the EU Access Right authority table.
+    metadata = _base_data("2026-01").model_copy(
+        update={
+            "governance": GovernanceMetadata(
+                owner_domain="economic_indicators", sensitivity_level=level
+            )
+        }
+    )
+    dataset = dcat.base_data_dataset(
+        base=BASE,
+        base_data_id=I,
+        version=1,
+        value=112.5,
+        reference_period="2026-01",
+        created_at=AT,
+        metadata=metadata,
+    )
+    assert dataset["dct:accessRights"] == {
+        "@id": f"http://publications.europa.eu/resource/authority/access-right/{right}"
+    }
+
+
+def test_a_dcat_dataset_names_its_run_inputs_agent_and_times_in_prov() -> None:
+    product = dcat.product_dataset(
+        base=BASE,
+        product_id="monthly_gdp",
+        version=2,
+        value=249.68,
+        created_at=AT,
+        metadata=_product("2026-01"),
+    )
+    reading = dcat.base_data_dataset(
+        base=BASE,
+        base_data_id=I,
+        version=2,
+        value=113.0,
+        reference_period="2026-01",
+        created_at=AT + timedelta(hours=1),
+        metadata=_base_data("2026-01"),
+    )
+
+    # The harvester's view of lineage: the same input versions PROV-O cites.
+    assert product["prov:wasDerivedFrom"] == [
+        {"@id": f"{BASE}/base-data/{I}/periods/2026-01/versions/2"},
+        {"@id": f"{BASE}/base-data/{S}/periods/2026-01/versions/1"},
+    ]
+    assert product["dct:source"] == product["prov:wasDerivedFrom"]
+    assert product["prov:wasGeneratedBy"] == {
+        "@id": f"{BASE}/runs/recalculation/monthly_gdp/2026-01/2"
+    }
+    assert product["prov:wasAttributedTo"] == {"@id": f"{BASE}/agents/orchestrator"}
+    assert reading["prov:wasGeneratedBy"] == {
+        "@id": f"{BASE}/runs/ingestion/{I}/2026-01/2"
+    }
+    assert reading["prov:wasAttributedTo"] == {
+        "@id": f"{BASE}/agents/source/FIESP_Inbound_API"
+    }
+    assert reading["prov:atLocation"] == {
+        "@id": "https://mock-api.local/fiesp/industrial/2026-01"
+    }
+    # A reading was generated when the source was read, not when the platform stored
+    # it an hour later.
+    assert [d["prov:generatedAtTime"] for d in (product, reading)] == [
+        {"@type": "xsd:dateTime", "@value": AT.isoformat()}
+    ] * 2
+    assert [d["dcat:version"] for d in (product, reading)] == ["2", "2"]
+    [distribution] = reading["dcat:distribution"]
+    assert distribution["dcat:mediaType"] == {
+        "@id": "https://www.iana.org/assignments/media-types/application/json"
+    }
+
+
+def test_a_run_follows_its_versioned_rule_and_a_reading_credits_its_source() -> None:
+    plan = {"@id": f"{BASE}/plans/calc_gdp_weighted_avg/v2.1"}
+    product = prov.product_provenance(
+        base=BASE,
+        product_id="monthly_gdp",
+        version=2,
+        value=249.68,
+        created_at=AT,
+        metadata=_product("2026-01"),
+    )
+    run = _node(product, f"{BASE}/runs/recalculation/monthly_gdp/2026-01/2")
+    entity = _node(
+        product, f"{BASE}/data-products/monthly_gdp/periods/2026-01/versions/2"
+    )
+    orchestrator = {"@id": f"{BASE}/agents/orchestrator"}
+    assert run["prov:qualifiedAssociation"]["prov:hadPlan"] == plan
+    assert run["prov:qualifiedAssociation"]["prov:agent"] == orchestrator
+    assert [d["prov:hadPlan"] for d in entity["prov:qualifiedDerivation"]] == [plan, plan]
+    assert (entity["prov:wasAttributedTo"], entity["dcat:version"]) == (orchestrator, "2")
+    assert _node(product, orchestrator["@id"])["@type"] == [
+        "prov:SoftwareAgent",
+        "prov:Agent",
+    ]
+
+    reading = prov.base_data_provenance(
+        base=BASE,
+        base_data_id=I,
+        version=1,
+        value=112.5,
+        created_at=AT + timedelta(hours=1),
+        metadata=_base_data("2026-01"),
+    )
+    # The external source is credited with the reading, as an Agent the platform does
+    # not control, never as one of its own SoftwareAgents.
+    source = f"{BASE}/agents/source/FIESP_Inbound_API"
+    uri = f"{BASE}/base-data/{I}/periods/2026-01/versions/1"
+    entity = _node(reading, uri)
+    assert (entity["prov:wasAttributedTo"], entity["dcat:version"]) == (
+        {"@id": source},
+        "1",
+    )
+    assert _node(reading, source)["@type"] == ["prov:Agent", "prov:Organization"]
+    # The run is the platform's own: from reading the source to committing the version.
+    service = f"{BASE}/agents/ingestion-service"
+    run = _node(reading, f"{BASE}/runs/ingestion/{I}/2026-01/1")
+    assert run["prov:wasAssociatedWith"] == {"@id": service}
+    assert run["prov:generated"] == {"@id": uri}
+    assert (run["prov:startedAtTime"]["@value"], run["prov:endedAtTime"]["@value"]) == (
+        AT.isoformat(),
+        (AT + timedelta(hours=1)).isoformat(),
+    )
+    assert _node(reading, service)["@type"] == ["prov:SoftwareAgent", "prov:Agent"]
+
+
+def test_a_plan_is_the_versioned_rule_with_a_port_per_input_and_one_for_its_product() -> (
+    None
+):
+    document = prov.plan(
+        base=BASE,
+        rule_id="calc_gdp_weighted_avg",
+        rule_version="v2.1",
+        product_id="monthly_gdp",
+        dependencies=[I, S],
+    )
+    plan = f"{BASE}/plans/calc_gdp_weighted_avg/v2.1"
+    assert (document["@id"], document["dcat:version"]) == (plan, "v2.1")
+    assert document["edp:appliesToProduct"] == {
+        "@id": f"{BASE}/data-products/monthly_gdp"
+    }
+    assert [port["@id"] for port in document["provone:hasInPort"]] == [
+        f"{plan}/ports/{I}",
+        f"{plan}/ports/{S}",
+    ]
+    assert [port["@id"] for port in document["provone:hasOutPort"]] == [
+        f"{plan}/ports/monthly_gdp"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("frequency", "published"),
+    [
+        ("monthly", "http://publications.europa.eu/resource/authority/frequency/MONTHLY"),
+        # No EU Frequency concept for it: published as the platform's own term.
+        ("hourly", "edp:frequency/hourly"),
+    ],
+)
+def test_a_dataset_states_how_often_it_is_refreshed_and_when_it_last_was(
+    frequency: str, published: str
+) -> None:
+    refreshed = AT + timedelta(days=1)
+    metadata = _base_data("2026-01")
+    metadata = metadata.model_copy(
+        update={
+            "operational": OperationalMetadata(
+                update_frequency=frequency, last_refresh=refreshed
+            )
+        }
+    )
+    dataset = dcat.base_data_dataset(
+        base=BASE,
+        base_data_id=I,
+        version=1,
+        value=112.5,
+        reference_period="2026-01",
+        created_at=AT,
+        metadata=metadata,
+    )
+    assert dataset["dct:accrualPeriodicity"] == {"@id": published}
+    assert dataset["dct:modified"] == {
+        "@type": "xsd:dateTime",
+        "@value": refreshed.isoformat(),
+    }
+
+
+def test_a_document_served_alone_carries_its_context_and_an_embedded_one_does_not() -> (
+    None
+):
+    reading: dict[str, Any] = {
+        "base": BASE,
+        "base_data_id": I,
+        "version": 1,
+        "value": 112.5,
+        "reference_period": "2026-01",
+        "created_at": AT,
+        "metadata": _base_data("2026-01"),
+    }
+    product: dict[str, Any] = {
+        "base": BASE,
+        "product_id": "monthly_gdp",
+        "version": 1,
+        "value": 249.48,
+        "created_at": AT,
+        "metadata": _product("2026-01"),
+    }
+    january = [v for v in VERSIONS if v["reference_period"] == "2026-01"]
+    period: dict[str, Any] = {
+        "base": BASE,
+        "identifier": I,
+        "is_product": False,
+        "reference_period": "2026-01",
+        "description": "",
+        "versions": january,
+    }
+    series: dict[str, Any] = {
+        "base": BASE,
+        "identifier": I,
+        "is_product": False,
+        "description": "",
+        "versions": VERSIONS,
+    }
+    alone = [
+        dcat.base_data_dataset(**reading),
+        dcat.product_dataset(**product),
+        dcat.period_dataset(**period),
+        dcat.dataset_series(**series),
+    ]
+    embedded = [
+        dcat.base_data_dataset(**reading, embed_context=False),
+        dcat.product_dataset(**product, embed_context=False),
+        dcat.period_dataset(**period, embed_context=False),
+        dcat.dataset_series(**series, embed_context=False),
+    ]
+    assert [document.get("@context") for document in alone] == [PREFIXES] * 4
+    assert ["@context" in document for document in embedded] == [False] * 4
