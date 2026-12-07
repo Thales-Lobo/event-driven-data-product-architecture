@@ -25,7 +25,10 @@ def _ingest(connector: str) -> None:
     resp = httpx.post(f"{INGESTION}/ingest/{connector}", timeout=30)
     resp.raise_for_status()
     event = resp.json()
-    print(f"  ingested {event['base_data_id']} v{event['version']} = {event['value']}")
+    print(
+        f"  ingested {event['base_data_id']} {event['reference_period']} "
+        f"v{event['version']} = {event['value']}"
+    )
 
 
 def _print_gdp(label: str) -> None:
@@ -35,9 +38,13 @@ def _print_gdp(label: str) -> None:
         return
     data = resp.json()
     lineage = ", ".join(
-        f"{e['base_data_id']}@v{e['version']}" for e in data["composition_lineage"]
+        f"{e['base_data_id']}@{e['reference_period']}/v{e['version']}"
+        for e in data["composition_lineage"]
     )
-    print(f"  [{label}] GDP v{data['version']} = {data['value']}  (lineage: {lineage})")
+    print(
+        f"  [{label}] GDP {data['reference_period']} v{data['version']} = "
+        f"{data['value']}  (lineage: {lineage})"
+    )
 
 
 def _print_standards() -> None:
@@ -63,7 +70,7 @@ def _print_standards() -> None:
         n for n in prov["@graph"] if "provone:Execution" in n.get("@type", [])
     )
     used = [
-        f"{u['edp:baseDataId']}@v{u['dcat:version']}"
+        u["prov:entity"]["@id"].split("/base-data/", 1)[-1]
         for u in activity["prov:qualifiedUsage"]
     ]
     print(f"  PROV-O     activity : {activity['@id'].rsplit('/', 3)[-3:]}")
@@ -97,24 +104,35 @@ def main() -> None:
     time.sleep(2)  # allow the orchestrator to react
     _print_gdp("after first ingest")
 
-    print("\n2) New industrial reading arrives via the mock API -> auto recalculation")
+    print("\n2) A revised January figure arrives via the mock API -> auto recalculation")
+    _ingest("api_industrial_revision")
+    time.sleep(2)
+    _print_gdp("after the revision")
+
+    print("\n3) February industrial production, with no February services revenue yet")
     _ingest("api_industrial")
     time.sleep(2)
-    _print_gdp("after API update")
+    _print_gdp("after February")
+    history = httpx.get(f"{CATALOG}/data-products/monthly_gdp/history", timeout=30)
+    february = [r for r in history.json() if r["reference_period"] == "2026-02"]
+    print(
+        f"  February GDP versions: {len(february)} "
+        "(a period missing an input is skipped, never mixed; ADR 0003)"
+    )
 
-    print("\n3) Full auditable history of the GDP indicator")
+    print("\n4) Full auditable history of the GDP indicator")
     hist = httpx.get(f"{CATALOG}/data-products/monthly_gdp/history", timeout=30).json()
     for row in hist:
         trigger = row.get("triggered_by") or "-"
         print(
-            f"  v{row['version']} = {row['value']} @ {row['created_at']} "
-            f"(trigger: {trigger})"
+            f"  {row['reference_period']} v{row['version']} = {row['value']} "
+            f"@ {row['created_at']} (trigger: {trigger})"
         )
 
-    print("\n4) The same version, described in established standards")
+    print("\n5) The same version, described in established standards")
     _print_standards()
 
-    print("\n5) Lineage as received by Marquez (OpenLineage backend)")
+    print("\n6) Lineage as received by Marquez (OpenLineage backend)")
     _print_marquez()
 
 
