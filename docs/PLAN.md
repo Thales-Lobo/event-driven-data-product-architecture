@@ -3,14 +3,13 @@
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #97 conventions cite their defining authority (restructure, #95)
-- Active branch: `docs/m2-conventions-authority`
-- Last merged PR: #105 ci(docs): the link checker verifies anchors
-- Next action: #97 on `docs/m2-conventions-authority` from `main`: remove every mention of the
-  maintainer's other repository (`git grep -i` over the whole tree: ADR 0002, `dependabot.yml`,
-  `.markdownlint-cli2.yaml`, `lychee.toml`), justify each convention by its defining authority or
-  on its merits, and add the "What I need to understand to defend this" PR section to `CLAUDE.md`
-  and the PR template; then #98–#101.
+- Active issue: #98 `docs/METADATA_STANDARDS.md` (restructure, #95)
+- Active branch: none
+- Last merged PR: #106 docs(repo): conventions cite their defining authority
+- Next action: #98 on `docs/m2-metadata-standards` from `main`: write
+  `docs/METADATA_STANDARDS.md` for its question and reader (#95's table), from the README's
+  Metadata Standards section, ARCHITECTURE's identity paragraph and ADR 0003's DCAT levels, checked
+  against `adapters/standards/`; remove those sections from the README in the same PR.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -23,7 +22,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 · #96 ✓ · #97 · #98 · #99 · #100 · #101 · #102 · #103 · #104 · #23 · #24 · #25 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 · #96 ✓ · #97 ✓ · #98 · #99 · #100 · #101 · #102 · #103 · #104 · #23 · #24 · #25 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -86,7 +85,7 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    test from #16 ✓; a skip is observed through the orchestrator's metrics (D-023).
 3. #95 documentation restructure (maintainer, 2026-12-07): before the standards work, so #23–#28
    land in the document whose question they answer instead of in the README. The audit and the
-   split are in #95. Landing order: #96 ✓ (#105 ✓) anchors checked · #97 conventions cite their authority ·
+   split are in #95. Landing order: #96 ✓ (#105 ✓) anchors checked · #97 ✓ (#106 ✓) conventions cite their authority ·
    #98 `METADATA_STANDARDS.md` · #99 `WALKTHROUGH.md` and `API.md` · #100 `OBSERVABILITY.md` ·
    #101 README entry point and hub (closes #95).
 4. Carried over (maintainer, 2026-12-07): #102 coverage gated per architectural layer, #103
@@ -105,6 +104,7 @@ Batched; work continues on everything that does not depend on them (approved by 
 | R2 | Untracked Portuguese guide `docs/arquitetura-e-metadados.{html,pdf}` and `docs/README.md` | — | **decided** 2026-12-06: deleted, rendered docs ignored, English `docs/README.md` (#65 ✓, #69 ✓) |
 | R3 | Review ADR 0001 (pre-M0 architecture, recorded retroactively). Status set to `proposed`; a 15-line summary was re-sent on 2026-12-06 after the first was not seen | — | open, not blocking |
 | R4 | First release PR #86 (0.1.0): its diagnosis and options are in #104 (the CI gate; a latent red `main`, because PLAN.md names the release PR; the 0.1.0 notes). Decide there. The agent does not approve the held CI run | — | open, not blocking |
+| R5 | OpenSSF Best Practices badge: file the self-certification at bestpractices.dev (it needs the maintainer's account); most "passing" criteria are met (ADR 0002, decision 9) | — | open, not blocking |
 
 ## Pointers
 
