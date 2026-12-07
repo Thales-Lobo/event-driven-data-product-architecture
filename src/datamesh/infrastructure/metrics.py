@@ -95,10 +95,12 @@ EVENTS_FAILED = Counter(
     registry=REGISTRY,
 )
 
+# A version counts the revisions of one reference period (ADR 0003), so the series is per
+# period: per asset alone, February's v1 written after January's v2 would move it back.
 ASSET_VERSION = Gauge(
     "datamesh_asset_version",
-    "Latest version number of each asset (monotonic by construction).",
-    ["kind", "asset_id"],
+    "Version last written of each asset's reference period: how many revisions it has.",
+    ["kind", "asset_id", "reference_period"],
     registry=REGISTRY,
 )
 

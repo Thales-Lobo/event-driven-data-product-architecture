@@ -195,7 +195,9 @@ class ProductRecalculationService:
                 product_id=event.product_id, triggered_by=base_data_id
             ).inc()
             metrics.ASSET_VERSION.labels(
-                kind="data_product", asset_id=event.product_id
+                kind="data_product",
+                asset_id=event.product_id,
+                reference_period=event.reference_period,
             ).set(event.version)
             # The claim being measured: how long after a source changed did the
             # dependent indicator actually become correct?
