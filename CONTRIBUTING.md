@@ -18,11 +18,13 @@ The working protocol is in [`CLAUDE.md`](CLAUDE.md), and the current state and b
 
 - One GitHub issue per task, grouped into milestones M0–M6. One branch per issue, named
   `<type>/m<N>-<slug>`.
-- Conventional Commits scoped by layer (`feat(domain): ...`, `fix(orchestrator): ...`). PRs are
-  squash-merged, so the PR title becomes the commit message.
+- [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) scoped by layer
+  (`feat(domain): ...`, `fix(orchestrator): ...`). PRs are squash-merged, so the PR title becomes
+  the commit message.
 - The `ok` CI check must pass. `main` accepts changes only through pull requests.
-- Architectural decisions are recorded as ADRs in [`docs/adr/`](docs/adr/). Departures from the
-  qualification text are logged in [`docs/DIVERGENCE_LOG.md`](docs/DIVERGENCE_LOG.md).
+- Architectural decisions are recorded as [MADR](https://adr.github.io/madr/) ADRs in
+  [`docs/adr/`](docs/adr/). Departures from the qualification text are logged in
+  [`docs/DIVERGENCE_LOG.md`](docs/DIVERGENCE_LOG.md).
 - The architecture invariants in `CLAUDE.md` are non-negotiable. They encode the dissertation's
   claims.
 
