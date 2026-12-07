@@ -18,8 +18,9 @@ checked against a deliberate mutation before it is merged.
   (`tests/integration/conftest.py`). Each test gets truncated tables and its own topics, so tests
   never see each other's rows or events.
 - **End-to-end** tests import nothing from the platform. They write only through the ingestion
-  plane (:8000) and read only from the catalog (:8001), so whatever they observe can only have
-  crossed the control plane through Kafka. Start the stack first:
+  plane (:8000) and read only the catalog (:8001) and the orchestrator's metrics (:9100), so
+  whatever they observe can only have crossed the control plane through Kafka. Start the stack
+  first:
 
   ```bash
   docker compose up --build --detach --wait api orchestrator catalog
@@ -31,7 +32,8 @@ checked against a deliberate mutation before it is merged.
   |---|---|---|
   | `E2E_INGESTION_URL` | `http://localhost:8000` | Ingestion plane |
   | `E2E_CATALOG_URL` | `http://localhost:8001` | Publication plane |
-  | `E2E_STARTUP_TIMEOUT` | `120` | Seconds to wait for `/health` |
+  | `E2E_METRICS_URL` | `http://localhost:9100` | Control plane's metrics, where a skipped recalculation shows |
+  | `E2E_STARTUP_TIMEOUT` | `120` | Seconds to wait for `/health` (`/metrics` for the orchestrator) |
   | `E2E_PROPAGATION_TIMEOUT` | `60` | Seconds to wait for a product to reflect an event |
 
 ## Conventions
