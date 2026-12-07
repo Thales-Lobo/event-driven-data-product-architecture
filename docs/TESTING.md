@@ -169,12 +169,43 @@ equivalent mutant, one that changes no behaviour, counts as survived, so the sco
 | `adapters.standards.identity` | 38 | 3 | 28 | 3 | 4 | 8.8% |
 | **Total** | 1934 | 208 | 959 | 188 | 579 | 15.4% |
 
-The standards projections build JSON-LD out of vocabulary terms. Their tests check what the
-dissertation claims about them (which version a link names, which period it stays in), not every
-term: a misspelled `dqv:isMeasurementOf` survives. So did a base URI with a trailing slash, because
-no test used one; the test that now does found a defect, a second IRI for the catalog's API endpoint
-(#122). The survivors are triaged in #103: each kind is explained as equivalent, followed by a
-test, or followed by an issue when the test would be large.
+**After the triage** (#103, `main` after #125):
+
+| Module | Mutants | Detected | Survived | No tests | Stillborn | Score |
+|---|---:|---:|---:|---:|---:|---:|
+| `domain.metadata` | 3 | 3 | 0 | 0 | 0 | 100.0% |
+| `application.business_rules` | 16 | 8 | 2 | 0 | 6 | 80.0% |
+| `adapters.standards.dcat` | 820 | 399 | 154 | 0 | 267 | 72.2% |
+| `adapters.standards.identity` | 38 | 23 | 11 | 0 | 4 | 67.6% |
+| `adapters.standards.prov` | 587 | 187 | 229 | 0 | 171 | 45.0% |
+| `adapters.standards.openlineage` | 473 | 34 | 289 | 0 | 150 | 10.5% |
+| **Total** | 1937 | 654 | 685 | 0 | 598 | 48.8% |
+
+The baseline's survivors showed claims of the projections that no test checked, and the tests added
+for #103 check them:
+
+- a trailing slash on the base changes no identifier in any projection. This test found a defect,
+  a second IRI for the catalog's API endpoint (#122);
+- each document carries its version, when it was generated, by which agent, and from which inputs;
+- the current version and the last period are the latest, which only a third element distinguishes
+  from the second;
+- the catalog and the schema.org document are pinned whole, because a harvester reads every term in
+  them.
+
+What survives, by kind:
+
+| Kind | Survivors | Followed by |
+|---|---:|---|
+| A vocabulary term changed: a key, a class or a keyword (`"prov:hadActivity"` to `"PROV:HADACTIVITY"`, `"@id"` to `"XX@idXX"`) | 354 (`dcat` 144, `prov` 210) | #123: every term published is defined in its vocabulary |
+| An OpenLineage field dropped or changed, among them a product run's `inputs` | 283 | #124: events validated against the spec's JSON Schemas |
+| Human-readable text: titles, descriptions, error messages | 22 | Nothing: the text is not a claim, and a test pinning it would check its spelling |
+| Equivalent: no behaviour changes | 26 | Nothing, as below |
+
+- `rstrip('/')` to `rstrip('XX/XX')` (17): the same for any base that does not end in `X`. Killing it
+  would need a base chosen for mutmut's replacement string, not for a claim.
+- `zip(..., strict=True)` relaxed (4, `prov`): both sequences are built from the same composition
+  lineage, so their lengths cannot differ.
+- The default of `ACCESS_RIGHTS_MAP.get` (5, `dcat`): every `SensitivityLevel` is in the map.
 
 ## In CI
 
