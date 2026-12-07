@@ -6,6 +6,9 @@
 **A reference implementation of a decentralized, Data Mesh–inspired architecture
 with active metadata and a reactive event-driven control plane.**
 
+[![CI](https://github.com/Thales-Lobo/event-driven-data-product-architecture/actions/workflows/ci.yml/badge.svg)](https://github.com/Thales-Lobo/event-driven-data-product-architecture/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Thales-Lobo/event-driven-data-product-architecture/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/Thales-Lobo/event-driven-data-product-architecture/actions/workflows/github-code-scanning/codeql)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/Thales-Lobo/event-driven-data-product-architecture/badge)](https://scorecard.dev/viewer/?uri=github.com/Thales-Lobo/event-driven-data-product-architecture)
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-async%20API-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Kafka](https://img.shields.io/badge/Kafka-event%20bus-231F20?logo=apachekafka&logoColor=white)](https://kafka.apache.org/)
