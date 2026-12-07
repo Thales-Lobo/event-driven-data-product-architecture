@@ -128,12 +128,11 @@ sequenceDiagram
 
 ## Identity and standards
 
-Every asset, version, run, plan and agent has a stable URI under `CATALOG_BASE_URI`
-(`adapters/standards/identity.py`). Run URIs are derived from `(entity_id, version)`, and the
-OpenLineage `runId` is the UUIDv5 of that URI, so PROV-O and OpenLineage share identity and
-re-emission is idempotent (D-014). Standards are projections at the boundary: adopting them required
-no change to `domain/` (D-013). The M2 ADR (#23) decides the remaining mappings (CloudEvents, ODPS or
-ODCS, SDMX or DDI, JSON Schema).
+Standards are projections computed at the publication boundary (`adapters/standards/`), never part
+of the domain: adopting them changed nothing in `domain/` (D-013). Every resource has a URI, and a
+run's identity is derived from the key of the version it produced, so PROV-O and OpenLineage name
+one execution alike (D-014). How each dimension maps onto which standard, and where none fits, is
+[`METADATA_STANDARDS.md`](METADATA_STANDARDS.md).
 
 ## Observability
 

@@ -1,0 +1,202 @@
+# Metadata standards
+
+**Question:** how does the platform's metadata model map onto established standards, and where does
+it deliberately not? **Reader:** anyone judging the platform's interoperability: a harvester or
+catalog author, a reviewer, the committee. It is source material for the dissertation's standards
+section (Ch. 4); the decisions behind it are D-013, D-014 and ADR 0003, and what is still open is
+in [What comes next](#what-comes-next).
+
+## The stance: standards at the edge
+
+The internal model is built for computational governance: Pydantic models with `extra="forbid"`,
+immutable versions, lineage pinned to exact upstream versions. No standard covers all of it, and
+storing RDF instead would give up JSONB queries and the strict validation that is the contribution.
+So the model is never reshaped for a standard. Standards are **projections**, computed at the
+publication boundary (`src/datamesh/adapters/standards/`) from the same persisted record, so two
+projections of one version cannot disagree. Adopting them changed nothing in `domain/` (D-013).
+
+There are two kinds of projection, for two kinds of consumer:
+
+| Projection | What a consumer gets | For |
+|---|---|---|
+| **Annotation** (`?profile=jsonld` on any native endpoint) | The native JSON, unchanged, plus `@context`, `@id` and `@type` | Showing that the existing document already *is* RDF once its keys are declared |
+| **Idiomatic documents** (`/dcat`, `/prov`, `/schema-org`, `/openlineage`, `/definition`) | Each standard's own shapes | Tools that expect them: data portals, PROV reasoners, search engines, lineage servers |
+
+The annotation is lossless: the context (`GET /context.jsonld`) declares every key a native payload
+can carry, and `tests/unit/test_jsonld_context.py` walks the metadata models to keep it that way. A
+key the context did not declare would be dropped silently by any JSON-LD processor (#107).
+
+```bash
+curl -s 'http://localhost:8001/data-products/monthly_gdp?profile=jsonld' | jq 'keys'
+# the native keys, plus exactly "@context", "@id" and "@type"
+```
+
+## Which standard covers which dimension
+
+No single standard covers the four metadata dimensions. That is a finding, not a gap in the work:
+each dimension has a natural home, and *operational* metadata has none.
+
+| Field | Standard term | Note |
+|---|---|---|
+| **Technical** | | DCAT 3 and Dublin Core |
+| `source_system` | `dct:source` | |
+| `storage_format` | `dcat:mediaType` | An IANA media-type IRI, so "csv" from two catalogs is provably the same thing |
+| `schema_version` | `dct:conformsTo` | |
+| `compression` | `edp:compression` | |
+| **Operational** | | **The partial gap** |
+| `update_frequency` | `dct:accrualPeriodicity` | A concept of the EU Frequency authority table; `on_demand` has none and becomes `edp:onDemand` |
+| `last_refresh` | `dct:modified` | |
+| `data_quality_score` | `dqv:hasQualityMeasurement` | A `dqv:QualityMeasurement` of the metric `edp:dataQualityScoreMetric` |
+| `quality_status` | `edp:qualityStatus` | No standard term |
+| **Business** | | Dublin Core and DCAT |
+| `description` | `dct:description` | |
+| `semantic_tags` | `dcat:keyword` | |
+| `domain` | `dcat:theme` | A `skos:Concept` with a URI, not a string: two catalogs can align concepts, never free text |
+| **Governance** | | DCAT-AP's choices, and ODRL |
+| `owner_domain` | `dct:publisher` | An agent URI per owning domain |
+| `sensitivity_level` | `dct:accessRights` | The EU Access Right table. `internal` and `restricted` both map to `NON_PUBLIC`: the table's `RESTRICTED` means "available under conditions", which an internal flag does not assert |
+| `access_control` | `odrl:hasPolicy` | An `odrl:Set` granting `odrl:read`; the raw value is kept as `edp:accessControl` |
+| `compliance_tags` | `edp:complianceTag` | |
+| **Provenance** (Base Data) | | W3C PROV-O |
+| `extraction_timestamp` | `prov:generatedAtTime` | |
+| `raw_data_pointer` | `prov:atLocation` | |
+| `reference_period` | `dct:temporal` | The month the value describes (ADR 0003) |
+| **Lineage** (Data Products) | | W3C PROV-O and OpenLineage |
+| `composition_lineage` | `prov:qualifiedUsage` | One `prov:Usage` per entry: the exact upstream version (`prov:entity`) and when it was read (`prov:atTime`); the only PROV construct that can say both |
+| `rule_id`, `rule_version` | `prov:hadPlan` | Through `prov:qualifiedAssociation`: the activity follows a versioned `prov:Plan` |
+| `triggered_by`, `triggered_by_version` | `prov:wasStartedBy` | The `base_data.updated` message, as an entity of its own |
+
+Terms in `edp:` are the platform's own, declared in the same context. Minting terms where no
+standard fits is how standards profiles work: DCAT-AP does the same. The `edp:` namespace
+(`https://w3id.org/edp#`) is a placeholder until it is registered at w3id.org.
+
+## Identity
+
+A standard can only describe what has a URI. Every catalog, asset, period, version, run, plan,
+agent and event has one, under `CATALOG_BASE_URI` (`adapters/standards/identity.py`):
+
+| Resource | URI |
+|---|---|
+| An asset (a series) | `{base}/{base-data or data-products}/{id}` |
+| One reference period | `…/{id}/periods/{P}` |
+| One immutable version | `…/{id}/periods/{P}/versions/{v}` |
+| The run that produced it | `{base}/runs/{ingestion or recalculation}/{id}/{P}/{v}` |
+| The event that started a run | `{base}/events/base_data.updated/{id}/{P}/{v}` |
+| A versioned business rule | `{base}/plans/{rule_id}/{rule_version}` |
+| A platform service or domain | `{base}/agents/{slug}` |
+
+A version is keyed `(id, reference_period, version)`: the version counts the revisions of one
+month (ADR 0003). January and February each have a v1, so every identifier carries the period.
+
+Run identifiers are **derived, never random** (D-014). A run's URI is a pure function of the
+version's key, and its OpenLineage `runId` is the UUIDv5 of that URI. One execution therefore has
+the same identity in PROV-O and in OpenLineage by construction, not through a lookup table, and
+re-emitting lineage for an existing version is idempotent.
+
+## Versions and periods: DCAT 3
+
+DCAT 3 is used instead of DCAT 2 for `dcat:DatasetSeries` and its versioning terms, which model the
+key exactly. Each asset is published at three levels:
+
+| Level | DCAT shape | Links |
+|---|---|---|
+| The asset | `dcat:DatasetSeries` | `dcat:seriesMember` (each period), `dcat:first`, `dcat:last` |
+| A period | `dcat:Dataset` with `dct:temporal` | `dcat:inSeries`, `dcat:hasVersion` (each revision), `dcat:hasCurrentVersion` |
+| A revision | `dcat:Dataset`, immutable | `dct:isVersionOf` its period, `dcat:previousVersion` the revision before it in the same period |
+
+A retroactive correction of January is January's next revision, whatever has happened to February
+since. "The value of GDP for 2026-01, revision 2" is a citation that resolves to one document, now
+and later. The whole catalog is one `dcat:Catalog` at `GET /catalog`, for harvesters.
+
+## Provenance: what should run, and what did
+
+The platform separates the two halves of provenance structurally, before any standard names them:
+
+| | Prospective: what *should* happen | Retrospective: what *did* happen, once |
+|---|---|---|
+| In the platform | `data_product_definition`: inputs, rule id and version | Each `data_product` row and its lineage |
+| W3C PROV-O | `prov:Plan` | `prov:Activity` that generated a `prov:Entity` |
+| ProvONE | `provone:Program`, with its inputs as `provone:Port`s | `provone:Execution` |
+| OpenLineage | `Job` | `Run` |
+
+The definition is not documentation: the orchestrator reads it to decide what to recompute. The
+qualification's rule that "metadata stores the rule id and version, never the formula" is exactly
+PROV's Plan.
+
+Three PROV constructs carry the traceability argument:
+
+- **`prov:qualifiedUsage`**: which exact input version was read, and when.
+- **`prov:hadPlan`**: under which versioned rule.
+- **`prov:wasStartedBy`**: which event started the run. The `base_data.updated` message is a
+  `prov:Entity` (`edp:ControlPlaneEvent`) derived from the Base Data version it announced. The
+  graph therefore records not only what a value was computed *from*, but what caused it to be
+  computed *at all*, which a lineage scanner harvesting a batch pipeline cannot express.
+
+A product version is `prov:wasRevisionOf` the previous revision of the same period. ProvONE is
+emitted as types *on top of* PROV-O, so a consumer that ignores ProvONE still reads valid PROV.
+
+## Operational lineage: OpenLineage
+
+PROV-O and OpenLineage describe the same executions, for different readers. PROV-O is the W3C
+Recommendation, and it can say things OpenLineage cannot (a plan; the qualified usage of an exact
+version). OpenLineage is what lineage tooling reads: Marquez, DataHub, OpenMetadata, and the
+integrations of Airflow, dbt and Spark.
+
+Ingestion and recalculation each post a `RunEvent` (spec 2-0-2), `START` then `COMPLETE`, after the
+data is committed and the event published. Emission is fail-open: lineage describes the data path
+and must never break it. Datasets carry their period-qualified version (`datasetVersion` = `{P}/v{v}`)
+and a facet pointing back to their PROV document. `GET /data-products/{id}/openlineage` returns the
+same `RunEvent` the orchestrator posted.
+
+## Web discovery: schema.org
+
+`/schema-org` publishes each asset as a schema.org `Dataset`, which web search indexes and DCAT is
+not: `variableMeasured` carries the value, `isAccessibleForFree` follows `sensitivity_level`.
+
+## Where the platform deliberately does not follow a standard
+
+1. **Persistence.** RDF is a publication format here, never the stored form (see the stance above).
+2. **The control-plane messages.** Kafka events are contracts for triggering behaviour, not
+   descriptions, and stay internal. Whether they adopt the CloudEvents envelope is #24.
+3. **The four-dimension taxonomy.** No standard treats *operational* metadata as a dimension of its
+   own. Its fields map where a term exists and fall back to `edp:` where none does.
+
+## The standards, and how far each is trusted
+
+| Standard | Status | Role here |
+|---|---|---|
+| [DCAT 3](https://www.w3.org/TR/vocab-dcat-3/) | W3C Recommendation (2024) | The backbone: catalog, series, periods, revisions |
+| [Dublin Core terms](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/) | ISO 15836 | Vocabulary inside DCAT, never on its own |
+| [JSON-LD 1.1](https://www.w3.org/TR/json-ld11/) | W3C Recommendation | The mechanism every document uses, not a vocabulary |
+| [W3C PROV-O](https://www.w3.org/TR/prov-o/) | W3C Recommendation | Semantic provenance |
+| [OpenLineage](https://openlineage.io/) | LF AI & Data project | Operational lineage, for existing tools |
+| [schema.org](https://schema.org/Dataset) | De facto | Web discovery |
+| [ODRL](https://www.w3.org/TR/odrl-model/) | W3C Recommendation | Access policy, as DCAT-AP uses it |
+| [ProvONE](https://github.com/DataONEorg/sem-prov-ontologies/tree/main/provenance/ProvONE) | DataONE, never standardized | Its prospective/retrospective model is adopted; its classes are an optional layer on PROV-O |
+| [DQV](https://www.w3.org/TR/vocab-dqv/) | W3C **Note** | The weakest link; used because DCAT-AP uses it |
+
+## How the claims are checked
+
+| Claim | Evidence |
+|---|---|
+| Every published document is valid RDF, and the auditor's question has an answer | `uv run python scripts/validate_standards.py`, with the stack up: an independent parser (rdflib) reads every kind of document, then a SPARQL query over a product's PROV document answers which input versions were read, when, under which rule, and started by which event |
+| The annotation is lossless | `tests/unit/test_jsonld_context.py` |
+| Identifiers are derived and period-qualified | `tests/unit/test_identity.py` |
+| Every projection keeps a version inside its own period | `tests/unit/test_projections.py` |
+| `domain/` knows no standard | `domain/` imports only pydantic and the standard library: checked by review today, by a test with #110 |
+
+`validate_standards.py` is run by hand and by the demo; #109 runs it in CI.
+
+## What comes next
+
+M2 decides and adds the remaining mappings, and each lands in this document:
+
+- #23: an ADR mapping each metadata dimension to a recognized standard, which settles the rest.
+- #24: CloudEvents for the control-plane messages.
+- #25: versioned JSON Schemas, validated in CI.
+- #27: statistical metadata (SDMX or DDI), the natural vocabulary for an indicator like GDP.
+- #26: data product contracts (ODPS or ODCS).
+
+One reference of the qualification is not implemented: the Dublin Core extension for completeness,
+validity and usage restrictions that §1.2 and §2.5 cite (Silva et al., 2024; D-013). #23 decides
+whether it is.
