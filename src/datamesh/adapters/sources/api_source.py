@@ -4,6 +4,9 @@ Mocks pulling a JSON payload from an external HTTP API. In a real deployment
 this would issue an ``httpx`` GET; here we return a canned response so the demo
 runs fully offline. Re-ingesting industrial production via this source is what
 we use to *trigger* a live GDP recalculation end-to-end.
+
+Each registered instance is one canned reading, so a new scenario (a later
+month, or a revised figure for a past month) is a new registration, not new code.
 """
 
 from __future__ import annotations
@@ -22,10 +25,13 @@ from datamesh.domain.metadata import (
 class ApiIndustrialProductionSource:
     """Ingests an updated industrial production reading from a mock JSON API."""
 
-    name = "api_industrial"
-
-    def __init__(self, value: float = 121.7, reference_period: str = "2026-02") -> None:
-        # Parameterized so the trigger script can simulate a new monthly reading.
+    def __init__(
+        self,
+        name: str = "api_industrial",
+        value: float = 121.7,
+        reference_period: str = "2026-02",
+    ) -> None:
+        self.name = name
         self._value = value
         self._reference_period = reference_period
 
@@ -47,7 +53,9 @@ class ApiIndustrialProductionSource:
             base_data_id="base_industrial_production",
             value=float(raw["industrial_production_index"]),
             reference_period=str(raw["reference_period"]),
-            raw_data_pointer="https://mock-api.local/fiesp/industrial/latest",
+            # The reading's own period, not a moving "latest": a version's raw pointer
+            # must keep naming the data that version was built from.
+            raw_data_pointer=f"https://mock-api.local/fiesp/industrial/{self._reference_period}",
             technical=TechnicalMetadata(
                 source_system="FIESP_REST_API",
                 storage_format="json",
