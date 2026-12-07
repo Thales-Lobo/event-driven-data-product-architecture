@@ -269,3 +269,80 @@ def test_openlineage_keeps_the_same_product_version_of_two_periods_apart() -> No
         for event in (january, february)
     ]
     assert versions == ["2026-01/v1", "2026-02/v1"]
+
+
+def _documents(base: str) -> list[dict[str, Any]]:
+    """One document of each projection that mints identifiers, for one base URI."""
+    product = _product("2026-01")
+    return [
+        dcat.base_data_dataset(
+            base=base,
+            base_data_id=I,
+            version=2,
+            value=113.0,
+            reference_period="2026-01",
+            created_at=AT,
+            metadata=_base_data("2026-01"),
+        ),
+        dcat.product_dataset(
+            base=base,
+            product_id="monthly_gdp",
+            version=2,
+            value=249.68,
+            created_at=AT,
+            metadata=product,
+        ),
+        prov.base_data_provenance(
+            base=base,
+            base_data_id=I,
+            version=2,
+            value=113.0,
+            created_at=AT,
+            metadata=_base_data("2026-01"),
+        ),
+        prov.product_provenance(
+            base=base,
+            product_id="monthly_gdp",
+            version=2,
+            value=249.68,
+            created_at=AT,
+            metadata=product,
+            triggered_by=I,
+            trigger_version=2,
+        ),
+        openlineage.base_data_run_event(
+            event_type="COMPLETE",
+            base=base,
+            namespace="datamesh",
+            base_data_id=I,
+            version=2,
+            value=113.0,
+            reference_period="2026-01",
+            source_system="FIESP_Inbound_API",
+            owner_domain="economic_indicators",
+            description="Industrial production.",
+            occurred_at=AT,
+        ),
+        openlineage.product_run_event(
+            event_type="COMPLETE",
+            base=base,
+            namespace="datamesh",
+            product_id="monthly_gdp",
+            reference_period="2026-01",
+            version=2,
+            value=249.68,
+            rule_id="calc_gdp_weighted_avg",
+            rule_version="v2.1",
+            owner_domain="economic_indicators",
+            description="Monthly GDP.",
+            lineage=product.composition_lineage,
+            triggered_by=I,
+            occurred_at=AT,
+        ),
+    ]
+
+
+def test_a_trailing_slash_on_the_base_changes_no_published_identifier() -> None:
+    # CATALOG_BASE_URI is configuration: "http://host/" and "http://host" are one
+    # catalog, and every URI an auditor has cited must survive either spelling.
+    assert _documents(f"{BASE}/") == _documents(BASE)
