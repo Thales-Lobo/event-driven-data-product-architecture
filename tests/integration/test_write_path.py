@@ -187,12 +187,14 @@ async def test_recalculation_reads_only_the_triggering_period(
         payload(I, 112.5),
         payload(S, 340.8),
         payload(S, 352.1, period="2026-02"),
+        payload(S, 355.0, period="2026-02"),
         payload(I, 121.7, period="2026-02"),
     ):
         await ingestion.ingest(reading)
 
-    # February is the latest period of both series; a correction of January must still
-    # be combined with January's services figure, and recompute January only.
+    # February is the latest period of both series, and February services even has the
+    # highest version number; a correction of January must still be combined with
+    # January's services figure, and recompute January only.
     [event] = await recalculation.recalculate_for_event(
         await ingestion.ingest(payload(I, 113.0))
     )

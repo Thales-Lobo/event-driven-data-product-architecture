@@ -112,7 +112,8 @@ def test_a_product_cites_each_input_and_its_trigger_in_the_products_period() -> 
     assert entity["prov:wasRevisionOf"] == {
         "@id": identity.product_version_uri(BASE, "monthly_gdp", 3)
     }
-    event_uri = prov.control_plane_event_uri(BASE, "base_data.updated", I, "2026-02", 2)
+    # Pinned literally: January's and February's v2 events are different messages.
+    event_uri = f"{BASE}/events/base_data.updated/{I}/2026-02/2"
     assert _node(bundle, event_uri)["prov:wasDerivedFrom"] == {
         "@id": identity.base_data_version_uri(BASE, I, "2026-02", 2)
     }
