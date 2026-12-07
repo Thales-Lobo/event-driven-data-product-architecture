@@ -25,4 +25,9 @@ def build_registry() -> dict[str, SourceConnector]:
         ),
         "txt_services": TxtServicesRevenueSource(_DATA_DIR / "services_revenue.txt"),
         "api_industrial": ApiIndustrialProductionSource(),
+        # A revised figure for the CSV's month: a new version of a past period, the
+        # retroactive-correction case (ADR 0003, #63).
+        "api_industrial_revision": ApiIndustrialProductionSource(
+            name="api_industrial_revision", value=113.0, reference_period="2026-01"
+        ),
     }
