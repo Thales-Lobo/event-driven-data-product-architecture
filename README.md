@@ -29,8 +29,6 @@ with active metadata and a reactive event-driven control plane.**
 - [📂 Project Structure](#-project-structure)
 - [📋 Prerequisites](#-prerequisites)
 - [⚡ Getting Started](#-getting-started)
-- [🔭 One-Key Observability Workflow (VS Code)](#-one-key-observability-workflow-vs-code)
-- [📈 Observability & Tooling](#-observability--tooling)
 - [💻 Development](#-development)
 - [🎓 Academic Context](#-academic-context)
 - [📄 License](#-license)
@@ -221,105 +219,8 @@ What each step of the demo shows, and how to run it by hand: [`docs/WALKTHROUGH.
 Every endpoint, by the question it answers: [`docs/API.md`](docs/API.md). Ports, environment
 variables, resets and troubleshooting: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
-If you use VS Code, steps 2–3 (plus six live observability terminals) are a
-single keystroke away — see the next section.
-
-## 🔭 One-Key Observability Workflow (VS Code)
-
-Press **`Ctrl+Shift+B`** (`Cmd+Shift+B` on macOS). This runs the default build
-task defined in `.vscode/tasks.json`, which:
-
-1. Builds and starts the full stack, blocking until `/health` responds (no
-   blind `sleep`s — it genuinely waits for readiness), then **closes its own
-   terminal automatically** once setup finishes.
-2. Opens **seven long-running terminals**, grouped by what they let you observe:
-
-| Group | Terminals | What you're watching |
-|---|---|---|
-| **1 — Application Logs** | `📡 API Logs`, `🔁 Orchestrator Logs`, `📚 Catalog Logs` | One per plane: ingestion, control, publication |
-| **2 — Kafka Message Bus** | `📨 Kafka - base_data.updated`, `📨 Kafka - data_product.recalculated` | Event traffic, pretty-printed (key, timestamp, indented JSON) |
-| **3 — Postgres Tables** | `🐘 Postgres - base_data`, `🐘 Postgres - data_product` | Live table state, boxed and refreshed every 15 seconds |
-
-Terminals within the same group are placed in the same panel/column, so
-related views stay next to each other instead of scattering across the
-screen. Each terminal is `dedicated`, meaning re-running the build task
-reuses the same terminal instead of piling up new ones.
-
-All application logs use short `HH:MM:SS` timestamps and drop noisy details
-(client IPs, redundant service tags) to stay easy to scan without losing any
-information.
-
-Additional on-demand tasks (via **`Ctrl+Shift+P` → "Tasks: Run Task"**):
-
-- `🎬 Run Demo Script (trigger_demo.py)`
-- `🏷️ Validate Metadata Standards`
-- `🩺 Health Check` (probes both :8000 and :8001)
-- `🔨 Rebuild (no cache)` (all three application containers)
-- `🛑 Stop Stack`
-- `🔥 Stop and Wipe Volumes (reset Postgres data)`
-
-## 📈 Observability & Tooling
-
-Three tools, three distinct questions. They are not interchangeable, and
-conflating them is a common mistake:
-
-| Tool | Question it answers | Not for |
-|---|---|---|
-| **Grafana + Prometheus** | *How fast and how healthy is the control plane?* | lineage |
-| **Marquez** | *What flowed into what, in which run?* | metrics |
-| **Metabase** | *What do the numbers say?* | either of the above |
-
-### Grafana — quantitative evidence (<http://localhost:3002>)
-
-A dashboard is provisioned automatically (no login needed — anonymous viewing is
-enabled). The headline metric is
-`datamesh_control_plane_latency_seconds`: wall-clock time from a Base Data change
-occurring to the dependent Data Product version being persisted. In a batch
-architecture this value is bounded below by the schedule interval; here it is
-typically **single-digit milliseconds**.
-
-The same figure is queryable as data, without Prometheus:
-
-```sql
-SELECT product_id, product_version, triggered_by, reaction_seconds
-FROM v_control_plane_timeline ORDER BY product_version;
-```
-
-### Marquez — the lineage graph (<http://localhost:3000>)
-
-The orchestrator and the ingestion service post OpenLineage `RunEvent`s after
-each execution. Open the `datamesh` namespace to see
-`ingest.* → base_data.* → recalculate.monthly_gdp → data_product.monthly_gdp`.
-
-Emission is **fail-open**: if Marquez is down, ingestion and recalculation carry
-on untouched and the failure is counted in `datamesh_lineage_emissions_total`.
-Lineage describes the data path; it must never be able to break it.
-
-### Metabase — consumption with governance enforced (<http://localhost:3001>)
-
-Metabase connects as **`bi_reader`**, a least-privilege role that can read the
-governance-filtered views and *nothing else*. This is the point: without it,
-`sensitivity_level` would be a description of a policy nobody enforces.
-
-```bash
-# The raw versioned table is unreachable for bi_reader:
-docker compose exec -e PGPASSWORD=bi_reader postgres \
-  psql -U bi_reader -d datamesh -c 'SELECT * FROM data_product LIMIT 1;'
-# → ERROR: permission denied for table data_product
-
-# The governed view works, and restricted assets are absent from it entirely:
-docker compose exec -e PGPASSWORD=bi_reader postgres \
-  psql -U bi_reader -d datamesh -c 'SELECT * FROM v_data_product_internal;'
-```
-
-Available views: `v_base_data_public` / `_internal`,
-`v_data_product_public` / `_internal`, `v_lineage_edges` (the composition
-lineage flattened into a relational edge list — proof that the JSONB metadata is
-a queryable catalog, not an opaque blob) and `v_control_plane_timeline`.
-
-**First run** requires Metabase's setup wizard. Add the database with:
-host `postgres`, port `5432`, database `datamesh`, user `bi_reader`,
-password `bi_reader`.
+Watching it work (Grafana, Marquez, Metabase, and the one-key VS Code workflow):
+[`docs/OBSERVABILITY.md`](docs/OBSERVABILITY.md).
 
 ## 💻 Development
 
@@ -328,7 +229,8 @@ password `bi_reader`.
 | Setup, hooks, branches and PRs | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | The three test layers and the coverage gate | [`docs/TESTING.md`](docs/TESTING.md) |
 | Every dependency, with its reason | [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) |
-| Running, configuring, watching and resetting the stack; troubleshooting | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
+| Running, configuring and resetting the stack; troubleshooting | [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
+| Metrics, lineage and governed BI, and the VS Code workflow | [`docs/OBSERVABILITY.md`](docs/OBSERVABILITY.md) |
 | Architecture and decisions | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/adr/`](docs/adr/) |
 
 ## 🎓 Academic Context

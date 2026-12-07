@@ -1,7 +1,8 @@
 # Deployment
 
-How to run the platform locally with Docker Compose, configure it, watch it and reset it. The quick
-start stays in the [README](../README.md#-getting-started); tests are in [TESTING.md](TESTING.md).
+How to run the platform locally with Docker Compose, configure it and reset it. The quick start
+stays in the [README](../README.md#-getting-started); watching the stack work is
+[OBSERVABILITY.md](OBSERVABILITY.md); tests are in [TESTING.md](TESTING.md).
 
 ## The stack
 
@@ -71,28 +72,6 @@ these from the `environment:` block in `docker-compose.yml` instead). Copy
 | `BI_READER_PASSWORD` | `bi_reader` | Password for the least-privilege BI role |
 | `METRICS_ENABLED` | `true` | Toggle Prometheus instrumentation |
 | `ORCHESTRATOR_RETRY_PAUSE_SECONDS` | `1.0` | Pause before a failed event is retried in place (at-least-once) |
-
-## Watching it run without VS Code
-
-Everything the VS Code tasks automate can be run by hand, in separate terminals:
-
-```bash
-# Application logs, one per plane
-docker compose logs -f api            # ingestion
-docker compose logs -f orchestrator   # control
-docker compose logs -f catalog        # publication
-
-# Readable Kafka event traffic (key, timestamp, indented JSON)
-bash scripts/watch_kafka_topic.sh base_data.updated
-bash scripts/watch_kafka_topic.sh data_product.recalculated
-
-# Live Postgres tables, boxed and refreshed every 15s
-bash scripts/watch_table.sh "SELECT * FROM base_data ORDER BY created_at DESC;"
-bash scripts/watch_table.sh "SELECT * FROM data_product ORDER BY created_at DESC;"
-
-# The composition lineage, flattened out of JSONB into a relational edge list
-bash scripts/watch_table.sh "SELECT * FROM v_lineage_edges ORDER BY product_version;"
-```
 
 ## Troubleshooting
 
