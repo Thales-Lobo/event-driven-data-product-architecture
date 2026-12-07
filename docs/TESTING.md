@@ -8,8 +8,8 @@ checked against a deliberate mutation before it is merged.
 
 | Layer | Directory | What it exercises | Needs | Run it |
 |---|---|---|---|---|
-| Unit | `tests/unit/` | Domain models, events, rules, identity, connectors, the PLAN.md checker; no I/O | nothing | `uv run pytest -m unit` |
-| Integration | `tests/integration/` | The write path and the consumer against real Postgres 16 and Kafka 3.9 | Docker | `uv run pytest -m integration` |
+| Unit | `tests/unit/` | Domain models, events, rules, identity, the standards projections, connectors, the PLAN.md checker; no I/O | nothing | `uv run pytest -m unit` |
+| Integration | `tests/integration/` | The write path, the consumer, the catalog's reads and the governance views against real Postgres 16 and Kafka 3.9 | Docker | `uv run pytest -m integration` |
 | End-to-end | `tests/e2e/` | The running Compose stack, over HTTP only, through all three planes | the stack up | `uv run pytest -m e2e` |
 
 - **Unit** tests import the code directly and never touch the network, a database or a broker.
@@ -45,6 +45,10 @@ checked against a deliberate mutation before it is merged.
 - **Assert what the platform converges to.** The control plane is asynchronous, so an end-to-end
   assertion polls for a state within a bound (`eventually` in `tests/e2e/conftest.py`), never after
   a fixed sleep, and does not depend on the order in which differently keyed events are consumed.
+- **Prove an absence with a barrier, not a sleep.** To show that an event caused nothing, ingest a
+  second event with the same key whose effect is visible. Both are on one partition, which the
+  orchestrator consumes in order, so once the second event's effect shows, the first has been handled
+  (the February case in `tests/e2e/test_gdp_propagation.py`).
 - **Assert relative to what the platform returned.** End-to-end tests compare lineage with the
   versions their own ingestions returned, never with absolute version numbers, so they also hold on
   a stack that already has history.
@@ -73,7 +77,7 @@ Coverage measures the unit and integration layers (`source_pkgs = ["datamesh"]`,
 coverage). End-to-end tests run inside containers and are not measured. The gate, `fail_under` in
 `pyproject.toml`, is a **ratchet**: it is set to the measured total, rounded down, and every PR that
 adds tests raises it, so coverage can only go up. Lowering it needs a reason recorded in the PR.
-It is 43% as of #22.
+It is 59% as of #37.
 
 ## In CI
 

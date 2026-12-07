@@ -16,28 +16,39 @@ AT = datetime(2026, 3, 1, 8, 0, tzinfo=UTC)
 def base_data_updated() -> BaseDataUpdatedEvent:
     return BaseDataUpdatedEvent(
         base_data_id="base_industrial_production",
-        version=2,
-        value=121.7,
         reference_period="2026-02",
+        version=1,
+        value=121.7,
         source_system="FIESP_Inbound_API",
         occurred_at=AT,
     )
 
 
+def lineage(industrial_period: str = "2026-01") -> list[CompositionLineageEntry]:
+    return [
+        CompositionLineageEntry(
+            base_data_id="base_industrial_production",
+            reference_period=industrial_period,
+            version=2,
+            timestamp_used=AT,
+        ),
+        CompositionLineageEntry(
+            base_data_id="base_services_revenue",
+            reference_period="2026-01",
+            version=1,
+            timestamp_used=AT,
+        ),
+    ]
+
+
 def product_recalculated() -> DataProductRecalculatedEvent:
     return DataProductRecalculatedEvent(
         product_id="monthly_gdp",
+        reference_period="2026-01",
         version=2,
-        value=253.16,
+        value=249.68,
         triggered_by="base_industrial_production",
-        composition_lineage=[
-            CompositionLineageEntry(
-                base_data_id="base_industrial_production", version=2, timestamp_used=AT
-            ),
-            CompositionLineageEntry(
-                base_data_id="base_services_revenue", version=1, timestamp_used=AT
-            ),
-        ],
+        composition_lineage=lineage(),
         occurred_at=AT,
     )
 
@@ -72,3 +83,16 @@ def test_an_event_with_an_undeclared_field_is_rejected() -> None:
     with pytest.raises(ValidationError) as exc:
         BaseDataUpdatedEvent.model_validate_json(wire)
     assert exc.value.errors()[0]["type"] == "extra_forbidden"
+
+
+def test_a_recalculated_event_cannot_announce_a_value_mixing_periods() -> None:
+    # The event is a second serialization of the product version, so the alignment
+    # invariant holds on the wire too, not only in the stored metadata.
+    with pytest.raises(ValidationError) as exc:
+        DataProductRecalculatedEvent(
+            **{
+                **product_recalculated().model_dump(),
+                "composition_lineage": lineage(industrial_period="2026-02"),
+            }
+        )
+    assert exc.value.errors()[0]["type"] == "value_error"

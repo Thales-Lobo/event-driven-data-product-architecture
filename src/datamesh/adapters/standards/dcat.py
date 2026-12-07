@@ -231,8 +231,13 @@ def base_data_dataset(
     previous_version: int | None = None,
     embed_context: bool = True,
 ) -> dict[str, Any]:
-    """Project one immutable Base Data version as a DCAT 3 ``Dataset``."""
-    asset_uri = identity.base_data_version_uri(base, base_data_id, version)
+    """Project one immutable Base Data version as a DCAT 3 ``Dataset``.
+
+    ``previous_version`` is the previous revision of the same ``reference_period``.
+    """
+    asset_uri = identity.base_data_version_uri(
+        base, base_data_id, reference_period, version
+    )
     series_uri = identity.base_data_series_uri(base, base_data_id)
 
     dataset = _common_dataset_fields(
@@ -245,7 +250,7 @@ def base_data_dataset(
         created_at=created_at,
         previous_version=previous_version,
         previous_uri_builder=lambda v: identity.base_data_version_uri(
-            base, base_data_id, v
+            base, base_data_id, reference_period, v
         ),
         technical=metadata.technical,
         operational=metadata.operational,
@@ -259,7 +264,7 @@ def base_data_dataset(
     # Provenance: a Base Data version was produced by an ingestion run and is
     # attributed to the external system it came from -- not to this platform.
     dataset["prov:wasGeneratedBy"] = {
-        "@id": identity.ingestion_run_uri(base, base_data_id, version)
+        "@id": identity.ingestion_run_uri(base, base_data_id, reference_period, version)
     }
     dataset["prov:generatedAtTime"] = _typed(metadata.provenance.extraction_timestamp)
     dataset["prov:wasAttributedTo"] = {
@@ -280,7 +285,11 @@ def product_dataset(
     previous_version: int | None = None,
     embed_context: bool = True,
 ) -> dict[str, Any]:
-    """Project one immutable Data Product version as a DCAT 3 ``Dataset``."""
+    """Project one immutable Data Product version as a DCAT 3 ``Dataset``.
+
+    ``previous_version`` is the previous version of the same period, which the
+    caller looks up because product versions still count across periods (#37).
+    """
     asset_uri = identity.product_version_uri(base, product_id, version)
     series_uri = identity.product_series_uri(base, product_id)
 
@@ -302,9 +311,15 @@ def product_dataset(
     # The composition lineage is the product's defining property, so it is
     # expressed with the strongest available DCAT/PROV terms rather than a note.
     upstream = [
-        identity.base_data_version_uri(base, entry.base_data_id, entry.version)
+        identity.base_data_version_uri(
+            base, entry.base_data_id, entry.reference_period, entry.version
+        )
         for entry in metadata.composition_lineage
     ]
+    dataset["dct:temporal"] = {
+        "@type": "dct:PeriodOfTime",
+        "skos:prefLabel": metadata.reference_period,
+    }
     dataset["prov:wasDerivedFrom"] = [{"@id": uri} for uri in upstream]
     dataset["dct:source"] = [{"@id": uri} for uri in upstream]
     dataset["prov:wasGeneratedBy"] = {
@@ -322,7 +337,6 @@ def dataset_series(
     is_product: bool,
     description: str,
     versions: list[dict[str, Any]],
-    latest_version: int,
     embed_context: bool = True,
 ) -> dict[str, Any]:
     """Project a logical asset as a DCAT 3 ``DatasetSeries``.
@@ -331,16 +345,25 @@ def dataset_series(
     described in a standard at all: it is the only catalog construct that models
     "one logical asset, many immutable dated releases", which is precisely the
     versioning invariant the dissertation enforces.
+
+    ``versions`` are ordered so the last one is the current version; each carries
+    ``version`` and ``created_at``, and a Base Data version also its
+    ``reference_period``, which is part of its key.
     """
     series_uri = (
         identity.product_series_uri(base, identifier)
         if is_product
         else identity.base_data_series_uri(base, identifier)
     )
-    version_uri = (
-        identity.product_version_uri if is_product else identity.base_data_version_uri
-    )
-    members = [{"@id": version_uri(base, identifier, v["version"])} for v in versions]
+
+    def version_uri(v: dict[str, Any]) -> str:
+        if is_product:
+            return identity.product_version_uri(base, identifier, v["version"])
+        return identity.base_data_version_uri(
+            base, identifier, v["reference_period"], v["version"]
+        )
+
+    members = [{"@id": version_uri(v)} for v in versions]
     series: dict[str, Any] = {
         "@id": series_uri,
         "@type": "dcat:DatasetSeries",
@@ -348,12 +371,15 @@ def dataset_series(
         "dct:title": identifier,
         "dct:description": description,
         "dcat:seriesMember": members,
-        "dcat:hasCurrentVersion": {"@id": version_uri(base, identifier, latest_version)},
         "edp:versionCount": len(versions),
     }
     if versions:
-        series["dct:issued"] = _typed(versions[0]["created_at"])
-        series["dct:modified"] = _typed(versions[-1]["created_at"])
+        series["dcat:hasCurrentVersion"] = {"@id": version_uri(versions[-1])}
+        # A revision of an earlier period is created after later periods, so the
+        # member order is not the creation order.
+        created = [v["created_at"] for v in versions]
+        series["dct:issued"] = _typed(min(created))
+        series["dct:modified"] = _typed(max(created))
     return _with_context(series) if embed_context else series
 
 
@@ -409,7 +435,7 @@ def schema_org_dataset(
     keywords: list[str],
     owner_domain: str,
     sensitivity_level: str,
-    reference_period: str | None = None,
+    reference_period: str,
     derived_from: list[str] | None = None,
 ) -> dict[str, Any]:
     """Project an asset as a schema.org ``Dataset`` for web-scale discovery.
@@ -422,7 +448,7 @@ def schema_org_dataset(
     asset_uri = (
         identity.product_version_uri(base, identifier, version)
         if is_product
-        else identity.base_data_version_uri(base, identifier, version)
+        else identity.base_data_version_uri(base, identifier, reference_period, version)
     )
     document: dict[str, Any] = {
         "@context": "https://schema.org/",
@@ -450,9 +476,8 @@ def schema_org_dataset(
             "encodingFormat": "application/json",
             "contentUrl": asset_uri,
         },
+        "temporalCoverage": reference_period,
     }
-    if reference_period is not None:
-        document["temporalCoverage"] = reference_period
     if derived_from:
         # schema.org's `isBasedOn` is the closest term to composition lineage,
         # and it is the one Dataset Search actually surfaces.

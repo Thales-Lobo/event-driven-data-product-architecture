@@ -1,19 +1,25 @@
 """Use case: reactively recompute Data Products for an updated Base Data.
 
 This is the heart of the "active metadata" control plane. Given the
-``base_data.updated`` event that just arrived, it:
+``base_data.updated`` event that just arrived, for its reference period P, it:
 1. Finds every product *definition* that subscribes to that base data.
-2. Loads the latest version of each dependency and builds the composition
+2. Loads each dependency's latest version *for P* and builds the composition
    lineage (exact versions + timestamps actually consumed).
 3. Applies the product's registered business rule.
-4. Persists a new immutable product version and emits a
+4. Persists a new immutable product version for P and emits a
    ``data_product.recalculated`` event.
 5. Publishes the same execution as OpenLineage for external lineage tooling.
 
-If a dependency has not been ingested yet, the product is skipped (it cannot be
-computed) -- an intentional, explicit gap rather than a silent zero. The skip is
-counted in ``datamesh_recalculations_skipped_total`` so the safety behaviour is
-observable rather than invisible.
+Only period P is recomputed (ADR 0003): an event says one period of one series
+changed, so recomputing other periods would mint versions whose inputs did not
+change, and the lineage could no longer explain why a version exists. Inputs are
+aligned by equality of period, never by "latest": a product value for P is computed
+from P's figures or not at all.
+
+If a dependency has no data for P yet, the product is skipped for P (it cannot be
+computed) -- an intentional, explicit gap rather than a silent zero or a value mixing
+periods. The skip is counted in ``datamesh_recalculations_skipped_total`` so the
+safety behaviour is observable rather than invisible.
 
 The service takes the whole *event*, not just an id, because the event carries
 the two facts provenance needs and the id alone cannot supply: when the change
@@ -76,6 +82,7 @@ class ProductRecalculationService:
         started_at = datetime.now(UTC)
         now = started_at
         base_data_id = trigger.base_data_id
+        period = trigger.reference_period
         emitted: list[DataProductRecalculatedEvent] = []
         # Kept alongside the events so lineage can reference the rule and owner
         # without a second query after the session closes.
@@ -98,15 +105,16 @@ class ProductRecalculationService:
                 complete = True
 
                 for dependency_id in definition.dependencies:
-                    latest = await self._latest_base_data(session, dependency_id)
+                    latest = await self._latest_base_data(session, dependency_id, period)
                     if latest is None:
-                        # Dependency not yet available: cannot compute this product.
+                        # No reading of this dependency for P: cannot compute P.
                         complete = False
                         break
                     inputs[dependency_id] = latest.value
                     lineage.append(
                         CompositionLineageEntry(
                             base_data_id=latest.base_data_id,
+                            reference_period=latest.reference_period,
                             version=latest.version,
                             timestamp_used=latest.created_at,
                         )
@@ -141,6 +149,7 @@ class ProductRecalculationService:
                     governance=GovernanceMetadata.model_validate(
                         definition.governance_metadata
                     ),
+                    reference_period=period,
                     composition_lineage=lineage,
                     rule_id=definition.rule_id,
                     rule_version=definition.rule_version,
@@ -150,6 +159,7 @@ class ProductRecalculationService:
 
                 record = DataProductRecord(
                     product_id=definition.product_id,
+                    reference_period=period,
                     version=next_version,
                     value=value,
                     asset_metadata=metadata.model_dump(mode="json"),
@@ -159,6 +169,7 @@ class ProductRecalculationService:
 
                 event = DataProductRecalculatedEvent(
                     product_id=definition.product_id,
+                    reference_period=period,
                     version=next_version,
                     value=value,
                     triggered_by=base_data_id,
@@ -223,6 +234,7 @@ class ProductRecalculationService:
             "base": self._settings.catalog_base_uri,
             "namespace": self._settings.openlineage_namespace,
             "product_id": event.product_id,
+            "reference_period": event.reference_period,
             "version": event.version,
             "value": event.value,
             "rule_id": definition.rule_id,
@@ -246,12 +258,15 @@ class ProductRecalculationService:
 
     @staticmethod
     async def _latest_base_data(
-        session: AsyncSession, base_data_id: str
+        session: AsyncSession, base_data_id: str, reference_period: str
     ) -> BaseDataRecord | None:
-        """Return the highest-version record for a base data id, if any."""
+        """Return the latest revision of a base data id for one period, if any."""
         record: BaseDataRecord | None = await session.scalar(
             select(BaseDataRecord)
-            .where(col(BaseDataRecord.base_data_id) == base_data_id)
+            .where(
+                col(BaseDataRecord.base_data_id) == base_data_id,
+                col(BaseDataRecord.reference_period) == reference_period,
+            )
             .order_by(col(BaseDataRecord.version).desc())
             .limit(1)
         )

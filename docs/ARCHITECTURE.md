@@ -28,7 +28,7 @@ flowchart LR
     subgraph ORC["orchestrator · control plane"]
         REC["ProductRecalculationService<br/>+ rule registry"]
     end
-    REC -- "reads definitions + latest inputs" --> DEF[("data_product_definition")]
+    REC -- "reads definitions + inputs for the event's period" --> DEF[("data_product_definition")]
     REC -- "3 · INSERT version + lineage" --> DP[("data_product")]
     REC -- "4 · data_product.recalculated" --> K
     BD & DP & DEF --> CAT
@@ -82,9 +82,11 @@ structural argument that standards and infrastructure are swappable around a sta
   before persistence (D-004, D-008). `technical`, `operational`, `business` and `governance` blocks;
   Base Data adds `provenance`. Products add `composition_lineage` (`min_length=1`: exact upstream
   id, version and timestamp), `rule_id`, `rule_version` and `triggered_by[_version]` (D-005).
-- **Reference periods.** Each Base Data version carries a `reference_period`, but recalculation
-  still takes the latest version of each input across periods (D-010). ADR 0003 makes products
-  per reference period, with retroactive corrections as new versions of the old period (#37, M2).
+- **Reference periods** (ADR 0003, D-021). `reference_period` is a `YYYY-MM` month. Base Data is
+  identified by `(id, reference_period, version)`, so a retroactive correction is a new version of
+  the old period. An event for period P recomputes P only, from each input's latest version for P,
+  and skips the product when an input has none; a validator rejects lineage from another period.
+  Products record their period but still number versions across periods until #37 completes.
 - **Rules** live in `application/business_rules.py`, keyed by `(rule_id, rule_version)`. Metadata
   stores the id and version, never the formula. A registered version is immutable, versions of one
   rule coexist, and an unregistered version fails at API startup and at recalculation (D-019).
@@ -100,11 +102,11 @@ sequenceDiagram
     participant K as Kafka
     participant O as orchestrator
     participant M as Marquez
-    I->>P: INSERT base_data vN (commit)
-    I->>K: base_data.updated {id, vN} key=id
+    I->>P: INSERT base_data (id, P, vN) (commit)
+    I->>K: base_data.updated {id, P, vN} key=id
     I-->>M: OpenLineage START/COMPLETE (fail-open)
     K->>O: deliver (consumer group, manual commit)
-    O->>P: definitions subscribing to id, latest version of each input
+    O->>P: definitions subscribing to id, each input's latest version for P
     O->>P: INSERT data_product vM + composition_lineage (commit)
     O->>K: data_product.recalculated key=product_id
     O-->>M: OpenLineage START/COMPLETE (fail-open)

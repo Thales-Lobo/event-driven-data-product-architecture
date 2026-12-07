@@ -21,6 +21,7 @@ from __future__ import annotations
 import logging
 
 from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncConnection
 
 from datamesh.infrastructure.database import engine
 
@@ -35,9 +36,9 @@ _STATEMENTS: tuple[str, ...] = (
     CREATE OR REPLACE VIEW v_base_data_internal AS
     SELECT
         base_data_id,
+        reference_period,
         version,
         value,
-        reference_period,
         asset_metadata->'business'->>'domain'              AS domain,
         asset_metadata->'business'->>'description'         AS description,
         asset_metadata->'technical'->>'source_system'      AS source_system,
@@ -60,6 +61,7 @@ _STATEMENTS: tuple[str, ...] = (
     CREATE OR REPLACE VIEW v_data_product_internal AS
     SELECT
         product_id,
+        reference_period,
         version,
         value,
         asset_metadata->'business'->>'domain'              AS domain,
@@ -82,11 +84,13 @@ _STATEMENTS: tuple[str, ...] = (
     # --- Composition lineage, flattened into a relational edge list -------------
     # One row per (product version -> upstream version) edge. This is what a BI
     # tool needs to chart lineage, and it proves the JSONB metadata is a queryable
-    # catalog rather than an opaque blob.
+    # catalog rather than an opaque blob. An upstream version is identified by
+    # (base_data_id, reference_period, version) (ADR 0003), so the join needs all three.
     f"""
     CREATE OR REPLACE VIEW v_lineage_edges AS
     SELECT
         dp.product_id,
+        dp.reference_period                       AS product_reference_period,
         dp.version                                AS product_version,
         dp.value                                  AS product_value,
         dp.created_at                             AS product_created_at,
@@ -94,25 +98,29 @@ _STATEMENTS: tuple[str, ...] = (
         dp.asset_metadata->>'rule_version'        AS rule_version,
         dp.asset_metadata->>'triggered_by'        AS triggered_by,
         edge->>'base_data_id'                     AS base_data_id,
+        edge->>'reference_period'                 AS base_data_reference_period,
         (edge->>'version')::int                   AS base_data_version,
         (edge->>'timestamp_used')::timestamptz    AS timestamp_used,
-        bd.value                                  AS base_data_value,
-        bd.reference_period                       AS base_data_reference_period
+        bd.value                                  AS base_data_value
     FROM data_product dp
     CROSS JOIN LATERAL
         jsonb_array_elements(dp.asset_metadata->'composition_lineage') AS edge
     LEFT JOIN base_data bd
         ON bd.base_data_id = edge->>'base_data_id'
+       AND bd.reference_period = edge->>'reference_period'
        AND bd.version = (edge->>'version')::int
     WHERE dp.asset_metadata->'governance'->>'sensitivity_level' IN {_VISIBLE_TIERS}
     """,
     # --- Control-plane reactivity, as data --------------------------------------
     # Time between the triggering Base Data version being written and the
     # dependent product version being persisted: the reactivity claim, queryable.
+    # An event for period P only recomputes P, so the trigger's period is the
+    # product's own.
     """
     CREATE OR REPLACE VIEW v_control_plane_timeline AS
     SELECT
         dp.product_id,
+        dp.reference_period         AS reference_period,
         dp.version                  AS product_version,
         dp.value                    AS product_value,
         dp.asset_metadata->>'triggered_by' AS triggered_by,
@@ -123,6 +131,7 @@ _STATEMENTS: tuple[str, ...] = (
     FROM data_product dp
     LEFT JOIN base_data trigger_bd
         ON trigger_bd.base_data_id = dp.asset_metadata->>'triggered_by'
+       AND trigger_bd.reference_period = dp.reference_period
        AND trigger_bd.version = (dp.asset_metadata->>'triggered_by_version')::int
     """,
 )
@@ -137,6 +146,12 @@ _VIEWS = (
 )
 
 
+async def create_views(conn: AsyncConnection) -> None:
+    """Create or replace the views themselves, on any connection (tests included)."""
+    for statement in _STATEMENTS:
+        await conn.execute(text(statement))
+
+
 async def create_consumption_views(bi_password: str) -> None:
     """Create the governance-filtered views and the least-privilege BI role.
 
@@ -145,8 +160,7 @@ async def create_consumption_views(bi_password: str) -> None:
     boundary auditable instead of implicit.
     """
     async with engine.begin() as conn:
-        for statement in _STATEMENTS:
-            await conn.execute(text(statement))
+        await create_views(conn)
 
         # Least-privilege consumption role, created idempotently.
         await conn.execute(

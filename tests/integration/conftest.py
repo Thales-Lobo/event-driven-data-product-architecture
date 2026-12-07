@@ -154,6 +154,7 @@ class CommitCheckingProducer(EventProducer):
                 row: Any = await session.scalar(
                     select(BaseDataRecord).where(
                         col(BaseDataRecord.base_data_id) == event.base_data_id,
+                        col(BaseDataRecord.reference_period) == event.reference_period,
                         col(BaseDataRecord.version) == event.version,
                     )
                 )

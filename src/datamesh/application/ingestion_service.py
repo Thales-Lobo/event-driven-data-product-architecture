@@ -1,7 +1,7 @@
 """Use case: ingest a normalized reading into the Base Data layer.
 
 Responsibilities:
-1. Compute the next monotonic version for the base_data_id.
+1. Compute the next version within the reading's period (ADR 0003).
 2. Build & validate the full 4-dimensional BaseDataMetadata (provenance included).
 3. Persist an immutable versioned record.
 4. Emit a ``base_data.updated`` event so the control plane can react.
@@ -64,10 +64,12 @@ class IngestionService:
         now = started_at
 
         async with self._session_factory() as session:
-            # Determine the next version atomically within the transaction.
+            # Versions count the revisions of one period (ADR 0003), so the next one is
+            # numbered within (base_data_id, reference_period), not across the series.
             current_max = await session.scalar(
                 select(func.max(col(BaseDataRecord.version))).where(
-                    col(BaseDataRecord.base_data_id) == payload.base_data_id
+                    col(BaseDataRecord.base_data_id) == payload.base_data_id,
+                    col(BaseDataRecord.reference_period) == payload.reference_period,
                 )
             )
             next_version = (current_max or 0) + 1
@@ -101,9 +103,9 @@ class IngestionService:
 
         event = BaseDataUpdatedEvent(
             base_data_id=payload.base_data_id,
+            reference_period=payload.reference_period,
             version=next_version,
             value=payload.value,
-            reference_period=payload.reference_period,
             source_system=payload.technical.source_system,
             occurred_at=now,
         )

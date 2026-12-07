@@ -8,7 +8,7 @@ from types import ModuleType
 from typing import Any
 
 import pytest
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from datamesh.domain import events, ingestion, metadata
 from datamesh.domain.metadata import (
@@ -21,6 +21,7 @@ from datamesh.domain.metadata import (
     ProductStatus,
     Provenance,
     QualityStatus,
+    ReferencePeriod,
     SensitivityLevel,
     TechnicalMetadata,
 )
@@ -52,9 +53,10 @@ def provenance() -> dict[str, Any]:
     }
 
 
-def lineage_entry() -> dict[str, Any]:
+def lineage_entry(period: str = "2026-01") -> dict[str, Any]:
     return {
         "base_data_id": "base_industrial_production",
+        "reference_period": period,
         "version": 1,
         "timestamp_used": AT,
     }
@@ -76,6 +78,7 @@ def product() -> dict[str, Any]:
         "operational": operational(),
         "business": business(),
         "governance": governance(),
+        "reference_period": "2026-01",
         "composition_lineage": [lineage_entry()],
         "rule_id": "calc_gdp_weighted_avg",
         "rule_version": "v2.1",
@@ -156,8 +159,10 @@ def test_a_product_must_declare_its_lineage() -> None:
     assert _error_types(exc) == {"missing"}
 
 
-@pytest.mark.parametrize("field", ["base_data_id", "version", "timestamp_used"])
-def test_a_lineage_entry_pins_id_version_and_time(field: str) -> None:
+@pytest.mark.parametrize(
+    "field", ["base_data_id", "reference_period", "version", "timestamp_used"]
+)
+def test_a_lineage_entry_pins_id_period_version_and_time(field: str) -> None:
     payload = lineage_entry()
     del payload[field]
     with pytest.raises(ValidationError) as exc:
@@ -215,3 +220,68 @@ def test_defaults_are_conservative() -> None:
 def test_trigger_fields_are_optional_for_records_written_before_they_existed() -> None:
     parsed = DataProductMetadata.model_validate(product())
     assert (parsed.triggered_by, parsed.triggered_by_version) == (None, None)
+
+
+@pytest.mark.parametrize("period", ["2026-01", "2026-12", "1999-10"])
+def test_a_reference_period_is_a_month(period: str) -> None:
+    assert TypeAdapter(ReferencePeriod).validate_python(period) == period
+
+
+@pytest.mark.parametrize(
+    "period",
+    [
+        "2026-1",  # alignment is by equality: one spelling per month
+        "2026-00",
+        "2026-13",
+        "2026-01-31",  # a day is not a month (ADR 0003, decision 6)
+        "2026-Q1",
+        "2026/01",
+        "26-01",
+        " 2026-01",
+        "\uff12\uff10\uff12\uff16-01",  # full-width digits are not ASCII digits
+        "",
+    ],
+)
+def test_anything_but_yyyy_mm_is_rejected(period: str) -> None:
+    with pytest.raises(ValidationError) as exc:
+        TypeAdapter(ReferencePeriod).validate_python(period)
+    assert _error_types(exc) == {"string_pattern_mismatch"}
+
+
+@pytest.mark.parametrize(
+    "module", [metadata, events, ingestion], ids=lambda m: m.__name__
+)
+def test_every_reference_period_in_the_domain_is_validated(module: ModuleType) -> None:
+    # Structural guard: a model that adds a period cannot accept an unaligned spelling.
+    pattern = TypeAdapter(ReferencePeriod).json_schema()["pattern"]
+    models = [
+        cls
+        for _, cls in inspect.getmembers(module, inspect.isclass)
+        if issubclass(cls, BaseModel)
+        and cls.__module__ == module.__name__
+        and "reference_period" in cls.model_fields
+    ]
+    assert models
+    assert {
+        cls.__name__: cls.model_json_schema()["properties"]["reference_period"].get(
+            "pattern"
+        )
+        for cls in models
+    } == {cls.__name__: pattern for cls in models}
+
+
+def test_a_product_names_its_period() -> None:
+    payload = product()
+    del payload["reference_period"]
+    with pytest.raises(ValidationError) as exc:
+        DataProductMetadata.model_validate(payload)
+    assert _error_types(exc) == {"missing"}
+
+
+def test_a_product_cannot_be_computed_from_another_periods_input() -> None:
+    payload = product()
+    payload["composition_lineage"] = [lineage_entry(), lineage_entry("2026-02")]
+    with pytest.raises(ValidationError) as exc:
+        DataProductMetadata.model_validate(payload)
+    assert _error_types(exc) == {"value_error"}
+    assert "2026-02 v1 does not refer to the product's period 2026-01" in str(exc.value)

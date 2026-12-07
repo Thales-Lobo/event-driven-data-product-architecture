@@ -1,7 +1,8 @@
 """The write path against real Postgres and Kafka (#15).
 
 Commit, then Kafka; versions appended, never rewritten; products pin the exact upstream
-versions they were computed from.
+versions they were computed from, all for the period of the event that triggered them
+(ADR 0003, #37).
 """
 
 from __future__ import annotations
@@ -35,7 +36,7 @@ async def _base_rows(factory: SessionFactory, base_data_id: str) -> list[dict[st
         rows = await session.scalars(
             select(BaseDataRecord)
             .where(col(BaseDataRecord.base_data_id) == base_data_id)
-            .order_by(col(BaseDataRecord.version))
+            .order_by(col(BaseDataRecord.created_at))
         )
         return [_snapshot(row) for row in rows]
 
@@ -50,24 +51,31 @@ async def _product_rows(factory: SessionFactory) -> list[dict[str, Any]]:
         return [_snapshot(row) for row in rows]
 
 
-async def test_ingestion_appends_versions_and_never_rewrites_them(
+async def test_ingestion_numbers_revisions_within_a_period_and_never_rewrites(
     session_factory: SessionFactory,
     producer: CommitCheckingProducer,
     settings: Settings,
 ) -> None:
     ingestion = IngestionService(session_factory, producer, settings)
 
-    first = await ingestion.ingest(payload(I, 112.5))
-    [v1_before] = await _base_rows(session_factory, I)
-    second = await ingestion.ingest(payload(I, 121.7, period="2026-02"))
+    january = await ingestion.ingest(payload(I, 112.5))
+    [january_before] = await _base_rows(session_factory, I)
+    february = await ingestion.ingest(payload(I, 121.7, period="2026-02"))
+    revision = await ingestion.ingest(payload(I, 113.0))
     rows = await _base_rows(session_factory, I)
 
-    assert (first.version, second.version) == (1, 2)
-    assert [(r["version"], r["value"], r["reference_period"]) for r in rows] == [
-        (1, 112.5, "2026-01"),
-        (2, 121.7, "2026-02"),
+    # A correction of January is January's revision 2, not the series' third reading.
+    assert [(e.reference_period, e.version) for e in (january, february, revision)] == [
+        ("2026-01", 1),
+        ("2026-02", 1),
+        ("2026-01", 2),
     ]
-    assert rows[0] == v1_before
+    assert [(r["reference_period"], r["version"], r["value"]) for r in rows] == [
+        ("2026-01", 1, 112.5),
+        ("2026-02", 1, 121.7),
+        ("2026-01", 2, 113.0),
+    ]
+    assert rows[0] == january_before
 
 
 async def test_ingestion_publishes_a_keyed_event_only_after_the_commit(
@@ -110,12 +118,14 @@ async def test_recalculation_pins_the_exact_upstream_versions(
     assert products[0] == product_v1_before
     lineage = [
         [
-            (e["base_data_id"], e["version"])
+            (e["base_data_id"], e["reference_period"], e["version"])
             for e in p["asset_metadata"]["composition_lineage"]
         ]
         for p in products
     ]
-    assert lineage == [[(I, 1), (S, 1)], [(I, 2), (S, 1)]]
+    jan = "2026-01"
+    assert lineage == [[(I, jan, 1), (S, jan, 1)], [(I, jan, 2), (S, jan, 1)]]
+    assert [p["reference_period"] for p in products] == [jan, jan]
     assert [
         (p["asset_metadata"]["triggered_by"], p["asset_metadata"]["triggered_by_version"])
         for p in products
@@ -159,6 +169,70 @@ async def test_a_product_with_a_missing_input_is_skipped_not_zeroed(
 
     assert emitted == []
     assert await _product_rows(session_factory) == []
+    skipped_after = REGISTRY.get_sample_value(
+        "datamesh_recalculations_skipped_total", labels
+    )
+    assert (skipped_after or 0) - (skipped_before or 0) == 1
+
+
+async def test_recalculation_reads_only_the_triggering_period(
+    session_factory: SessionFactory,
+    producer: CommitCheckingProducer,
+    settings: Settings,
+) -> None:
+    await seed_definitions(session_factory)
+    ingestion = IngestionService(session_factory, producer, settings)
+    recalculation = ProductRecalculationService(session_factory, producer, settings)
+    for reading in (
+        payload(I, 112.5),
+        payload(S, 340.8),
+        payload(S, 352.1, period="2026-02"),
+        payload(S, 355.0, period="2026-02"),
+        payload(I, 121.7, period="2026-02"),
+    ):
+        await ingestion.ingest(reading)
+
+    # February is the latest period of both series, and February services even has the
+    # highest version number; a correction of January must still be combined with
+    # January's services figure, and recompute January only.
+    [event] = await recalculation.recalculate_for_event(
+        await ingestion.ingest(payload(I, 113.0))
+    )
+    [product] = await _product_rows(session_factory)
+
+    assert (event.reference_period, event.value) == ("2026-01", 249.68)
+    assert product["reference_period"] == "2026-01"
+    assert [
+        (e["base_data_id"], e["reference_period"], e["version"])
+        for e in product["asset_metadata"]["composition_lineage"]
+    ] == [(I, "2026-01", 2), (S, "2026-01", 1)]
+    assert product["asset_metadata"]["reference_period"] == "2026-01"
+
+
+async def test_a_period_without_every_input_publishes_no_product(
+    session_factory: SessionFactory,
+    producer: CommitCheckingProducer,
+    settings: Settings,
+) -> None:
+    await seed_definitions(session_factory)
+    ingestion = IngestionService(session_factory, producer, settings)
+    recalculation = ProductRecalculationService(session_factory, producer, settings)
+    labels = {"product_id": GDP, "reason": "incomplete_dependencies"}
+    skipped_before = REGISTRY.get_sample_value(
+        "datamesh_recalculations_skipped_total", labels
+    )
+    await ingestion.ingest(payload(I, 112.5))
+    await recalculation.recalculate_for_event(await ingestion.ingest(payload(S, 340.8)))
+    [january] = await _product_rows(session_factory)
+
+    # February industrial production with no February services: under latest-wins this
+    # would have published a "February" GDP built from January's services (D-010).
+    emitted = await recalculation.recalculate_for_event(
+        await ingestion.ingest(payload(I, 121.7, period="2026-02"))
+    )
+
+    assert emitted == []
+    assert await _product_rows(session_factory) == [january]
     skipped_after = REGISTRY.get_sample_value(
         "datamesh_recalculations_skipped_total", labels
     )

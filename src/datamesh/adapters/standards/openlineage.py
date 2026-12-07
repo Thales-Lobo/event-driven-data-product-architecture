@@ -59,14 +59,14 @@ def _value_schema_facet(field_name: str, description: str) -> dict[str, Any]:
         fields=[
             {"name": field_name, "type": "double", "description": description},
             {
-                "name": "version",
-                "type": "integer",
-                "description": "Monotonic immutable version.",
-            },
-            {
                 "name": "reference_period",
                 "type": "string",
-                "description": "Period the reading refers to.",
+                "description": "Period the observation refers to (YYYY-MM).",
+            },
+            {
+                "name": "version",
+                "type": "integer",
+                "description": "Immutable revision of the observation.",
             },
         ],
     )
@@ -92,7 +92,9 @@ def base_data_run_event(
     namespace) and the output is the Base Data asset, so Marquez renders the
     boundary between the outside world and the platform explicitly.
     """
-    activity_uri = identity.ingestion_run_uri(base, base_data_id, version)
+    activity_uri = identity.ingestion_run_uri(
+        base, base_data_id, reference_period, version
+    )
     event: dict[str, Any] = {
         "eventType": event_type,
         "eventTime": occurred_at.isoformat(),
@@ -143,7 +145,9 @@ def base_data_run_event(
         "outputs": [],
     }
     if event_type == "COMPLETE":
-        asset_uri = identity.base_data_version_uri(base, base_data_id, version)
+        asset_uri = identity.base_data_version_uri(
+            base, base_data_id, reference_period, version
+        )
         event["outputs"] = [
             _dataset(
                 namespace,
@@ -156,7 +160,9 @@ def base_data_run_event(
                     ),
                     "version": _facet(
                         f"{_FACET_BASE}/DatasetVersionDatasetFacet.json",
-                        datasetVersion=str(version),
+                        datasetVersion=identity.dataset_version(
+                            reference_period, version
+                        ),
                     ),
                     "ownership": _facet(
                         f"{_FACET_BASE}/OwnershipDatasetFacet.json",
@@ -189,6 +195,7 @@ def product_run_event(
     base: str,
     namespace: str,
     product_id: str,
+    reference_period: str,
     version: int,
     value: float,
     rule_id: str,
@@ -215,13 +222,16 @@ def product_run_event(
             {
                 "version": _facet(
                     f"{_FACET_BASE}/DatasetVersionDatasetFacet.json",
-                    datasetVersion=str(entry.version),
+                    datasetVersion=identity.dataset_version(
+                        entry.reference_period, entry.version
+                    ),
                 ),
                 "datamesh_asset": _facet(
                     f"{PRODUCER}/schemas/DatameshAssetFacet.json",
                     assetUri=identity.base_data_version_uri(
-                        base, entry.base_data_id, entry.version
+                        base, entry.base_data_id, entry.reference_period, entry.version
                     ),
+                    referencePeriod=entry.reference_period,
                     usedAt=entry.timestamp_used.isoformat(),
                 ),
             },
@@ -306,13 +316,18 @@ def product_run_event(
                         assetUri=asset_uri,
                         provenanceUri=f"{asset_uri}/prov",
                         observationValue=value,
+                        referencePeriod=reference_period,
                         compositionLineage=[
                             {
                                 "baseDataId": entry.base_data_id,
+                                "referencePeriod": entry.reference_period,
                                 "version": entry.version,
                                 "timestampUsed": entry.timestamp_used.isoformat(),
                                 "assetUri": identity.base_data_version_uri(
-                                    base, entry.base_data_id, entry.version
+                                    base,
+                                    entry.base_data_id,
+                                    entry.reference_period,
+                                    entry.version,
                                 ),
                             }
                             for entry in lineage
