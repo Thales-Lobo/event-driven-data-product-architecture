@@ -7,12 +7,12 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #102 coverage reported and gated per architectural layer
-- Active branch: none
+- Active branch: `test/m2-coverage-per-layer`
 - Last merged PR: #118 fix(infrastructure): no consumption view shows a restricted asset's data
-- Next action: #102 on `test/m2-coverage-per-layer` from `main`: report coverage per layer (`domain`,
-  `application`, `infrastructure`, `adapters`, the three entrypoints) from the coverage data CI
-  already produces, gate each layer with its own ratchet in the `test` job, and record the policy
-  and the per-layer numbers in `docs/TESTING.md` in place of the single global gate.
+- Next action: #102 on `test/m2-coverage-per-layer`: `scripts/coverage_by_layer.py` (stdlib) sums
+  `coverage json` per layer, gates each against its ratchet in `pyproject.toml` (domain and
+  standards from the unit run alone), runs in the `test` job, and replaces the global gate in
+  `docs/TESTING.md`; show it failing on a deliberately lowered layer.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
