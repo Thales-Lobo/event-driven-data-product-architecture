@@ -77,17 +77,26 @@ class DataProductDefinition(SQLModel, table=True):
 
 
 class DataProductRecord(SQLModel, table=True):
-    """An immutable, versioned computed Data Product output."""
+    """An immutable, versioned computed Data Product output.
+
+    Identified by ``(product_id, reference_period, version)`` (ADR 0003), like the
+    Base Data it is computed from: ``version`` counts the revisions of one period.
+    """
 
     __tablename__ = "data_product"
     __table_args__ = (
-        UniqueConstraint("product_id", "version", name="uq_data_product_version"),
+        UniqueConstraint(
+            "product_id",
+            "reference_period",
+            "version",
+            name="uq_data_product_period_version",
+        ),
     )
 
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
     product_id: str = Field(index=True)
     # The period every input of this version refers to (ADR 0003). A column, not only
-    # metadata, because the orchestrator and the catalog select by it.
+    # metadata, because it is part of the key and the catalog selects by it.
     reference_period: str = Field(index=True)
     version: int = Field(default=1, index=True)
     value: float

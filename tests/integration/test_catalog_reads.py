@@ -1,8 +1,8 @@
 """The read side over period-keyed versions, against real Postgres (ADR 0003, #37).
 
-A Base Data version is ``(base_data_id, reference_period, version)``, so January and
-February each have a v1. Every read that resolves a version, and every view that joins
-one, has to use the period too, or it silently returns the other month's reading.
+Base Data and Data Product versions are ``(id, reference_period, version)``, so January
+and February each have a v1. Every read that resolves a version, and every view that
+joins one, has to use the period too, or it silently returns the other month's value.
 """
 
 from __future__ import annotations
@@ -18,7 +18,6 @@ from datamesh.application.ingestion_service import IngestionService
 from datamesh.application.product_service import ProductRecalculationService
 from datamesh.config import Settings
 from datamesh.infrastructure.consumption_views import create_views
-from datamesh.infrastructure.models import DataProductRecord
 
 from .conftest import CommitCheckingProducer, SessionFactory, payload
 
@@ -32,7 +31,7 @@ JAN, FEB = "2026-01", "2026-02"
 async def history(
     session_factory: SessionFactory, producer: CommitCheckingProducer, settings: Settings
 ) -> None:
-    """GDP v1 for January, v2 for February, then v3 for a correction of January."""
+    """GDP for January (v1), for February (v1), then a correction of January (v2)."""
     await seed_definitions(session_factory)
     ingestion = IngestionService(session_factory, producer, settings)
     recalculation = ProductRecalculationService(session_factory, producer, settings)
@@ -44,12 +43,6 @@ async def history(
         payload(I, 113.0),
     ):
         await recalculation.recalculate_for_event(await ingestion.ingest(reading))
-
-
-async def _products(factory: SessionFactory) -> dict[int, DataProductRecord]:
-    async with factory() as session:
-        versions = await CatalogService().list_product_versions(session, GDP)
-    return {record.version: record for record in versions}
 
 
 @pytest.mark.usefixtures("history")
@@ -79,23 +72,30 @@ async def test_a_version_number_alone_does_not_identify_base_data(
 
 
 @pytest.mark.usefixtures("history")
-async def test_a_product_version_revises_the_previous_version_of_its_period(
+async def test_product_versions_count_the_revisions_of_each_period(
     session_factory: SessionFactory,
 ) -> None:
-    products = await _products(session_factory)
-    assert {v: r.reference_period for v, r in products.items()} == {
-        1: JAN,
-        2: FEB,
-        3: JAN,
-    }
-
+    catalog = CatalogService()
     async with session_factory() as session:
-        previous = {
-            version: await CatalogService().previous_product_version(session, record)
-            for version, record in products.items()
-        }
-    # v3 corrects January, so it revises v1; v2 is February's first and revises nothing.
-    assert previous == {1: None, 2: None, 3: 1}
+        versions = await catalog.list_product_versions(session, GDP)
+        january = await catalog.list_product_versions(session, GDP, JAN)
+        latest = await catalog.get_product(session, GDP)
+        current_january = await catalog.get_product(session, GDP, JAN)
+        exact = await catalog.get_product(session, GDP, FEB, 1)
+        with pytest.raises(ValueError, match="only meaningful within a period"):
+            await catalog.get_product(session, GDP, version=1)
+
+    # The correction of January is January's v2, not the product's third version.
+    assert [(r.reference_period, r.version, r.value) for r in versions] == [
+        (JAN, 1, 249.48),
+        (JAN, 2, 249.68),
+        (FEB, 1, 259.94),  # 0.4 x 121.7 + 0.6 x 352.1
+    ]
+    assert [r.version for r in january] == [1, 2]
+    # Written last, the correction is still not the product's current value: February is.
+    assert latest is not None and (latest.reference_period, latest.version) == (FEB, 1)
+    assert current_january is not None and current_january.version == 2
+    assert exact is not None and exact.reference_period == FEB
 
 
 @pytest.mark.usefixtures("history")
@@ -107,33 +107,35 @@ async def test_the_lineage_view_joins_each_input_in_its_own_period(
         rows = (
             await session.execute(
                 text(
-                    "SELECT product_version, base_data_id, base_data_reference_period, "
-                    "base_data_version, base_data_value FROM v_lineage_edges "
-                    "ORDER BY product_version, base_data_id"
+                    "SELECT product_reference_period, product_version, base_data_id, "
+                    "base_data_reference_period, base_data_version, base_data_value "
+                    "FROM v_lineage_edges "
+                    "ORDER BY product_reference_period, product_version, base_data_id"
                 )
             )
         ).all()
         timeline = (
             await session.execute(
                 text(
-                    "SELECT product_version, reference_period, triggered_by, "
+                    "SELECT reference_period, product_version, triggered_by, "
                     "triggered_by_version, trigger_created_at IS NOT NULL "
-                    "FROM v_control_plane_timeline ORDER BY product_version"
+                    "FROM v_control_plane_timeline "
+                    "ORDER BY reference_period, product_version"
                 )
             )
         ).all()
 
     expected: list[tuple[Any, ...]] = [
-        (1, I, JAN, 1, 112.5),
-        (1, S, JAN, 1, 340.8),
-        (2, I, FEB, 1, 121.7),
-        (2, S, FEB, 1, 352.1),
-        (3, I, JAN, 2, 113.0),
-        (3, S, JAN, 1, 340.8),
+        (JAN, 1, I, JAN, 1, 112.5),
+        (JAN, 1, S, JAN, 1, 340.8),
+        (JAN, 2, I, JAN, 2, 113.0),
+        (JAN, 2, S, JAN, 1, 340.8),
+        (FEB, 1, I, FEB, 1, 121.7),
+        (FEB, 1, S, FEB, 1, 352.1),
     ]
     assert [tuple(row) for row in rows] == expected
     assert [tuple(row) for row in timeline] == [
-        (1, JAN, S, 1, True),
-        (2, FEB, I, 1, True),
-        (3, JAN, I, 2, True),
+        (JAN, 1, S, 1, True),
+        (JAN, 2, I, 2, True),
+        (FEB, 1, I, 1, True),
     ]

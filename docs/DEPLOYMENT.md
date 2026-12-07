@@ -113,10 +113,11 @@ It needs *both* dependencies ingested at least once **for the same reference per
 `GET /base-data/base_services_revenue/versions` — if either 404s, or has no reading for the
 period you expect, ingest it first. A period with only one input gets no GDP (ADR 0003).
 
-**`column ... reference_period does not exist`**
-The `catalog` fails at startup and the orchestrator on every event. The data volume predates
-per-period keys (#37, ADR 0003), and tables are created once, never altered. The prototype migrates
-by reset, which deletes the data:
+**`column ... reference_period does not exist`, or `duplicate key ... "uq_data_product_version"`**
+The first stops the `catalog` at startup and fails the orchestrator on every event; the second
+fails the orchestrator on the first product of a new period. The data volume predates per-period
+keys (#37, ADR 0003), and tables are created once, never altered. The prototype migrates by reset,
+which deletes the data:
 
 ```bash
 docker compose down -v && docker compose up --build -d

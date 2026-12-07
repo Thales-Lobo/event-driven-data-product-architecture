@@ -1,7 +1,7 @@
-"""The standards projections address a Base Data version by its period (ADR 0003, no I/O).
+"""The standards projections address every version by its period (ADR 0003, no I/O).
 
-January and February each have a v1, so every identifier a projection emits for a Base
-Data version, and every revision link, must stay within one period. Identity itself is
+January and February each have a v1, so every identifier a projection emits for a
+version, and every revision link, must stay within one period. Identity itself is
 pinned in ``test_identity.py``; these tests check that the projections use it with the
 right period.
 """
@@ -95,22 +95,23 @@ def test_a_product_cites_each_input_and_its_trigger_in_the_products_period() -> 
     bundle = prov.product_provenance(
         base=BASE,
         product_id="monthly_gdp",
-        version=5,
+        version=2,
         value=249.68,
         created_at=AT,
         metadata=_product("2026-02"),
-        previous_version=3,
         triggered_by=I,
         trigger_version=2,
     )
-    entity = _node(bundle, identity.product_version_uri(BASE, "monthly_gdp", 5))
+    entity = _node(bundle, f"{BASE}/data-products/monthly_gdp/periods/2026-02/versions/2")
     assert entity["prov:wasDerivedFrom"] == [
         {"@id": identity.base_data_version_uri(BASE, I, "2026-02", 2)},
         {"@id": identity.base_data_version_uri(BASE, S, "2026-02", 1)},
     ]
-    # The revised version is the caller's lookup within the period, never version - 1.
     assert entity["prov:wasRevisionOf"] == {
-        "@id": identity.product_version_uri(BASE, "monthly_gdp", 3)
+        "@id": f"{BASE}/data-products/monthly_gdp/periods/2026-02/versions/1"
+    }
+    assert entity["prov:wasGeneratedBy"] == {
+        "@id": f"{BASE}/runs/recalculation/monthly_gdp/2026-02/2"
     }
     # Pinned literally: January's and February's v2 events are different messages.
     event_uri = f"{BASE}/events/base_data.updated/{I}/2026-02/2"
@@ -123,49 +124,98 @@ def test_a_products_first_version_of_a_period_revises_nothing() -> None:
     bundle = prov.product_provenance(
         base=BASE,
         product_id="monthly_gdp",
-        version=4,
+        version=1,
         value=249.68,
         created_at=AT,
         metadata=_product("2026-02"),
     )
-    entity = _node(bundle, identity.product_version_uri(BASE, "monthly_gdp", 4))
+    entity = _node(
+        bundle, identity.product_version_uri(BASE, "monthly_gdp", "2026-02", 1)
+    )
     assert "prov:wasRevisionOf" not in entity
 
 
-def test_a_series_current_version_is_its_last_member_and_its_dates_span_all() -> None:
-    # Members are ordered by period then revision, so a late correction of January
-    # sits before February although it was created after it.
-    members: list[dict[str, Any]] = [
-        {"reference_period": "2026-01", "version": 1, "created_at": AT},
-        {
-            "reference_period": "2026-01",
-            "version": 2,
-            "created_at": AT + timedelta(days=40),
-        },
-        {
-            "reference_period": "2026-02",
-            "version": 1,
-            "created_at": AT + timedelta(days=30),
-        },
-    ]
+def test_a_dcat_revision_is_a_version_of_its_period() -> None:
+    dataset = dcat.product_dataset(
+        base=BASE,
+        product_id="monthly_gdp",
+        version=2,
+        value=249.68,
+        created_at=AT,
+        metadata=_product("2026-02"),
+    )
+    gdp = f"{BASE}/data-products/monthly_gdp"
+    assert dataset["@id"] == f"{gdp}/periods/2026-02/versions/2"
+    assert dataset["dct:isVersionOf"] == {"@id": f"{gdp}/periods/2026-02"}
+    assert dataset["dcat:previousVersion"] == {"@id": f"{gdp}/periods/2026-02/versions/1"}
+    assert dataset["dct:temporal"]["skos:prefLabel"] == "2026-02"
+    assert "dcat:inSeries" not in dataset  # the period is the series member
+
+
+def test_a_dcat_first_revision_has_no_previous_version() -> None:
+    dataset = dcat.base_data_dataset(
+        base=BASE,
+        base_data_id=I,
+        version=1,
+        value=121.7,
+        reference_period="2026-02",
+        created_at=AT,
+        metadata=_base_data("2026-02"),
+    )
+    assert dataset["dct:isVersionOf"] == {"@id": f"{BASE}/base-data/{I}/periods/2026-02"}
+    assert "dcat:previousVersion" not in dataset
+
+
+# Ordered by period then revision, so a late correction of January sits before
+# February although it was created after it.
+VERSIONS: list[dict[str, Any]] = [
+    {"reference_period": "2026-01", "version": 1, "created_at": AT},
+    {"reference_period": "2026-01", "version": 2, "created_at": AT + timedelta(days=40)},
+    {"reference_period": "2026-02", "version": 1, "created_at": AT + timedelta(days=30)},
+]
+
+
+def _span(document: dict[str, Any]) -> tuple[str, str]:
+    return document["dct:issued"]["@value"], document["dct:modified"]["@value"]
+
+
+def test_a_series_has_one_member_per_period_and_spans_every_revision() -> None:
     series = dcat.dataset_series(
-        base=BASE, identifier=I, is_product=False, description="", versions=members
+        base=BASE, identifier=I, is_product=False, description="", versions=VERSIONS
     )
-    assert series["dcat:seriesMember"] == [
-        {
-            "@id": identity.base_data_version_uri(
-                BASE, I, m["reference_period"], m["version"]
-            )
-        }
-        for m in members
+    january, february = (
+        f"{BASE}/base-data/{I}/periods/{p}" for p in ("2026-01", "2026-02")
+    )
+    assert series["dcat:seriesMember"] == [{"@id": january}, {"@id": february}]
+    assert (series["dcat:first"], series["dcat:last"]) == (
+        {"@id": january},
+        {"@id": february},
+    )
+    assert (series["edp:periodCount"], series["edp:versionCount"]) == (2, 3)
+    assert _span(series) == (AT.isoformat(), (AT + timedelta(days=40)).isoformat())
+
+
+def test_a_period_has_its_revisions_as_versions_and_the_last_as_current() -> None:
+    january = [v for v in VERSIONS if v["reference_period"] == "2026-01"]
+    period = dcat.period_dataset(
+        base=BASE,
+        identifier="monthly_gdp",
+        is_product=True,
+        reference_period="2026-01",
+        description="",
+        versions=january,
+    )
+    gdp = f"{BASE}/data-products/monthly_gdp"
+    assert period["@id"] == f"{gdp}/periods/2026-01"
+    assert period["dcat:inSeries"] == {"@id": gdp}
+    assert period["dcat:hasVersion"] == [
+        {"@id": f"{gdp}/periods/2026-01/versions/1"},
+        {"@id": f"{gdp}/periods/2026-01/versions/2"},
     ]
-    assert series["dcat:hasCurrentVersion"] == {
-        "@id": identity.base_data_version_uri(BASE, I, "2026-02", 1)
+    assert period["dcat:hasCurrentVersion"] == {
+        "@id": f"{gdp}/periods/2026-01/versions/2"
     }
-    assert (series["dct:issued"]["@value"], series["dct:modified"]["@value"]) == (
-        AT.isoformat(),
-        (AT + timedelta(days=40)).isoformat(),
-    )
+    assert period["dct:temporal"]["skos:prefLabel"] == "2026-01"
 
 
 def test_openlineage_keeps_the_same_revision_of_two_periods_apart() -> None:
@@ -185,6 +235,34 @@ def test_openlineage_keeps_the_same_revision_of_two_periods_apart() -> None:
         )
 
     january, february = ingestion("2026-01"), ingestion("2026-02")
+    assert january["run"]["runId"] != february["run"]["runId"]
+    versions = [
+        event["outputs"][0]["facets"]["version"]["datasetVersion"]
+        for event in (january, february)
+    ]
+    assert versions == ["2026-01/v1", "2026-02/v1"]
+
+
+def test_openlineage_keeps_the_same_product_version_of_two_periods_apart() -> None:
+    def recalculation(period: str) -> dict[str, Any]:
+        return openlineage.product_run_event(
+            event_type="COMPLETE",
+            base=BASE,
+            namespace="datamesh",
+            product_id="monthly_gdp",
+            reference_period=period,
+            version=1,
+            value=249.48,
+            rule_id="calc_gdp_weighted_avg",
+            rule_version="v2.1",
+            owner_domain="economic_indicators",
+            description="Monthly GDP.",
+            lineage=_product(period).composition_lineage,
+            triggered_by=I,
+            occurred_at=AT,
+        )
+
+    january, february = recalculation("2026-01"), recalculation("2026-02")
     assert january["run"]["runId"] != february["run"]["runId"]
     versions = [
         event["outputs"][0]["facets"]["version"]["datasetVersion"]

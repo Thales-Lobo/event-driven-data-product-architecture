@@ -162,6 +162,7 @@ class CommitCheckingProducer(EventProducer):
                 row = await session.scalar(
                     select(DataProductRecord).where(
                         col(DataProductRecord.product_id) == event.product_id,
+                        col(DataProductRecord.reference_period) == event.reference_period,
                         col(DataProductRecord.version) == event.version,
                     )
                 )

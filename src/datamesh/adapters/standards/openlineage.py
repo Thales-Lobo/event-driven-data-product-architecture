@@ -214,7 +214,9 @@ def product_run_event(
     immutable version* of each -- so we use the standard's documented extension
     mechanism to carry the invariant without leaving the standard.
     """
-    activity_uri = identity.recalculation_run_uri(base, product_id, version)
+    activity_uri = identity.recalculation_run_uri(
+        base, product_id, reference_period, version
+    )
     inputs = [
         _dataset(
             namespace,
@@ -292,7 +294,10 @@ def product_run_event(
     }
 
     if event_type == "COMPLETE":
-        asset_uri = identity.product_version_uri(base, product_id, version)
+        asset_uri = identity.product_version_uri(
+            base, product_id, reference_period, version
+        )
+        dataset_version = identity.dataset_version(reference_period, version)
         event["outputs"] = [
             _dataset(
                 namespace,
@@ -305,7 +310,7 @@ def product_run_event(
                     ),
                     "version": _facet(
                         f"{_FACET_BASE}/DatasetVersionDatasetFacet.json",
-                        datasetVersion=str(version),
+                        datasetVersion=dataset_version,
                     ),
                     "ownership": _facet(
                         f"{_FACET_BASE}/OwnershipDatasetFacet.json",

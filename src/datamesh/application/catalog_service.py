@@ -105,15 +105,21 @@ class CatalogService:
         return record
 
     async def list_base_data_versions(
-        self, session: AsyncSession, base_data_id: str
+        self,
+        session: AsyncSession,
+        base_data_id: str,
+        reference_period: str | None = None,
     ) -> list[BaseDataRecord]:
-        """Every immutable version of an asset, by period then revision."""
+        """Every version of an asset, or of one period, by period then revision."""
+        query = select(BaseDataRecord).where(
+            col(BaseDataRecord.base_data_id) == base_data_id
+        )
+        if reference_period is not None:
+            query = query.where(col(BaseDataRecord.reference_period) == reference_period)
         return list(
             (
                 await session.scalars(
-                    select(BaseDataRecord)
-                    .where(col(BaseDataRecord.base_data_id) == base_data_id)
-                    .order_by(
+                    query.order_by(
                         col(BaseDataRecord.reference_period).asc(),
                         col(BaseDataRecord.version).asc(),
                     )
@@ -129,14 +135,13 @@ class CatalogService:
             await session.execute(
                 select(
                     col(DataProductRecord.product_id),
-                    func.max(col(DataProductRecord.version)),
-                    func.count(col(DataProductRecord.version)),
+                    func.count(col(DataProductRecord.id)),
                 ).group_by(col(DataProductRecord.product_id))
             )
         ).all()
         summaries: list[AssetSummary] = []
-        for asset_id, latest, count in rows:
-            record = await self.get_product(session, asset_id, latest)
+        for asset_id, count in rows:
+            record = await self.get_product(session, asset_id)
             if record is None:  # deleted between the two queries; never in practice
                 continue
             metadata = DataProductMetadata.model_validate(record.asset_metadata)
@@ -144,7 +149,7 @@ class CatalogService:
                 AssetSummary(
                     asset_id=asset_id,
                     latest_reference_period=record.reference_period,
-                    latest_version=latest,
+                    latest_version=record.version,
                     version_count=count,
                     description=metadata.business.description,
                     domain=metadata.business.domain,
@@ -153,46 +158,58 @@ class CatalogService:
         return summaries
 
     async def get_product(
-        self, session: AsyncSession, product_id: str, version: int | None = None
+        self,
+        session: AsyncSession,
+        product_id: str,
+        reference_period: str | None = None,
+        version: int | None = None,
     ) -> DataProductRecord | None:
-        """Return one Data Product version, or the latest when ``version`` is None."""
+        """Return one Data Product version, resolved exactly like :meth:`get_base_data`.
+
+        With a period and a version, that exact version; with only the period, its
+        latest revision; with neither, the latest revision of the latest period.
+        """
         query = select(DataProductRecord).where(
             col(DataProductRecord.product_id) == product_id
         )
-        if version is None:
-            query = query.order_by(col(DataProductRecord.version).desc()).limit(1)
-        else:
+        if reference_period is not None:
+            query = query.where(
+                col(DataProductRecord.reference_period) == reference_period
+            )
+        elif version is not None:
+            msg = "a Data Product version number is only meaningful within a period"
+            raise ValueError(msg)
+        if version is not None:
             query = query.where(col(DataProductRecord.version) == version)
-        record: DataProductRecord | None = await session.scalar(query)
+        record: DataProductRecord | None = await session.scalar(
+            query.order_by(
+                col(DataProductRecord.reference_period).desc(),
+                col(DataProductRecord.version).desc(),
+            ).limit(1)
+        )
         return record
 
-    async def previous_product_version(
-        self, session: AsyncSession, record: DataProductRecord
-    ) -> int | None:
-        """The version a product version revises: the previous one *of its period*.
-
-        Product versions still count across periods (#37), so ``version - 1`` may
-        belong to another month; a January value is never a revision of February's.
-        """
-        previous: int | None = await session.scalar(
-            select(func.max(col(DataProductRecord.version))).where(
-                col(DataProductRecord.product_id) == record.product_id,
-                col(DataProductRecord.reference_period) == record.reference_period,
-                col(DataProductRecord.version) < record.version,
-            )
-        )
-        return previous
-
     async def list_product_versions(
-        self, session: AsyncSession, product_id: str
+        self,
+        session: AsyncSession,
+        product_id: str,
+        reference_period: str | None = None,
     ) -> list[DataProductRecord]:
-        """Every computed version of a product, oldest first."""
+        """Every version of a product, or of one period, by period then revision."""
+        query = select(DataProductRecord).where(
+            col(DataProductRecord.product_id) == product_id
+        )
+        if reference_period is not None:
+            query = query.where(
+                col(DataProductRecord.reference_period) == reference_period
+            )
         return list(
             (
                 await session.scalars(
-                    select(DataProductRecord)
-                    .where(col(DataProductRecord.product_id) == product_id)
-                    .order_by(col(DataProductRecord.version).asc())
+                    query.order_by(
+                        col(DataProductRecord.reference_period).asc(),
+                        col(DataProductRecord.version).asc(),
+                    )
                 )
             ).all()
         )

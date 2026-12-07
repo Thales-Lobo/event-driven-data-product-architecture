@@ -27,9 +27,8 @@ from .conftest import eventually
 I = "base_industrial_production"  # noqa: E741 - the qualification's symbol
 S = "base_services_revenue"
 JAN, FEB = "2026-01", "2026-02"
-# The catalog addresses a product without a period until products are keyed per period
-# (ADR 0003, part 2 of #37); then these paths gain the period segment.
 GDP = "/data-products/monthly_gdp"
+GDP_JAN = f"{GDP}/periods/{JAN}"  # the current January value: its latest revision
 
 Key = tuple[
     str, str, int
@@ -66,11 +65,11 @@ def _pins(product: dict[str, Any]) -> Pins:
     )
 
 
-def _latest_pinned_at(catalog: httpx.Client, pins: Pins) -> dict[str, Any]:
+def _january_pinned_at(catalog: httpx.Client, pins: Pins) -> dict[str, Any]:
     product: dict[str, Any] = eventually(
-        lambda: _get(catalog, GDP),
+        lambda: _get(catalog, GDP_JAN),
         lambda latest: latest is not None and _pins(latest) == pins,
-        what=f"GDP pinned at {pins}",
+        what=f"January GDP pinned at {pins}",
     )
     return product
 
@@ -104,15 +103,16 @@ def test_a_revised_reading_recomputes_gdp_pinned_to_the_revision(
     services = _ingest(ingestion, "txt_services")
     assert (industrial[:2], services[:2]) == ((I, JAN), (S, JAN))
 
-    first = _latest_pinned_at(catalog, _pinned(industrial, services))
+    first = _january_pinned_at(catalog, _pinned(industrial, services))
     assert first["value"] == pytest.approx(249.48)  # 0.4 x 112.5 + 0.6 x 340.8
 
     revision = _ingest(ingestion, "api_industrial_revision")
     assert revision[:2] == (I, JAN)  # same series, same period: a revision
     assert revision[2] > industrial[2]
 
-    second = _latest_pinned_at(catalog, _pinned(revision, services))
+    second = _january_pinned_at(catalog, _pinned(revision, services))
     assert second["value"] == pytest.approx(249.68)  # 0.4 x 113.0 + 0.6 x 340.8
+    assert (second["reference_period"], first["reference_period"]) == (JAN, JAN)
     assert second["version"] > first["version"]
 
     # Provenance: the revision's own event caused exactly one recomputation, pinned to the
@@ -122,7 +122,7 @@ def test_a_revised_reading_recomputes_gdp_pinned_to_the_revision(
     assert [_pins(row) for row in caused] == [_pinned(revision, services)]
 
     # Immutability: the superseded version is still served, unchanged.
-    assert _get(catalog, f"{GDP}/versions/{first['version']}") == first
+    assert _get(catalog, f"{GDP_JAN}/versions/{first['version']}") == first
 
 
 def test_a_period_missing_an_input_gets_no_gdp(
@@ -149,3 +149,4 @@ def test_a_period_missing_an_input_gets_no_gdp(
     # have been published as a GDP value (D-010). Per period, there is none.
     history = _get(catalog, f"{GDP}/history")
     assert [row for row in history if row["reference_period"] == FEB] == []
+    assert _get(catalog, f"{GDP}/periods/{FEB}") is None
