@@ -26,7 +26,6 @@ with active metadata and a reactive event-driven control plane.**
 - [🚀 Overview](#-overview)
 - [🧱 Architecture](#-architecture)
 - [🧩 Core Concepts](#-core-concepts)
-- [🏷 Metadata Standards](#-metadata-standards)
 - [📂 Project Structure](#-project-structure)
 - [📋 Prerequisites](#-prerequisites)
 - [⚡ Getting Started](#-getting-started)
@@ -63,7 +62,7 @@ auditability and traceability described in the dissertation.
 
 That internal model is then **published through established standards** —
 DCAT 3, Dublin Core, schema.org, W3C PROV-O and OpenLineage — without changing
-a single line of `domain/`. See [Metadata Standards](#-metadata-standards).
+a single line of `domain/`. See [`docs/METADATA_STANDARDS.md`](docs/METADATA_STANDARDS.md).
 
 ## 🧱 Architecture
 
@@ -157,87 +156,6 @@ flowchart LR
 | **4-Dimensional Metadata** | Every asset carries **Technical**, **Operational**, **Business**, and **Governance** metadata, strictly validated with Pydantic (`extra="forbid"`). |
 | **Composition Lineage** | The exact upstream `base_data_id` + `version` + `timestamp_used` a Data Product version was computed from — the audit trail. |
 | **Control Plane** | The orchestrator: it reacts to `base_data.updated` events and recomputes every dependent Data Product automatically. |
-| **Prospective Provenance** | The `data_product_definition` — *what should happen*. Published as `prov:Plan` / `provone:Program` / OpenLineage `Job`. It is executable: the orchestrator reads it to decide what to recompute. |
-| **Retrospective Provenance** | Each `data_product` version — *what actually happened*, once. Published as `prov:Activity` / `provone:Execution` / OpenLineage `Run`. |
-| **Standards at the Edges** | Standard vocabularies are a representation concern, projected at the publication boundary (`adapters/standards/`). Adopting them required **zero** changes to `domain/`. |
-
-## 🏷 Metadata Standards
-
-The internal model stays optimized for computational governance (strict Pydantic
-validation, immutability, monotonic versioning). Interoperability is achieved by
-**projecting** that model onto established vocabularies at the publication
-boundary — never by reshaping the domain.
-
-### Which standard covers which dimension
-
-No single standard covers all four metadata dimensions. That is the finding, not
-a limitation:
-
-| Dimension | Standard | Concrete mapping |
-|---|---|---|
-| `technical` | DCAT 3 + DCMI | `storage_format`→`dcat:mediaType`, `schema_version`→`dct:conformsTo` |
-| `operational` | **partial gap** | `update_frequency`→`dct:accrualPeriodicity`, `last_refresh`→`dct:modified`, `data_quality_score`→`dqv:QualityMeasurement`; `quality_status`→ own `edp:` term |
-| `business` | Dublin Core / schema.org | `description`→`dct:description`, `semantic_tags`→`dcat:keyword`, `domain`→`dcat:theme` (a `skos:Concept`, not a string) |
-| `governance` | DCAT-AP + ODRL | `owner_domain`→`dct:publisher`, `sensitivity_level`→`dct:accessRights` (EU Authority Table), `access_control`→`odrl:hasPolicy` |
-| `provenance` | **W3C PROV-O** | `extraction_timestamp`→`prov:generatedAtTime`, `raw_data_pointer`→`prov:atLocation` |
-| `composition_lineage` | **PROV-O + OpenLineage** | each entry → one `prov:qualifiedUsage` (`prov:Usage` with `prov:entity` + `prov:atTime`) |
-| `rule_id` + `rule_version` | **PROV-O `prov:Plan`** | `prov:qualifiedAssociation` → `prov:hadPlan` |
-| `triggered_by` | **PROV-O `prov:wasStartedBy`** | the Kafka message itself, as a first-class `prov:Entity` |
-
-The rule that *"metadata stores the rule id and version, never the formula
-itself"* is literally PROV's `prov:Plan` concept. And modelling the
-`base_data.updated` message as a `prov:Entity` makes the event-driven control
-plane auditable: the graph records not only what a value was computed *from*,
-but what caused it to be computed *at all* — something a batch pipeline
-harvested by a lineage scanner cannot express.
-
-### Where we deliberately do **not** follow a standard
-
-1. **The persistence model.** Storing RDF as the primary representation would
-   destroy JSONB queryability and the strict validation that *is* the
-   contribution. Standards are an adapter concern.
-2. **The internal Kafka contracts.** These are control-plane messages tuned for
-   triggering behaviour, not descriptions.
-3. **The four-dimension taxonomy.** No standard treats *operational* metadata as
-   a first-class dimension. Own terms are minted under `edp:` and declared in the
-   same `@context` — exactly the mechanism DCAT-AP itself uses.
-
-### Zero-restructuring interoperability
-
-Any native endpoint accepts `?profile=jsonld`, which returns the **identical**
-payload plus three keys:
-
-```bash
-curl -s 'http://localhost:8001/data-products/monthly_gdp?profile=jsonld' | jq 'keys'
-# the native keys, plus exactly: "@context", "@id", "@type"
-```
-
-Nothing is renamed, removed or reordered. The document became RDF because the
-`@context` declares what its existing keys mean.
-
-### Verifying the claim
-
-```bash
-uv run python scripts/validate_standards.py
-```
-
-Parses every published document with an **independent** RDF implementation
-(rdflib) and runs a SPARQL query answering the auditor's question — which exact
-upstream versions, read at which instants, under which rule version, triggered
-by what — using nothing but the HTTP response.
-
-### Standards adopted, and why (adoption is honest)
-
-| Standard | Status | Verdict here |
-|---|---|---|
-| [DCAT 3](https://www.w3.org/TR/vocab-dcat-3/) | W3C Rec (Aug 2024) | ✅ backbone — `dcat:DatasetSeries` of periods, each with its immutable revisions as versions |
-| [Dublin Core](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/) | ISO 15836 | ✅ as vocabulary inside DCAT, never standalone |
-| [schema.org](https://schema.org/Dataset) | de facto | ✅ web discovery (Google Dataset Search indexes it) |
-| [JSON-LD 1.1](https://www.w3.org/TR/json-ld11/) | W3C Rec | ✅ the mechanism, not a vocabulary |
-| [W3C PROV-O](https://www.w3.org/TR/prov-o/) | W3C Rec | ✅ semantic provenance |
-| [OpenLineage](https://openlineage.io/) | LF AI & Data | ✅ operational lineage — what industry tooling actually reads |
-| [ProvONE](https://github.com/DataONEorg/sem-prov-ontologies/tree/main/provenance/ProvONE) | DataONE, ~2016 | ⚠️ conceptual model adopted (prospective/retrospective), spec is niche and never became a W3C standard — classes emitted as an optional profile *on top of* PROV-O |
-| [DQV](https://www.w3.org/TR/vocab-dqv/) | W3C **Note** | ⚠️ weakest link in the stack; used because DCAT-AP uses it |
 
 ## 📂 Project Structure
 
@@ -536,13 +454,6 @@ This platform is the reference implementation for my Master's dissertation,
 *"Event-Driven Data Product Architecture: Active Metadata and Federated
 Governance,"* developed at the Institute of Mathematics and Statistics (IME),
 University of São Paulo (2026).
-
-The platform additionally demonstrates that a bespoke, strictly-validated
-metadata model can be published through established standards — DCAT 3, Dublin
-Core, schema.org, W3C PROV-O and OpenLineage — **without altering the domain
-model**, and that the prospective/retrospective provenance distinction (ProvONE,
-OpenLineage `Job`/`Run`) is already enforced structurally by the separation
-between a Data Product's *definition* and its versioned *records*.
 
 **Author:** Thales Vieira e Silva Lobo de Almeida
 **Advisor:** Prof.ª Dr.ª Kelly Rosa Braghetto
