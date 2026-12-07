@@ -3,16 +3,15 @@
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #37 products per reference period (ADR 0003)
-- Active branch: `feat/m2-reference-periods`
-- Last merged PR: #91 chore(deps): M1 dependency pass
-- Next action: implement part 1 of #37 on `feat/m2-reference-periods`, as re-cut in the issue's
-  latest comment (by entity, so no intermediate `main` has colliding identifiers): Base Data keyed
-  `(id, reference_period, version)` with its URIs, run ids and catalog routes; `YYYY-MM` validation;
-  the orchestrator recomputing period P only and skipping when a dependency lacks P; the period on
-  lineage entries, product metadata and the recalculated event; products keep series-wide versions.
-  Tests: unit, integration, and the inverted February case end to end. Parts 2 (products per period,
-  DCAT series) and 3 (demo data, docs) follow.
+- Active issue: #37 products per reference period (ADR 0003), part 2 of 2
+- Active branch: none
+- Last merged PR: #92 feat!: Base Data and recalculation per reference period (#37, part 1)
+- Next action: part 2 of #37 on branch `feat/m2-products-per-period` from `main`: key products
+  `(product_id, reference_period, version)` with versions numbered per period; give product URIs,
+  run ids and OpenLineage dataset versions the period; serve `/data-products/{id}/periods/{P}/...`
+  and move the e2e paths there; project DCAT 3 as decision 8 says (series, a `dcat:Dataset` per
+  period with `dct:temporal`, its revisions); replace `previous_product_version` with `version - 1`;
+  add the divergence row superseding D-018; simplify CLAUDE.md's run-identifier rule. It closes #37.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -80,9 +79,10 @@ harness it needs.
 Ordering approved by the maintainer (2026-12-06).
 
 1. #37 products per reference period (ADR 0003): first, so CloudEvents, JSON Schemas and SDMX are
-   written once against the final key. Breaking schema change; document the reset. Includes the
-   inverted period-mixing case: a 2026-02 industrial reading without 2026-02 services yields no
-   2026-02 GDP (the skip is observable).
+   written once against the final key. In two PRs, cut by entity so no intermediate `main` has
+   colliding identifiers: #92 ✓ Base Data and recalculation per period, with the inverted
+   period-mixing case end to end, the demo and the reset (D-021); then products per period and the
+   DCAT 3 series.
 2. #63 end-to-end retroactive-correction test: extends the e2e test from #16 ✓, not a second harness.
 3. #23 standards ADR, then #24 CloudEvents, #25 JSON Schemas, #27 SDMX/DDI, #26 ODPS/ODCS, #28 SPEC.
 4. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
