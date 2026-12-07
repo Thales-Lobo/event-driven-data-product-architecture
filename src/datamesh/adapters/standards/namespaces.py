@@ -123,6 +123,11 @@ TERM_MAP: dict[str, Any] = {
     # the business rule identity: PROV models exactly this as a Plan
     "rule_id": {"@id": f"{EDP}ruleId"},
     "rule_version": {"@id": f"{EDP}ruleVersion"},
+    # the Base Data update that started the run (D-005). The PROV document states it as
+    # prov:wasStartedBy, whose subject is the run; here the subject is the product
+    # version itself, so PROV's term does not apply and the fact gets edp: terms.
+    "triggered_by": {"@id": f"{EDP}triggeredBy"},
+    "triggered_by_version": {"@id": f"{EDP}triggeredByVersion"},
     # shared
     "version": {"@id": "dcat:version"},
     "value": {"@id": f"{EDP}observationValue"},
