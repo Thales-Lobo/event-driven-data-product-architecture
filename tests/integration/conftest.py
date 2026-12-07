@@ -1,4 +1,4 @@
-"""Real Postgres 16 and Kafka 3.8 (KRaft), started once per session with testcontainers.
+"""Real Postgres 16 and Kafka 3.9 (KRaft), started once per session with testcontainers.
 
 The images are the ones in docker-compose.yml, so this layer exercises the same database
 and broker as the running stack. Requires Docker. Each test gets truncated tables and its
@@ -34,7 +34,7 @@ from datamesh.infrastructure.kafka_producer import EventProducer
 from datamesh.infrastructure.models import BaseDataRecord, DataProductRecord
 
 POSTGRES_IMAGE = "postgres:16-alpine"
-KAFKA_IMAGE = "apache/kafka:3.8.0"
+KAFKA_IMAGE = "apache/kafka:3.9.2"
 
 SessionFactory = async_sessionmaker[AsyncSession]
 

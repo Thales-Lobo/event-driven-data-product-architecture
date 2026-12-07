@@ -26,7 +26,7 @@ services:
       retries: 10
 
   kafka:
-    image: apache/kafka:3.8.0
+    image: apache/kafka:3.9.2
     ports:
       - "9092:9092"
     environment:
@@ -138,7 +138,7 @@ services:
 
   # === Consumption port: connects as bi_reader, sees only governed views ===
   metabase:
-    image: metabase/metabase:v0.54.5
+    image: metabase/metabase:v0.54.24
     ports:
       - "3001:3000"
     environment:
@@ -154,7 +154,7 @@ services:
 
   # === Operational metrics ===
   prometheus:
-    image: prom/prometheus:v3.1.0
+    image: prom/prometheus:v3.16.0
     ports:
       - "9090:9090"
     volumes:
@@ -166,7 +166,7 @@ services:
       - orchestrator
 
   grafana:
-    image: grafana/grafana:11.5.0
+    image: grafana/grafana:11.6.16
     ports:
       - "3002:3000"
     environment:

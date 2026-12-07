@@ -9,7 +9,7 @@ checked against a deliberate mutation before it is merged.
 | Layer | Directory | What it exercises | Needs | Run it |
 |---|---|---|---|---|
 | Unit | `tests/unit/` | Domain models, events, rules, identity, connectors, the PLAN.md checker; no I/O | nothing | `uv run pytest -m unit` |
-| Integration | `tests/integration/` | The write path and the consumer against real Postgres 16 and Kafka 3.8 | Docker | `uv run pytest -m integration` |
+| Integration | `tests/integration/` | The write path and the consumer against real Postgres 16 and Kafka 3.9 | Docker | `uv run pytest -m integration` |
 | End-to-end | `tests/e2e/` | The running Compose stack, over HTTP only, through all three planes | the stack up | `uv run pytest -m e2e` |
 
 - **Unit** tests import the code directly and never touch the network, a database or a broker.
