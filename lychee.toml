@@ -1,4 +1,5 @@
-# lychee link checker (the `docs` CI job; wardlight's settings).
+# lychee link checker (the `docs` CI job; docs/TESTING.md says what it covers). Each setting
+# says why it is there.
 no_progress = true
 # Anchors too (#96): moving a section otherwise breaks `file.md#section` links silently. lychee
 # slugs headings like GitHub, except around emoji variation selectors (U+FE0F): keep those out of

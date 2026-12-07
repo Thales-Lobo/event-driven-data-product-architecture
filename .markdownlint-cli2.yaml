@@ -1,16 +1,17 @@
-# markdownlint-cli2 configuration (the `docs` CI job; the same rules as wardlight).
+# markdownlint-cli2 configuration (the `docs` CI job and the pre-commit hook). Every rule is on;
+# each exception says why.
 config:
   default: true
-  MD013:
+  MD013: # prose wraps at 120 columns, so a diff shows the sentence that changed
     line_length: 120
-    tables: false
-    code_blocks: false
-    headings: false
+    tables: false # a table row cannot wrap
+    code_blocks: false # commands and their output are verbatim
+    headings: false # a heading is one line
   MD024:
-    siblings_only: true
-  MD033: false # inline HTML (badges, <details>)
-  MD036: false # emphasis used as a label
-  MD060: false # table column alignment style
+    siblings_only: true # the same subheading may recur under different parents
+  MD033: false # inline HTML: the README's centred title and badges
+  MD036: false # emphasis as a label, as in DEPLOYMENT.md's troubleshooting entries
+  MD060: false # aligned table pipes would turn every cell edit into a whole-table diff
 gitignore: true # never lint build outputs, dependencies or local data
 globs:
   - "**/*.md"
