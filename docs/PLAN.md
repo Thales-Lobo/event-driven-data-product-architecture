@@ -4,13 +4,13 @@
 
 - Active milestone: M1 Quality and CI
 - Active issue: #19 ci: lint, types, tests and docker build jobs behind `ok`
-- Active branch: none
+- Active branch: `ci/m1-full-ci` (the suite passes on Python 3.12.16 locally, and mypy and ruff
+  already target 3.12)
 - Last merged PR: #79 test(e2e): a revised reading propagates to GDP through the three planes
-- Next action: branch `ci/m1-full-ci` from `main`. Every job #19 lists already runs behind `ok`
-  (pr-title, format, lint, types, unit + integration with coverage, e2e, whose image build is the
-  docker build), all actions SHA-pinned; the one gap is that `requires-python >=3.12` and the
-  README badge claim 3.12+ while CI tests only 3.14, so add a 3.12 leg to the `test` job, then open
-  the PR closing #19.
+- Next action: on `ci/m1-full-ci`, turn the `test` job into a matrix over 3.14 (the pinned
+  interpreter) and 3.12 (the declared minimum) via setup-uv's `python-version`, with a step that
+  fails if the interpreter is not the matrix version; write the post-merge PLAN state; open the PR
+  closing #19.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
