@@ -452,7 +452,9 @@ def catalog(*, base: str, publisher: str, series: list[dict[str, Any]]) -> dict[
                     "@id": f"{base.rstrip('/')}/catalog#api",
                     "@type": "dcat:DataService",
                     "dct:title": "Catalog HTTP API",
-                    "dcat:endpointURL": {"@id": base},
+                    # Normalized like every other identifier, so a trailing slash in
+                    # CATALOG_BASE_URI does not publish a second IRI for one endpoint.
+                    "dcat:endpointURL": {"@id": base.rstrip("/")},
                     "dcat:endpointDescription": {
                         "@id": f"{base.rstrip('/')}/openapi.json"
                     },

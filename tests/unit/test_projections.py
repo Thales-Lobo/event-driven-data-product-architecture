@@ -12,6 +12,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from datamesh.adapters.standards import dcat, identity, openlineage, prov
+from datamesh.adapters.standards.namespaces import PREFIXES
 from datamesh.domain.metadata import (
     BaseDataMetadata,
     BusinessMetadata,
@@ -346,3 +347,37 @@ def test_a_trailing_slash_on_the_base_changes_no_published_identifier() -> None:
     # CATALOG_BASE_URI is configuration: "http://host/" and "http://host" are one
     # catalog, and every URI an auditor has cited must survive either spelling.
     assert _documents(f"{BASE}/") == _documents(BASE)
+
+
+def test_the_catalog_is_one_dcat_catalog_with_its_api_and_every_series() -> None:
+    # The document a harvester starts from: pinned whole, because every term in it is
+    # what a harvester reads. The base carries a trailing slash, as configuration may.
+    series = [{"@id": f"{BASE}/data-products/monthly_gdp"}]
+    document = dcat.catalog(base=f"{BASE}/", publisher="IME-USP", series=series)
+
+    assert document == {
+        "@context": PREFIXES,
+        "@id": f"{BASE}/catalog",
+        "@type": "dcat:Catalog",
+        "dct:title": "Event-Driven Data Product Platform Catalog",
+        "dct:description": (
+            "Base Data assets and Data Products published by the event-driven "
+            "Data Mesh reference implementation."
+        ),
+        "dct:publisher": {
+            "@id": f"{BASE}/agents/platform",
+            "@type": "foaf:Agent",
+            "foaf:name": "IME-USP",
+        },
+        "dct:conformsTo": {"@id": "http://www.w3.org/ns/dcat#"},
+        "dcat:service": [
+            {
+                "@id": f"{BASE}/catalog#api",
+                "@type": "dcat:DataService",
+                "dct:title": "Catalog HTTP API",
+                "dcat:endpointURL": {"@id": BASE},
+                "dcat:endpointDescription": {"@id": f"{BASE}/openapi.json"},
+            }
+        ],
+        "dcat:dataset": series,
+    }
