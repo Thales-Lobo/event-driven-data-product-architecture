@@ -362,7 +362,8 @@ Additional on-demand tasks (via **`Ctrl+Shift+P` → "Tasks: Run Task"**):
 | `GET` | `/connectors` | List available source connectors |
 | `POST` | `/ingest/{connector_name}` | Run a connector, persist a Base Data version, emit `base_data.updated` |
 
-Available connectors: `csv_industrial`, `txt_services`, `api_industrial`.
+Available connectors: `csv_industrial`, `txt_services`, `api_industrial`,
+`api_industrial_revision`.
 
 ### Catalog container — `http://localhost:8001`
 
@@ -508,13 +509,11 @@ docker compose build --no-cache api orchestrator && docker compose up -d
 curl -X POST http://localhost:8000/ingest/csv_industrial
 ```
 
-**Mock API source (`api_industrial`):** its value is currently fixed in
-`src/datamesh/adapters/sources/api_source.py`. To simulate arbitrary
-"incoming" readings without editing files or rebuilding, the ingestion route
-can be extended to accept optional `value`/`reference_period` query
-parameters that build a throwaway connector instance per request — ask if
-you'd like that patch applied; it keeps the shared singleton connector
-untouched and only affects `api_industrial` calls.
+**Mock API sources (`api_industrial`, `api_industrial_revision`):** each is one canned
+reading registered in `src/datamesh/adapters/sources/registry.py`: industrial production for
+2026-02 (121.7), and a revised figure for 2026-01 (113.0). The revision is a new version of a
+period that already has data, the retroactive-correction case of ADR 0003; the end-to-end test
+uses it. Another reading is another registration of the same class, with no new code.
 
 ## 🔍 Manual Observability (without VS Code)
 

@@ -21,6 +21,7 @@ uv run python scripts/validate_standards.py               # published docs are v
 uv run ruff format --check . && uv run ruff check . && uv run mypy src scripts tests  # CI lint
 uv run pytest -m unit                                    # fast, no Docker
 uv run pytest -m "unit or integration" --cov            # CI test job + gate (Docker)
+uv run pytest -m e2e                                     # against the running stack
 ```
 
 ## Critical: rebuild after changes
