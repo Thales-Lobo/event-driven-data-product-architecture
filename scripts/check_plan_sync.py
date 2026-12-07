@@ -13,6 +13,11 @@ PR, and may tick itself and the issues it closes. Anywhere else (push to ``main`
 schedule, a local run) the PR at the tip of ``main`` must be the last merged one; the
 issues it closes count as closed even while GitHub's auto-close is still catching up.
 
+Release PRs are the exception (#21). release-please rewrites its branch on every push to
+``main``, so it cannot carry a post-merge PLAN.md commit, and merging one only bumps the
+version and the changelog: it changes nothing PLAN.md records. A release PR is checked
+like ``main``, and "the tip of ``main``" skips release merges.
+
 Stdlib only, plus the ``gh`` CLI for a single GraphQL query.
 """
 
@@ -32,6 +37,10 @@ PLAN_PATH = "docs/PLAN.md"
 # Not after a word character, "&" or "/": skips HTML entities and URL fragments.
 _REF = re.compile(r"(?<![\w&/])#(\d+)\b( ✓)?")
 _LAST_MERGED = re.compile(r"^- Last merged PR: #(\d+)\b")
+# release-please's branch for main (``release-please--branches--main``).
+RELEASE_BRANCH_PREFIX = "release-please--"
+# How far back to look past release merges for the last PR that PLAN.md records.
+_HISTORY_DEPTH = 20
 
 
 @dataclass(frozen=True)
@@ -51,10 +60,11 @@ class Plan:
 @dataclass(frozen=True)
 class GitHubState:
     states: Mapping[int, str]  # OPEN, CLOSED or MERGED; absent means no such number
-    head_pr: int | None  # the PR whose squash commit is the tip of main
+    head_pr: int | None  # the PR whose squash commit is the tip of main, releases skipped
     head_pr_closes: frozenset[int]
     pr_files: frozenset[str] = frozenset()
     pr_closes: frozenset[int] = frozenset()
+    pr_is_release: bool = False
 
 
 @dataclass(frozen=True)
@@ -83,7 +93,7 @@ def parse_plan(text: str) -> Plan:
 def evaluate(plan: Plan, github: GitHubState, pr: int | None) -> list[Problem]:
     """Every way the plan contradicts GitHub; empty when they agree."""
     problems: list[Problem] = []
-    if pr is not None:
+    if pr is not None and not github.pr_is_release:
         if PLAN_PATH not in github.pr_files:
             problems.append(
                 Problem(
@@ -139,13 +149,14 @@ def build_query(numbers: Iterable[int], pr: int | None) -> str:
     ]
     fields.append(
         'main: ref(qualifiedName: "refs/heads/main") { target { ... on Commit { '
-        "history(first: 1) { nodes { associatedPullRequests(first: 1) { nodes { "
-        "number closingIssuesReferences(first: 50) { nodes { number } } } } } } } } }"
+        f"history(first: {_HISTORY_DEPTH}) {{ nodes {{ "
+        "associatedPullRequests(first: 1) { nodes { number headRefName "
+        "closingIssuesReferences(first: 50) { nodes { number } } } } } } } } }"
     )
     if pr is not None:
         fields.append(
-            f"pr: pullRequest(number: {pr}) {{ files(first: 100) {{ nodes {{ path }} }} "
-            "closingIssuesReferences(first: 50) { nodes { number } } }"
+            f"pr: pullRequest(number: {pr}) {{ headRefName files(first: 100) {{ nodes {{ "
+            "path } } closingIssuesReferences(first: 50) { nodes { number } } }"
         )
     return (
         "query($owner: String!, $name: String!) { "
@@ -170,11 +181,17 @@ def parse_response(body: Mapping[str, Any]) -> GitHubState:
     head_pr: int | None = None
     head_pr_closes: frozenset[int] = frozenset()
     history = ((repository.get("main") or {}).get("target") or {}).get("history")
-    if history and history["nodes"]:
-        prs = history["nodes"][0]["associatedPullRequests"]["nodes"]
-        if prs:
-            head_pr = int(prs[0]["number"])
-            head_pr_closes = _numbers(prs[0]["closingIssuesReferences"])
+    for commit in (history or {}).get("nodes") or []:
+        prs = commit["associatedPullRequests"]["nodes"]
+        if not prs:
+            # Not associated yet (GitHub lags after a merge): stop rather than skip it, so
+            # the newest merge is never mistaken for an older one.
+            break
+        if _is_release(prs[0]):
+            continue
+        head_pr = int(prs[0]["number"])
+        head_pr_closes = _numbers(prs[0]["closingIssuesReferences"])
+        break
     pr_node: Mapping[str, Any] = repository.get("pr") or {}
     files = pr_node.get("files") or {"nodes": []}
     return GitHubState(
@@ -183,7 +200,12 @@ def parse_response(body: Mapping[str, Any]) -> GitHubState:
         head_pr_closes=head_pr_closes,
         pr_files=frozenset(str(node["path"]) for node in files["nodes"]),
         pr_closes=_numbers(pr_node.get("closingIssuesReferences")),
+        pr_is_release=bool(pr_node) and _is_release(pr_node),
     )
+
+
+def _is_release(pull_request: Mapping[str, Any]) -> bool:
+    return str(pull_request.get("headRefName") or "").startswith(RELEASE_BRANCH_PREFIX)
 
 
 def _fetch(repo: str, query: str) -> Mapping[str, Any]:
