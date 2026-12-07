@@ -364,10 +364,13 @@ payload plus `@context`/`@id`/`@type`):
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/base-data` · `/data-products` | Discovery listings |
-| `GET` | `/base-data/{id}` | Latest version + full metadata |
-| `GET` | `/base-data/{id}/versions` · `/versions/{v}` | Full history · one citable version |
+| `GET` | `/base-data/{id}` | Latest revision of the latest period + full metadata |
+| `GET` | `/base-data/{id}/versions` · `/periods/{P}/versions/{v}` | Full history · one citable version |
 | `GET` | `/data-products/{id}` | Latest computed version + `composition_lineage` |
 | `GET` | `/data-products/{id}/history` · `/versions/{v}` | Auditable trail · one version |
+
+A Base Data version is identified by its reference period `{P}` (`YYYY-MM`) and its revision `{v}`
+within that period ([ADR 0003](docs/adr/0003-reference-periods.md)).
 
 Standard projections (all served as `application/ld+json`):
 
@@ -376,9 +379,9 @@ Standard projections (all served as `application/ld+json`):
 | `GET` | `/context.jsonld` | The platform's JSON-LD `@context`, dereferenceable |
 | `GET` | `/catalog` | DCAT 3 `Catalog` — one document for a harvester |
 | `GET` | `/{base-data\|data-products}/{id}/dcat` | DCAT 3 `DatasetSeries` |
-| `GET` | `/{base-data\|data-products}/{id}/versions/{v}/dcat` | DCAT 3 `Dataset` |
+| `GET` | `/base-data/{id}/periods/{P}/versions/{v}/dcat` · `/data-products/{id}/versions/{v}/dcat` | DCAT 3 `Dataset` |
 | `GET` | `/{base-data\|data-products}/{id}/prov` | W3C PROV-O bundle (latest) |
-| `GET` | `/{base-data\|data-products}/{id}/versions/{v}/prov` | PROV-O for **one specific execution** |
+| `GET` | `/base-data/{id}/periods/{P}/versions/{v}/prov` · `/data-products/{id}/versions/{v}/prov` | PROV-O for **one specific execution** |
 | `GET` | `/{base-data\|data-products}/{id}/schema-org` | schema.org `Dataset` |
 | `GET` | `/data-products/{id}/definition` | **Prospective** provenance: `prov:Plan` / `provone:Program` |
 | `GET` | `/data-products/{id}/openlineage` | The exact `RunEvent` posted to Marquez |

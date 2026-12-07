@@ -5,11 +5,17 @@ Standards are only interoperable if the things they describe have URIs. A
 immutable version must be addressable on its own -- that is what lets an auditor
 cite "the value of monthly_gdp v2" and have the citation still resolve later.
 
-Run identifiers are **derived**, not random: the URI of a recalculation is a pure
-function of ``(product_id, version)``, and its OpenLineage ``runId`` is the UUIDv5
+Run identifiers are **derived**, not random: the URI of a run is a pure function
+of the key of the version it produced, and its OpenLineage ``runId`` is the UUIDv5
 of that same URI. One execution therefore carries the same identity in both
 serializations (W3C PROV and OpenLineage) by construction, rather than by a
 lookup table that could drift.
+
+A Base Data version is keyed ``(base_data_id, reference_period, version)``
+(ADR 0003): its version counts the revisions of one period, so January and
+February each have a v1. Every identifier of a Base Data version therefore
+includes the period; without it, two different readings would share a URI and
+two different ingestions a ``runId``.
 """
 
 from __future__ import annotations
@@ -30,9 +36,14 @@ def base_data_series_uri(base: str, base_data_id: str) -> str:
     return f"{base.rstrip('/')}/base-data/{base_data_id}"
 
 
-def base_data_version_uri(base: str, base_data_id: str, version: int) -> str:
+def base_data_version_uri(
+    base: str, base_data_id: str, reference_period: str, version: int
+) -> str:
     """URI of one immutable Base Data version (a ``dcat:Dataset``/``prov:Entity``)."""
-    return f"{base.rstrip('/')}/base-data/{base_data_id}/versions/{version}"
+    return (
+        f"{base.rstrip('/')}/base-data/{base_data_id}"
+        f"/periods/{reference_period}/versions/{version}"
+    )
 
 
 def product_series_uri(base: str, product_id: str) -> str:
@@ -50,9 +61,13 @@ def distribution_uri(asset_uri: str) -> str:
     return f"{asset_uri}/distribution"
 
 
-def ingestion_run_uri(base: str, base_data_id: str, version: int) -> str:
+def ingestion_run_uri(
+    base: str, base_data_id: str, reference_period: str, version: int
+) -> str:
     """URI of the ``prov:Activity`` that produced a Base Data version."""
-    return f"{base.rstrip('/')}/runs/ingestion/{base_data_id}/{version}"
+    return (
+        f"{base.rstrip('/')}/runs/ingestion/{base_data_id}/{reference_period}/{version}"
+    )
 
 
 def recalculation_run_uri(base: str, product_id: str, version: int) -> str:
@@ -72,6 +87,15 @@ def plan_uri(base: str, rule_id: str, rule_version: str) -> str:
 def agent_uri(base: str, agent_slug: str) -> str:
     """URI of a ``prov:Agent`` (a service, or an external source system)."""
     return f"{base.rstrip('/')}/agents/{agent_slug}"
+
+
+def dataset_version(reference_period: str, version: int) -> str:
+    """OpenLineage ``datasetVersion`` of a period-keyed version, unique per dataset.
+
+    OpenLineage names one dataset per series, so the version string has to carry
+    the period for January v1 and February v1 to stay distinct versions of it.
+    """
+    return f"{reference_period}/v{version}"
 
 
 def run_id(run_uri: str) -> str:

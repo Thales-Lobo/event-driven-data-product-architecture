@@ -29,7 +29,7 @@ ENDPOINTS: tuple[str, ...] = (
     "/context.jsonld",
     "/catalog",
     "/base-data/base_industrial_production/dcat",
-    "/base-data/base_industrial_production/versions/1/dcat",
+    "/base-data/base_industrial_production/periods/2026-01/versions/1/dcat",
     "/base-data/base_industrial_production/prov",
     "/base-data/base_services_revenue/dcat",
     "/base-data/base_services_revenue/prov",

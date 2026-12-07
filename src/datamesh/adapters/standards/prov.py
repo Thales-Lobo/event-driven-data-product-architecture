@@ -77,10 +77,12 @@ def _bundle(
 
 
 def control_plane_event_uri(
-    base: str, event_type: str, entity_id: str, version: int
+    base: str, event_type: str, entity_id: str, reference_period: str, version: int
 ) -> str:
     """URI of the control-plane message that triggered an activity."""
-    return f"{base.rstrip('/')}/events/{event_type}/{entity_id}/{version}"
+    return (
+        f"{base.rstrip('/')}/events/{event_type}/{entity_id}/{reference_period}/{version}"
+    )
 
 
 def software_agent(base: str, slug: str, label: str) -> dict[str, Any]:
@@ -156,8 +158,9 @@ def base_data_provenance(
     service. That split is what preserves the "high-fidelity source preservation"
     claim -- the platform never presents itself as the origin of a raw reading.
     """
-    entity_uri = identity.base_data_version_uri(base, base_data_id, version)
-    activity_uri = identity.ingestion_run_uri(base, base_data_id, version)
+    period = metadata.provenance.reference_period
+    entity_uri = identity.base_data_version_uri(base, base_data_id, period, version)
+    activity_uri = identity.ingestion_run_uri(base, base_data_id, period, version)
     source_agent_uri = identity.agent_uri(
         base, f"source/{metadata.technical.source_system}"
     )
@@ -170,7 +173,7 @@ def base_data_provenance(
             "dct:identifier": base_data_id,
             "dcat:version": str(version),
             "edp:observationValue": value,
-            "dct:temporal": metadata.provenance.reference_period,
+            "dct:temporal": period,
             "prov:wasGeneratedBy": {"@id": activity_uri},
             "prov:generatedAtTime": _typed(extraction),
             "prov:wasAttributedTo": {"@id": source_agent_uri},
@@ -198,9 +201,10 @@ def base_data_provenance(
         },
     ]
     if version > 1:
-        # An immutable revision chain: v2 revises v1 rather than replacing it.
+        # An immutable revision chain within the period: v2 revises v1 rather than
+        # replacing it, and a revision of January never revises February.
         graph[0]["prov:wasRevisionOf"] = {
-            "@id": identity.base_data_version_uri(base, base_data_id, version - 1)
+            "@id": identity.base_data_version_uri(base, base_data_id, period, version - 1)
         }
     return _bundle(f"{entity_uri}/prov", entity_uri, graph)
 
@@ -213,6 +217,7 @@ def product_provenance(
     value: float,
     created_at: datetime,
     metadata: DataProductMetadata,
+    previous_version: int | None = None,
     dependencies: list[str] | None = None,
     triggered_by: str | None = None,
     trigger_version: int | None = None,
@@ -224,6 +229,10 @@ def product_provenance(
     upstream version is bound by a ``prov:Usage`` carrying the timestamp at which
     it was read, so re-running the rule against those exact entities must
     reproduce the value.
+
+    ``previous_version`` is the version this one revises: the previous version of
+    the same period, which the caller looks up because product versions still count
+    across periods (#37).
     """
     entity_uri = identity.product_version_uri(base, product_id, version)
     activity_uri = identity.recalculation_run_uri(base, product_id, version)
@@ -231,7 +240,9 @@ def product_provenance(
     orchestrator_uri = identity.agent_uri(base, "orchestrator")
 
     upstream_uris = [
-        identity.base_data_version_uri(base, entry.base_data_id, entry.version)
+        identity.base_data_version_uri(
+            base, entry.base_data_id, entry.reference_period, entry.version
+        )
         for entry in metadata.composition_lineage
     ]
 
@@ -273,6 +284,7 @@ def product_provenance(
             "dct:identifier": product_id,
             "dcat:version": str(version),
             "edp:observationValue": value,
+            "dct:temporal": metadata.reference_period,
             "prov:wasGeneratedBy": {"@id": activity_uri},
             "prov:generatedAtTime": _typed(created_at),
             "prov:wasAttributedTo": {"@id": orchestrator_uri},
@@ -302,10 +314,15 @@ def product_provenance(
     ]
 
     # The triggering event, as a first-class provenance entity. This is what makes
-    # the event-driven control plane auditable rather than implicit.
+    # the event-driven control plane auditable rather than implicit. An event for
+    # period P only ever recomputes P, so the trigger's period is the product's.
     if triggered_by is not None and trigger_version is not None:
         event_uri = control_plane_event_uri(
-            base, "base_data.updated", triggered_by, trigger_version
+            base,
+            "base_data.updated",
+            triggered_by,
+            metadata.reference_period,
+            trigger_version,
         )
         activity["prov:wasStartedBy"] = {"@id": event_uri}
         graph.append(
@@ -317,15 +334,15 @@ def product_provenance(
                 "dcat:version": str(trigger_version),
                 "prov:wasDerivedFrom": {
                     "@id": identity.base_data_version_uri(
-                        base, triggered_by, trigger_version
+                        base, triggered_by, metadata.reference_period, trigger_version
                     )
                 },
             }
         )
 
-    if version > 1:
+    if previous_version is not None:
         graph[0]["prov:wasRevisionOf"] = {
-            "@id": identity.product_version_uri(base, product_id, version - 1)
+            "@id": identity.product_version_uri(base, product_id, previous_version)
         }
 
     # Upstream entities are referenced (not fully described) so the bundle stays
@@ -337,6 +354,7 @@ def product_provenance(
                 "@type": ["prov:Entity", "dcat:Dataset"],
                 "dct:identifier": entry.base_data_id,
                 "dcat:version": str(entry.version),
+                "dct:temporal": entry.reference_period,
                 "prov:has_provenance": {"@id": f"{uri}/prov"},
             }
         )

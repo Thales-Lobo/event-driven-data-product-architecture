@@ -57,9 +57,9 @@ def _base_data_payload(record: BaseDataRecord) -> dict[str, Any]:
     """The native representation this platform has always returned."""
     return {
         "base_data_id": record.base_data_id,
+        "reference_period": record.reference_period,
         "version": record.version,
         "value": record.value,
-        "reference_period": record.reference_period,
         "metadata": record.asset_metadata,
         "created_at": record.created_at.isoformat(),
     }
@@ -68,11 +68,21 @@ def _base_data_payload(record: BaseDataRecord) -> dict[str, Any]:
 def _product_payload(record: DataProductRecord) -> dict[str, Any]:
     return {
         "product_id": record.product_id,
+        "reference_period": record.reference_period,
         "version": record.version,
         "value": record.value,
         "composition_lineage": record.asset_metadata["composition_lineage"],
         "metadata": record.asset_metadata,
         "created_at": record.created_at.isoformat(),
+    }
+
+
+def _series_member(record: BaseDataRecord | DataProductRecord) -> dict[str, Any]:
+    """What ``dcat.dataset_series`` needs of each version: its key and its date."""
+    return {
+        "reference_period": record.reference_period,
+        "version": record.version,
+        "created_at": record.created_at,
     }
 
 
@@ -122,10 +132,7 @@ async def dcat_catalog(session: SessionDep) -> JSONResponse:
                 identifier=summary.asset_id,
                 is_product=False,
                 description=summary.description,
-                versions=[
-                    {"version": r.version, "created_at": r.created_at} for r in versions
-                ],
-                latest_version=summary.latest_version,
+                versions=[_series_member(r) for r in versions],
                 embed_context=False,
             )
         )
@@ -138,11 +145,7 @@ async def dcat_catalog(session: SessionDep) -> JSONResponse:
                 identifier=summary.asset_id,
                 is_product=True,
                 description=summary.description,
-                versions=[
-                    {"version": r.version, "created_at": r.created_at}
-                    for r in product_versions
-                ],
-                latest_version=summary.latest_version,
+                versions=[_series_member(r) for r in product_versions],
                 embed_context=False,
             )
         )
@@ -169,10 +172,22 @@ async def list_products(session: SessionDep) -> dict[str, list[dict[str, Any]]]:
 # --- Base Data ----------------------------------------------------------------
 
 
+# A Base Data version is ``(reference_period, version)`` (ADR 0003), so it is
+# addressed as ``/base-data/{id}/periods/{P}/versions/{v}``, which is also its URI.
+_BASE_DATA_VERSION = (
+    "/base-data/{base_data_id}/periods/{reference_period}/versions/{version}"
+)
+
+
 async def _require_base_data(
-    session: AsyncSession, base_data_id: str, version: int | None
+    session: AsyncSession,
+    base_data_id: str,
+    reference_period: str | None = None,
+    version: int | None = None,
 ) -> BaseDataRecord:
-    record = await _service.get_base_data(session, base_data_id, version)
+    record = await _service.get_base_data(
+        session, base_data_id, reference_period, version
+    )
     if record is None:
         raise HTTPException(status_code=404, detail="Base data not found.")
     return record
@@ -184,8 +199,8 @@ async def get_base_data(
     session: SessionDep,
     profile: Annotated[Profile, Query(description="native | jsonld")] = "native",
 ) -> Any:
-    """Latest version of a Base Data asset, natively or as annotated JSON-LD."""
-    record = await _require_base_data(session, base_data_id, None)
+    """Latest revision of the latest period, natively or as annotated JSON-LD."""
+    record = await _require_base_data(session, base_data_id)
     payload = _base_data_payload(record)
     if profile == "native":
         return payload
@@ -193,7 +208,7 @@ async def get_base_data(
         dcat.annotate(
             payload,
             resource_uri=identity.base_data_version_uri(
-                _base(), record.base_data_id, record.version
+                _base(), record.base_data_id, record.reference_period, record.version
             ),
             types=["dcat:Dataset", "prov:Entity"],
         )
@@ -204,29 +219,32 @@ async def get_base_data(
 async def list_base_data_versions(
     base_data_id: str, session: SessionDep
 ) -> list[dict[str, Any]]:
-    """Full immutable version history of a Base Data asset."""
+    """Full immutable version history of a Base Data asset, by period then revision."""
     records = await _service.list_base_data_versions(session, base_data_id)
     if not records:
         raise HTTPException(status_code=404, detail="Base data not found.")
     return [_base_data_payload(r) for r in records]
 
 
-@router.get("/base-data/{base_data_id}/versions/{version}", tags=["catalog"])
+@router.get(_BASE_DATA_VERSION, tags=["catalog"])
 async def get_base_data_version(
     base_data_id: str,
+    reference_period: str,
     version: int,
     session: SessionDep,
     profile: Annotated[Profile, Query(description="native | jsonld")] = "native",
 ) -> Any:
     """One specific, immutable Base Data version -- the citable unit for an audit."""
-    record = await _require_base_data(session, base_data_id, version)
+    record = await _require_base_data(session, base_data_id, reference_period, version)
     payload = _base_data_payload(record)
     if profile == "native":
         return payload
     return _ld(
         dcat.annotate(
             payload,
-            resource_uri=identity.base_data_version_uri(_base(), base_data_id, version),
+            resource_uri=identity.base_data_version_uri(
+                _base(), base_data_id, reference_period, version
+            ),
             types=["dcat:Dataset", "prov:Entity"],
         )
     )
@@ -245,20 +263,17 @@ async def base_data_series(base_data_id: str, session: SessionDep) -> JSONRespon
             identifier=base_data_id,
             is_product=False,
             description=metadata.business.description,
-            versions=[
-                {"version": r.version, "created_at": r.created_at} for r in records
-            ],
-            latest_version=records[-1].version,
+            versions=[_series_member(r) for r in records],
         )
     )
 
 
-@router.get("/base-data/{base_data_id}/versions/{version}/dcat", tags=["standards"])
+@router.get(f"{_BASE_DATA_VERSION}/dcat", tags=["standards"])
 async def base_data_version_dcat(
-    base_data_id: str, version: int, session: SessionDep
+    base_data_id: str, reference_period: str, version: int, session: SessionDep
 ) -> JSONResponse:
     """One Base Data version as an idiomatic DCAT 3 ``Dataset``."""
-    record = await _require_base_data(session, base_data_id, version)
+    record = await _require_base_data(session, base_data_id, reference_period, version)
     return _ld(
         dcat.base_data_dataset(
             base=_base(),
@@ -273,13 +288,7 @@ async def base_data_version_dcat(
     )
 
 
-@router.get("/base-data/{base_data_id}/prov", tags=["standards"])
-@router.get("/base-data/{base_data_id}/versions/{version}/prov", tags=["standards"])
-async def base_data_prov(
-    base_data_id: str, session: SessionDep, version: int | None = None
-) -> JSONResponse:
-    """W3C PROV-O bundle for a Base Data version (its ingestion execution)."""
-    record = await _require_base_data(session, base_data_id, version)
+def _base_data_prov(record: BaseDataRecord) -> JSONResponse:
     return _ld(
         prov.base_data_provenance(
             base=_base(),
@@ -292,10 +301,26 @@ async def base_data_prov(
     )
 
 
+@router.get("/base-data/{base_data_id}/prov", tags=["standards"])
+async def base_data_latest_prov(base_data_id: str, session: SessionDep) -> JSONResponse:
+    """W3C PROV-O bundle for the latest Base Data version (its ingestion execution)."""
+    return _base_data_prov(await _require_base_data(session, base_data_id))
+
+
+@router.get(f"{_BASE_DATA_VERSION}/prov", tags=["standards"])
+async def base_data_version_prov(
+    base_data_id: str, reference_period: str, version: int, session: SessionDep
+) -> JSONResponse:
+    """W3C PROV-O bundle for one Base Data version (its ingestion execution)."""
+    return _base_data_prov(
+        await _require_base_data(session, base_data_id, reference_period, version)
+    )
+
+
 @router.get("/base-data/{base_data_id}/schema-org", tags=["standards"])
 async def base_data_schema_org(base_data_id: str, session: SessionDep) -> JSONResponse:
     """The asset as a schema.org ``Dataset`` (what Google Dataset Search indexes)."""
-    record = await _require_base_data(session, base_data_id, None)
+    record = await _require_base_data(session, base_data_id)
     metadata = BaseDataMetadata.model_validate(record.asset_metadata)
     return _ld(
         dcat.schema_org_dataset(
@@ -356,10 +381,12 @@ async def product_history(product_id: str, session: SessionDep) -> list[dict[str
         raise HTTPException(status_code=404, detail="Data product not yet computed.")
     return [
         {
+            "reference_period": r.reference_period,
             "version": r.version,
             "value": r.value,
             "composition_lineage": r.asset_metadata["composition_lineage"],
             "triggered_by": r.asset_metadata.get("triggered_by"),
+            "triggered_by_version": r.asset_metadata.get("triggered_by_version"),
             "created_at": r.created_at.isoformat(),
         }
         for r in records
@@ -400,10 +427,7 @@ async def product_series(product_id: str, session: SessionDep) -> JSONResponse:
             identifier=product_id,
             is_product=True,
             description=metadata.business.description,
-            versions=[
-                {"version": r.version, "created_at": r.created_at} for r in records
-            ],
-            latest_version=records[-1].version,
+            versions=[_series_member(r) for r in records],
         )
     )
 
@@ -422,7 +446,7 @@ async def product_version_dcat(
             value=record.value,
             created_at=record.created_at,
             metadata=DataProductMetadata.model_validate(record.asset_metadata),
-            previous_version=record.version - 1 if record.version > 1 else None,
+            previous_version=await _service.previous_product_version(session, record),
         )
     )
 
@@ -449,6 +473,7 @@ async def product_prov(
             value=record.value,
             created_at=record.created_at,
             metadata=metadata,
+            previous_version=await _service.previous_product_version(session, record),
             dependencies=definition.dependencies if definition else None,
             triggered_by=metadata.triggered_by,
             trigger_version=metadata.triggered_by_version,
@@ -499,8 +524,11 @@ async def product_schema_org(product_id: str, session: SessionDep) -> JSONRespon
             keywords=metadata.business.semantic_tags,
             owner_domain=metadata.governance.owner_domain,
             sensitivity_level=metadata.governance.sensitivity_level.value,
+            reference_period=record.reference_period,
             derived_from=[
-                identity.base_data_version_uri(_base(), e.base_data_id, e.version)
+                identity.base_data_version_uri(
+                    _base(), e.base_data_id, e.reference_period, e.version
+                )
                 for e in metadata.composition_lineage
             ],
         )
@@ -524,6 +552,7 @@ async def product_openlineage(product_id: str, session: SessionDep) -> JSONRespo
             base=_base(),
             namespace=settings.openlineage_namespace,
             product_id=record.product_id,
+            reference_period=record.reference_period,
             version=record.version,
             value=record.value,
             rule_id=metadata.rule_id,
