@@ -45,10 +45,12 @@ checked against a deliberate mutation before it is merged.
 - **Assert what the platform converges to.** The control plane is asynchronous, so an end-to-end
   assertion polls for a state within a bound (`eventually` in `tests/e2e/conftest.py`), never after
   a fixed sleep, and does not depend on the order in which differently keyed events are consumed.
-- **Prove an absence with a barrier, not a sleep.** To show that an event caused nothing, ingest a
-  second event with the same key whose effect is visible. Both are on one partition, which the
-  orchestrator consumes in order, so once the second event's effect shows, the first has been handled
-  (the February case in `tests/e2e/test_gdp_propagation.py`).
+- **Prove an absence once the event is handled, not after a sleep.** A skipped recalculation
+  leaves nothing in the catalog, so the test waits for the orchestrator to report the event handled
+  (`datamesh_recalculation_duration_seconds_count` for that Base Data: one observation per event,
+  recomputed or skipped, after its commit) and then asserts that nothing appeared. One Base Data's
+  events share a key, hence a partition, and are handled in order (step 2 of
+  `tests/e2e/test_gdp_propagation.py`, which also asserts the skip is counted).
 - **Assert relative to what the platform returned.** End-to-end tests compare lineage with the
   versions their own ingestions returned, never with absolute version numbers, so they also hold on
   a stack that already has history.
