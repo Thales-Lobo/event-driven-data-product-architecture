@@ -161,3 +161,54 @@ def test_response_parsing_maps_states_tip_and_pr_details() -> None:
     assert state.head_pr_closes == frozenset({11})
     assert state.pr_files == frozenset({"docs/PLAN.md"})
     assert state.pr_closes == frozenset({67})
+
+
+RELEASE_BRANCH = "release-please--branches--main"
+
+
+def _history(*prs: tuple[int, str] | None) -> dict[str, Any]:
+    """A response whose main history is these commits, newest first; None = no PR yet."""
+    nodes = [
+        {
+            "associatedPullRequests": {
+                "nodes": []
+                if pr is None
+                else [
+                    {
+                        "number": pr[0],
+                        "headRefName": pr[1],
+                        "closingIssuesReferences": {"nodes": [{"number": pr[0] - 61}]},
+                    }
+                ]
+            }
+        }
+        for pr in prs
+    ]
+    return {"data": {"repository": {"main": {"target": {"history": {"nodes": nodes}}}}}}
+
+
+def test_the_tip_of_main_skips_release_merges() -> None:
+    # Merging a release PR changes nothing PLAN.md records (#21).
+    state = cps.parse_response(_history((90, RELEASE_BRANCH), (72, "test/m1-x")))
+    assert (state.head_pr, state.head_pr_closes) == (72, frozenset({11}))
+
+
+def test_a_merge_not_yet_associated_with_its_pr_stops_the_search() -> None:
+    # Skipping it would mistake the newest merge for the one before it.
+    state = cps.parse_response(_history(None, (72, "test/m1-x")))
+    assert state.head_pr is None
+
+
+def test_a_release_pr_is_recognised_by_its_branch() -> None:
+    body = _history((72, "test/m1-x"))
+    body["data"]["repository"]["pr"] = {"headRefName": RELEASE_BRANCH, "files": None}
+    assert cps.parse_response(body).pr_is_release
+    body["data"]["repository"]["pr"] = {"headRefName": "ci/m1-x", "files": None}
+    assert not cps.parse_response(body).pr_is_release
+
+
+def test_a_release_pr_is_checked_like_main_and_need_not_touch_the_plan() -> None:
+    # release-please rewrites its branch, so it cannot carry a post-merge PLAN.md commit.
+    release = _state(pr_files=frozenset({"CHANGELOG.md"}), pr_is_release=True)
+    assert cps.evaluate(cps.parse_plan(PLAN), release, pr=90) == []
+    assert _messages(cps.evaluate(cps.parse_plan(PLAN), release, pr=None)) == []
