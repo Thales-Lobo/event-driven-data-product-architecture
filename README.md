@@ -111,7 +111,7 @@ flowchart LR
     Ingest -- persists version --> BD
     Ingest -- publishes event --> T1
     T1 -- consumed by --> Recalc
-    Recalc -- reads latest deps --> BD
+    Recalc -- reads deps for the event's period --> BD
     Recalc -- reads subscriptions --> DPD
     Recalc -- persists new version --> DP
     Recalc -- publishes event --> T2
@@ -454,36 +454,45 @@ password `bi_reader`.
 The formula (dissertation Eq. 4.1): `GDP = 0.4 × industrial_production + 0.6 × services_revenue`
 
 ```bash
-# 1) Ingest both dependencies of monthly_gdp
-curl -X POST http://localhost:8000/ingest/csv_industrial   # → base_industrial_production v1 = 112.5
-curl -X POST http://localhost:8000/ingest/txt_services      # → base_services_revenue v1 = 340.8
+# 1) Ingest both dependencies of monthly_gdp, for January 2026
+curl -X POST http://localhost:8000/ingest/csv_industrial   # → base_industrial_production 2026-01 v1 = 112.5
+curl -X POST http://localhost:8000/ingest/txt_services      # → base_services_revenue 2026-01 v1 = 340.8
 
 # 2) The orchestrator reacts automatically — check the computed product
 #    (reads are served by the catalog container, on :8001)
 curl http://localhost:8001/data-products/monthly_gdp
 ```
 
-Expected result: `GDP v1 = 0.4×112.5 + 0.6×340.8 = 249.48`, with
-`composition_lineage = [base_industrial_production@v1, base_services_revenue@v1]`.
+Expected result: GDP for 2026-01, `v1 = 0.4×112.5 + 0.6×340.8 = 249.48`, with
+`composition_lineage` pinned at 2026-01 v1 of both inputs.
 
 ```bash
-# 3) A fresh industrial-production reading arrives via the mock API
-curl -X POST http://localhost:8000/ingest/api_industrial     # → base_industrial_production v2 = 121.7
+# 3) A revised January industrial figure arrives via the mock API
+curl -X POST http://localhost:8000/ingest/api_industrial_revision   # → base_industrial_production 2026-01 v2 = 113.0
 
 # 4) monthly_gdp recalculates on its own — no manual trigger
 curl http://localhost:8001/data-products/monthly_gdp
 ```
 
-Expected result: `GDP v2 = 0.4×121.7 + 0.6×340.8 = 253.16`, with lineage now
-pointing to `base_industrial_production@v2` (the new reading) while
-`base_services_revenue@v1` stays unchanged (it wasn't updated) — proof that
-the lineage tracks *exactly* which versions fed each computation.
+Expected result: GDP for 2026-01, `v2 = 0.4×113.0 + 0.6×340.8 = 249.68`, with lineage now
+pinned at `base_industrial_production` 2026-01 **v2** (the revision) while
+`base_services_revenue` stays at 2026-01 v1 (it wasn't revised): the lineage tracks *exactly*
+which versions fed each computation, and the revision is found through it.
 
 ```bash
-# 5) Full auditable history
+# 5) February industrial production arrives, but there is no February services revenue
+curl -X POST http://localhost:8000/ingest/api_industrial     # → base_industrial_production 2026-02 v1 = 121.7
+```
+
+Expected result: no GDP for 2026-02. A product value is computed from inputs of one period
+only ([ADR 0003](docs/adr/0003-reference-periods.md)), so the orchestrator skips the period
+(`datamesh_recalculations_skipped_total`) rather than mixing February with January.
+
+```bash
+# 6) Full auditable history
 curl http://localhost:8001/data-products/monthly_gdp/history
 
-# 6) The same execution, as W3C PROV-O — which exact versions, read when,
+# 7) The same execution, as W3C PROV-O — which exact versions, read when,
 #    under which rule version, triggered by which event
 curl http://localhost:8001/data-products/monthly_gdp/versions/2/prov
 ```

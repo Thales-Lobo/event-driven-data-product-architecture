@@ -83,9 +83,11 @@ dissertation.
 - Ordering on the write path is **commit -> Kafka -> OpenLineage**. Kafka events
   are control-plane facts the platform depends on; lineage is descriptive and
   emitted last, fail-open. Lineage must never be able to break the data path.
-- Run identifiers are derived, never random: a run URI is a pure function of
-  `(entity_id, version)` and its OpenLineage `runId` is that URI's UUIDv5. Re-emitting
-  lineage for an existing version must stay idempotent.
+- Run identifiers are derived, never random: a run URI is a pure function of the key of
+  the version it produced, and its OpenLineage `runId` is that URI's UUIDv5. The key
+  includes `reference_period` wherever versions count per period (Base Data now, products
+  after #37; ADR 0003), or January and February v1 would share a run. Re-emitting lineage
+  for an existing version must stay idempotent.
 
 ## Conventions
 

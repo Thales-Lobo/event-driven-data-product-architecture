@@ -108,9 +108,19 @@ docker compose up -d
 ```
 
 **`monthly_gdp` never appears / stays 404**
-It needs *both* dependencies ingested at least once. Check
-`GET /base-data/base_industrial_production` and
-`GET /base-data/base_services_revenue` — if either 404s, ingest it first.
+It needs *both* dependencies ingested at least once **for the same reference period**. Check
+`GET /base-data/base_industrial_production/versions` and
+`GET /base-data/base_services_revenue/versions` — if either 404s, or has no reading for the
+period you expect, ingest it first. A period with only one input gets no GDP (ADR 0003).
+
+**`column ... reference_period does not exist`**
+The `catalog` fails at startup and the orchestrator on every event. The data volume predates
+per-period keys (#37, ADR 0003), and tables are created once, never altered. The prototype migrates
+by reset, which deletes the data:
+
+```bash
+docker compose down -v && docker compose up --build -d
+```
 
 **Orchestrator logs show connection errors right after startup**
 Kafka's healthcheck can pass a few seconds before it reliably accepts
