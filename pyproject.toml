@@ -26,6 +26,7 @@ dev = [
     "pytest-cov>=7.1.0",
     "testcontainers>=4.15.0",
     "pre-commit>=4.7.0",
+    "mutmut>=3.10.0",
 ]
 
 [build-system]
@@ -89,6 +90,24 @@ layers = [
     { name = "api", path = "api/", gate = 22 },
     { name = "orchestrator", path = "orchestrator/", gate = 0 },
     { name = "catalog", path = "catalog/", gate = 0 },
+]
+
+[tool.mutmut]
+# Mutation testing as a test-adequacy measure (#103, docs/TESTING.md). It runs in the
+# mutation workflow, not on PRs. Scope: the layers without I/O, driven by the unit tests.
+source_paths = ["src/"]
+only_mutate = [
+    "src/datamesh/domain/*",
+    "src/datamesh/adapters/standards/*",
+    "src/datamesh/application/business_rules.py",
+]
+pytest_add_cli_args_test_selection = ["tests/unit/"]
+# The unit tests import scripts/ (pythonpath) and the connectors read data/.
+also_copy = ["scripts/", "data/"]
+# A mutant mypy --strict rejects can never pass CI: it is stillborn, not survived, and is
+# left out of the score (Papadakis et al., 2019).
+type_check_command = [
+    "mypy", "src/datamesh", "--output", "json", "--disable-error-code", "unused-ignore",
 ]
 
 [tool.mypy]
