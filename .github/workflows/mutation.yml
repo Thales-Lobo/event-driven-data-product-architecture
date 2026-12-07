@@ -1,0 +1,57 @@
+name: Mutation
+
+# Mutation testing as a test-adequacy measure (#103, docs/TESTING.md): mutmut over the
+# layers without I/O, driven by the unit tests ([tool.mutmut] in pyproject.toml). The score
+# per module goes to the job summary, every mutant's status to an artifact. Not a PR check:
+# the score is a measure to triage survivors against, not yet a gate.
+
+on:
+  push:
+    branches: [main]
+    # Whatever can change a mutant's outcome: the mutated code, its tests, the tool.
+    paths:
+      - "src/datamesh/domain/**"
+      - "src/datamesh/adapters/standards/**"
+      - "src/datamesh/application/business_rules.py"
+      - "tests/unit/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "scripts/mutation_report.py"
+      - ".github/workflows/mutation.yml"
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mutmut:
+    name: mutmut
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - name: Install (locked)
+        run: uv sync --frozen
+      - name: Mutation run
+        run: uv run mutmut run
+      - name: Every mutant's status
+        run: uv run mutmut results --all true > mutants/results.txt
+      - name: Score per module
+        run: uv run python scripts/mutation_report.py mutants/results.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-results
+          path: mutants/results.txt
+          retention-days: 30
