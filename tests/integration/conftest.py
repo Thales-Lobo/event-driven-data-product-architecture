@@ -22,6 +22,9 @@ from testcontainers.community.postgres import PostgresContainer
 from testcontainers.core.container import DockerContainer
 from testcontainers.core.wait_strategies import LogMessageWaitStrategy
 
+from datamesh.api.seed import seed_definitions
+from datamesh.application.ingestion_service import IngestionService
+from datamesh.application.product_service import ProductRecalculationService
 from datamesh.config import Settings
 from datamesh.domain.events import BaseDataUpdatedEvent, DataProductRecalculatedEvent
 from datamesh.domain.ingestion import IngestionPayload
@@ -36,6 +39,11 @@ from datamesh.infrastructure.models import BaseDataRecord, DataProductRecord
 
 POSTGRES_IMAGE = "postgres:16-alpine"
 KAFKA_IMAGE = "apache/kafka:3.9.2"
+
+I = "base_industrial_production"  # noqa: E741 - the qualification's symbol
+S = "base_services_revenue"
+GDP = "monthly_gdp"
+JAN, FEB = "2026-01", "2026-02"
 
 SessionFactory = async_sessionmaker[AsyncSession]
 
@@ -220,3 +228,26 @@ def payload(
         business=BusinessMetadata(domain="test", description="integration test reading"),
         governance=GovernanceMetadata(owner_domain="test", sensitivity_level=sensitivity),
     )
+
+
+@pytest.fixture
+async def history(
+    session_factory: SessionFactory, producer: CommitCheckingProducer, settings: Settings
+) -> None:
+    """GDP for January (v1), for February (v1), then a correction of January (v2).
+
+    Written in this order, the latest write (January's correction) is not the latest
+    period (February), which is what tells a read that resolves by period from one that
+    resolves by insertion order.
+    """
+    await seed_definitions(session_factory)
+    ingestion = IngestionService(session_factory, producer, settings)
+    recalculation = ProductRecalculationService(session_factory, producer, settings)
+    for reading in (
+        payload(I, 112.5),
+        payload(S, 340.8),
+        payload(S, 352.1, period=FEB),
+        payload(I, 121.7, period=FEB),
+        payload(I, 113.0),
+    ):
+        await recalculation.recalculate_for_event(await ingestion.ingest(reading))

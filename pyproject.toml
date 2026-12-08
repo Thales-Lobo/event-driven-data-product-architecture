@@ -65,6 +65,7 @@ filterwarnings = ["error"]
 [tool.coverage.run]
 source_pkgs = ["datamesh"]
 branch = true
+concurrency = ["greenlet", "thread"]
 
 [tool.coverage.report]
 # No global gate: coverage is gated per layer below (#102).
@@ -80,16 +81,17 @@ exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "@overload"]
 # and every file with code must be in exactly one layer.
 layers = [
     { name = "domain", path = "domain/", gate = 100, unit = true },
-    { name = "adapters/standards", path = "adapters/standards/", gate = 92, unit = true },
+    { name = "adapters/standards", path = "adapters/standards/", gate = 97, unit = true },
     { name = "adapters/sources", path = "adapters/sources/", gate = 85 },
-    { name = "application", path = "application/", gate = 81 },
+    { name = "application", path = "application/", gate = 92 },
     { name = "infrastructure", path = "infrastructure/", gate = 77 },
     { name = "config", path = "config.py", gate = 100 },
-    # The three entrypoints run inside containers, so only end-to-end tests reach them, and
-    # those are not measured. Their gates record that, rather than hiding it.
+    # The api and the orchestrator run inside containers, so only end-to-end tests reach
+    # them, and those are not measured. Their gates record that, rather than hiding it. The
+    # catalog's routes are called in-process (tests/integration/test_catalog_routes.py).
     { name = "api", path = "api/", gate = 22 },
     { name = "orchestrator", path = "orchestrator/", gate = 0 },
-    { name = "catalog", path = "catalog/", gate = 0 },
+    { name = "catalog", path = "catalog/", gate = 98 },
 ]
 
 [tool.mutmut]
