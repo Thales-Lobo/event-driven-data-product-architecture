@@ -3,8 +3,9 @@
 **Question:** how does the platform's metadata model map onto established standards, and where does
 it deliberately not? **Reader:** anyone judging the platform's interoperability: a harvester or
 catalog author, a reviewer, the committee. It is source material for the dissertation's standards
-section (Ch. 4); the decisions behind it are D-013, D-014 and ADR 0003, and what is still open is
-in [What comes next](#what-comes-next).
+section (Ch. 4). The decisions behind it are D-013, D-014, [ADR 0003](adr/0003-reference-periods.md)
+and [ADR 0004](adr/0004-metadata-standards.md), which assigns a standard to each concern. What is
+still to be built is in [What comes next](#what-comes-next).
 
 ## The stance: standards at the edge
 
@@ -167,8 +168,8 @@ not: `variableMeasured` carries the value, `isAccessibleForFree` follows `sensit
 ## Where the platform deliberately does not follow a standard
 
 1. **Persistence.** RDF is a publication format here, never the stored form (see the stance above).
-2. **The control-plane messages.** Kafka events are contracts for triggering behaviour, not
-   descriptions, and stay internal. Whether they adopt the CloudEvents envelope is #24.
+2. **The control-plane messages, until #24.** Kafka events are contracts for triggering
+   behaviour, not descriptions. ADR 0004 wraps them in the CloudEvents envelope.
 3. **The four-dimension taxonomy.** No standard treats *operational* metadata as a dimension of its
    own. Its fields map where a term exists and fall back to `edp:` where none does.
 
@@ -203,14 +204,14 @@ which leave the data every endpoint it reads needs (#109). It also runs by hand 
 
 ## What comes next
 
-M2 decides and adds the remaining mappings, and each lands in this document:
+[ADR 0004](adr/0004-metadata-standards.md) decides the remaining mappings, and the rejected
+alternatives. Each mapping lands in this document when it is built:
 
-- #23: an ADR mapping each metadata dimension to a recognized standard, which settles the rest.
-- #24: CloudEvents for the control-plane messages.
-- #25: versioned JSON Schemas, validated in CI.
-- #27: statistical metadata (SDMX or DDI), the natural vocabulary for an indicator like GDP.
-- #26: data product contracts (ODPS or ODCS).
-
-One reference of the qualification is not implemented: the Dublin Core extension for completeness,
-validity and usage restrictions that §1.2 and §2.5 cite (Silva et al., 2024; D-013). #23 decides
-whether it is.
+- #24: the control-plane messages as CloudEvents, in structured mode, with ids derived from the
+  version's key.
+- #133 and #134: the Dublin Core extension that §1.3 and §2.5 cite (Silva et al., 2024), as a
+  profile of three descriptors: completeness, validity (`dct:valid`) and usage restrictions (D-027).
+- #25: versioned JSON Schemas, validated in CI. The platform is the schema registry, and no
+  registry service runs (D-026).
+- #27: each indicator as a W3C RDF Data Cube dataset with SDMX concepts. DDI is not adopted.
+- #26: each product as a Bitol ODPS document, its ports bound to ODCS contracts (D-028).
