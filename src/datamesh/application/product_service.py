@@ -7,7 +7,7 @@ This is the heart of the "active metadata" control plane. Given the
    lineage (exact versions + timestamps actually consumed).
 3. Applies the product's registered business rule.
 4. Persists a new immutable product version for P and emits a
-   ``data_product.recalculated`` event.
+   ``data_product.recalculated`` event naming its key.
 5. Publishes the same execution as OpenLineage for external lineage tooling.
 
 Only period P is recomputed (ADR 0003): an event says one period of one series
@@ -30,6 +30,7 @@ triggered the run (``prov:wasStartedBy``).
 from __future__ import annotations
 
 import time
+from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from sqlalchemy import func, select
@@ -59,6 +60,32 @@ from datamesh.infrastructure.models import (
 )
 
 
+@dataclass(frozen=True)
+class Recalculation:
+    """One product version this process computed, and what it was computed from.
+
+    The event it publishes names only the version's key (§4.6). The rest stays in the
+    process, for the log line and the OpenLineage run that describe this execution.
+    """
+
+    product_id: str
+    reference_period: str
+    version: int
+    value: float
+    composition_lineage: list[CompositionLineageEntry]
+    triggered_by: str
+    occurred_at: datetime
+
+    def event(self) -> DataProductRecalculatedEvent:
+        """The ``data_product.recalculated`` notification for this version."""
+        return DataProductRecalculatedEvent(
+            product_id=self.product_id,
+            reference_period=self.reference_period,
+            version=self.version,
+            occurred_at=self.occurred_at,
+        )
+
+
 class ProductRecalculationService:
     """Application service that recomputes products in reaction to events."""
 
@@ -76,17 +103,17 @@ class ProductRecalculationService:
 
     async def recalculate_for_event(
         self, trigger: BaseDataUpdatedEvent
-    ) -> list[DataProductRecalculatedEvent]:
+    ) -> list[Recalculation]:
         """Recompute all products depending on the base data the event announces."""
         started = time.perf_counter()
         started_at = datetime.now(UTC)
         now = started_at
         base_data_id = trigger.base_data_id
         period = trigger.reference_period
-        emitted: list[DataProductRecalculatedEvent] = []
-        # Kept alongside the events so lineage can reference the rule and owner
+        emitted: list[Recalculation] = []
+        # Kept alongside the results so lineage can reference the rule and owner
         # without a second query after the session closes.
-        contexts: list[tuple[DataProductRecalculatedEvent, DataProductDefinition]] = []
+        contexts: list[tuple[Recalculation, DataProductDefinition]] = []
 
         async with self._session_factory() as session:
             # JSONB containment (@>) selects definitions whose dependency list
@@ -167,17 +194,17 @@ class ProductRecalculationService:
                 )
                 session.add(record)
 
-                event = DataProductRecalculatedEvent(
+                result = Recalculation(
                     product_id=definition.product_id,
                     reference_period=period,
                     version=next_version,
                     value=value,
-                    triggered_by=base_data_id,
                     composition_lineage=lineage,
+                    triggered_by=base_data_id,
                     occurred_at=now,
                 )
-                emitted.append(event)
-                contexts.append((event, definition))
+                emitted.append(result)
+                contexts.append((result, definition))
 
             await session.commit()
 
@@ -186,7 +213,7 @@ class ProductRecalculationService:
             await self._producer.publish(
                 topic=self._settings.topic_data_product_recalculated,
                 key=event.product_id,
-                event=event,
+                event=event.event(),
             )
             metrics.EVENTS_PUBLISHED.labels(
                 topic=self._settings.topic_data_product_recalculated
@@ -210,9 +237,9 @@ class ProductRecalculationService:
         )
 
         ended_at = datetime.now(UTC)
-        for event, definition in contexts:
+        for result, definition in contexts:
             await self._emit_lineage(
-                event=event,
+                result=result,
                 definition=definition,
                 started_at=started_at,
                 ended_at=ended_at,
@@ -222,7 +249,7 @@ class ProductRecalculationService:
     async def _emit_lineage(
         self,
         *,
-        event: DataProductRecalculatedEvent,
+        result: Recalculation,
         definition: DataProductDefinition,
         started_at: datetime,
         ended_at: datetime,
@@ -235,16 +262,16 @@ class ProductRecalculationService:
         common = {
             "base": self._settings.catalog_base_uri,
             "namespace": self._settings.openlineage_namespace,
-            "product_id": event.product_id,
-            "reference_period": event.reference_period,
-            "version": event.version,
-            "value": event.value,
+            "product_id": result.product_id,
+            "reference_period": result.reference_period,
+            "version": result.version,
+            "value": result.value,
             "rule_id": definition.rule_id,
             "rule_version": definition.rule_version,
             "owner_domain": governance.owner_domain,
             "description": business.description,
-            "lineage": event.composition_lineage,
-            "triggered_by": event.triggered_by,
+            "lineage": result.composition_lineage,
+            "triggered_by": result.triggered_by,
         }
         for event_type, moment in (("START", started_at), ("COMPLETE", ended_at)):
             ok = await self._lineage.emit(

@@ -25,9 +25,10 @@ def _ingest(connector: str) -> None:
     resp = httpx.post(f"{INGESTION}/ingest/{connector}", timeout=30)
     resp.raise_for_status()
     event = resp.json()
+    # The event names the version written, not its value (§4.6).
     print(
         f"  ingested {event['base_data_id']} {event['reference_period']} "
-        f"v{event['version']} = {event['value']}"
+        f"v{event['version']}"
     )
 
 

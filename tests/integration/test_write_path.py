@@ -146,7 +146,8 @@ async def test_recalculation_pins_the_exact_upstream_versions(
         (DataProductRecalculatedEvent.model_validate_json(r.value) for r in records),
         key=lambda e: e.version,
     )
-    assert events == [gdp_v1, gdp_v2]
+    # Each message names the version it announces, and nothing the version holds.
+    assert events == [gdp_v1.event(), gdp_v2.event()]
 
 
 async def test_a_product_with_a_missing_input_is_skipped_not_zeroed(

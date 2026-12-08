@@ -1,23 +1,21 @@
 """Event payloads for the event-driven control plane.
 
-Events are intentionally *thin*: they carry identifiers and the minimum state
-needed to trigger downstream reactions, never the full asset. This preserves the
-structural decoupling the paper emphasizes -- the producing domain publishes
-"base data X changed" and remains ignorant of how many products depend on it.
+Events are *thin*: each announces the key of one immutable version and when it was
+written, never its value or its lineage (§4.6: "the updated resource id and the new
+version's timestamp"). A consumer that needs more reads the version itself, which is
+durable before the event is published. This keeps the producing domain ignorant of how
+many products depend on it, and gives the version one source: a value copied into an
+event would be a second serialization that a reader could trust instead of the record.
 """
 
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal, Self
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict
 
-from datamesh.domain.metadata import (
-    CompositionLineageEntry,
-    ReferencePeriod,
-    require_aligned,
-)
+from datamesh.domain.metadata import ReferencePeriod
 
 
 class BaseDataUpdatedEvent(BaseModel):
@@ -29,15 +27,13 @@ class BaseDataUpdatedEvent(BaseModel):
     base_data_id: str
     reference_period: ReferencePeriod
     version: int
-    value: float
-    source_system: str
     occurred_at: datetime
 
 
 class DataProductRecalculatedEvent(BaseModel):
     """Emitted by the orchestrator after a product is reactively recomputed.
 
-    It names the period it recomputed: a consumer must not have to open the lineage
+    It names the period it recomputed: a consumer must not have to open the product
     to learn which month of the indicator changed.
     """
 
@@ -47,14 +43,4 @@ class DataProductRecalculatedEvent(BaseModel):
     product_id: str
     reference_period: ReferencePeriod
     version: int
-    value: float
-    triggered_by: str = Field(
-        description="base_data_id that triggered the recalculation."
-    )
-    composition_lineage: list[CompositionLineageEntry]
     occurred_at: datetime
-
-    @model_validator(mode="after")
-    def _lineage_is_aligned(self) -> Self:
-        require_aligned(self.reference_period, self.composition_lineage)
-        return self
