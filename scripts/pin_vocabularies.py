@@ -4,8 +4,9 @@
 ``tests/unit/test_projections.py`` checks that every predicate and class the projections
 publish is a term its vocabulary defines, without network access, against the lists this
 script writes to ``tests/unit/vocabularies/``. Each list is every IRI in the vocabulary's
-namespace that its published RDF says something about, with the source URL and the
-SHA-256 of what was read, so a pin can be traced to the exact document.
+namespace that its published RDF says something about, with the kind the RDF declares
+for it (a class, a property, or something else: an individual, say), the source URL and
+the SHA-256 of what was read, so a pin can be traced to the exact document.
 
 Rerun it to re-pin (a new DCAT or schema.org release, say) and review the diff: a term
 that disappears is one a projection may still publish.
@@ -22,7 +23,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from rdflib import Graph, URIRef
+from rdflib import OWL, RDF, RDFS, Graph, URIRef
 
 from datamesh.adapters.standards.namespaces import (
     DCAT,
@@ -37,6 +38,18 @@ from datamesh.adapters.standards.namespaces import (
 )
 
 OUT = Path(__file__).resolve().parents[1] / "tests" / "unit" / "vocabularies"
+
+#: What makes a term a class, and what makes it a property: its declared type, or a
+#: statement whose domain RDFS or OWL fixes. DCAT 3, for one, declares dcat:seriesMember
+#: only as the owl:inverseOf dcat:inSeries, which makes it an object property.
+CLASS_TYPES = frozenset({RDFS.Class, OWL.Class, RDFS.Datatype})
+PROPERTY_TYPES = frozenset(
+    {RDF.Property, OWL.ObjectProperty, OWL.DatatypeProperty, OWL.AnnotationProperty}
+)
+CLASS_PREDICATES = frozenset({RDFS.subClassOf, OWL.equivalentClass})
+PROPERTY_PREDICATES = frozenset(
+    {RDFS.subPropertyOf, RDFS.domain, RDFS.range, OWL.inverseOf, OWL.equivalentProperty}
+)
 
 
 @dataclass(frozen=True)
@@ -81,17 +94,33 @@ def _fetch(url: str) -> bytes:
     return body
 
 
+def _kind(graph: Graph, term: URIRef) -> str:
+    types = set(graph.objects(term, RDF.type))
+    predicates = set(graph.predicates(term))
+    if types & CLASS_TYPES or predicates & CLASS_PREDICATES:
+        return "class"
+    if (
+        types & PROPERTY_TYPES
+        or predicates & PROPERTY_PREDICATES
+        or (None, OWL.inverseOf, term) in graph
+    ):
+        return "property"
+    return "other"
+
+
 def terms(vocabulary: Vocabulary, body: bytes) -> list[str]:
-    """The local names of every IRI in the namespace that the RDF describes."""
+    """``<kind> <local name>`` for every IRI in the namespace that the RDF describes."""
     graph = Graph().parse(data=body, format=vocabulary.format)
+    described = {
+        subject
+        for subject in graph.subjects()
+        if isinstance(subject, URIRef)
+        and str(subject).startswith(vocabulary.namespace)
+        and str(subject) != vocabulary.namespace
+    }
     return sorted(
-        {
-            str(subject).removeprefix(vocabulary.namespace)
-            for subject in graph.subjects()
-            if isinstance(subject, URIRef)
-            and str(subject).startswith(vocabulary.namespace)
-            and str(subject) != vocabulary.namespace
-        }
+        f"{_kind(graph, term)} {str(term).removeprefix(vocabulary.namespace)}"
+        for term in described
     )
 
 

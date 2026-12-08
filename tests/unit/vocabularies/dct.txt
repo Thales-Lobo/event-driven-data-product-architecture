@@ -2,101 +2,101 @@
 # Source: https://www.dublincore.org/specifications/dublin-core/dcmi-terms/dublin_core_terms.ttl
 # SHA-256: 13df401072dd7015bf9d75162f3e41c8138075304b7b9cc1aa1e9c16db976797
 # Pinned: 2026-12-08 by scripts/pin_vocabularies.py; do not edit by hand.
-Agent
-AgentClass
-BibliographicResource
-Box
-DCMIType
-DDC
-FileFormat
-Frequency
-IMT
-ISO3166
-ISO639-2
-ISO639-3
-Jurisdiction
-LCC
-LCSH
-LicenseDocument
-LinguisticSystem
-Location
-LocationPeriodOrJurisdiction
-MESH
-MediaType
-MediaTypeOrExtent
-MethodOfAccrual
-MethodOfInstruction
-NLM
-Period
-PeriodOfTime
-PhysicalMedium
-PhysicalResource
-Point
-Policy
-ProvenanceStatement
-RFC1766
-RFC3066
-RFC4646
-RFC5646
-RightsStatement
-SizeOrDuration
-Standard
-TGN
-UDC
-URI
-W3CDTF
-abstract
-accessRights
-accrualMethod
-accrualPeriodicity
-accrualPolicy
-alternative
-audience
-available
-bibliographicCitation
-conformsTo
-contributor
-coverage
-created
-creator
-date
-dateAccepted
-dateCopyrighted
-dateSubmitted
-description
-educationLevel
-extent
-format
-hasFormat
-hasPart
-hasVersion
-identifier
-instructionalMethod
-isFormatOf
-isPartOf
-isReferencedBy
-isReplacedBy
-isRequiredBy
-isVersionOf
-issued
-language
-license
-mediator
-medium
-modified
-provenance
-publisher
-references
-relation
-replaces
-requires
-rights
-rightsHolder
-source
-spatial
-subject
-tableOfContents
-temporal
-title
-type
-valid
+class Agent
+class AgentClass
+class BibliographicResource
+class Box
+class FileFormat
+class Frequency
+class ISO3166
+class ISO639-2
+class ISO639-3
+class Jurisdiction
+class LicenseDocument
+class LinguisticSystem
+class Location
+class LocationPeriodOrJurisdiction
+class MediaType
+class MediaTypeOrExtent
+class MethodOfAccrual
+class MethodOfInstruction
+class Period
+class PeriodOfTime
+class PhysicalMedium
+class PhysicalResource
+class Point
+class Policy
+class ProvenanceStatement
+class RFC1766
+class RFC3066
+class RFC4646
+class RFC5646
+class RightsStatement
+class SizeOrDuration
+class Standard
+class URI
+class W3CDTF
+other DCMIType
+other DDC
+other IMT
+other LCC
+other LCSH
+other MESH
+other NLM
+other TGN
+other UDC
+property abstract
+property accessRights
+property accrualMethod
+property accrualPeriodicity
+property accrualPolicy
+property alternative
+property audience
+property available
+property bibliographicCitation
+property conformsTo
+property contributor
+property coverage
+property created
+property creator
+property date
+property dateAccepted
+property dateCopyrighted
+property dateSubmitted
+property description
+property educationLevel
+property extent
+property format
+property hasFormat
+property hasPart
+property hasVersion
+property identifier
+property instructionalMethod
+property isFormatOf
+property isPartOf
+property isReferencedBy
+property isReplacedBy
+property isRequiredBy
+property isVersionOf
+property issued
+property language
+property license
+property mediator
+property medium
+property modified
+property provenance
+property publisher
+property references
+property relation
+property replaces
+property requires
+property rights
+property rightsHolder
+property source
+property spatial
+property subject
+property tableOfContents
+property temporal
+property title
+property type
+property valid

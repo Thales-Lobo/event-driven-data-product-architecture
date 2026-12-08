@@ -2,234 +2,234 @@
 # Source: https://www.w3.org/ns/odrl/2/ODRL22.ttl
 # SHA-256: 7895765e80d86d1d0349d945a28b8a2479f03169572345080a5b3e561ef31457
 # Pinned: 2026-12-08 by scripts/pin_vocabularies.py; do not edit by hand.
-#actionConcepts
-#actions
-#actionsCommon
-#assetConcepts
-#assetParty
-#assetRelations
-#assetRelationsCommon
-#conflictConcepts
-#constraintLeftOperandCommon
-#constraintLogicalOperands
-#constraintRelationalOperators
-#constraintRightOpCommon
-#constraints
-#deprecatedTerms
-#duties
-#logicalConstraints
-#partyConcepts
-#partyRoles
-#partyRolesCommon
-#permissions
-#policyConcepts
-#policySubClasses
-#policySubClassesCommon
-#prohibitions
-#ruleConcepts
-Action
-Agreement
-All
-All2ndConnections
-AllConnections
-AllGroups
-Assertion
-Asset
-AssetCollection
-AssetScope
-ConflictTerm
-Constraint
-Duty
-Group
-Individual
-LeftOperand
-LogicalConstraint
-Offer
-Operator
-Party
-PartyCollection
-PartyScope
-Permission
-Policy
-Privacy
-Prohibition
-Request
-RightOperand
-Rule
-Set
-Ticket
-UndefinedTerm
-absolutePosition
-absoluteSize
-absoluteSpatialPosition
-absoluteTemporalPosition
-acceptTracking
-action
-adHocShare
-aggregate
-and
-andSequence
-annotate
-anonymize
-append
-appendTo
-archive
-assignee
-assigneeOf
-assigner
-assignerOf
-attachPolicy
-attachSource
-attribute
-attributedParty
-attributingParty
-commercialize
-compensate
-compensatedParty
-compensatingParty
-concurrentUse
-conflict
-consentedParty
-consentingParty
-consequence
-constraint
-contractedParty
-contractingParty
-copy
-core
-count
-dataType
-dateTime
-delayPeriod
-delete
-deliveryChannel
-derive
-device
-digitize
-display
-distribute
-duty
-elapsedTime
-ensureExclusivity
-eq
-event
-execute
-export
-extract
-extractChar
-extractPage
-extractWord
-failure
-fileFormat
-function
-give
-grantUse
-gt
-gteq
-hasPart
-hasPolicy
-ignore
-implies
-include
-includedIn
-index
-industry
-inform
-informedParty
-informingParty
-inheritAllowed
-inheritFrom
-inheritRelation
-install
-invalid
-isA
-isAllOf
-isAnyOf
-isNoneOf
-isPartOf
-language
-lease
-leftOperand
-lend
-license
-lt
-lteq
-media
-meteredTime
-modify
-move
-neq
-nextPolicy
-obligation
-obtainConsent
-operand
-operator
-or
-output
-partOf
-pay
-payAmount
-payeeParty
-percentage
-perm
-permission
-play
-policyUsage
-present
-preview
-print
-product
-profile
-prohibit
-prohibition
-proximity
-purpose
-read
-recipient
-refinement
-relation
-relativePosition
-relativeSize
-relativeSpatialPosition
-relativeTemporalPosition
-remedy
-reproduce
-resolution
-reviewPolicy
-rightOperand
-rightOperandReference
-scope
-secondaryUse
-sell
-share
-shareAlike
-source
-spatial
-spatialCoordinates
-status
-stream
-support
-synchronize
-system
-systemDevice
-target
-textToSpeech
-timeInterval
-timedCount
-trackedParty
-trackingParty
-transfer
-transform
-translate
-uid
-undefined
-uninstall
-unit
-unitOfCount
-use
-version
-virtualLocation
-watermark
-write
-writeTo
-xone
+class Action
+class Agreement
+class Assertion
+class Asset
+class AssetCollection
+class AssetScope
+class ConflictTerm
+class Constraint
+class Duty
+class LeftOperand
+class LogicalConstraint
+class Offer
+class Operator
+class Party
+class PartyCollection
+class PartyScope
+class Permission
+class Policy
+class Privacy
+class Prohibition
+class Request
+class RightOperand
+class Rule
+class Set
+class Ticket
+class UndefinedTerm
+other #actionConcepts
+other #actions
+other #actionsCommon
+other #assetConcepts
+other #assetParty
+other #assetRelations
+other #assetRelationsCommon
+other #conflictConcepts
+other #constraintLeftOperandCommon
+other #constraintLogicalOperands
+other #constraintRelationalOperators
+other #constraintRightOpCommon
+other #constraints
+other #deprecatedTerms
+other #duties
+other #logicalConstraints
+other #partyConcepts
+other #partyRoles
+other #partyRolesCommon
+other #permissions
+other #policyConcepts
+other #policySubClasses
+other #policySubClassesCommon
+other #prohibitions
+other #ruleConcepts
+other All
+other All2ndConnections
+other AllConnections
+other AllGroups
+other Group
+other Individual
+other absolutePosition
+other absoluteSize
+other absoluteSpatialPosition
+other absoluteTemporalPosition
+other acceptTracking
+other adHocShare
+other aggregate
+other annotate
+other anonymize
+other append
+other appendTo
+other archive
+other attachPolicy
+other attachSource
+other attribute
+other commercialize
+other compensate
+other concurrentUse
+other copy
+other core
+other count
+other dateTime
+other delayPeriod
+other delete
+other deliveryChannel
+other derive
+other device
+other digitize
+other display
+other distribute
+other elapsedTime
+other ensureExclusivity
+other eq
+other event
+other execute
+other export
+other extract
+other extractChar
+other extractPage
+other extractWord
+other fileFormat
+other give
+other grantUse
+other gt
+other gteq
+other hasPart
+other ignore
+other include
+other index
+other industry
+other inform
+other install
+other invalid
+other isA
+other isAllOf
+other isAnyOf
+other isNoneOf
+other isPartOf
+other language
+other lease
+other lend
+other license
+other lt
+other lteq
+other media
+other meteredTime
+other modify
+other move
+other neq
+other nextPolicy
+other obtainConsent
+other pay
+other payAmount
+other percentage
+other perm
+other play
+other policyUsage
+other present
+other preview
+other print
+other product
+other prohibit
+other purpose
+other read
+other recipient
+other relativePosition
+other relativeSize
+other relativeSpatialPosition
+other relativeTemporalPosition
+other reproduce
+other resolution
+other reviewPolicy
+other secondaryUse
+other sell
+other share
+other shareAlike
+other spatial
+other spatialCoordinates
+other stream
+other support
+other synchronize
+other system
+other systemDevice
+other textToSpeech
+other timeInterval
+other transfer
+other transform
+other translate
+other uninstall
+other unitOfCount
+other use
+other version
+other virtualLocation
+other watermark
+other write
+other writeTo
+property action
+property and
+property andSequence
+property assignee
+property assigneeOf
+property assigner
+property assignerOf
+property attributedParty
+property attributingParty
+property compensatedParty
+property compensatingParty
+property conflict
+property consentedParty
+property consentingParty
+property consequence
+property constraint
+property contractedParty
+property contractingParty
+property dataType
+property duty
+property failure
+property function
+property hasPolicy
+property implies
+property includedIn
+property informedParty
+property informingParty
+property inheritAllowed
+property inheritFrom
+property inheritRelation
+property leftOperand
+property obligation
+property operand
+property operator
+property or
+property output
+property partOf
+property payeeParty
+property permission
+property profile
+property prohibition
+property proximity
+property refinement
+property relation
+property remedy
+property rightOperand
+property rightOperandReference
+property scope
+property source
+property status
+property target
+property timedCount
+property trackedParty
+property trackingParty
+property uid
+property undefined
+property unit
+property xone

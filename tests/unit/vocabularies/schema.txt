@@ -2,3026 +2,3026 @@
 # Source: https://schema.org/version/latest/schemaorg-current-https.ttl
 # SHA-256: 7f15ca89398c4f235f478a4b3b8d1f975d63c5a860b77c8a8fce01f791b7ae2f
 # Pinned: 2026-12-08 by scripts/pin_vocabularies.py; do not edit by hand.
-3DModel
-AMRadioChannel
-APIReference
-Abdomen
-AboutPage
-AcceptAction
-Accommodation
-AccountingService
-AchieveAction
-Action
-ActionAccessSpecification
-ActionStatusType
-ActivateAction
-ActivationFee
-ActiveActionStatus
-ActiveNotRecruiting
-AddAction
-AdministrativeArea
-AdultEntertainment
-AdultOrientedEnumeration
-AdvertiserContentArticle
-AerobicActivity
-AggregateOffer
-AggregateRating
-AgreeAction
-Airline
-Airport
-AlbumRelease
-AlcoholConsideration
-AlgorithmicMediaDigitalSource
-AlgorithmicallyEnhancedDigitalSource
-AlignmentObject
-AllWheelDriveConfiguration
-AllergiesHealthAspect
-AllocateAction
-AmpStory
-AmusementPark
-AnaerobicActivity
-AnalysisNewsArticle
-AnatomicalStructure
-AnatomicalSystem
-AndroidPlatform
-Anesthesia
-AnimalShelter
-Answer
-Apartment
-ApartmentComplex
-Appearance
-AppendAction
-ApplyAction
-ApprovedIndication
-Aquarium
-ArchiveComponent
-ArchiveOrganization
-ArriveAction
-ArtGallery
-Artery
-Article
-AskAction
-AskPublicNewsArticle
-AssessAction
-AssignAction
-Atlas
-Attorney
-Audience
-AudioObject
-AudioObjectSnapshot
-Audiobook
-AudiobookFormat
-Audiology
-AuthenticateAction
-AuthoritativeLegalValue
-AuthorizeAction
-AutoBodyShop
-AutoDealer
-AutoPartsStore
-AutoRental
-AutoRepair
-AutoWash
-AutomatedTeller
-AutomotiveBusiness
-Ayurvedic
-BackOrder
-BackgroundNewsArticle
-Bacteria
-Bakery
-Balance
-BankAccount
-BankOrCreditUnion
-BarOrPub
-Barcode
-BasicIncome
-Beach
-BeautySalon
-BedAndBreakfast
-BedDetails
-BedType
-BefriendAction
-BenefitsHealthAspect
-BikeStore
-BioChemEntity
-Blog
-BlogPosting
-BloodTest
-BoardingPolicyType
-BoatReservation
-BoatTerminal
-BoatTrip
-BodyMeasurementArm
-BodyMeasurementBust
-BodyMeasurementChest
-BodyMeasurementFoot
-BodyMeasurementHand
-BodyMeasurementHead
-BodyMeasurementHeight
-BodyMeasurementHips
-BodyMeasurementInsideLeg
-BodyMeasurementNeck
-BodyMeasurementTypeEnumeration
-BodyMeasurementUnderbust
-BodyMeasurementWaist
-BodyMeasurementWeight
-BodyOfWater
-Bone
-Book
-BookFormatType
-BookSeries
-BookStore
-BookmarkAction
-Boolean
-BorrowAction
-BowlingAlley
-BrainStructure
-Brand
-BreadcrumbList
-Brewery
-Bridge
-BroadcastChannel
-BroadcastEvent
-BroadcastFrequencySpecification
-BroadcastRelease
-BroadcastService
-BrokerageAccount
-BuddhistTemple
-BusOrCoach
-BusReservation
-BusStation
-BusStop
-BusTrip
-BusinessAudience
-BusinessEntityType
-BusinessEvent
-BusinessFunction
-BusinessSupport
-BuyAction
-ByBankTransferInAdvance
-ByInvoice
-CDCPMDRecord
-CDFormat
-COD
-CT
-CableOrSatelliteService
-CafeOrCoffeeShop
-Campground
-CampingPitch
-Canal
-CancelAction
-Car
-CarUsageType
-Cardiovascular
-CardiovascularExam
-CaseSeries
-Cash
-Casino
-CassetteFormat
-CategoryCode
-CategoryCodeSet
-CatholicChurch
-CausesHealthAspect
-Cemetery
-Certification
-CertificationActive
-CertificationInactive
-CertificationStatusEnumeration
-Chapter
-CharitableIncorporatedOrganization
-CheckAction
-CheckInAction
-CheckInAdvance
-CheckOutAction
-CheckoutPage
-ChemicalSubstance
-ChildCare
-ChildrensEvent
-Chiropractic
-ChooseAction
-Church
-City
-CityHall
-CivicStructure
-Claim
-ClaimReview
-Class
-CleaningFee
-Clinician
-Clip
-ClothingStore
-CoOp
-Code
-CohortStudy
-Collection
-CollectionPage
-CollegeOrUniversity
-ComedyClub
-ComedyEvent
-ComicCoverArt
-ComicIssue
-ComicSeries
-ComicStory
-Comment
-CommentAction
-CommentPermission
-CommunicateAction
-CommunityHealth
-CompilationAlbum
-CompleteDataFeed
-Completed
-CompletedActionStatus
-CompositeCaptureDigitalSource
-CompositeDigitalSource
-CompositeSyntheticDigitalSource
-CompositeWithTrainedAlgorithmicMediaDigitalSource
-CompoundPriceSpecification
-ComputerLanguage
-ComputerStore
-ConferenceEvent
-ConfirmAction
-Consortium
-ConstraintNode
-ConsumeAction
-ContactPage
-ContactPoint
-ContactPointOption
-ContagiousnessHealthAspect
-Continent
-ControlAction
-ConvenienceStore
-Conversation
-CookAction
-Cooperative
-Corporation
-CorrectionComment
-Country
-Course
-CourseInstance
-Courthouse
-CoverArt
-CovidTestingFacility
-CreateAction
-CreativeWork
-CreativeWorkSeason
-CreativeWorkSeries
-Credential
-CreditCard
-Crematorium
-CriticReview
-CrossSectional
-CssSelectorType
-CurrencyConversionService
-DDxElement
-DECooperativeCharity
-DEFoundationCharity
-DEJointStockCompanyCharity
-DELimitedLiabilityCharity
-DENonprofitType
-DENotRegisteredAssociationCharity
-DEPublicCharity
-DERegisteredAssociationCharity
-DJMixAlbum
-DVDFormat
-DamagedCondition
-DanceEvent
-DanceGroup
-DangerousGoodConsideration
-DataCatalog
-DataDownload
-DataDrivenMediaDigitalSource
-DataFeed
-DataFeedItem
-DataType
-Dataset
-Date
-DateTime
-DatedMoneySpecification
-DayOfWeek
-DaySpa
-DeactivateAction
-DeclarationOfConformity
-DecontextualizedContent
-DefenceEstablishment
-DefinedRegion
-DefinedTerm
-DefinedTermSet
-DefinitiveLegalValue
-DeleteAction
-DeliveryChargeSpecification
-DeliveryEvent
-DeliveryMethod
-DeliveryTimeSettings
-Demand
-DemoAlbum
-DemoGameAvailability
-Dentist
-Dentistry
-DepartAction
-DepartmentStore
-DepositAccount
-Dermatologic
-Dermatology
-DesktopWebPlatform
-DiabeticDiet
-Diagnostic
-DiagnosticLab
-DiagnosticProcedure
-Diet
-DietNutrition
-DietarySupplement
-DigitalArtDigitalSource
-DigitalAudioTapeFormat
-DigitalCaptureDigitalSource
-DigitalDocument
-DigitalDocumentPermission
-DigitalDocumentPermissionType
-DigitalFormat
-DigitalPlatformEnumeration
-DigitalProductPassport
-DirectDebit
-DisabilitySupport
-DisagreeAction
-Discontinued
-DiscoverAction
-DiscussionForumPosting
-DislikeAction
-Distance
-DistanceFee
-Distillery
-DonateAction
-DoseSchedule
-DoubleBlindedTrial
-DownloadAction
-Downpayment
-DrawAction
-Drawing
-DrinkAction
-DriveWheelConfigurationValue
-DrivingSchoolVehicleUsage
-Drug
-DrugClass
-DrugCost
-DrugCostCategory
-DrugLegalStatus
-DrugPregnancyCategory
-DrugPrescriptionStatus
-DrugStrength
-DryCleaningOrLaundry
-Duration
-EBook
-EPRelease
-EUEnergyEfficiencyCategoryA
-EUEnergyEfficiencyCategoryA1Plus
-EUEnergyEfficiencyCategoryA2Plus
-EUEnergyEfficiencyCategoryA3Plus
-EUEnergyEfficiencyCategoryB
-EUEnergyEfficiencyCategoryC
-EUEnergyEfficiencyCategoryD
-EUEnergyEfficiencyCategoryE
-EUEnergyEfficiencyCategoryF
-EUEnergyEfficiencyCategoryG
-EUEnergyEfficiencyEnumeration
-Ear
-EatAction
-EditedOrCroppedContent
-EducationEvent
-EducationalAudience
-EducationalOccupationalCredential
-EducationalOccupationalProgram
-EducationalOrganization
-EffectivenessHealthAspect
-Electrician
-ElectronicsStore
-ElementarySchool
-EmailMessage
-Embassy
-Emergency
-EmergencyService
-EmployeeRole
-EmployerAggregateRating
-EmployerReview
-EmploymentAgency
-Endocrine
-EndorseAction
-EndorsementRating
-Energy
-EnergyConsumptionDetails
-EnergyEfficiencyEnumeration
-EnergyStarCertified
-EnergyStarEnergyEfficiencyEnumeration
-EngineSpecification
-EnrollingByInvitation
-EntertainmentBusiness
-EntryPoint
-Enumeration
-EnvironmentalProductDeclaration
-Episode
-Error
-Event
-EventAttendanceModeEnumeration
-EventCancelled
-EventMovedOnline
-EventPostponed
-EventRescheduled
-EventReservation
-EventScheduled
-EventSeries
-EventStatusType
-EventVenue
-EvidenceLevelA
-EvidenceLevelB
-EvidenceLevelC
-ExampleMeasurementMethodEnum
-ExchangeRateSpecification
-ExchangeRefund
-ExerciseAction
-ExerciseGym
-ExercisePlan
-ExhibitionEvent
-Eye
-FAQPage
-FDAcategoryA
-FDAcategoryB
-FDAcategoryC
-FDAcategoryD
-FDAcategoryX
-FDAnotEvaluated
-FMRadioChannel
-FailedActionStatus
-False
-FastFoodRestaurant
-Female
-Festival
-FilmAction
-FinancialIncentive
-FinancialProduct
-FinancialService
-FindAction
-FireStation
-Flexibility
-Flight
-FlightReservation
-Float
-FloorPlan
-Florist
-FollowAction
-FoodEstablishment
-FoodEstablishmentReservation
-FoodEvent
-FoodService
-FourWheelDriveConfiguration
-FreeReturn
-Friday
-FrontWheelDriveConfiguration
-FulfillmentTypeCollectionPoint
-FulfillmentTypeDelivery
-FulfillmentTypeEnumeration
-FulfillmentTypePickupDropoff
-FulfillmentTypePickupInStore
-FulfillmentTypeScheduledDelivery
-FullGameAvailability
-FullRefund
-FundingAgency
-FundingScheme
-Fungus
-FurnitureStore
-Game
-GameAvailabilityEnumeration
-GamePlayMode
-GameServer
-GameServerStatus
-GardenStore
-GasStation
-Gastroenterologic
-GatedResidenceCommunity
-GenderType
-Gene
-GeneralContractor
-GenericWebPlatform
-Genetic
-Genitourinary
-GeoCircle
-GeoCoordinates
-GeoShape
-GeospatialGeometry
-Geriatric
-GettingAccessHealthAspect
-GiveAction
-GlutenFreeDiet
-GolfCourse
-GovernmentBenefitsType
-GovernmentBuilding
-GovernmentOffice
-GovernmentOrganization
-GovernmentPermit
-GovernmentService
-Grant
-GraphicNovel
-GroceryStore
-GroupBoardingPolicy
-Guide
-Gynecologic
-HVACBusiness
-Hackathon
-HairSalon
-HalalDiet
-Hardcover
-HardwareStore
-Head
-HealthAndBeautyBusiness
-HealthAspectEnumeration
-HealthCare
-HealthClub
-HealthInsurancePlan
-HealthPlanCostSharingSpecification
-HealthPlanFormulary
-HealthPlanNetwork
-HealthTopicContent
-HealthcareConsideration
-HearingImpairedSupported
-Hematologic
-HighSchool
-HinduDiet
-HinduTemple
-HobbyShop
-HomeAndConstructionBusiness
-HomeGoodsStore
-Homeopathic
-Hospital
-Hostel
-Hotel
-HotelRoom
-House
-HousePainter
-HowItWorksHealthAspect
-HowOrWhereHealthAspect
-HowTo
-HowToDirection
-HowToItem
-HowToSection
-HowToStep
-HowToSupply
-HowToTip
-HowToTool
-HyperToc
-HyperTocEntry
-IOSPlatform
-IPTCDigitalSourceEnumeration
-ITAmateurSportsClubCharity
-ITAssociativeNetworkCharity
-ITCooperativeCharity
-ITMutualAidCharity
-ITNonprofitType
-ITOtherThirdSectorEntityCharity
-ITPhilanthropicEntityCharity
-ITSocialCompanyCharity
-ITSocialCooperativeCharity
-ITSocialEnterpriseCharity
-ITSocialPromotionCharity
-ITSportCompanyCharity
-ITVolunteerAssociationCharity
-IceCreamShop
-IgnoreAction
-ImageGallery
-ImageObject
-ImageObjectSnapshot
-ImagingTest
-InForce
-InStock
-InStoreOnly
-InStorePrepay
-IncentiveQualifiedExpenseType
-IncentiveQualifiedExpenseTypeGoodsOnly
-IncentiveQualifiedExpenseTypeGoodsOrServices
-IncentiveQualifiedExpenseTypeServicesOnly
-IncentiveQualifiedExpenseTypeUtilityBill
-IncentiveStatus
-IncentiveStatusActive
-IncentiveStatusInDevelopment
-IncentiveStatusOnHold
-IncentiveStatusRetired
-IncentiveType
-IncentiveTypeLoan
-IncentiveTypeRebateOrSubsidy
-IncentiveTypeTaxCredit
-IncentiveTypeTaxDeduction
-IncentiveTypeTaxWaiver
-IndividualPhysician
-IndividualProduct
-Infectious
-InfectiousAgentClass
-InfectiousDisease
-InformAction
-IngredientsHealthAspect
-InsertAction
-InstallAction
-Installment
-InstantaneousEvent
-InsuranceAgency
-Intangible
-Integer
-InteractAction
-InteractionCounter
-InternationalTrial
-InternetCafe
-InvestmentFund
-InvestmentOrDeposit
-InviteAction
-Invoice
-InvoicePrice
-ItemAvailability
-ItemList
-ItemListOrderAscending
-ItemListOrderDescending
-ItemListOrderType
-ItemListUnordered
-ItemPage
-JewelryStore
-JobPosting
-JoinAction
-Joint
-KeepProduct
-KosherDiet
-LaboratoryScience
-LakeBodyOfWater
-Landform
-LandmarksOrHistoricalBuildings
-Language
-LaserDiscFormat
-LearningResource
-LeaveAction
-LeftHandDriving
-LegalForceStatus
-LegalService
-LegalValueLevel
-Legislation
-LegislationObject
-LegislativeBuilding
-LeisureTimeActivity
-LendAction
-Library
-LibrarySystem
-LifestyleModification
-Ligament
-LikeAction
-LimitedAvailability
-LimitedByGuaranteeCharity
-LinkRole
-LiquorStore
-ListItem
-ListPrice
-ListenAction
-LiteraryEvent
-LiveAlbum
-LiveBlogPosting
-LivingWithHealthAspect
-LoanOrCredit
-LocalBusiness
-LocationFeatureSpecification
-LockerDelivery
-Locksmith
-LodgingBusiness
-LodgingReservation
-LoginAction
-Longitudinal
-LoseAction
-LowCalorieDiet
-LowFatDiet
-LowLactoseDiet
-LowSaltDiet
-Lung
-LymphaticVessel
-MRI
-MSRP
-MadeToOrder
-Male
-Manuscript
-Map
-MapCategoryType
-MarryAction
-Mass
-MathSolver
-MaximumDoseSchedule
-MaximumRetailPrice
-MayTreatHealthAspect
-MeasurementMethodEnum
-MeasurementTypeEnumeration
-MediaEnumeration
-MediaGallery
-MediaManipulationRatingEnumeration
-MediaObject
-MediaReview
-MediaReviewItem
-MediaSubscription
-MedicalAudience
-MedicalAudienceType
-MedicalBusiness
-MedicalCause
-MedicalClinic
-MedicalCode
-MedicalCondition
-MedicalConditionStage
-MedicalContraindication
-MedicalDevice
-MedicalDevicePurpose
-MedicalEntity
-MedicalEnumeration
-MedicalEvidenceLevel
-MedicalGuideline
-MedicalGuidelineContraindication
-MedicalGuidelineRecommendation
-MedicalImagingTechnique
-MedicalIndication
-MedicalIntangible
-MedicalObservationalStudy
-MedicalObservationalStudyDesign
-MedicalOrganization
-MedicalProcedure
-MedicalProcedureType
-MedicalResearcher
-MedicalRiskCalculator
-MedicalRiskEstimator
-MedicalRiskFactor
-MedicalRiskScore
-MedicalScholarlyArticle
-MedicalSign
-MedicalSignOrSymptom
-MedicalSpecialty
-MedicalStudy
-MedicalStudyStatus
-MedicalSymptom
-MedicalTest
-MedicalTestPanel
-MedicalTherapy
-MedicalTrial
-MedicalTrialDesign
-MedicalWebPage
-MedicineSystem
-MeetingRoom
-MemberProgram
-MemberProgramTier
-MensClothingStore
-Menu
-MenuItem
-MenuSection
-MerchantReturnEnumeration
-MerchantReturnFiniteReturnWindow
-MerchantReturnNotPermitted
-MerchantReturnPolicy
-MerchantReturnPolicySeasonalOverride
-MerchantReturnUnlimitedWindow
-MerchantReturnUnspecified
-Message
-MiddleSchool
-Midwifery
-MinimumAdvertisedPrice
-MinorHumanEditsDigitalSource
-MisconceptionsHealthAspect
-MixedEventAttendanceMode
-MixtapeAlbum
-MobileApplication
-MobilePhoneStore
-MobileWebPlatform
-MolecularEntity
-Monday
-MonetaryAmount
-MonetaryAmountDistribution
-MonetaryGrant
-MoneyTransfer
-MortgageLoan
-Mosque
-Motel
-Motorcycle
-MotorcycleDealer
-MotorcycleRepair
-MotorizedBicycle
-Mountain
-MoveAction
-Movie
-MovieClip
-MovieRentalStore
-MovieSeries
-MovieTheater
-MovingCompany
-MultiCenterTrial
-MultiFrameComputationalCaptureDigitalSource
-MultiPlayer
-MulticellularParasite
-Muscle
-Musculoskeletal
-MusculoskeletalExam
-Museum
-MusicAlbum
-MusicAlbumProductionType
-MusicAlbumReleaseType
-MusicComposition
-MusicEvent
-MusicGroup
-MusicPlaylist
-MusicRecording
-MusicRelease
-MusicReleaseFormatType
-MusicStore
-MusicVenue
-MusicVideoObject
-NGO
-NLNonprofitType
-NailSalon
-NarcoticConsideration
-Neck
-NegativeFilmDigitalSource
-Nerve
-Neuro
-Neurologic
-NewCondition
-NewsArticle
-NewsMediaOrganization
-Newspaper
-NightClub
-NoninvasiveProcedure
-Nonprofit501a
-Nonprofit501c1
-Nonprofit501c10
-Nonprofit501c11
-Nonprofit501c12
-Nonprofit501c13
-Nonprofit501c14
-Nonprofit501c15
-Nonprofit501c16
-Nonprofit501c17
-Nonprofit501c18
-Nonprofit501c19
-Nonprofit501c2
-Nonprofit501c20
-Nonprofit501c21
-Nonprofit501c22
-Nonprofit501c23
-Nonprofit501c24
-Nonprofit501c25
-Nonprofit501c26
-Nonprofit501c27
-Nonprofit501c28
-Nonprofit501c3
-Nonprofit501c4
-Nonprofit501c5
-Nonprofit501c6
-Nonprofit501c7
-Nonprofit501c8
-Nonprofit501c9
-Nonprofit501d
-Nonprofit501e
-Nonprofit501f
-Nonprofit501k
-Nonprofit501n
-Nonprofit501q
-Nonprofit527
-NonprofitANBI
-NonprofitSBBI
-NonprofitType
-Nose
-NotInForce
-NotYetRecruiting
-Notary
-NoteDigitalDocument
-Number
-Nursing
-NutritionInformation
-OTC
-Observation
-Observational
-Obstetric
-Occupation
-OccupationalActivity
-OccupationalExperienceRequirements
-OccupationalTherapy
-OceanBodyOfWater
-Offer
-OfferCatalog
-OfferForLease
-OfferForPurchase
-OfferItemCondition
-OfferShippingDetails
-OfficeEquipmentStore
-OfficialLegalValue
-OfflineEventAttendanceMode
-OfflinePermanently
-OfflineTemporarily
-OnDemandEvent
-OnSitePickup
-Oncologic
-OneTimePayments
-Online
-OnlineBusiness
-OnlineEventAttendanceMode
-OnlineFull
-OnlineMarketplace
-OnlineOnly
-OnlineStore
-OpenTrial
-OpeningHoursSpecification
-OperatingSystem
-Ophthalmology
-OpinionNewsArticle
-Optician
-Optometric
-Order
-OrderAction
-OrderCancelled
-OrderDelivered
-OrderInTransit
-OrderItem
-OrderPaymentDue
-OrderPickupAvailable
-OrderProblem
-OrderProcessing
-OrderReturned
-OrderStatus
-Organization
-OrganizationRole
-OrganizeAction
-OriginalMediaContent
-OriginalShippingFees
-Osteopathic
-Otolaryngologic
-OutOfStock
-OutletStore
-OverviewHealthAspect
-OwnershipInfo
-PET
-PaidLeave
-PaintAction
-Painting
-PalliativeProcedure
-Pamphlet
-Paperback
-ParcelDelivery
-ParcelService
-ParentAudience
-ParentalSupport
-Park
-ParkingFacility
-ParkingMap
-PartiallyInForce
-Pathology
-PathologyTest
-Patient
-PatientExperienceHealthAspect
-PawnShop
-PayAction
-PaymentAutomaticallyApplied
-PaymentCard
-PaymentChargeSpecification
-PaymentComplete
-PaymentDeclined
-PaymentDue
-PaymentMethod
-PaymentMethodType
-PaymentPastDue
-PaymentService
-PaymentStatusType
-Pediatric
-PeopleAudience
-PercutaneousProcedure
-PerformAction
-PerformanceRole
-PerformingArtsEvent
-PerformingArtsTheater
-PerformingGroup
-Periodical
-Permit
-Person
-PetStore
-Pharmacy
-PharmacySpecialty
-PhoneCarrierPayment
-Photograph
-PhotographAction
-PhysicalActivity
-PhysicalActivityCategory
-PhysicalExam
-PhysicalTherapy
-Physician
-PhysiciansOffice
-Physiotherapy
-Place
-PlaceOfWorship
-PlaceboControlledTrial
-PlanAction
-PlasticSurgery
-Play
-PlayAction
-PlayGameAction
-Playground
-Plumber
-PodcastEpisode
-PodcastSeason
-PodcastSeries
-Podiatric
-PoliceStation
-PoliticalParty
-Pond
-PositiveFilmDigitalSource
-PostOffice
-PostalAddress
-PostalCodeRangeSpecification
-Poster
-PotentialActionStatus
-PreOrder
-PreOrderAction
-PreSale
-PregnancyHealthAspect
-PrependAction
-Preschool
-PrescriptionOnly
-PresentationDigitalDocument
-PreventionHealthAspect
-PreventionIndication
-PriceComponentTypeEnumeration
-PriceSpecification
-PriceTypeEnumeration
-PrimaryCare
-PrintDigitalSource
-Prion
-Product
-ProductCollection
-ProductGroup
-ProductModel
-ProductReturnEnumeration
-ProductReturnFiniteReturnWindow
-ProductReturnNotPermitted
-ProductReturnPolicy
-ProductReturnUnlimitedWindow
-ProductReturnUnspecified
-ProfessionalService
-ProfilePage
-PrognosisHealthAspect
-ProgramMembership
-Project
-PronounceableText
-Property
-PropertyValue
-PropertyValueSpecification
-Protein
-Protozoa
-Psychiatric
-PsychologicalTreatment
-PublicHealth
-PublicHolidays
-PublicSwimmingPool
-PublicToilet
-PublicationEvent
-PublicationIssue
-PublicationVolume
-Pulmonary
-PurchaseType
-PurchaseTypeLease
-PurchaseTypeNewPurchase
-PurchaseTypeTradeIn
-PurchaseTypeUsedPurchase
-QAPage
-QualitativeValue
-QuantitativeValue
-QuantitativeValueDistribution
-Quantity
-Question
-Quiz
-Quotation
-QuoteAction
-RVPark
-RadiationTherapy
-RadioBroadcastService
-RadioChannel
-RadioClip
-RadioEpisode
-RadioSeason
-RadioSeries
-RadioStation
-Radiography
-RandomizedTrial
-Rating
-ReactAction
-ReadAction
-ReadPermission
-RealEstateAgent
-RealEstateListing
-RearWheelDriveConfiguration
-ReceiveAction
-Recipe
-Recommendation
-RecommendedDoseSchedule
-Recruiting
-RecyclingCenter
-ReducedRelevanceForChildrenConsideration
-RefundTypeEnumeration
-RefurbishedCondition
-RegisterAction
-Registry
-RegularPrice
-ReimbursementCap
-RejectAction
-RelatedTopicsHealthAspect
-RemixAlbum
-Renal
-RentAction
-RentalCarReservation
-RentalVehicleUsage
-RepaymentSpecification
-ReplaceAction
-ReplyAction
-Report
-ReportageNewsArticle
-ReportedDoseSchedule
-ResearchOrganization
-ResearchProject
-Researcher
-Reservation
-ReservationCancelled
-ReservationConfirmed
-ReservationHold
-ReservationPackage
-ReservationPending
-ReservationStatusType
-ReserveAction
-Reserved
-Reservoir
-ResetPasswordAction
-Residence
-Resort
-RespiratoryTherapy
-Restaurant
-RestockingFees
-RestrictedDiet
-ResultsAvailable
-ResultsNotAvailable
-ResumeAction
-Retail
-ReturnAction
-ReturnAtKiosk
-ReturnByMail
-ReturnFeesCustomerResponsibility
-ReturnFeesEnumeration
-ReturnInStore
-ReturnLabelCustomerResponsibility
-ReturnLabelDownloadAndPrint
-ReturnLabelInBox
-ReturnLabelSourceEnumeration
-ReturnMethodEnumeration
-ReturnShippingFees
-Review
-ReviewAction
-ReviewNewsArticle
-Rheumatologic
-RightHandDriving
-RisksOrComplicationsHealthAspect
-RiverBodyOfWater
-Role
-RoofingContractor
-Room
-RsvpAction
-RsvpResponseMaybe
-RsvpResponseNo
-RsvpResponseType
-RsvpResponseYes
-RuntimePlatform
-SRP
-SafetyHealthAspect
-SaleEvent
-SalePrice
-SatireOrParodyContent
-SatiricalArticle
-Saturday
-Schedule
-ScheduleAction
-ScholarlyArticle
-School
-SchoolDistrict
-ScreenCaptureDigitalSource
-ScreeningEvent
-ScreeningHealthAspect
-Sculpture
-SeaBodyOfWater
-SearchAction
-SearchRescueOrganization
-SearchResultsPage
-Season
-Seat
-SeatingMap
-SeeDoctorHealthAspect
-SeekToAction
-SelfCareHealthAspect
-SelfStorage
-SellAction
-SendAction
-SequentialArt
-Series
-Service
-ServiceChannel
-ServicePeriod
-SexualContentConsideration
-ShareAction
-SheetMusic
-ShippingConditions
-ShippingDeliveryTime
-ShippingRateSettings
-ShippingService
-ShoeStore
-ShoppingCenter
-ShortStory
-SideEffectsHealthAspect
-SingleBlindedTrial
-SingleCenterTrial
-SingleFamilyResidence
-SinglePlayer
-SingleRelease
-SiteNavigationElement
-SizeGroupEnumeration
-SizeSpecification
-SizeSystemEnumeration
-SizeSystemImperial
-SizeSystemMetric
-SkiResort
-Skin
-SocialEvent
-SocialMediaPosting
-SoftwareApplication
-SoftwareSourceCode
-SoldOut
-SolveMathAction
-SomeProducts
-SoundtrackAlbum
-SpeakableSpecification
-SpecialAnnouncement
-Specialty
-SpeechPathology
-SpokenWordAlbum
-SportingGoodsStore
-SportsActivityLocation
-SportsClub
-SportsEvent
-SportsOrganization
-SportsTeam
-SpreadsheetDigitalDocument
-StadiumOrArena
-StagedContent
-StagesHealthAspect
-State
-Statement
-StatisticalPopulation
-StatisticalVariable
-StatusEnumeration
-SteeringPositionValue
-Store
-StoreCreditRefund
-StrengthTraining
-StrikethroughPrice
-StructuredValue
-StudioAlbum
-SubscribeAction
-Subscription
-Substance
-SubwayStation
-Suite
-Sunday
-SuperficialAnatomy
-Surgical
-SurgicalProcedure
-SuspendAction
-Suspended
-Syllabus
-SymptomsHealthAspect
-Synagogue
-TVClip
-TVEpisode
-TVSeason
-TVSeries
-Table
-TakeAction
-TattooParlor
-Taxi
-TaxiReservation
-TaxiService
-TaxiStand
-TaxiVehicleUsage
-Taxon
-TechArticle
-TelevisionChannel
-TelevisionStation
-TennisComplex
-Terminated
-Text
-TextDigitalDocument
-TextObject
-TheaterEvent
-TheaterGroup
-Therapeutic
-TherapeuticProcedure
-Thesis
-Thing
-Throat
-Thursday
-Ticket
-TieAction
-TierBenefitEnumeration
-TierBenefitLoyaltyPoints
-TierBenefitLoyaltyPrice
-TierBenefitLoyaltyReturns
-TierBenefitLoyaltyShipping
-Time
-TipAction
-TireShop
-TobaccoNicotineConsideration
-TollFree
-TouristAttraction
-TouristDestination
-TouristInformationCenter
-TouristTrip
-Toxicologic
-ToyStore
-TrackAction
-TradeAction
-TraditionalChinese
-TrainReservation
-TrainStation
-TrainTrip
-TrainedAlgorithmicMediaDigitalSource
-TransferAction
-TransformedContent
-TransitMap
-TravelAction
-TravelAgency
-TreatmentIndication
-TreatmentsHealthAspect
-Trip
-TripleBlindedTrial
-True
-Tuesday
-TypeAndQuantityNode
-TypesHealthAspect
-UKNonprofitType
-UKTrust
-URL
-USNonprofitType
-Ultrasound
-UnRegisterAction
-UnclassifiedAdultConsideration
-UnemploymentSupport
-UnincorporatedAssociationCharity
-UnitPriceSpecification
-UnofficialLegalValue
-UpdateAction
-Urologic
-UsageOrScheduleHealthAspect
-UseAction
-UsedCondition
-UserBlocks
-UserCheckins
-UserComments
-UserDownloads
-UserInteraction
-UserLikes
-UserPageVisits
-UserPlays
-UserPlusOnes
-UserReview
-UserTweets
-VacationRental
-VeganDiet
-VegetarianDiet
-Vehicle
-Vein
-VenueMap
-Vessel
-VeterinaryCare
-VideoGallery
-VideoGame
-VideoGameClip
-VideoGameSeries
-VideoObject
-VideoObjectSnapshot
-ViewAction
-VinylFormat
-ViolenceConsideration
-VirtualLocation
-VirtualRecordingDigitalSource
-Virus
-VisualArtsEvent
-VisualArtwork
-VitalSign
-Volcano
-VoteAction
-WPAdBlock
-WPFooter
-WPHeader
-WPSideBar
-WantAction
-WarrantyPromise
-WarrantyScope
-WatchAction
-Waterfall
-WeaponConsideration
-WearAction
-WearableMeasurementBack
-WearableMeasurementChestOrBust
-WearableMeasurementCollar
-WearableMeasurementCup
-WearableMeasurementHeight
-WearableMeasurementHips
-WearableMeasurementInseam
-WearableMeasurementLength
-WearableMeasurementOutsideLeg
-WearableMeasurementSleeve
-WearableMeasurementTypeEnumeration
-WearableMeasurementWaist
-WearableMeasurementWidth
-WearableSizeGroupBig
-WearableSizeGroupBoys
-WearableSizeGroupEnumeration
-WearableSizeGroupExtraShort
-WearableSizeGroupExtraTall
-WearableSizeGroupGirls
-WearableSizeGroupHusky
-WearableSizeGroupInfants
-WearableSizeGroupJuniors
-WearableSizeGroupMaternity
-WearableSizeGroupMens
-WearableSizeGroupMisses
-WearableSizeGroupPetite
-WearableSizeGroupPlus
-WearableSizeGroupRegular
-WearableSizeGroupShort
-WearableSizeGroupTall
-WearableSizeGroupWomens
-WearableSizeSystemAU
-WearableSizeSystemBR
-WearableSizeSystemCN
-WearableSizeSystemContinental
-WearableSizeSystemDE
-WearableSizeSystemEN13402
-WearableSizeSystemEnumeration
-WearableSizeSystemEurope
-WearableSizeSystemFR
-WearableSizeSystemGS1
-WearableSizeSystemIT
-WearableSizeSystemJP
-WearableSizeSystemMX
-WearableSizeSystemUK
-WearableSizeSystemUS
-WebAPI
-WebApplication
-WebContent
-WebPage
-WebPageElement
-WebSite
-Wednesday
-WesternConventional
-Wholesale
-WholesaleStore
-WinAction
-Winery
-Withdrawn
-WorkBasedProgram
-WorkersUnion
-WriteAction
-WritePermission
-XPathType
-XRay
-ZoneBoardingPolicy
-Zoo
-about
-abridged
-abstract
-accelerationTime
-acceptedAnswer
-acceptedOffer
-acceptedPaymentMethod
-acceptsReservations
-accessCode
-accessMode
-accessModeSufficient
-accessibilityAPI
-accessibilityControl
-accessibilityFeature
-accessibilityHazard
-accessibilitySummary
-accommodationCategory
-accommodationFloorPlan
-accountId
-accountMinimumInflow
-accountOverdraftLimit
-accountablePerson
-acquireLicensePage
-acquiredFrom
-acrissCode
-actionAccessibilityRequirement
-actionApplication
-actionOption
-actionPlatform
-actionProcess
-actionStatus
-actionableFeedbackPolicy
-activeIngredient
-activityDuration
-activityFrequency
-actor
-actors
-addOn
-additionalName
-additionalNumberOfGuests
-additionalProperty
-additionalType
-additionalVariable
-address
-addressCountry
-addressLocality
-addressRegion
-administrationRoute
-advanceBookingRequirement
-adverseOutcome
-affectedBy
-affiliation
-afterMedia
-agent
-agentInteractionStatistic
-aggregateElement
-aggregateRating
-aircraft
-album
-albumProductionType
-albumRelease
-albumReleaseType
-albums
-alcoholWarning
-algorithm
-alignmentType
-alternateName
-alternativeHeadline
-alternativeOf
-alumni
-alumniOf
-amenityFeature
-amount
-amountOfThisGood
-announcementLocation
-annualPercentageRate
-answerCount
-answerExplanation
-antagonist
-appearance
-applicableCountry
-applicableLocation
-applicantLocationRequirements
-application
-applicationCategory
-applicationContact
-applicationDeadline
-applicationStartDate
-applicationSubCategory
-applicationSuite
-appliesToDeliveryMethod
-appliesToPaymentMethod
-archiveHeld
-archivedAt
-area
-areaServed
-arrivalAirport
-arrivalBoatTerminal
-arrivalBusStop
-arrivalGate
-arrivalPlatform
-arrivalStation
-arrivalTerminal
-arrivalTime
-artEdition
-artMedium
-arterialBranch
-artform
-articleBody
-articleSection
-artist
-artworkSurface
-asin
-aspect
-assembly
-assemblyVersion
-assesses
-associatedAnatomy
-associatedArticle
-associatedClaimReview
-associatedDisease
-associatedMedia
-associatedMediaReview
-associatedPathophysiology
-associatedReview
-athlete
-attendee
-attendees
-audience
-audienceType
-audio
-auditDate
-authenticator
-author
-authorizedRepresentative
-availability
-availabilityEnds
-availabilityStarts
-availableAtOrFrom
-availableChannel
-availableDeliveryMethod
-availableFrom
-availableIn
-availableLanguage
-availableOnDevice
-availableService
-availableStrength
-availableTest
-availableThrough
-award
-awards
-awayTeam
-backstory
-bankAccountType
-baseSalary
-bccRecipient
-bed
-beforeMedia
-beneficiaryBank
-benefits
-benefitsSummaryUrl
-bestRating
-billingAddress
-billingDuration
-billingIncrement
-billingPeriod
-billingStart
-bioChemInteraction
-bioChemSimilarity
-biologicalRole
-biomechnicalClass
-birthDate
-birthPlace
-bitrate
-blogPost
-blogPosts
-bloodSupply
-boardingGroup
-boardingPolicy
-bodyLocation
-bodyType
-bookEdition
-bookFormat
-bookingAgent
-bookingTime
-borrower
-box
-branch
-branchCode
-branchOf
-brand
-breadcrumb
-breastfeedingWarning
-broadcastAffiliateOf
-broadcastChannelId
-broadcastDisplayName
-broadcastFrequency
-broadcastFrequencyValue
-broadcastOfEvent
-broadcastServiceTier
-broadcastSignalModulation
-broadcastSubChannel
-broadcastTimezone
-broadcaster
-broker
-browserRequirements
-busName
-busNumber
-businessDays
-businessFunction
-buyer
-byArtist
-byDay
-byMonth
-byMonthDay
-byMonthWeek
-callSign
-calories
-candidate
-caption
-carbohydrateContent
-cargoVolume
-carrier
-carrierRequirements
-cashBack
-catalog
-catalogNumber
-category
-cause
-causeOf
-ccRecipient
-certificationIdentification
-certificationRating
-certificationStatus
-character
-characterAttribute
-characterName
-cheatCode
-checkinTime
-checkoutPageURLTemplate
-checkoutTime
-chemicalComposition
-chemicalRole
-childMaxAge
-childMinAge
-childTaxon
-children
-cholesterolContent
-circle
-citation
-claimInterpreter
-claimReviewed
-clincalPharmacology
-clinicalPharmacology
-clipNumber
-closes
-coach
-code
-codeRepository
-codeSampleType
-codeValue
-codingSystem
-colleague
-colleagues
-collection
-collectionSize
-color
-colorSwatch
-colorist
-comment
-commentCount
-commentText
-commentTime
-companyRegistration
-competencyRequired
-competitor
-composer
-comprisedOf
-conditionsOfAccess
-confirmationNumber
-connectedTo
-constraintProperty
-consumerNotice
-contactOption
-contactPoint
-contactPoints
-contactType
-contactlessPayment
-containedIn
-containedInPlace
-containsPlace
-containsSeason
-contentLocation
-contentRating
-contentReferenceTime
-contentSize
-contentType
-contentUrl
-contraindication
-contributor
-cookTime
-cookingMethod
-copyrightHolder
-copyrightNotice
-copyrightYear
-correction
-correctionsPolicy
-costCategory
-costCurrency
-costOrigin
-costPerUnit
-countriesNotSupported
-countriesSupported
-countryOfAssembly
-countryOfLastProcessing
-countryOfOrigin
-course
-courseCode
-courseMode
-coursePrerequisites
-courseSchedule
-courseWorkload
-coverageEndTime
-coverageStartTime
-creativeWorkStatus
-creator
-credentialCategory
-creditText
-creditedTo
-cssSelector
-currenciesAccepted
-currency
-currentExchangeRate
-customer
-customerRemorseReturnFees
-customerRemorseReturnLabelSource
-customerRemorseReturnShippingFeesAmount
-cutoffTime
-cvdCollectionDate
-cvdFacilityCounty
-cvdFacilityId
-cvdNumBeds
-cvdNumBedsOcc
-cvdNumC19Died
-cvdNumC19HOPats
-cvdNumC19HospPats
-cvdNumC19MechVentPats
-cvdNumC19OFMechVentPats
-cvdNumC19OverflowPats
-cvdNumICUBeds
-cvdNumICUBedsOcc
-cvdNumTotBeds
-cvdNumVent
-cvdNumVentUse
-data
-dataFeedElement
-dataset
-datasetTimeInterval
-dateCreated
-dateDeleted
-dateIssued
-dateModified
-datePosted
-datePublished
-dateRead
-dateReceived
-dateSent
-dateVehicleFirstRegistered
-dateline
-dayOfWeek
-deathDate
-deathPlace
-defaultValue
-deliveryAddress
-deliveryLeadTime
-deliveryMethod
-deliveryStatus
-deliveryTime
-department
-departureAirport
-departureBoatTerminal
-departureBusStop
-departureGate
-departurePlatform
-departureStation
-departureTerminal
-departureTime
-dependencies
-depth
-description
-device
-diagnosis
-diagram
-diet
-dietFeatures
-differentialDiagnosis
-digitalSourceType
-directApply
-director
-directors
-disambiguatingDescription
-discount
-discountCode
-discountCurrency
-discusses
-discussionUrl
-diseasePreventionInfo
-diseaseSpreadStatistics
-displayLocation
-dissolutionDate
-distance
-distinguishingSign
-distribution
-diversityPolicy
-diversityStaffingReport
-documentation
-doesNotShip
-domainIncludes
-domiciledMortgage
-doorTime
-dosageForm
-doseSchedule
-doseUnit
-doseValue
-downPayment
-downloadUrl
-downvoteCount
-drainsTo
-driveWheelConfiguration
-dropoffLocation
-dropoffTime
-drug
-drugClass
-drugUnit
-duns
-duplicateTherapy
-duration
-durationOfWarranty
-duringMedia
-earlyPrepaymentPenalty
-editEIDR
-editor
-eduQuestionType
-educationRequirements
-educationalAlignment
-educationalCredentialAwarded
-educationalFramework
-educationalLevel
-educationalProgramMode
-educationalRole
-educationalUse
-elevation
-eligibilityToWorkRequirement
-eligibleCustomerType
-eligibleDuration
-eligibleQuantity
-eligibleRegion
-eligibleTransactionVolume
-eligibleWithSupplier
-email
-embedUrl
-embeddedTextCaption
-emissionsCO2
-employee
-employees
-employerOverview
-employmentType
-employmentUnit
-encodesBioChemEntity
-encodesCreativeWork
-encoding
-encodingFormat
-encodingType
-encodings
-endDate
-endOffset
-endTime
-endorsee
-endorsers
-energyEfficiencyScaleMax
-energyEfficiencyScaleMin
-engineDisplacement
-enginePower
-engineType
-entertainmentBusiness
-epidemiology
-episode
-episodeNumber
-episodes
-equal
-error
-errorCode
-estimatedCost
-estimatedFlightDuration
-estimatedSalary
-estimatesRiskOf
-ethicsPolicy
-event
-eventAttendanceMode
-eventSchedule
-eventStatus
-events
-evidenceLevel
-evidenceOrigin
-exampleOfWork
-exceptDate
-exchangeRateSpread
-executableLibraryName
-exerciseCourse
-exercisePlan
-exerciseRelatedDiet
-exerciseType
-exifData
-expectedArrivalFrom
-expectedArrivalUntil
-expectedPrognosis
-expectsAcceptanceOf
-experienceInPlaceOfEducation
-experienceRequirements
-expertConsiderations
-expires
-expressedIn
-extendedAddress
-familyName
-fatContent
-faxNumber
-featureList
-feesAndCommissionsSpecification
-fiberContent
-fileFormat
-fileSize
-financialAidEligible
-firstAppearance
-firstPerformance
-flightDistance
-flightNumber
-floorLevel
-floorLimit
-floorSize
-followee
-follows
-followup
-foodEstablishment
-foodEvent
-foodWarning
-founder
-founders
-foundingDate
-foundingLocation
-free
-freeShippingThreshold
-frequency
-fromLocation
-fuelCapacity
-fuelConsumption
-fuelEfficiency
-fuelType
-fulfillmentType
-functionalClass
-fundedItem
-funder
-funding
-game
-gameAvailabilityType
-gameEdition
-gameItem
-gameLocation
-gamePlatform
-gameServer
-gameTip
-gender
-genre
-geo
-geoContains
-geoCoveredBy
-geoCovers
-geoCrosses
-geoDisjoint
-geoEquals
-geoIntersects
-geoMidpoint
-geoOverlaps
-geoRadius
-geoTouches
-geoWithin
-geographicArea
-gettingTestedInfo
-givenName
-globalLocationNumber
-governmentBenefitsInfo
-gracePeriod
-grantee
-greater
-greaterOrEqual
-gtin
-gtin12
-gtin13
-gtin14
-gtin8
-guideline
-guidelineDate
-guidelineSubject
-handlingTime
-hasAdultConsideration
-hasBioChemEntityPart
-hasBioPolymerSequence
-hasBroadcastChannel
-hasCategoryCode
-hasCertification
-hasCourse
-hasCourseInstance
-hasCredential
-hasDefinedTerm
-hasDeliveryMethod
-hasDigitalDocumentPermission
-hasDigitalProductPassport
-hasDriveThroughService
-hasEnergyConsumptionDetails
-hasEnergyEfficiencyCategory
-hasGS1DigitalLink
-hasHealthAspect
-hasMap
-hasMeasurement
-hasMemberProgram
-hasMenu
-hasMenuItem
-hasMenuSection
-hasMerchantReturnPolicy
-hasMolecularFunction
-hasOccupation
-hasOfferCatalog
-hasPOS
-hasPart
-hasParticipationOffer
-hasProductReturnPolicy
-hasRepresentation
-hasShippingService
-hasSponsorshipOffer
-hasStore
-hasTierBenefit
-hasTierRequirement
-hasTiers
-hasVariant
-headline
-healthCondition
-healthPlanCoinsuranceOption
-healthPlanCoinsuranceRate
-healthPlanCopay
-healthPlanCopayOption
-healthPlanCostSharing
-healthPlanDrugOption
-healthPlanDrugTier
-healthPlanId
-healthPlanMarketingUrl
-healthPlanNetworkId
-healthPlanNetworkTier
-healthPlanPharmacyCategory
-healthcareReportingData
-height
-highPrice
-hiringOrganization
-holdingArchive
-homeLocation
-homeTeam
-honorificPrefix
-honorificSuffix
-hospitalAffiliation
-hostingOrganization
-hoursAvailable
-howPerformed
-httpMethod
-iataCode
-icaoCode
-identifier
-identifyingExam
-identifyingTest
-illustrator
-image
-imagingTechnique
-importer
-inAlbum
-inBroadcastLineup
-inChI
-inChIKey
-inCodeSet
-inDefinedTermSet
-inLanguage
-inPlaylist
-inProductGroupWithID
-inStoreReturnsOffered
-inSupportOf
-incentiveAmount
-incentiveCompensation
-incentiveStatus
-incentiveType
-incentives
-incentivizedItem
-includedComposition
-includedDataCatalog
-includedInDataCatalog
-includedInHealthInsurancePlan
-includedRiskFactor
-includesAttraction
-includesHealthPlanFormulary
-includesHealthPlanNetwork
-includesObject
-incomeLimit
-increasesRiskOf
-industry
-ineligibleRegion
-infectiousAgent
-infectiousAgentClass
-ingredients
-inker
-insertion
-installUrl
-instructor
-instrument
-intensity
-interactingDrug
-interactionCount
-interactionService
-interactionStatistic
-interactionType
-interactivityType
-interestRate
-interpretedAsClaim
-inventoryLevel
-inverseOf
-isAcceptingNewPatients
-isAccessibleForFree
-isAccessoryOrSparePartFor
-isAvailableGenerically
-isBasedOn
-isBasedOnUrl
-isConsumableFor
-isEncodedByBioChemEntity
-isFamilyFriendly
-isGift
-isInvolvedInBiologicalProcess
-isLiveBroadcast
-isLocatedInSubcellularLocation
-isOftenBoughtWith
-isPartOf
-isPartOfBioChemEntity
-isPlanForApartment
-isProprietary
-isRelatedTo
-isResizable
-isSimilarTo
-isStoreOn
-isTierOf
-isUnlabelledFallback
-isVariantOf
-isbn
-isicV4
-iso6523Code
-isrcCode
-issn
-issueNumber
-issuedBy
-issuedThrough
-iswcCode
-item
-itemCondition
-itemDefectReturnFees
-itemDefectReturnLabelSource
-itemDefectReturnShippingFeesAmount
-itemListElement
-itemListOrder
-itemLocation
-itemOffered
-itemPopularity
-itemReviewed
-itemShipped
-itinerary
-iupacName
-jobBenefits
-jobDuration
-jobImmediateStart
-jobLocation
-jobLocationType
-jobStartDate
-jobTitle
-jurisdiction
-keywords
-knownVehicleDamages
-knows
-knowsAbout
-knowsLanguage
-labelDetails
-landlord
-language
-lastReviewed
-latitude
-layoutImage
-learningResourceType
-leaseLength
-legalAddress
-legalName
-legalRepresentative
-legalStatus
-legislationAmends
-legislationApplies
-legislationChanges
-legislationCommences
-legislationConsolidates
-legislationCorrects
-legislationCountersignedBy
-legislationDate
-legislationDateOfApplicability
-legislationDateVersion
-legislationEnsuresImplementationOf
-legislationIdentifier
-legislationJurisdiction
-legislationLegalForce
-legislationLegalValue
-legislationPassedBy
-legislationRepeals
-legislationResponsible
-legislationTransposes
-legislationType
-leiCode
-lender
-lesser
-lesserOrEqual
-letterer
-license
-lifeEvent
-line
-linkRelationship
-liveBlogUpdate
-loanMortgageMandateAmount
-loanPaymentAmount
-loanPaymentFrequency
-loanRepaymentForm
-loanTerm
-loanType
-location
-locationCreated
-lodgingUnitDescription
-lodgingUnitType
-logo
-longitude
-loser
-lowPrice
-lyricist
-lyrics
-mainContentOfPage
-mainEntity
-mainEntityOfPage
-maintainer
-makesOffer
-manufacturer
-map
-mapType
-maps
-marginOfError
-masthead
-material
-materialExtent
-mathExpression
-maxPrice
-maxValue
-maximumAttendeeCapacity
-maximumEnrollment
-maximumIntake
-maximumPhysicalAttendeeCapacity
-maximumVirtualAttendeeCapacity
-mealService
-measuredProperty
-measurementDenominator
-measurementMethod
-measurementQualifier
-measurementTechnique
-mechanismOfAction
-mediaAuthenticityCategory
-mediaItemAppearance
-median
-medicalAudience
-medicalSpecialty
-medicineSystem
-meetsEmissionStandard
-member
-memberOf
-members
-membershipNumber
-membershipPointsEarned
-memoryRequirements
-mentions
-menu
-menuAddOn
-merchant
-merchantReturnDays
-merchantReturnLink
-messageAttachment
-mileageFromOdometer
-minPrice
-minValue
-minimumOrderValue
-minimumPaymentDue
-missionCoveragePrioritiesPolicy
-mobileUrl
-model
-modelDate
-modifiedTime
-molecularFormula
-molecularWeight
-monoisotopicMolecularWeight
-monthlyMinimumRepaymentAmount
-monthsOfExperience
-mpn
-multipleValues
-muscleAction
-musicArrangement
-musicBy
-musicCompositionForm
-musicGroupMember
-musicReleaseFormat
-musicalKey
-naics
-name
-namedPosition
-nationality
-naturalProgression
-negativeNotes
-nerve
-nerveMotor
-netWorth
-newsUpdatesAndGuidelines
-nextItem
-noBylinesPolicy
-nonEqual
-nonProprietaryName
-nonprofitStatus
-normalRange
-nsn
-numAdults
-numChildren
-numConstraints
-numItems
-numTracks
-numberOfAccommodationUnits
-numberOfAirbags
-numberOfAvailableAccommodationUnits
-numberOfAxles
-numberOfBathroomsTotal
-numberOfBedrooms
-numberOfBeds
-numberOfCredits
-numberOfDoors
-numberOfEmployees
-numberOfEpisodes
-numberOfForwardGears
-numberOfFullBathrooms
-numberOfItems
-numberOfLoanPayments
-numberOfPages
-numberOfPartialBathrooms
-numberOfPlayers
-numberOfPreviousOwners
-numberOfRooms
-numberOfSeasons
-numberedPosition
-nutrition
-object
-observationAbout
-observationDate
-observationPeriod
-occupancy
-occupationLocation
-occupationalCategory
-occupationalCredentialAwarded
-offerCount
-offeredBy
-offers
-offersPrescriptionByMail
-openingHours
-openingHoursSpecification
-opens
-operatingSystem
-opponent
-option
-orderDate
-orderDelivery
-orderItemNumber
-orderItemStatus
-orderNumber
-orderPercentage
-orderQuantity
-orderStatus
-orderValue
-orderedItem
-organizer
-originAddress
-originalMediaContextDescription
-originalMediaLink
-originatesFrom
-overdosage
-ownedFrom
-ownedThrough
-owner
-ownershipFundingInfo
-owns
-pageEnd
-pageStart
-pagination
-parent
-parentItem
-parentOrganization
-parentService
-parentTaxon
-parents
-partOfEpisode
-partOfInvoice
-partOfOrder
-partOfSeason
-partOfSeries
-partOfSystem
-partOfTVSeries
-partOfTrip
-participant
-partySize
-passengerPriorityStatus
-passengerSequenceNumber
-pathophysiology
-pattern
-payload
-paymentAccepted
-paymentDue
-paymentDueDate
-paymentMethod
-paymentMethodId
-paymentMethodType
-paymentStatus
-paymentUrl
-penciler
-percentile10
-percentile25
-percentile75
-percentile90
-performTime
-performer
-performerIn
-performers
-permissionType
-permissions
-permitAudience
-permittedUsage
-petsAllowed
-phoneticText
-photo
-photos
-physicalRequirement
-physiologicalBenefits
-pickupLocation
-pickupTime
-playMode
-playerType
-playersOnline
-polygon
-populationType
-position
-positiveNotes
-possibleComplication
-possibleTreatment
-postOfficeBoxNumber
-postOp
-postalCode
-postalCodeBegin
-postalCodeEnd
-postalCodePrefix
-postalCodeRange
-potentialAction
-potentialUse
-practicesAt
-preOp
-predecessorOf
-pregnancyCategory
-pregnancyWarning
-prepTime
-preparation
-prescribingInfo
-prescriptionStatus
-previousItem
-previousStartDate
-price
-priceComponent
-priceComponentType
-priceCurrency
-priceRange
-priceSpecification
-priceType
-priceValidUntil
-primaryImageOfPage
-primaryPrevention
-printColumn
-printEdition
-printPage
-printSection
-procedure
-procedureType
-processingTime
-processorRequirements
-producer
-produces
-productGroupID
-productID
-productReturnDays
-productReturnLink
-productSupported
-productionCompany
-productionDate
-proficiencyLevel
-program
-programMembershipUsed
-programName
-programPrerequisites
-programType
-programmingLanguage
-programmingModel
-pronouns
-propertyID
-proprietaryName
-proteinContent
-provider
-providerMobility
-providesBroadcastService
-providesService
-publicAccess
-publicTransportClosuresInfo
-publication
-publicationType
-publishedBy
-publishedOn
-publisher
-publisherImprint
-publishingPrinciples
-purchaseDate
-purchasePriceLimit
-purchaseType
-qualifications
-qualifiedExpense
-quarantineGuidelines
-query
-quest
-question
-rangeIncludes
-ratingCount
-ratingExplanation
-ratingValue
-readBy
-readonlyValue
-realEstateAgent
-recipe
-recipeCategory
-recipeCuisine
-recipeIngredient
-recipeInstructions
-recipeYield
-recipient
-recognizedBy
-recognizingAuthority
-recommendationStrength
-recommendedIntake
-recordLabel
-recordedAs
-recordedAt
-recordedIn
-recordingOf
-recourseLoan
-recycledContentPercentage
-referee
-referenceQuantity
-referencesOrder
-refundType
-regionDrained
-regionsAllowed
-relatedAnatomy
-relatedCondition
-relatedDrug
-relatedLink
-relatedStructure
-relatedTherapy
-relatedTo
-releaseDate
-releaseNotes
-releaseOf
-releasedEvent
-relevantOccupation
-relevantSpecialty
-remainingAttendeeCapacity
-renegotiableLoan
-repeatCount
-repeatFrequency
-repetitions
-replacee
-replacer
-replyToUrl
-reportNumber
-representativeOfPage
-requiredCollateral
-requiredGender
-requiredMaxAge
-requiredMinAge
-requiredQuantity
-requirements
-requiresSubscription
-reservationFor
-reservationId
-reservationStatus
-reservedTicket
-responsibilities
-restPeriods
-restockingFee
-result
-resultComment
-resultReview
-returnFees
-returnLabelSource
-returnMethod
-returnPolicyCategory
-returnPolicyCountry
-returnPolicySeasonalOverride
-returnShippingFeesAmount
-review
-reviewAspect
-reviewBody
-reviewCount
-reviewRating
-reviewedBy
-reviews
-riskFactor
-risks
-roleName
-roofLoad
-rsvpResponse
-runsTo
-runtime
-runtimePlatform
-rxcui
-safetyConsideration
-salaryCurrency
-salaryUponCompletion
-sameAs
-sampleType
-saturatedFatContent
-scheduleTimezone
-scheduledPaymentDate
-scheduledTime
-schemaVersion
-schoolClosuresInfo
-screenCount
-screenshot
-sdDatePublished
-sdLicense
-sdPublisher
-season
-seasonNumber
-seasonalOverride
-seasons
-seatNumber
-seatRow
-seatSection
-seatingCapacity
-seatingType
-secondaryPrevention
-securityClearanceRequirement
-securityScreening
-seeks
-seller
-sender
-sensoryRequirement
-sensoryUnit
-serialNumber
-seriousAdverseOutcome
-serverStatus
-servesCuisine
-serviceArea
-serviceAudience
-serviceLocation
-serviceOperator
-serviceOutput
-servicePhone
-servicePostalAddress
-serviceSmsNumber
-serviceType
-serviceUrl
-servingSize
-sha256
-sharedContent
-shippingConditions
-shippingDestination
-shippingDetails
-shippingLabel
-shippingOrigin
-shippingRate
-shippingSettingsLink
-sibling
-siblings
-signDetected
-signOrSymptom
-significance
-significantLink
-significantLinks
-size
-sizeGroup
-sizeSystem
-skills
-sku
-slogan
-smiles
-smokingAllowed
-sodiumContent
-softwareAddOn
-softwareHelp
-softwareRequirements
-softwareVersion
-source
-sourceOrganization
-sourcedFrom
-spatial
-spatialCoverage
-speakable
-specialCommitments
-specialOpeningHoursSpecification
-specialty
-specification
-speechToTextMarkup
-speed
-spokenByCharacter
-sponsor
-sport
-sportsActivityLocation
-sportsEvent
-sportsTeam
-spouse
-stage
-stageAsNumber
-starRating
-startDate
-startOffset
-startTime
-statType
-status
-steeringPosition
-step
-stepValue
-steps
-storageRequirements
-streetAddress
-strengthUnit
-strengthValue
-structuralClass
-study
-studyDesign
-studyLocation
-studySubject
-subEvent
-subEvents
-subOrganization
-subReservation
-subStageSuffix
-subStructure
-subTest
-subTrip
-subjectOf
-substanceOfConcern
-subtitleLanguage
-successorOf
-sugarContent
-suggestedAge
-suggestedAnswer
-suggestedGender
-suggestedMaxAge
-suggestedMeasurement
-suggestedMinAge
-suitableForDiet
-superEvent
-supersededBy
-supply
-supplyTo
-supportingData
-surface
-syllabusSections
-target
-targetCollection
-targetDescription
-targetName
-targetPlatform
-targetPopulation
-targetProduct
-targetUrl
-taxID
-taxonRank
-taxonomicRange
-teaches
-telephone
-temporal
-temporalCoverage
-termCode
-termDuration
-termsOfService
-termsPerYear
-text
-textValue
-thumbnail
-thumbnailUrl
-tickerSymbol
-ticketNumber
-ticketToken
-ticketedSeat
-timeOfDay
-timeRequired
-timeToComplete
-timestamp
-tissueSample
-title
-titleEIDR
-toLocation
-toRecipient
-tocContinuation
-tocEntry
-tongueWeight
-tool
-torque
-totalHistoricalEnrollment
-totalJobOpenings
-totalPaymentDue
-totalPrice
-totalTime
-tourBookingPage
-touristType
-track
-trackingNumber
-trackingUrl
-tracks
-trailer
-trailerWeight
-trainName
-trainNumber
-trainingSalary
-transFatContent
-transcript
-transitTime
-transitTimeLabel
-translationOfWork
-translator
-transmissionMethod
-travelBans
-trialDesign
-tributary
-tripOrigin
-typeOfBed
-typeOfGood
-typicalAgeRange
-typicalCreditsPerTerm
-typicalTest
-underName
-unitCode
-unitText
-unnamedSourcesPolicy
-unsaturatedFatContent
-uploadDate
-upvoteCount
-url
-urlTemplate
-usNPI
-usageInfo
-usedToDiagnose
-userInteractionCount
-usesDevice
-usesHealthPlanIdStandard
-utterances
-validFor
-validForMemberTier
-validFrom
-validIn
-validThrough
-validUntil
-value
-valueAddedTaxIncluded
-valueGroup
-valueMaxLength
-valueMinLength
-valueName
-valuePattern
-valueReference
-valueRequired
-variableMeasured
-variantCover
-variesBy
-vatID
-vehicleConfiguration
-vehicleEngine
-vehicleIdentificationNumber
-vehicleInteriorColor
-vehicleInteriorType
-vehicleModelDate
-vehicleSeatingCapacity
-vehicleSpecialUsage
-vehicleTransmission
-vendor
-verificationFactCheckingPolicy
-version
-video
-videoFormat
-videoFrameSize
-videoQuality
-volumeNumber
-warning
-warranty
-warrantyPromise
-warrantyScope
-webCheckinTime
-webFeed
-weight
-weightPercentage
-weightTotal
-wheelbase
-width
-winner
-wordCount
-workExample
-workFeatured
-workHours
-workLocation
-workPerformed
-workPresented
-workTranslation
-workload
-worksFor
-worstRating
-xpath
-yearBuilt
-yearlyRevenue
-yearsInOperation
-yield
+class 3DModel
+class AMRadioChannel
+class APIReference
+class AboutPage
+class AcceptAction
+class Accommodation
+class AccountingService
+class AchieveAction
+class Action
+class ActionAccessSpecification
+class ActionStatusType
+class ActivateAction
+class AddAction
+class AdministrativeArea
+class AdultEntertainment
+class AdultOrientedEnumeration
+class AdvertiserContentArticle
+class AggregateOffer
+class AggregateRating
+class AgreeAction
+class Airline
+class Airport
+class AlignmentObject
+class AllocateAction
+class AmpStory
+class AmusementPark
+class AnalysisNewsArticle
+class AnatomicalStructure
+class AnatomicalSystem
+class AnimalShelter
+class Answer
+class Apartment
+class ApartmentComplex
+class AppendAction
+class ApplyAction
+class ApprovedIndication
+class Aquarium
+class ArchiveComponent
+class ArchiveOrganization
+class ArriveAction
+class ArtGallery
+class Artery
+class Article
+class AskAction
+class AskPublicNewsArticle
+class AssessAction
+class AssignAction
+class Atlas
+class Attorney
+class Audience
+class AudioObject
+class AudioObjectSnapshot
+class Audiobook
+class Audiology
+class AuthenticateAction
+class AuthorizeAction
+class AutoBodyShop
+class AutoDealer
+class AutoPartsStore
+class AutoRental
+class AutoRepair
+class AutoWash
+class AutomatedTeller
+class AutomotiveBusiness
+class BackgroundNewsArticle
+class Bakery
+class BankAccount
+class BankOrCreditUnion
+class BarOrPub
+class Barcode
+class Beach
+class BeautySalon
+class BedAndBreakfast
+class BedDetails
+class BedType
+class BefriendAction
+class BikeStore
+class BioChemEntity
+class Blog
+class BlogPosting
+class BloodTest
+class BoardingPolicyType
+class BoatReservation
+class BoatTerminal
+class BoatTrip
+class BodyMeasurementTypeEnumeration
+class BodyOfWater
+class Bone
+class Book
+class BookFormatType
+class BookSeries
+class BookStore
+class BookmarkAction
+class Boolean
+class BorrowAction
+class BowlingAlley
+class BrainStructure
+class Brand
+class BreadcrumbList
+class Brewery
+class Bridge
+class BroadcastChannel
+class BroadcastEvent
+class BroadcastFrequencySpecification
+class BroadcastService
+class BrokerageAccount
+class BuddhistTemple
+class BusOrCoach
+class BusReservation
+class BusStation
+class BusStop
+class BusTrip
+class BusinessAudience
+class BusinessEntityType
+class BusinessEvent
+class BusinessFunction
+class BuyAction
+class CDCPMDRecord
+class CableOrSatelliteService
+class CafeOrCoffeeShop
+class Campground
+class CampingPitch
+class Canal
+class CancelAction
+class Car
+class CarUsageType
+class Casino
+class CategoryCode
+class CategoryCodeSet
+class CatholicChurch
+class Cemetery
+class Certification
+class CertificationStatusEnumeration
+class Chapter
+class CheckAction
+class CheckInAction
+class CheckOutAction
+class CheckoutPage
+class ChemicalSubstance
+class ChildCare
+class ChildrensEvent
+class ChooseAction
+class Church
+class City
+class CityHall
+class CivicStructure
+class Claim
+class ClaimReview
+class Class
+class Clip
+class ClothingStore
+class Code
+class Collection
+class CollectionPage
+class CollegeOrUniversity
+class ComedyClub
+class ComedyEvent
+class ComicCoverArt
+class ComicIssue
+class ComicSeries
+class ComicStory
+class Comment
+class CommentAction
+class CommunicateAction
+class CommunityHealth
+class CompleteDataFeed
+class CompoundPriceSpecification
+class ComputerLanguage
+class ComputerStore
+class ConferenceEvent
+class ConfirmAction
+class Consortium
+class ConstraintNode
+class ConsumeAction
+class ContactPage
+class ContactPoint
+class ContactPointOption
+class Continent
+class ControlAction
+class ConvenienceStore
+class Conversation
+class CookAction
+class Cooperative
+class Corporation
+class CorrectionComment
+class Country
+class Course
+class CourseInstance
+class Courthouse
+class CoverArt
+class CovidTestingFacility
+class CreateAction
+class CreativeWork
+class CreativeWorkSeason
+class CreativeWorkSeries
+class Credential
+class CreditCard
+class Crematorium
+class CriticReview
+class CssSelectorType
+class CurrencyConversionService
+class DDxElement
+class DENonprofitType
+class DanceEvent
+class DanceGroup
+class DataCatalog
+class DataDownload
+class DataFeed
+class DataFeedItem
+class DataType
+class Dataset
+class Date
+class DateTime
+class DatedMoneySpecification
+class DayOfWeek
+class DaySpa
+class DeactivateAction
+class DeclarationOfConformity
+class DefenceEstablishment
+class DefinedRegion
+class DefinedTerm
+class DefinedTermSet
+class DeleteAction
+class DeliveryChargeSpecification
+class DeliveryEvent
+class DeliveryMethod
+class DeliveryTimeSettings
+class Demand
+class Dentist
+class DepartAction
+class DepartmentStore
+class DepositAccount
+class Dermatology
+class DiagnosticLab
+class DiagnosticProcedure
+class Diet
+class DietNutrition
+class DietarySupplement
+class DigitalDocument
+class DigitalDocumentPermission
+class DigitalDocumentPermissionType
+class DigitalPlatformEnumeration
+class DigitalProductPassport
+class DisagreeAction
+class DiscoverAction
+class DiscussionForumPosting
+class DislikeAction
+class Distance
+class Distillery
+class DonateAction
+class DoseSchedule
+class DownloadAction
+class DrawAction
+class Drawing
+class DrinkAction
+class DriveWheelConfigurationValue
+class Drug
+class DrugClass
+class DrugCost
+class DrugCostCategory
+class DrugLegalStatus
+class DrugPregnancyCategory
+class DrugPrescriptionStatus
+class DrugStrength
+class DryCleaningOrLaundry
+class Duration
+class EUEnergyEfficiencyEnumeration
+class EatAction
+class EducationEvent
+class EducationalAudience
+class EducationalOccupationalCredential
+class EducationalOccupationalProgram
+class EducationalOrganization
+class Electrician
+class ElectronicsStore
+class ElementarySchool
+class EmailMessage
+class Embassy
+class Emergency
+class EmergencyService
+class EmployeeRole
+class EmployerAggregateRating
+class EmployerReview
+class EmploymentAgency
+class EndorseAction
+class EndorsementRating
+class Energy
+class EnergyConsumptionDetails
+class EnergyEfficiencyEnumeration
+class EnergyStarEnergyEfficiencyEnumeration
+class EngineSpecification
+class EntertainmentBusiness
+class EntryPoint
+class Enumeration
+class EnvironmentalProductDeclaration
+class Episode
+class Error
+class Event
+class EventAttendanceModeEnumeration
+class EventReservation
+class EventSeries
+class EventStatusType
+class EventVenue
+class ExchangeRateSpecification
+class ExerciseAction
+class ExerciseGym
+class ExercisePlan
+class ExhibitionEvent
+class FAQPage
+class FMRadioChannel
+class FastFoodRestaurant
+class Festival
+class FilmAction
+class FinancialIncentive
+class FinancialProduct
+class FinancialService
+class FindAction
+class FireStation
+class Flight
+class FlightReservation
+class Float
+class FloorPlan
+class Florist
+class FollowAction
+class FoodEstablishment
+class FoodEstablishmentReservation
+class FoodEvent
+class FoodService
+class FulfillmentTypeEnumeration
+class FundingAgency
+class FundingScheme
+class FurnitureStore
+class Game
+class GameAvailabilityEnumeration
+class GamePlayMode
+class GameServer
+class GameServerStatus
+class GardenStore
+class GasStation
+class GatedResidenceCommunity
+class GenderType
+class Gene
+class GeneralContractor
+class GeoCircle
+class GeoCoordinates
+class GeoShape
+class GeospatialGeometry
+class Geriatric
+class GiveAction
+class GolfCourse
+class GovernmentBenefitsType
+class GovernmentBuilding
+class GovernmentOffice
+class GovernmentOrganization
+class GovernmentPermit
+class GovernmentService
+class Grant
+class GroceryStore
+class Guide
+class Gynecologic
+class HVACBusiness
+class Hackathon
+class HairSalon
+class HardwareStore
+class HealthAndBeautyBusiness
+class HealthAspectEnumeration
+class HealthClub
+class HealthInsurancePlan
+class HealthPlanCostSharingSpecification
+class HealthPlanFormulary
+class HealthPlanNetwork
+class HealthTopicContent
+class HighSchool
+class HinduTemple
+class HobbyShop
+class HomeAndConstructionBusiness
+class HomeGoodsStore
+class Hospital
+class Hostel
+class Hotel
+class HotelRoom
+class House
+class HousePainter
+class HowTo
+class HowToDirection
+class HowToItem
+class HowToSection
+class HowToStep
+class HowToSupply
+class HowToTip
+class HowToTool
+class HyperToc
+class HyperTocEntry
+class IPTCDigitalSourceEnumeration
+class ITNonprofitType
+class IceCreamShop
+class IgnoreAction
+class ImageGallery
+class ImageObject
+class ImageObjectSnapshot
+class ImagingTest
+class IncentiveQualifiedExpenseType
+class IncentiveStatus
+class IncentiveType
+class IndividualPhysician
+class IndividualProduct
+class InfectiousAgentClass
+class InfectiousDisease
+class InformAction
+class InsertAction
+class InstallAction
+class InstantaneousEvent
+class InsuranceAgency
+class Intangible
+class Integer
+class InteractAction
+class InteractionCounter
+class InternetCafe
+class InvestmentFund
+class InvestmentOrDeposit
+class InviteAction
+class Invoice
+class ItemAvailability
+class ItemList
+class ItemListOrderType
+class ItemPage
+class JewelryStore
+class JobPosting
+class JoinAction
+class Joint
+class LakeBodyOfWater
+class Landform
+class LandmarksOrHistoricalBuildings
+class Language
+class LearningResource
+class LeaveAction
+class LegalForceStatus
+class LegalService
+class LegalValueLevel
+class Legislation
+class LegislationObject
+class LegislativeBuilding
+class LendAction
+class Library
+class LibrarySystem
+class LifestyleModification
+class Ligament
+class LikeAction
+class LinkRole
+class LiquorStore
+class ListItem
+class ListenAction
+class LiteraryEvent
+class LiveBlogPosting
+class LoanOrCredit
+class LocalBusiness
+class LocationFeatureSpecification
+class Locksmith
+class LodgingBusiness
+class LodgingReservation
+class LoginAction
+class LoseAction
+class LymphaticVessel
+class Manuscript
+class Map
+class MapCategoryType
+class MarryAction
+class Mass
+class MathSolver
+class MaximumDoseSchedule
+class MeasurementMethodEnum
+class MeasurementTypeEnumeration
+class MediaEnumeration
+class MediaGallery
+class MediaManipulationRatingEnumeration
+class MediaObject
+class MediaReview
+class MediaReviewItem
+class MediaSubscription
+class MedicalAudience
+class MedicalAudienceType
+class MedicalBusiness
+class MedicalCause
+class MedicalClinic
+class MedicalCode
+class MedicalCondition
+class MedicalConditionStage
+class MedicalContraindication
+class MedicalDevice
+class MedicalDevicePurpose
+class MedicalEntity
+class MedicalEnumeration
+class MedicalEvidenceLevel
+class MedicalGuideline
+class MedicalGuidelineContraindication
+class MedicalGuidelineRecommendation
+class MedicalImagingTechnique
+class MedicalIndication
+class MedicalIntangible
+class MedicalObservationalStudy
+class MedicalObservationalStudyDesign
+class MedicalOrganization
+class MedicalProcedure
+class MedicalProcedureType
+class MedicalRiskCalculator
+class MedicalRiskEstimator
+class MedicalRiskFactor
+class MedicalRiskScore
+class MedicalScholarlyArticle
+class MedicalSign
+class MedicalSignOrSymptom
+class MedicalSpecialty
+class MedicalStudy
+class MedicalStudyStatus
+class MedicalSymptom
+class MedicalTest
+class MedicalTestPanel
+class MedicalTherapy
+class MedicalTrial
+class MedicalTrialDesign
+class MedicalWebPage
+class MedicineSystem
+class MeetingRoom
+class MemberProgram
+class MemberProgramTier
+class MensClothingStore
+class Menu
+class MenuItem
+class MenuSection
+class MerchantReturnEnumeration
+class MerchantReturnPolicy
+class MerchantReturnPolicySeasonalOverride
+class Message
+class MiddleSchool
+class Midwifery
+class MobileApplication
+class MobilePhoneStore
+class MolecularEntity
+class MonetaryAmount
+class MonetaryAmountDistribution
+class MonetaryGrant
+class MoneyTransfer
+class MortgageLoan
+class Mosque
+class Motel
+class Motorcycle
+class MotorcycleDealer
+class MotorcycleRepair
+class MotorizedBicycle
+class Mountain
+class MoveAction
+class Movie
+class MovieClip
+class MovieRentalStore
+class MovieSeries
+class MovieTheater
+class MovingCompany
+class Muscle
+class Museum
+class MusicAlbum
+class MusicAlbumProductionType
+class MusicAlbumReleaseType
+class MusicComposition
+class MusicEvent
+class MusicGroup
+class MusicPlaylist
+class MusicRecording
+class MusicRelease
+class MusicReleaseFormatType
+class MusicStore
+class MusicVenue
+class MusicVideoObject
+class NGO
+class NLNonprofitType
+class NailSalon
+class Nerve
+class NewsArticle
+class NewsMediaOrganization
+class Newspaper
+class NightClub
+class NonprofitType
+class Notary
+class NoteDigitalDocument
+class Number
+class Nursing
+class NutritionInformation
+class Observation
+class Obstetric
+class Occupation
+class OccupationalExperienceRequirements
+class OccupationalTherapy
+class OceanBodyOfWater
+class Offer
+class OfferCatalog
+class OfferForLease
+class OfferForPurchase
+class OfferItemCondition
+class OfferShippingDetails
+class OfficeEquipmentStore
+class OnDemandEvent
+class Oncologic
+class OnlineBusiness
+class OnlineMarketplace
+class OnlineStore
+class OpeningHoursSpecification
+class OperatingSystem
+class Ophthalmology
+class OpinionNewsArticle
+class Optician
+class Optometric
+class Order
+class OrderAction
+class OrderItem
+class OrderStatus
+class Organization
+class OrganizationRole
+class OrganizeAction
+class Otolaryngologic
+class OutletStore
+class OwnershipInfo
+class PaintAction
+class Painting
+class PalliativeProcedure
+class ParcelDelivery
+class ParentAudience
+class Park
+class ParkingFacility
+class PathologyTest
+class Patient
+class PawnShop
+class PayAction
+class PaymentCard
+class PaymentChargeSpecification
+class PaymentMethod
+class PaymentMethodType
+class PaymentService
+class PaymentStatusType
+class Pediatric
+class PeopleAudience
+class PerformAction
+class PerformanceRole
+class PerformingArtsEvent
+class PerformingArtsTheater
+class PerformingGroup
+class Periodical
+class Permit
+class Person
+class PetStore
+class Pharmacy
+class Photograph
+class PhotographAction
+class PhysicalActivity
+class PhysicalActivityCategory
+class PhysicalExam
+class PhysicalTherapy
+class Physician
+class PhysiciansOffice
+class Physiotherapy
+class Place
+class PlaceOfWorship
+class PlanAction
+class PlasticSurgery
+class Play
+class PlayAction
+class PlayGameAction
+class Playground
+class Plumber
+class PodcastEpisode
+class PodcastSeason
+class PodcastSeries
+class Podiatric
+class PoliceStation
+class PoliticalParty
+class Pond
+class PostOffice
+class PostalAddress
+class PostalCodeRangeSpecification
+class Poster
+class PreOrderAction
+class PrependAction
+class Preschool
+class PresentationDigitalDocument
+class PreventionIndication
+class PriceComponentTypeEnumeration
+class PriceSpecification
+class PriceTypeEnumeration
+class PrimaryCare
+class Product
+class ProductCollection
+class ProductGroup
+class ProductModel
+class ProductReturnEnumeration
+class ProductReturnPolicy
+class ProfessionalService
+class ProfilePage
+class ProgramMembership
+class Project
+class PronounceableText
+class Property
+class PropertyValue
+class PropertyValueSpecification
+class Protein
+class Psychiatric
+class PsychologicalTreatment
+class PublicHealth
+class PublicSwimmingPool
+class PublicToilet
+class PublicationEvent
+class PublicationIssue
+class PublicationVolume
+class PurchaseType
+class QAPage
+class QualitativeValue
+class QuantitativeValue
+class QuantitativeValueDistribution
+class Quantity
+class Question
+class Quiz
+class Quotation
+class QuoteAction
+class RVPark
+class RadiationTherapy
+class RadioBroadcastService
+class RadioChannel
+class RadioClip
+class RadioEpisode
+class RadioSeason
+class RadioSeries
+class RadioStation
+class Rating
+class ReactAction
+class ReadAction
+class RealEstateAgent
+class RealEstateListing
+class ReceiveAction
+class Recipe
+class Recommendation
+class RecommendedDoseSchedule
+class RecyclingCenter
+class RefundTypeEnumeration
+class RegisterAction
+class RejectAction
+class RentAction
+class RentalCarReservation
+class RepaymentSpecification
+class ReplaceAction
+class ReplyAction
+class Report
+class ReportageNewsArticle
+class ReportedDoseSchedule
+class ResearchOrganization
+class ResearchProject
+class Researcher
+class Reservation
+class ReservationPackage
+class ReservationStatusType
+class ReserveAction
+class Reservoir
+class ResetPasswordAction
+class Residence
+class Resort
+class RespiratoryTherapy
+class Restaurant
+class RestrictedDiet
+class ResumeAction
+class ReturnAction
+class ReturnFeesEnumeration
+class ReturnLabelSourceEnumeration
+class ReturnMethodEnumeration
+class Review
+class ReviewAction
+class ReviewNewsArticle
+class RiverBodyOfWater
+class Role
+class RoofingContractor
+class Room
+class RsvpAction
+class RsvpResponseType
+class RuntimePlatform
+class SaleEvent
+class SatiricalArticle
+class Schedule
+class ScheduleAction
+class ScholarlyArticle
+class School
+class SchoolDistrict
+class ScreeningEvent
+class Sculpture
+class SeaBodyOfWater
+class SearchAction
+class SearchRescueOrganization
+class SearchResultsPage
+class Season
+class Seat
+class SeekToAction
+class SelfStorage
+class SellAction
+class SendAction
+class SequentialArt
+class Series
+class Service
+class ServiceChannel
+class ServicePeriod
+class ShareAction
+class SheetMusic
+class ShippingConditions
+class ShippingDeliveryTime
+class ShippingRateSettings
+class ShippingService
+class ShoeStore
+class ShoppingCenter
+class ShortStory
+class SingleFamilyResidence
+class SiteNavigationElement
+class SizeGroupEnumeration
+class SizeSpecification
+class SizeSystemEnumeration
+class SkiResort
+class SocialEvent
+class SocialMediaPosting
+class SoftwareApplication
+class SoftwareSourceCode
+class SolveMathAction
+class SomeProducts
+class SpeakableSpecification
+class SpecialAnnouncement
+class Specialty
+class SportingGoodsStore
+class SportsActivityLocation
+class SportsClub
+class SportsEvent
+class SportsOrganization
+class SportsTeam
+class SpreadsheetDigitalDocument
+class StadiumOrArena
+class State
+class Statement
+class StatisticalPopulation
+class StatisticalVariable
+class StatusEnumeration
+class SteeringPositionValue
+class Store
+class StructuredValue
+class SubscribeAction
+class Substance
+class SubwayStation
+class Suite
+class SuperficialAnatomy
+class SurgicalProcedure
+class SuspendAction
+class Syllabus
+class Synagogue
+class TVClip
+class TVEpisode
+class TVSeason
+class TVSeries
+class Table
+class TakeAction
+class TattooParlor
+class Taxi
+class TaxiReservation
+class TaxiService
+class TaxiStand
+class Taxon
+class TechArticle
+class TelevisionChannel
+class TelevisionStation
+class TennisComplex
+class Text
+class TextDigitalDocument
+class TextObject
+class TheaterEvent
+class TheaterGroup
+class TherapeuticProcedure
+class Thesis
+class Thing
+class Ticket
+class TieAction
+class TierBenefitEnumeration
+class Time
+class TipAction
+class TireShop
+class TouristAttraction
+class TouristDestination
+class TouristInformationCenter
+class TouristTrip
+class ToyStore
+class TrackAction
+class TradeAction
+class TrainReservation
+class TrainStation
+class TrainTrip
+class TransferAction
+class TravelAction
+class TravelAgency
+class TreatmentIndication
+class Trip
+class TypeAndQuantityNode
+class UKNonprofitType
+class URL
+class USNonprofitType
+class UnRegisterAction
+class UnitPriceSpecification
+class UpdateAction
+class UseAction
+class UserBlocks
+class UserCheckins
+class UserComments
+class UserDownloads
+class UserInteraction
+class UserLikes
+class UserPageVisits
+class UserPlays
+class UserPlusOnes
+class UserReview
+class UserTweets
+class VacationRental
+class Vehicle
+class Vein
+class Vessel
+class VeterinaryCare
+class VideoGallery
+class VideoGame
+class VideoGameClip
+class VideoGameSeries
+class VideoObject
+class VideoObjectSnapshot
+class ViewAction
+class VirtualLocation
+class VisualArtsEvent
+class VisualArtwork
+class VitalSign
+class Volcano
+class VoteAction
+class WPAdBlock
+class WPFooter
+class WPHeader
+class WPSideBar
+class WantAction
+class WarrantyPromise
+class WarrantyScope
+class WatchAction
+class Waterfall
+class WearAction
+class WearableMeasurementTypeEnumeration
+class WearableSizeGroupEnumeration
+class WearableSizeSystemEnumeration
+class WebAPI
+class WebApplication
+class WebContent
+class WebPage
+class WebPageElement
+class WebSite
+class WholesaleStore
+class WinAction
+class Winery
+class WorkBasedProgram
+class WorkersUnion
+class WriteAction
+class XPathType
+class Zoo
+class priceSpecification
+class timestamp
+other Abdomen
+other ActivationFee
+other ActiveActionStatus
+other ActiveNotRecruiting
+other AerobicActivity
+other AlbumRelease
+other AlcoholConsideration
+other AlgorithmicMediaDigitalSource
+other AlgorithmicallyEnhancedDigitalSource
+other AllWheelDriveConfiguration
+other AllergiesHealthAspect
+other AnaerobicActivity
+other AndroidPlatform
+other Anesthesia
+other Appearance
+other AudiobookFormat
+other AuthoritativeLegalValue
+other Ayurvedic
+other BackOrder
+other Bacteria
+other Balance
+other BasicIncome
+other BenefitsHealthAspect
+other BodyMeasurementArm
+other BodyMeasurementBust
+other BodyMeasurementChest
+other BodyMeasurementFoot
+other BodyMeasurementHand
+other BodyMeasurementHead
+other BodyMeasurementHeight
+other BodyMeasurementHips
+other BodyMeasurementInsideLeg
+other BodyMeasurementNeck
+other BodyMeasurementUnderbust
+other BodyMeasurementWaist
+other BodyMeasurementWeight
+other BroadcastRelease
+other BusinessSupport
+other ByBankTransferInAdvance
+other ByInvoice
+other CDFormat
+other COD
+other CT
+other Cardiovascular
+other CardiovascularExam
+other CaseSeries
+other Cash
+other CassetteFormat
+other CausesHealthAspect
+other CertificationActive
+other CertificationInactive
+other CharitableIncorporatedOrganization
+other CheckInAdvance
+other Chiropractic
+other CleaningFee
+other Clinician
+other CoOp
+other CohortStudy
+other CommentPermission
+other CompilationAlbum
+other Completed
+other CompletedActionStatus
+other CompositeCaptureDigitalSource
+other CompositeDigitalSource
+other CompositeSyntheticDigitalSource
+other CompositeWithTrainedAlgorithmicMediaDigitalSource
+other ContagiousnessHealthAspect
+other CrossSectional
+other DECooperativeCharity
+other DEFoundationCharity
+other DEJointStockCompanyCharity
+other DELimitedLiabilityCharity
+other DENotRegisteredAssociationCharity
+other DEPublicCharity
+other DERegisteredAssociationCharity
+other DJMixAlbum
+other DVDFormat
+other DamagedCondition
+other DangerousGoodConsideration
+other DataDrivenMediaDigitalSource
+other DecontextualizedContent
+other DefinitiveLegalValue
+other DemoAlbum
+other DemoGameAvailability
+other Dentistry
+other Dermatologic
+other DesktopWebPlatform
+other DiabeticDiet
+other Diagnostic
+other DigitalArtDigitalSource
+other DigitalAudioTapeFormat
+other DigitalCaptureDigitalSource
+other DigitalFormat
+other DirectDebit
+other DisabilitySupport
+other Discontinued
+other DistanceFee
+other DoubleBlindedTrial
+other Downpayment
+other DrivingSchoolVehicleUsage
+other EBook
+other EPRelease
+other EUEnergyEfficiencyCategoryA
+other EUEnergyEfficiencyCategoryA1Plus
+other EUEnergyEfficiencyCategoryA2Plus
+other EUEnergyEfficiencyCategoryA3Plus
+other EUEnergyEfficiencyCategoryB
+other EUEnergyEfficiencyCategoryC
+other EUEnergyEfficiencyCategoryD
+other EUEnergyEfficiencyCategoryE
+other EUEnergyEfficiencyCategoryF
+other EUEnergyEfficiencyCategoryG
+other Ear
+other EditedOrCroppedContent
+other EffectivenessHealthAspect
+other Endocrine
+other EnergyStarCertified
+other EnrollingByInvitation
+other EventCancelled
+other EventMovedOnline
+other EventPostponed
+other EventRescheduled
+other EventScheduled
+other EvidenceLevelA
+other EvidenceLevelB
+other EvidenceLevelC
+other ExampleMeasurementMethodEnum
+other ExchangeRefund
+other Eye
+other FDAcategoryA
+other FDAcategoryB
+other FDAcategoryC
+other FDAcategoryD
+other FDAcategoryX
+other FDAnotEvaluated
+other FailedActionStatus
+other False
+other Female
+other Flexibility
+other FourWheelDriveConfiguration
+other FreeReturn
+other Friday
+other FrontWheelDriveConfiguration
+other FulfillmentTypeCollectionPoint
+other FulfillmentTypeDelivery
+other FulfillmentTypePickupDropoff
+other FulfillmentTypePickupInStore
+other FulfillmentTypeScheduledDelivery
+other FullGameAvailability
+other FullRefund
+other Fungus
+other Gastroenterologic
+other GenericWebPlatform
+other Genetic
+other Genitourinary
+other GettingAccessHealthAspect
+other GlutenFreeDiet
+other GraphicNovel
+other GroupBoardingPolicy
+other HalalDiet
+other Hardcover
+other Head
+other HealthCare
+other HealthcareConsideration
+other HearingImpairedSupported
+other Hematologic
+other HinduDiet
+other Homeopathic
+other HowItWorksHealthAspect
+other HowOrWhereHealthAspect
+other IOSPlatform
+other ITAmateurSportsClubCharity
+other ITAssociativeNetworkCharity
+other ITCooperativeCharity
+other ITMutualAidCharity
+other ITOtherThirdSectorEntityCharity
+other ITPhilanthropicEntityCharity
+other ITSocialCompanyCharity
+other ITSocialCooperativeCharity
+other ITSocialEnterpriseCharity
+other ITSocialPromotionCharity
+other ITSportCompanyCharity
+other ITVolunteerAssociationCharity
+other InForce
+other InStock
+other InStoreOnly
+other InStorePrepay
+other IncentiveQualifiedExpenseTypeGoodsOnly
+other IncentiveQualifiedExpenseTypeGoodsOrServices
+other IncentiveQualifiedExpenseTypeServicesOnly
+other IncentiveQualifiedExpenseTypeUtilityBill
+other IncentiveStatusActive
+other IncentiveStatusInDevelopment
+other IncentiveStatusOnHold
+other IncentiveStatusRetired
+other IncentiveTypeLoan
+other IncentiveTypeRebateOrSubsidy
+other IncentiveTypeTaxCredit
+other IncentiveTypeTaxDeduction
+other IncentiveTypeTaxWaiver
+other Infectious
+other IngredientsHealthAspect
+other Installment
+other InternationalTrial
+other InvoicePrice
+other ItemListOrderAscending
+other ItemListOrderDescending
+other ItemListUnordered
+other KeepProduct
+other KosherDiet
+other LaboratoryScience
+other LaserDiscFormat
+other LeftHandDriving
+other LeisureTimeActivity
+other LimitedAvailability
+other LimitedByGuaranteeCharity
+other ListPrice
+other LiveAlbum
+other LivingWithHealthAspect
+other LockerDelivery
+other Longitudinal
+other LowCalorieDiet
+other LowFatDiet
+other LowLactoseDiet
+other LowSaltDiet
+other Lung
+other MRI
+other MSRP
+other MadeToOrder
+other Male
+other MaximumRetailPrice
+other MayTreatHealthAspect
+other MedicalResearcher
+other MerchantReturnFiniteReturnWindow
+other MerchantReturnNotPermitted
+other MerchantReturnUnlimitedWindow
+other MerchantReturnUnspecified
+other MinimumAdvertisedPrice
+other MinorHumanEditsDigitalSource
+other MisconceptionsHealthAspect
+other MixedEventAttendanceMode
+other MixtapeAlbum
+other MobileWebPlatform
+other Monday
+other MultiCenterTrial
+other MultiFrameComputationalCaptureDigitalSource
+other MultiPlayer
+other MulticellularParasite
+other Musculoskeletal
+other MusculoskeletalExam
+other NarcoticConsideration
+other Neck
+other NegativeFilmDigitalSource
+other Neuro
+other Neurologic
+other NewCondition
+other NoninvasiveProcedure
+other Nonprofit501a
+other Nonprofit501c1
+other Nonprofit501c10
+other Nonprofit501c11
+other Nonprofit501c12
+other Nonprofit501c13
+other Nonprofit501c14
+other Nonprofit501c15
+other Nonprofit501c16
+other Nonprofit501c17
+other Nonprofit501c18
+other Nonprofit501c19
+other Nonprofit501c2
+other Nonprofit501c20
+other Nonprofit501c21
+other Nonprofit501c22
+other Nonprofit501c23
+other Nonprofit501c24
+other Nonprofit501c25
+other Nonprofit501c26
+other Nonprofit501c27
+other Nonprofit501c28
+other Nonprofit501c3
+other Nonprofit501c4
+other Nonprofit501c5
+other Nonprofit501c6
+other Nonprofit501c7
+other Nonprofit501c8
+other Nonprofit501c9
+other Nonprofit501d
+other Nonprofit501e
+other Nonprofit501f
+other Nonprofit501k
+other Nonprofit501n
+other Nonprofit501q
+other Nonprofit527
+other NonprofitANBI
+other NonprofitSBBI
+other Nose
+other NotInForce
+other NotYetRecruiting
+other OTC
+other Observational
+other OccupationalActivity
+other OfficialLegalValue
+other OfflineEventAttendanceMode
+other OfflinePermanently
+other OfflineTemporarily
+other OnSitePickup
+other OneTimePayments
+other Online
+other OnlineEventAttendanceMode
+other OnlineFull
+other OnlineOnly
+other OpenTrial
+other OrderCancelled
+other OrderDelivered
+other OrderInTransit
+other OrderPaymentDue
+other OrderPickupAvailable
+other OrderProblem
+other OrderProcessing
+other OrderReturned
+other OriginalMediaContent
+other OriginalShippingFees
+other Osteopathic
+other OutOfStock
+other OverviewHealthAspect
+other PET
+other PaidLeave
+other Pamphlet
+other Paperback
+other ParcelService
+other ParentalSupport
+other ParkingMap
+other PartiallyInForce
+other Pathology
+other PatientExperienceHealthAspect
+other PaymentAutomaticallyApplied
+other PaymentComplete
+other PaymentDeclined
+other PaymentDue
+other PaymentPastDue
+other PercutaneousProcedure
+other PharmacySpecialty
+other PhoneCarrierPayment
+other PlaceboControlledTrial
+other PositiveFilmDigitalSource
+other PotentialActionStatus
+other PreOrder
+other PreSale
+other PregnancyHealthAspect
+other PrescriptionOnly
+other PreventionHealthAspect
+other PrintDigitalSource
+other Prion
+other ProductReturnFiniteReturnWindow
+other ProductReturnNotPermitted
+other ProductReturnUnlimitedWindow
+other ProductReturnUnspecified
+other PrognosisHealthAspect
+other Protozoa
+other PublicHolidays
+other Pulmonary
+other PurchaseTypeLease
+other PurchaseTypeNewPurchase
+other PurchaseTypeTradeIn
+other PurchaseTypeUsedPurchase
+other Radiography
+other RandomizedTrial
+other ReadPermission
+other RearWheelDriveConfiguration
+other Recruiting
+other ReducedRelevanceForChildrenConsideration
+other RefurbishedCondition
+other Registry
+other RegularPrice
+other ReimbursementCap
+other RelatedTopicsHealthAspect
+other RemixAlbum
+other Renal
+other RentalVehicleUsage
+other ReservationCancelled
+other ReservationConfirmed
+other ReservationHold
+other ReservationPending
+other Reserved
+other RestockingFees
+other ResultsAvailable
+other ResultsNotAvailable
+other Retail
+other ReturnAtKiosk
+other ReturnByMail
+other ReturnFeesCustomerResponsibility
+other ReturnInStore
+other ReturnLabelCustomerResponsibility
+other ReturnLabelDownloadAndPrint
+other ReturnLabelInBox
+other ReturnShippingFees
+other Rheumatologic
+other RightHandDriving
+other RisksOrComplicationsHealthAspect
+other RsvpResponseMaybe
+other RsvpResponseNo
+other RsvpResponseYes
+other SRP
+other SafetyHealthAspect
+other SalePrice
+other SatireOrParodyContent
+other Saturday
+other ScreenCaptureDigitalSource
+other ScreeningHealthAspect
+other SeatingMap
+other SeeDoctorHealthAspect
+other SelfCareHealthAspect
+other SexualContentConsideration
+other SideEffectsHealthAspect
+other SingleBlindedTrial
+other SingleCenterTrial
+other SinglePlayer
+other SingleRelease
+other SizeSystemImperial
+other SizeSystemMetric
+other Skin
+other SoldOut
+other SoundtrackAlbum
+other SpeechPathology
+other SpokenWordAlbum
+other StagedContent
+other StagesHealthAspect
+other StoreCreditRefund
+other StrengthTraining
+other StrikethroughPrice
+other StudioAlbum
+other Subscription
+other Sunday
+other Surgical
+other Suspended
+other SymptomsHealthAspect
+other TaxiVehicleUsage
+other Terminated
+other Therapeutic
+other Throat
+other Thursday
+other TierBenefitLoyaltyPoints
+other TierBenefitLoyaltyPrice
+other TierBenefitLoyaltyReturns
+other TierBenefitLoyaltyShipping
+other TobaccoNicotineConsideration
+other TollFree
+other Toxicologic
+other TraditionalChinese
+other TrainedAlgorithmicMediaDigitalSource
+other TransformedContent
+other TransitMap
+other TreatmentsHealthAspect
+other TripleBlindedTrial
+other True
+other Tuesday
+other TypesHealthAspect
+other UKTrust
+other Ultrasound
+other UnclassifiedAdultConsideration
+other UnemploymentSupport
+other UnincorporatedAssociationCharity
+other UnofficialLegalValue
+other Urologic
+other UsageOrScheduleHealthAspect
+other UsedCondition
+other VeganDiet
+other VegetarianDiet
+other VenueMap
+other VinylFormat
+other ViolenceConsideration
+other VirtualRecordingDigitalSource
+other Virus
+other WeaponConsideration
+other WearableMeasurementBack
+other WearableMeasurementChestOrBust
+other WearableMeasurementCollar
+other WearableMeasurementCup
+other WearableMeasurementHeight
+other WearableMeasurementHips
+other WearableMeasurementInseam
+other WearableMeasurementLength
+other WearableMeasurementOutsideLeg
+other WearableMeasurementSleeve
+other WearableMeasurementWaist
+other WearableMeasurementWidth
+other WearableSizeGroupBig
+other WearableSizeGroupBoys
+other WearableSizeGroupExtraShort
+other WearableSizeGroupExtraTall
+other WearableSizeGroupGirls
+other WearableSizeGroupHusky
+other WearableSizeGroupInfants
+other WearableSizeGroupJuniors
+other WearableSizeGroupMaternity
+other WearableSizeGroupMens
+other WearableSizeGroupMisses
+other WearableSizeGroupPetite
+other WearableSizeGroupPlus
+other WearableSizeGroupRegular
+other WearableSizeGroupShort
+other WearableSizeGroupTall
+other WearableSizeGroupWomens
+other WearableSizeSystemAU
+other WearableSizeSystemBR
+other WearableSizeSystemCN
+other WearableSizeSystemContinental
+other WearableSizeSystemDE
+other WearableSizeSystemEN13402
+other WearableSizeSystemEurope
+other WearableSizeSystemFR
+other WearableSizeSystemGS1
+other WearableSizeSystemIT
+other WearableSizeSystemJP
+other WearableSizeSystemMX
+other WearableSizeSystemUK
+other WearableSizeSystemUS
+other Wednesday
+other WesternConventional
+other Wholesale
+other Withdrawn
+other WritePermission
+other XRay
+other ZoneBoardingPolicy
+property about
+property abridged
+property abstract
+property accelerationTime
+property acceptedAnswer
+property acceptedOffer
+property acceptedPaymentMethod
+property acceptsReservations
+property accessCode
+property accessMode
+property accessModeSufficient
+property accessibilityAPI
+property accessibilityControl
+property accessibilityFeature
+property accessibilityHazard
+property accessibilitySummary
+property accommodationCategory
+property accommodationFloorPlan
+property accountId
+property accountMinimumInflow
+property accountOverdraftLimit
+property accountablePerson
+property acquireLicensePage
+property acquiredFrom
+property acrissCode
+property actionAccessibilityRequirement
+property actionApplication
+property actionOption
+property actionPlatform
+property actionProcess
+property actionStatus
+property actionableFeedbackPolicy
+property activeIngredient
+property activityDuration
+property activityFrequency
+property actor
+property actors
+property addOn
+property additionalName
+property additionalNumberOfGuests
+property additionalProperty
+property additionalType
+property additionalVariable
+property address
+property addressCountry
+property addressLocality
+property addressRegion
+property administrationRoute
+property advanceBookingRequirement
+property adverseOutcome
+property affectedBy
+property affiliation
+property afterMedia
+property agent
+property agentInteractionStatistic
+property aggregateElement
+property aggregateRating
+property aircraft
+property album
+property albumProductionType
+property albumRelease
+property albumReleaseType
+property albums
+property alcoholWarning
+property algorithm
+property alignmentType
+property alternateName
+property alternativeHeadline
+property alternativeOf
+property alumni
+property alumniOf
+property amenityFeature
+property amount
+property amountOfThisGood
+property announcementLocation
+property annualPercentageRate
+property answerCount
+property answerExplanation
+property antagonist
+property appearance
+property applicableCountry
+property applicableLocation
+property applicantLocationRequirements
+property application
+property applicationCategory
+property applicationContact
+property applicationDeadline
+property applicationStartDate
+property applicationSubCategory
+property applicationSuite
+property appliesToDeliveryMethod
+property appliesToPaymentMethod
+property archiveHeld
+property archivedAt
+property area
+property areaServed
+property arrivalAirport
+property arrivalBoatTerminal
+property arrivalBusStop
+property arrivalGate
+property arrivalPlatform
+property arrivalStation
+property arrivalTerminal
+property arrivalTime
+property artEdition
+property artMedium
+property arterialBranch
+property artform
+property articleBody
+property articleSection
+property artist
+property artworkSurface
+property asin
+property aspect
+property assembly
+property assemblyVersion
+property assesses
+property associatedAnatomy
+property associatedArticle
+property associatedClaimReview
+property associatedDisease
+property associatedMedia
+property associatedMediaReview
+property associatedPathophysiology
+property associatedReview
+property athlete
+property attendee
+property attendees
+property audience
+property audienceType
+property audio
+property auditDate
+property authenticator
+property author
+property authorizedRepresentative
+property availability
+property availabilityEnds
+property availabilityStarts
+property availableAtOrFrom
+property availableChannel
+property availableDeliveryMethod
+property availableFrom
+property availableIn
+property availableLanguage
+property availableOnDevice
+property availableService
+property availableStrength
+property availableTest
+property availableThrough
+property award
+property awards
+property awayTeam
+property backstory
+property bankAccountType
+property baseSalary
+property bccRecipient
+property bed
+property beforeMedia
+property beneficiaryBank
+property benefits
+property benefitsSummaryUrl
+property bestRating
+property billingAddress
+property billingDuration
+property billingIncrement
+property billingPeriod
+property billingStart
+property bioChemInteraction
+property bioChemSimilarity
+property biologicalRole
+property biomechnicalClass
+property birthDate
+property birthPlace
+property bitrate
+property blogPost
+property blogPosts
+property bloodSupply
+property boardingGroup
+property boardingPolicy
+property bodyLocation
+property bodyType
+property bookEdition
+property bookFormat
+property bookingAgent
+property bookingTime
+property borrower
+property box
+property branch
+property branchCode
+property branchOf
+property brand
+property breadcrumb
+property breastfeedingWarning
+property broadcastAffiliateOf
+property broadcastChannelId
+property broadcastDisplayName
+property broadcastFrequency
+property broadcastFrequencyValue
+property broadcastOfEvent
+property broadcastServiceTier
+property broadcastSignalModulation
+property broadcastSubChannel
+property broadcastTimezone
+property broadcaster
+property broker
+property browserRequirements
+property busName
+property busNumber
+property businessDays
+property businessFunction
+property buyer
+property byArtist
+property byDay
+property byMonth
+property byMonthDay
+property byMonthWeek
+property callSign
+property calories
+property candidate
+property caption
+property carbohydrateContent
+property cargoVolume
+property carrier
+property carrierRequirements
+property cashBack
+property catalog
+property catalogNumber
+property category
+property cause
+property causeOf
+property ccRecipient
+property certificationIdentification
+property certificationRating
+property certificationStatus
+property character
+property characterAttribute
+property characterName
+property cheatCode
+property checkinTime
+property checkoutPageURLTemplate
+property checkoutTime
+property chemicalComposition
+property chemicalRole
+property childMaxAge
+property childMinAge
+property childTaxon
+property children
+property cholesterolContent
+property circle
+property citation
+property claimInterpreter
+property claimReviewed
+property clincalPharmacology
+property clinicalPharmacology
+property clipNumber
+property closes
+property coach
+property code
+property codeRepository
+property codeSampleType
+property codeValue
+property codingSystem
+property colleague
+property colleagues
+property collection
+property collectionSize
+property color
+property colorSwatch
+property colorist
+property comment
+property commentCount
+property commentText
+property commentTime
+property companyRegistration
+property competencyRequired
+property competitor
+property composer
+property comprisedOf
+property conditionsOfAccess
+property confirmationNumber
+property connectedTo
+property constraintProperty
+property consumerNotice
+property contactOption
+property contactPoint
+property contactPoints
+property contactType
+property contactlessPayment
+property containedIn
+property containedInPlace
+property containsPlace
+property containsSeason
+property contentLocation
+property contentRating
+property contentReferenceTime
+property contentSize
+property contentType
+property contentUrl
+property contraindication
+property contributor
+property cookTime
+property cookingMethod
+property copyrightHolder
+property copyrightNotice
+property copyrightYear
+property correction
+property correctionsPolicy
+property costCategory
+property costCurrency
+property costOrigin
+property costPerUnit
+property countriesNotSupported
+property countriesSupported
+property countryOfAssembly
+property countryOfLastProcessing
+property countryOfOrigin
+property course
+property courseCode
+property courseMode
+property coursePrerequisites
+property courseSchedule
+property courseWorkload
+property coverageEndTime
+property coverageStartTime
+property creativeWorkStatus
+property creator
+property credentialCategory
+property creditText
+property creditedTo
+property cssSelector
+property currenciesAccepted
+property currency
+property currentExchangeRate
+property customer
+property customerRemorseReturnFees
+property customerRemorseReturnLabelSource
+property customerRemorseReturnShippingFeesAmount
+property cutoffTime
+property cvdCollectionDate
+property cvdFacilityCounty
+property cvdFacilityId
+property cvdNumBeds
+property cvdNumBedsOcc
+property cvdNumC19Died
+property cvdNumC19HOPats
+property cvdNumC19HospPats
+property cvdNumC19MechVentPats
+property cvdNumC19OFMechVentPats
+property cvdNumC19OverflowPats
+property cvdNumICUBeds
+property cvdNumICUBedsOcc
+property cvdNumTotBeds
+property cvdNumVent
+property cvdNumVentUse
+property data
+property dataFeedElement
+property dataset
+property datasetTimeInterval
+property dateCreated
+property dateDeleted
+property dateIssued
+property dateModified
+property datePosted
+property datePublished
+property dateRead
+property dateReceived
+property dateSent
+property dateVehicleFirstRegistered
+property dateline
+property dayOfWeek
+property deathDate
+property deathPlace
+property defaultValue
+property deliveryAddress
+property deliveryLeadTime
+property deliveryMethod
+property deliveryStatus
+property deliveryTime
+property department
+property departureAirport
+property departureBoatTerminal
+property departureBusStop
+property departureGate
+property departurePlatform
+property departureStation
+property departureTerminal
+property departureTime
+property dependencies
+property depth
+property description
+property device
+property diagnosis
+property diagram
+property diet
+property dietFeatures
+property differentialDiagnosis
+property digitalSourceType
+property directApply
+property director
+property directors
+property disambiguatingDescription
+property discount
+property discountCode
+property discountCurrency
+property discusses
+property discussionUrl
+property diseasePreventionInfo
+property diseaseSpreadStatistics
+property displayLocation
+property dissolutionDate
+property distance
+property distinguishingSign
+property distribution
+property diversityPolicy
+property diversityStaffingReport
+property documentation
+property doesNotShip
+property domainIncludes
+property domiciledMortgage
+property doorTime
+property dosageForm
+property doseSchedule
+property doseUnit
+property doseValue
+property downPayment
+property downloadUrl
+property downvoteCount
+property drainsTo
+property driveWheelConfiguration
+property dropoffLocation
+property dropoffTime
+property drug
+property drugClass
+property drugUnit
+property duns
+property duplicateTherapy
+property duration
+property durationOfWarranty
+property duringMedia
+property earlyPrepaymentPenalty
+property editEIDR
+property editor
+property eduQuestionType
+property educationRequirements
+property educationalAlignment
+property educationalCredentialAwarded
+property educationalFramework
+property educationalLevel
+property educationalProgramMode
+property educationalRole
+property educationalUse
+property elevation
+property eligibilityToWorkRequirement
+property eligibleCustomerType
+property eligibleDuration
+property eligibleQuantity
+property eligibleRegion
+property eligibleTransactionVolume
+property eligibleWithSupplier
+property email
+property embedUrl
+property embeddedTextCaption
+property emissionsCO2
+property employee
+property employees
+property employerOverview
+property employmentType
+property employmentUnit
+property encodesBioChemEntity
+property encodesCreativeWork
+property encoding
+property encodingFormat
+property encodingType
+property encodings
+property endDate
+property endOffset
+property endTime
+property endorsee
+property endorsers
+property energyEfficiencyScaleMax
+property energyEfficiencyScaleMin
+property engineDisplacement
+property enginePower
+property engineType
+property entertainmentBusiness
+property epidemiology
+property episode
+property episodeNumber
+property episodes
+property equal
+property error
+property errorCode
+property estimatedCost
+property estimatedFlightDuration
+property estimatedSalary
+property estimatesRiskOf
+property ethicsPolicy
+property event
+property eventAttendanceMode
+property eventSchedule
+property eventStatus
+property events
+property evidenceLevel
+property evidenceOrigin
+property exampleOfWork
+property exceptDate
+property exchangeRateSpread
+property executableLibraryName
+property exerciseCourse
+property exercisePlan
+property exerciseRelatedDiet
+property exerciseType
+property exifData
+property expectedArrivalFrom
+property expectedArrivalUntil
+property expectedPrognosis
+property expectsAcceptanceOf
+property experienceInPlaceOfEducation
+property experienceRequirements
+property expertConsiderations
+property expires
+property expressedIn
+property extendedAddress
+property familyName
+property fatContent
+property faxNumber
+property featureList
+property feesAndCommissionsSpecification
+property fiberContent
+property fileFormat
+property fileSize
+property financialAidEligible
+property firstAppearance
+property firstPerformance
+property flightDistance
+property flightNumber
+property floorLevel
+property floorLimit
+property floorSize
+property followee
+property follows
+property followup
+property foodEstablishment
+property foodEvent
+property foodWarning
+property founder
+property founders
+property foundingDate
+property foundingLocation
+property free
+property freeShippingThreshold
+property frequency
+property fromLocation
+property fuelCapacity
+property fuelConsumption
+property fuelEfficiency
+property fuelType
+property fulfillmentType
+property functionalClass
+property fundedItem
+property funder
+property funding
+property game
+property gameAvailabilityType
+property gameEdition
+property gameItem
+property gameLocation
+property gamePlatform
+property gameServer
+property gameTip
+property gender
+property genre
+property geo
+property geoContains
+property geoCoveredBy
+property geoCovers
+property geoCrosses
+property geoDisjoint
+property geoEquals
+property geoIntersects
+property geoMidpoint
+property geoOverlaps
+property geoRadius
+property geoTouches
+property geoWithin
+property geographicArea
+property gettingTestedInfo
+property givenName
+property globalLocationNumber
+property governmentBenefitsInfo
+property gracePeriod
+property grantee
+property greater
+property greaterOrEqual
+property gtin
+property gtin12
+property gtin13
+property gtin14
+property gtin8
+property guideline
+property guidelineDate
+property guidelineSubject
+property handlingTime
+property hasAdultConsideration
+property hasBioChemEntityPart
+property hasBioPolymerSequence
+property hasBroadcastChannel
+property hasCategoryCode
+property hasCertification
+property hasCourse
+property hasCourseInstance
+property hasCredential
+property hasDefinedTerm
+property hasDeliveryMethod
+property hasDigitalDocumentPermission
+property hasDigitalProductPassport
+property hasDriveThroughService
+property hasEnergyConsumptionDetails
+property hasEnergyEfficiencyCategory
+property hasGS1DigitalLink
+property hasHealthAspect
+property hasMap
+property hasMeasurement
+property hasMemberProgram
+property hasMenu
+property hasMenuItem
+property hasMenuSection
+property hasMerchantReturnPolicy
+property hasMolecularFunction
+property hasOccupation
+property hasOfferCatalog
+property hasPOS
+property hasPart
+property hasParticipationOffer
+property hasProductReturnPolicy
+property hasRepresentation
+property hasShippingService
+property hasSponsorshipOffer
+property hasStore
+property hasTierBenefit
+property hasTierRequirement
+property hasTiers
+property hasVariant
+property headline
+property healthCondition
+property healthPlanCoinsuranceOption
+property healthPlanCoinsuranceRate
+property healthPlanCopay
+property healthPlanCopayOption
+property healthPlanCostSharing
+property healthPlanDrugOption
+property healthPlanDrugTier
+property healthPlanId
+property healthPlanMarketingUrl
+property healthPlanNetworkId
+property healthPlanNetworkTier
+property healthPlanPharmacyCategory
+property healthcareReportingData
+property height
+property highPrice
+property hiringOrganization
+property holdingArchive
+property homeLocation
+property homeTeam
+property honorificPrefix
+property honorificSuffix
+property hospitalAffiliation
+property hostingOrganization
+property hoursAvailable
+property howPerformed
+property httpMethod
+property iataCode
+property icaoCode
+property identifier
+property identifyingExam
+property identifyingTest
+property illustrator
+property image
+property imagingTechnique
+property importer
+property inAlbum
+property inBroadcastLineup
+property inChI
+property inChIKey
+property inCodeSet
+property inDefinedTermSet
+property inLanguage
+property inPlaylist
+property inProductGroupWithID
+property inStoreReturnsOffered
+property inSupportOf
+property incentiveAmount
+property incentiveCompensation
+property incentiveStatus
+property incentiveType
+property incentives
+property incentivizedItem
+property includedComposition
+property includedDataCatalog
+property includedInDataCatalog
+property includedInHealthInsurancePlan
+property includedRiskFactor
+property includesAttraction
+property includesHealthPlanFormulary
+property includesHealthPlanNetwork
+property includesObject
+property incomeLimit
+property increasesRiskOf
+property industry
+property ineligibleRegion
+property infectiousAgent
+property infectiousAgentClass
+property ingredients
+property inker
+property insertion
+property installUrl
+property instructor
+property instrument
+property intensity
+property interactingDrug
+property interactionCount
+property interactionService
+property interactionStatistic
+property interactionType
+property interactivityType
+property interestRate
+property interpretedAsClaim
+property inventoryLevel
+property inverseOf
+property isAcceptingNewPatients
+property isAccessibleForFree
+property isAccessoryOrSparePartFor
+property isAvailableGenerically
+property isBasedOn
+property isBasedOnUrl
+property isConsumableFor
+property isEncodedByBioChemEntity
+property isFamilyFriendly
+property isGift
+property isInvolvedInBiologicalProcess
+property isLiveBroadcast
+property isLocatedInSubcellularLocation
+property isOftenBoughtWith
+property isPartOf
+property isPartOfBioChemEntity
+property isPlanForApartment
+property isProprietary
+property isRelatedTo
+property isResizable
+property isSimilarTo
+property isStoreOn
+property isTierOf
+property isUnlabelledFallback
+property isVariantOf
+property isbn
+property isicV4
+property iso6523Code
+property isrcCode
+property issn
+property issueNumber
+property issuedBy
+property issuedThrough
+property iswcCode
+property item
+property itemCondition
+property itemDefectReturnFees
+property itemDefectReturnLabelSource
+property itemDefectReturnShippingFeesAmount
+property itemListElement
+property itemListOrder
+property itemLocation
+property itemOffered
+property itemPopularity
+property itemReviewed
+property itemShipped
+property itinerary
+property iupacName
+property jobBenefits
+property jobDuration
+property jobImmediateStart
+property jobLocation
+property jobLocationType
+property jobStartDate
+property jobTitle
+property jurisdiction
+property keywords
+property knownVehicleDamages
+property knows
+property knowsAbout
+property knowsLanguage
+property labelDetails
+property landlord
+property language
+property lastReviewed
+property latitude
+property layoutImage
+property learningResourceType
+property leaseLength
+property legalAddress
+property legalName
+property legalRepresentative
+property legalStatus
+property legislationAmends
+property legislationApplies
+property legislationChanges
+property legislationCommences
+property legislationConsolidates
+property legislationCorrects
+property legislationCountersignedBy
+property legislationDate
+property legislationDateOfApplicability
+property legislationDateVersion
+property legislationEnsuresImplementationOf
+property legislationIdentifier
+property legislationJurisdiction
+property legislationLegalForce
+property legislationLegalValue
+property legislationPassedBy
+property legislationRepeals
+property legislationResponsible
+property legislationTransposes
+property legislationType
+property leiCode
+property lender
+property lesser
+property lesserOrEqual
+property letterer
+property license
+property lifeEvent
+property line
+property linkRelationship
+property liveBlogUpdate
+property loanMortgageMandateAmount
+property loanPaymentAmount
+property loanPaymentFrequency
+property loanRepaymentForm
+property loanTerm
+property loanType
+property location
+property locationCreated
+property lodgingUnitDescription
+property lodgingUnitType
+property logo
+property longitude
+property loser
+property lowPrice
+property lyricist
+property lyrics
+property mainContentOfPage
+property mainEntity
+property mainEntityOfPage
+property maintainer
+property makesOffer
+property manufacturer
+property map
+property mapType
+property maps
+property marginOfError
+property masthead
+property material
+property materialExtent
+property mathExpression
+property maxPrice
+property maxValue
+property maximumAttendeeCapacity
+property maximumEnrollment
+property maximumIntake
+property maximumPhysicalAttendeeCapacity
+property maximumVirtualAttendeeCapacity
+property mealService
+property measuredProperty
+property measurementDenominator
+property measurementMethod
+property measurementQualifier
+property measurementTechnique
+property mechanismOfAction
+property mediaAuthenticityCategory
+property mediaItemAppearance
+property median
+property medicalAudience
+property medicalSpecialty
+property medicineSystem
+property meetsEmissionStandard
+property member
+property memberOf
+property members
+property membershipNumber
+property membershipPointsEarned
+property memoryRequirements
+property mentions
+property menu
+property menuAddOn
+property merchant
+property merchantReturnDays
+property merchantReturnLink
+property messageAttachment
+property mileageFromOdometer
+property minPrice
+property minValue
+property minimumOrderValue
+property minimumPaymentDue
+property missionCoveragePrioritiesPolicy
+property mobileUrl
+property model
+property modelDate
+property modifiedTime
+property molecularFormula
+property molecularWeight
+property monoisotopicMolecularWeight
+property monthlyMinimumRepaymentAmount
+property monthsOfExperience
+property mpn
+property multipleValues
+property muscleAction
+property musicArrangement
+property musicBy
+property musicCompositionForm
+property musicGroupMember
+property musicReleaseFormat
+property musicalKey
+property naics
+property name
+property namedPosition
+property nationality
+property naturalProgression
+property negativeNotes
+property nerve
+property nerveMotor
+property netWorth
+property newsUpdatesAndGuidelines
+property nextItem
+property noBylinesPolicy
+property nonEqual
+property nonProprietaryName
+property nonprofitStatus
+property normalRange
+property nsn
+property numAdults
+property numChildren
+property numConstraints
+property numItems
+property numTracks
+property numberOfAccommodationUnits
+property numberOfAirbags
+property numberOfAvailableAccommodationUnits
+property numberOfAxles
+property numberOfBathroomsTotal
+property numberOfBedrooms
+property numberOfBeds
+property numberOfCredits
+property numberOfDoors
+property numberOfEmployees
+property numberOfEpisodes
+property numberOfForwardGears
+property numberOfFullBathrooms
+property numberOfItems
+property numberOfLoanPayments
+property numberOfPages
+property numberOfPartialBathrooms
+property numberOfPlayers
+property numberOfPreviousOwners
+property numberOfRooms
+property numberOfSeasons
+property numberedPosition
+property nutrition
+property object
+property observationAbout
+property observationDate
+property observationPeriod
+property occupancy
+property occupationLocation
+property occupationalCategory
+property occupationalCredentialAwarded
+property offerCount
+property offeredBy
+property offers
+property offersPrescriptionByMail
+property openingHours
+property openingHoursSpecification
+property opens
+property operatingSystem
+property opponent
+property option
+property orderDate
+property orderDelivery
+property orderItemNumber
+property orderItemStatus
+property orderNumber
+property orderPercentage
+property orderQuantity
+property orderStatus
+property orderValue
+property orderedItem
+property organizer
+property originAddress
+property originalMediaContextDescription
+property originalMediaLink
+property originatesFrom
+property overdosage
+property ownedFrom
+property ownedThrough
+property owner
+property ownershipFundingInfo
+property owns
+property pageEnd
+property pageStart
+property pagination
+property parent
+property parentItem
+property parentOrganization
+property parentService
+property parentTaxon
+property parents
+property partOfEpisode
+property partOfInvoice
+property partOfOrder
+property partOfSeason
+property partOfSeries
+property partOfSystem
+property partOfTVSeries
+property partOfTrip
+property participant
+property partySize
+property passengerPriorityStatus
+property passengerSequenceNumber
+property pathophysiology
+property pattern
+property payload
+property paymentAccepted
+property paymentDue
+property paymentDueDate
+property paymentMethod
+property paymentMethodId
+property paymentMethodType
+property paymentStatus
+property paymentUrl
+property penciler
+property percentile10
+property percentile25
+property percentile75
+property percentile90
+property performTime
+property performer
+property performerIn
+property performers
+property permissionType
+property permissions
+property permitAudience
+property permittedUsage
+property petsAllowed
+property phoneticText
+property photo
+property photos
+property physicalRequirement
+property physiologicalBenefits
+property pickupLocation
+property pickupTime
+property playMode
+property playerType
+property playersOnline
+property polygon
+property populationType
+property position
+property positiveNotes
+property possibleComplication
+property possibleTreatment
+property postOfficeBoxNumber
+property postOp
+property postalCode
+property postalCodeBegin
+property postalCodeEnd
+property postalCodePrefix
+property postalCodeRange
+property potentialAction
+property potentialUse
+property practicesAt
+property preOp
+property predecessorOf
+property pregnancyCategory
+property pregnancyWarning
+property prepTime
+property preparation
+property prescribingInfo
+property prescriptionStatus
+property previousItem
+property previousStartDate
+property price
+property priceComponent
+property priceComponentType
+property priceCurrency
+property priceRange
+property priceType
+property priceValidUntil
+property primaryImageOfPage
+property primaryPrevention
+property printColumn
+property printEdition
+property printPage
+property printSection
+property procedure
+property procedureType
+property processingTime
+property processorRequirements
+property producer
+property produces
+property productGroupID
+property productID
+property productReturnDays
+property productReturnLink
+property productSupported
+property productionCompany
+property productionDate
+property proficiencyLevel
+property program
+property programMembershipUsed
+property programName
+property programPrerequisites
+property programType
+property programmingLanguage
+property programmingModel
+property pronouns
+property propertyID
+property proprietaryName
+property proteinContent
+property provider
+property providerMobility
+property providesBroadcastService
+property providesService
+property publicAccess
+property publicTransportClosuresInfo
+property publication
+property publicationType
+property publishedBy
+property publishedOn
+property publisher
+property publisherImprint
+property publishingPrinciples
+property purchaseDate
+property purchasePriceLimit
+property purchaseType
+property qualifications
+property qualifiedExpense
+property quarantineGuidelines
+property query
+property quest
+property question
+property rangeIncludes
+property ratingCount
+property ratingExplanation
+property ratingValue
+property readBy
+property readonlyValue
+property realEstateAgent
+property recipe
+property recipeCategory
+property recipeCuisine
+property recipeIngredient
+property recipeInstructions
+property recipeYield
+property recipient
+property recognizedBy
+property recognizingAuthority
+property recommendationStrength
+property recommendedIntake
+property recordLabel
+property recordedAs
+property recordedAt
+property recordedIn
+property recordingOf
+property recourseLoan
+property recycledContentPercentage
+property referee
+property referenceQuantity
+property referencesOrder
+property refundType
+property regionDrained
+property regionsAllowed
+property relatedAnatomy
+property relatedCondition
+property relatedDrug
+property relatedLink
+property relatedStructure
+property relatedTherapy
+property relatedTo
+property releaseDate
+property releaseNotes
+property releaseOf
+property releasedEvent
+property relevantOccupation
+property relevantSpecialty
+property remainingAttendeeCapacity
+property renegotiableLoan
+property repeatCount
+property repeatFrequency
+property repetitions
+property replacee
+property replacer
+property replyToUrl
+property reportNumber
+property representativeOfPage
+property requiredCollateral
+property requiredGender
+property requiredMaxAge
+property requiredMinAge
+property requiredQuantity
+property requirements
+property requiresSubscription
+property reservationFor
+property reservationId
+property reservationStatus
+property reservedTicket
+property responsibilities
+property restPeriods
+property restockingFee
+property result
+property resultComment
+property resultReview
+property returnFees
+property returnLabelSource
+property returnMethod
+property returnPolicyCategory
+property returnPolicyCountry
+property returnPolicySeasonalOverride
+property returnShippingFeesAmount
+property review
+property reviewAspect
+property reviewBody
+property reviewCount
+property reviewRating
+property reviewedBy
+property reviews
+property riskFactor
+property risks
+property roleName
+property roofLoad
+property rsvpResponse
+property runsTo
+property runtime
+property runtimePlatform
+property rxcui
+property safetyConsideration
+property salaryCurrency
+property salaryUponCompletion
+property sameAs
+property sampleType
+property saturatedFatContent
+property scheduleTimezone
+property scheduledPaymentDate
+property scheduledTime
+property schemaVersion
+property schoolClosuresInfo
+property screenCount
+property screenshot
+property sdDatePublished
+property sdLicense
+property sdPublisher
+property season
+property seasonNumber
+property seasonalOverride
+property seasons
+property seatNumber
+property seatRow
+property seatSection
+property seatingCapacity
+property seatingType
+property secondaryPrevention
+property securityClearanceRequirement
+property securityScreening
+property seeks
+property seller
+property sender
+property sensoryRequirement
+property sensoryUnit
+property serialNumber
+property seriousAdverseOutcome
+property serverStatus
+property servesCuisine
+property serviceArea
+property serviceAudience
+property serviceLocation
+property serviceOperator
+property serviceOutput
+property servicePhone
+property servicePostalAddress
+property serviceSmsNumber
+property serviceType
+property serviceUrl
+property servingSize
+property sha256
+property sharedContent
+property shippingConditions
+property shippingDestination
+property shippingDetails
+property shippingLabel
+property shippingOrigin
+property shippingRate
+property shippingSettingsLink
+property sibling
+property siblings
+property signDetected
+property signOrSymptom
+property significance
+property significantLink
+property significantLinks
+property size
+property sizeGroup
+property sizeSystem
+property skills
+property sku
+property slogan
+property smiles
+property smokingAllowed
+property sodiumContent
+property softwareAddOn
+property softwareHelp
+property softwareRequirements
+property softwareVersion
+property source
+property sourceOrganization
+property sourcedFrom
+property spatial
+property spatialCoverage
+property speakable
+property specialCommitments
+property specialOpeningHoursSpecification
+property specialty
+property specification
+property speechToTextMarkup
+property speed
+property spokenByCharacter
+property sponsor
+property sport
+property sportsActivityLocation
+property sportsEvent
+property sportsTeam
+property spouse
+property stage
+property stageAsNumber
+property starRating
+property startDate
+property startOffset
+property startTime
+property statType
+property status
+property steeringPosition
+property step
+property stepValue
+property steps
+property storageRequirements
+property streetAddress
+property strengthUnit
+property strengthValue
+property structuralClass
+property study
+property studyDesign
+property studyLocation
+property studySubject
+property subEvent
+property subEvents
+property subOrganization
+property subReservation
+property subStageSuffix
+property subStructure
+property subTest
+property subTrip
+property subjectOf
+property substanceOfConcern
+property subtitleLanguage
+property successorOf
+property sugarContent
+property suggestedAge
+property suggestedAnswer
+property suggestedGender
+property suggestedMaxAge
+property suggestedMeasurement
+property suggestedMinAge
+property suitableForDiet
+property superEvent
+property supersededBy
+property supply
+property supplyTo
+property supportingData
+property surface
+property syllabusSections
+property target
+property targetCollection
+property targetDescription
+property targetName
+property targetPlatform
+property targetPopulation
+property targetProduct
+property targetUrl
+property taxID
+property taxonRank
+property taxonomicRange
+property teaches
+property telephone
+property temporal
+property temporalCoverage
+property termCode
+property termDuration
+property termsOfService
+property termsPerYear
+property text
+property textValue
+property thumbnail
+property thumbnailUrl
+property tickerSymbol
+property ticketNumber
+property ticketToken
+property ticketedSeat
+property timeOfDay
+property timeRequired
+property timeToComplete
+property tissueSample
+property title
+property titleEIDR
+property toLocation
+property toRecipient
+property tocContinuation
+property tocEntry
+property tongueWeight
+property tool
+property torque
+property totalHistoricalEnrollment
+property totalJobOpenings
+property totalPaymentDue
+property totalPrice
+property totalTime
+property tourBookingPage
+property touristType
+property track
+property trackingNumber
+property trackingUrl
+property tracks
+property trailer
+property trailerWeight
+property trainName
+property trainNumber
+property trainingSalary
+property transFatContent
+property transcript
+property transitTime
+property transitTimeLabel
+property translationOfWork
+property translator
+property transmissionMethod
+property travelBans
+property trialDesign
+property tributary
+property tripOrigin
+property typeOfBed
+property typeOfGood
+property typicalAgeRange
+property typicalCreditsPerTerm
+property typicalTest
+property underName
+property unitCode
+property unitText
+property unnamedSourcesPolicy
+property unsaturatedFatContent
+property uploadDate
+property upvoteCount
+property url
+property urlTemplate
+property usNPI
+property usageInfo
+property usedToDiagnose
+property userInteractionCount
+property usesDevice
+property usesHealthPlanIdStandard
+property utterances
+property validFor
+property validForMemberTier
+property validFrom
+property validIn
+property validThrough
+property validUntil
+property value
+property valueAddedTaxIncluded
+property valueGroup
+property valueMaxLength
+property valueMinLength
+property valueName
+property valuePattern
+property valueReference
+property valueRequired
+property variableMeasured
+property variantCover
+property variesBy
+property vatID
+property vehicleConfiguration
+property vehicleEngine
+property vehicleIdentificationNumber
+property vehicleInteriorColor
+property vehicleInteriorType
+property vehicleModelDate
+property vehicleSeatingCapacity
+property vehicleSpecialUsage
+property vehicleTransmission
+property vendor
+property verificationFactCheckingPolicy
+property version
+property video
+property videoFormat
+property videoFrameSize
+property videoQuality
+property volumeNumber
+property warning
+property warranty
+property warrantyPromise
+property warrantyScope
+property webCheckinTime
+property webFeed
+property weight
+property weightPercentage
+property weightTotal
+property wheelbase
+property width
+property winner
+property wordCount
+property workExample
+property workFeatured
+property workHours
+property workLocation
+property workPerformed
+property workPresented
+property workTranslation
+property workload
+property worksFor
+property worstRating
+property xpath
+property yearBuilt
+property yearlyRevenue
+property yearsInOperation
+property yield

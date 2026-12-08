@@ -2,173 +2,173 @@
 # Source: https://www.w3.org/ns/prov.ttl
 # SHA-256: d7ea634dbcd31347eba38157197f69d314077ef7f88fd4f90e4f24a78bfe1097
 # Pinned: 2026-12-08 by scripts/pin_vocabularies.py; do not edit by hand.
-Accept
-Activity
-ActivityInfluence
-Agent
-AgentInfluence
-Association
-Attribution
-Bundle
-Collection
-Communication
-Contribute
-Contributor
-Copyright
-Create
-Creator
-Delegation
-Derivation
-Dictionary
-DirectQueryService
-EmptyCollection
-EmptyDictionary
-End
-Entity
-EntityInfluence
-Generation
-Influence
-Insertion
-InstantaneousEvent
-Invalidation
-KeyEntityPair
-Location
-Modify
-Organization
-Person
-Plan
-PrimarySource
-Publish
-Publisher
-Quotation
-Removal
-Replace
-Revision
-RightsAssignment
-RightsHolder
-Role
-ServiceDescription
-SoftwareAgent
-Start
-Submit
-Usage
-actedOnBehalfOf
-activity
-activityOfInfluence
-agent
-agentOfInfluence
-alternateOf
-aq
-asInBundle
-atLocation
-atTime
-category
-component
-constraints
-contributed
-definition
-derivedByInsertionFrom
-derivedByRemovalFrom
-describesService
-dictionary
-dm
-editorialNote
-editorsDefinition
-ended
-endedAtTime
-entity
-entityOfInfluence
-generalizationOf
-generated
-generatedAsDerivation
-generatedAtTime
-hadActivity
-hadDelegate
-hadDerivation
-hadDictionaryMember
-hadGeneration
-hadInfluence
-hadMember
-hadPlan
-hadPrimarySource
-hadRevision
-hadRole
-hadUsage
-has_anchor
-has_provenance
-has_query_service
-influenced
-influencer
-informed
-insertedKeyEntityPair
-invalidated
-invalidatedAtTime
-inverse
-locationOf
-mentionOf
-n
-order
-pairEntity
-pairKey
-pingback
-provenanceUriTemplate
-qualifiedAssociation
-qualifiedAssociationOf
-qualifiedAttribution
-qualifiedAttributionOf
-qualifiedCommunication
-qualifiedCommunicationOf
-qualifiedDelegation
-qualifiedDelegationOf
-qualifiedDerivation
-qualifiedDerivationOf
-qualifiedEnd
-qualifiedEndOf
-qualifiedForm
-qualifiedGeneration
-qualifiedGenerationOf
-qualifiedInfluence
-qualifiedInfluenceOf
-qualifiedInsertion
-qualifiedInvalidation
-qualifiedInvalidationOf
-qualifiedPrimarySource
-qualifiedQuotation
-qualifiedQuotationOf
-qualifiedRemoval
-qualifiedRevision
-qualifiedSourceOf
-qualifiedStart
-qualifiedStartOf
-qualifiedUsage
-qualifiedUsingActivity
-quotedAs
-removedKey
-revisedEntity
-sharesDefinitionWith
-specializationOf
-started
-startedAtTime
-todo
-unqualifiedForm
-used
-value
-wasActivityOfInfluence
-wasAssociateFor
-wasAssociatedWith
-wasAttributedTo
-wasDerivedFrom
-wasEndedBy
-wasGeneratedBy
-wasInfluencedBy
-wasInformedBy
-wasInvalidatedBy
-wasMemberOf
-wasPlanOf
-wasPrimarySourceOf
-wasQuotedFrom
-wasRevisionOf
-wasRoleIn
-wasStartedBy
-wasUsedBy
-wasUsedInDerivation
+class Accept
+class Activity
+class ActivityInfluence
+class Agent
+class AgentInfluence
+class Association
+class Attribution
+class Bundle
+class Collection
+class Communication
+class Contribute
+class Contributor
+class Copyright
+class Create
+class Creator
+class Delegation
+class Derivation
+class Dictionary
+class DirectQueryService
+class EmptyCollection
+class EmptyDictionary
+class End
+class Entity
+class EntityInfluence
+class Generation
+class Influence
+class Insertion
+class InstantaneousEvent
+class Invalidation
+class KeyEntityPair
+class Location
+class Modify
+class Organization
+class Person
+class Plan
+class PrimarySource
+class Publish
+class Publisher
+class Quotation
+class Removal
+class Replace
+class Revision
+class RightsAssignment
+class RightsHolder
+class Role
+class ServiceDescription
+class SoftwareAgent
+class Start
+class Submit
+class Usage
+property actedOnBehalfOf
+property activity
+property activityOfInfluence
+property agent
+property agentOfInfluence
+property alternateOf
+property aq
+property asInBundle
+property atLocation
+property atTime
+property category
+property component
+property constraints
+property contributed
+property definition
+property derivedByInsertionFrom
+property derivedByRemovalFrom
+property describesService
+property dictionary
+property dm
+property editorialNote
+property editorsDefinition
+property ended
+property endedAtTime
+property entity
+property entityOfInfluence
+property generalizationOf
+property generated
+property generatedAsDerivation
+property generatedAtTime
+property hadActivity
+property hadDelegate
+property hadDerivation
+property hadDictionaryMember
+property hadGeneration
+property hadInfluence
+property hadMember
+property hadPlan
+property hadPrimarySource
+property hadRevision
+property hadRole
+property hadUsage
+property has_anchor
+property has_provenance
+property has_query_service
+property influenced
+property influencer
+property informed
+property insertedKeyEntityPair
+property invalidated
+property invalidatedAtTime
+property inverse
+property locationOf
+property mentionOf
+property n
+property order
+property pairEntity
+property pairKey
+property pingback
+property provenanceUriTemplate
+property qualifiedAssociation
+property qualifiedAssociationOf
+property qualifiedAttribution
+property qualifiedAttributionOf
+property qualifiedCommunication
+property qualifiedCommunicationOf
+property qualifiedDelegation
+property qualifiedDelegationOf
+property qualifiedDerivation
+property qualifiedDerivationOf
+property qualifiedEnd
+property qualifiedEndOf
+property qualifiedForm
+property qualifiedGeneration
+property qualifiedGenerationOf
+property qualifiedInfluence
+property qualifiedInfluenceOf
+property qualifiedInsertion
+property qualifiedInvalidation
+property qualifiedInvalidationOf
+property qualifiedPrimarySource
+property qualifiedQuotation
+property qualifiedQuotationOf
+property qualifiedRemoval
+property qualifiedRevision
+property qualifiedSourceOf
+property qualifiedStart
+property qualifiedStartOf
+property qualifiedUsage
+property qualifiedUsingActivity
+property quotedAs
+property removedKey
+property revisedEntity
+property sharesDefinitionWith
+property specializationOf
+property started
+property startedAtTime
+property todo
+property unqualifiedForm
+property used
+property value
+property wasActivityOfInfluence
+property wasAssociateFor
+property wasAssociatedWith
+property wasAttributedTo
+property wasDerivedFrom
+property wasEndedBy
+property wasGeneratedBy
+property wasInfluencedBy
+property wasInformedBy
+property wasInvalidatedBy
+property wasMemberOf
+property wasPlanOf
+property wasPrimarySourceOf
+property wasQuotedFrom
+property wasRevisionOf
+property wasRoleIn
+property wasStartedBy
+property wasUsedBy
+property wasUsedInDerivation

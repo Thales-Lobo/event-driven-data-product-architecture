@@ -2,78 +2,78 @@
 # Source: https://xmlns.com/foaf/spec/index.rdf
 # SHA-256: 3d859b5d92a2c3d041545d014fa826f682ca06d056af8c7b31e32d930abf2bc5
 # Pinned: 2026-12-08 by scripts/pin_vocabularies.py; do not edit by hand.
-Agent
-Document
-Group
-Image
-LabelProperty
-OnlineAccount
-OnlineChatAccount
-OnlineEcommerceAccount
-OnlineGamingAccount
-Organization
-Person
-PersonalProfileDocument
-Project
-account
-accountName
-accountServiceHomepage
-age
-aimChatID
-based_near
-birthday
-currentProject
-depiction
-depicts
-dnaChecksum
-familyName
-family_name
-firstName
-focus
-fundedBy
-geekcode
-gender
-givenName
-givenname
-holdsAccount
-homepage
-icqChatID
-img
-interest
-isPrimaryTopicOf
-jabberID
-knows
-lastName
-logo
-made
-maker
-mbox
-mbox_sha1sum
-member
-membershipClass
-msnChatID
-myersBriggs
-name
-nick
-openid
-page
-pastProject
-phone
-plan
-primaryTopic
-publications
-schoolHomepage
-sha1
-skypeID
-status
-surname
-theme
-thumbnail
-tipjar
-title
-topic
-topic_interest
-weblog
-workInfoHomepage
-workplaceHomepage
-yahooChatID
+class Agent
+class Document
+class Group
+class Image
+class LabelProperty
+class OnlineAccount
+class OnlineChatAccount
+class OnlineEcommerceAccount
+class OnlineGamingAccount
+class Organization
+class Person
+class PersonalProfileDocument
+class Project
+property account
+property accountName
+property accountServiceHomepage
+property age
+property aimChatID
+property based_near
+property birthday
+property currentProject
+property depiction
+property depicts
+property dnaChecksum
+property familyName
+property family_name
+property firstName
+property focus
+property fundedBy
+property geekcode
+property gender
+property givenName
+property givenname
+property holdsAccount
+property homepage
+property icqChatID
+property img
+property interest
+property isPrimaryTopicOf
+property jabberID
+property knows
+property lastName
+property logo
+property made
+property maker
+property mbox
+property mbox_sha1sum
+property member
+property membershipClass
+property msnChatID
+property myersBriggs
+property name
+property nick
+property openid
+property page
+property pastProject
+property phone
+property plan
+property primaryTopic
+property publications
+property schoolHomepage
+property sha1
+property skypeID
+property status
+property surname
+property theme
+property thumbnail
+property tipjar
+property title
+property topic
+property topic_interest
+property weblog
+property workInfoHomepage
+property workplaceHomepage
+property yahooChatID
