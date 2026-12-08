@@ -8,10 +8,9 @@ cold session resuming the work (`/resume`).
 - Active milestone: M2 Metadata standards
 - Active issue: #123 every DCAT and PROV-O term published is defined in its vocabulary
 - Active branch: none
-- Last merged PR: #129 test(catalog): the publication plane's routes, in-process against Postgres
-- Next action: #123, on `test/m2-standards-vocabulary`: a unit test that parses every document
-  the DCAT and PROV-O projections publish and fails on a term its vocabulary does not define, or
-  on an empty default graph; then #124.
+- Last merged PR: #130 ci: leave the architecture tests out of mutmut's runs
+- Next action: #123, on `test/m2-standards-vocabulary` (pushed, no PR yet): rebase on `main`, rerun
+  mutmut for the score table in `docs/TESTING.md`, write the post-merge PLAN state, open the PR.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -104,7 +103,8 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    D-012; #113 ✓ (#128 ✓) `datamesh_asset_version` was no longer monotonic with per-period versions;
    #114 (M4, before #52) the event-to-product latency stops when recalculation starts. Found by
    #102 ✓: #119 ✓ (#129 ✓) the catalog's routes, tested in-process before #23–#28 change them: 0% to
-   98%.
+   98%. The Mutation workflow was red on `main` from #127 ✓ until #130 ✓: mutmut's instrumented copy
+   of the domain imports mutmut, which the architecture tests reject.
 5. #23 standards ADR, then #24 CloudEvents, #25 JSON Schemas, #27 SDMX/DDI, #26 ODPS/ODCS, #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
