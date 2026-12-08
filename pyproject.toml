@@ -104,6 +104,11 @@ only_mutate = [
     "src/datamesh/application/business_rules.py",
 ]
 pytest_add_cli_args_test_selection = ["tests/unit/"]
+# The architecture tests read the import graph of the source, which under mutmut is its
+# instrumented copy: every mutated module imports mutmut's trampoline, so the domain
+# appears to import a third-party package. A mutant changes a function body, never an
+# import, so these tests can kill none; they run on the real source in every CI job.
+pytest_add_cli_args = ["--ignore=tests/unit/test_architecture.py"]
 # The unit tests import scripts/ (pythonpath) and the connectors read data/.
 also_copy = ["scripts/", "data/"]
 # A mutant mypy --strict rejects can never pass CI: it is stillborn, not survived, and is
