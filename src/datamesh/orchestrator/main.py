@@ -94,11 +94,10 @@ async def _run() -> None:
             (datetime.now(UTC) - event.occurred_at).total_seconds()
         )
         logger.info(
-            "Received update: %s %s v%s (value=%s)",
+            "Received update: %s %s v%s",
             event.base_data_id,
             event.reference_period,
             event.version,
-            event.value,
         )
         results = await service.recalculate_for_event(event)
         for result in results:

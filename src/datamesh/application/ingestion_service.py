@@ -105,8 +105,6 @@ class IngestionService:
             base_data_id=payload.base_data_id,
             reference_period=payload.reference_period,
             version=next_version,
-            value=payload.value,
-            source_system=payload.technical.source_system,
             occurred_at=now,
         )
         # Publish only after the DB commit succeeds (outbox-lite ordering).
