@@ -6,11 +6,13 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #24 CloudEvents envelope for the control-plane events
-- Active branch: `feat/m2-cloudevents-envelope`
-- Last merged PR: #136 feat(domain): control-plane events carry only the version's key
-- Next action: open the PR for #24 part 2 of 2 from `feat/m2-cloudevents-envelope` (the CloudEvents
-  envelope, D-030), write the merge-time state, and merge on green; then #133.
+- Active issue: #133 Base Data producers declare their update frequency
+- Active branch: none
+- Last merged PR: #137 feat(standards): control-plane messages as structured CloudEvents
+- Next action: #133, on `feat/m2-declared-update-frequency`: the ingestion payload carries the
+  producer's `update_frequency` (the values `FREQUENCY_MAP` covers, plus `on_demand`; anything else
+  is a 422), copied into `operational.update_frequency`; the connectors and the demo declare
+  `monthly`. Before #25, so the payload's schema is exported once with the field.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -23,7 +25,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #104 · #24 · #133 · #25 · #134 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #104 · #133 · #25 · #134 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -108,10 +110,10 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    them: 0% to 98%. The Mutation workflow was red on `main` from #127 ✓ until #130 ✓: mutmut's instrumented copy
    of the domain imports mutmut, which the architecture tests reject.
 5. #23 ✓ (#135 ✓) the standards ADR: ADR 0004 gives each concern one standard (D-026, D-027, D-028).
-   Then #24 CloudEvents, in two PRs: #136 ✓ thin events (D-029), then the envelope; #133 producers
-   declare the update frequency, before #25 so the payload schema is exported once; #25 JSON
-   Schemas, the platform as the registry; #134 the Dublin Core profile (Silva et al., 2024); #27 RDF
-   Data Cube with SDMX concepts; #26 ODPS and ODCS; #28 SPEC.
+   Then #24 ✓ CloudEvents, in two PRs: #136 ✓ thin events (D-029), #137 ✓ the envelope (D-030); #133
+   producers declare the update frequency, before #25 so the payload schema is exported once; #25
+   JSON Schemas, the platform as the registry; #134 the Dublin Core profile (Silva et al., 2024);
+   #27 RDF Data Cube with SDMX concepts; #26 ODPS and ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer
