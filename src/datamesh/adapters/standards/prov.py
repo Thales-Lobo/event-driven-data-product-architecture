@@ -61,6 +61,10 @@ def _bundle(
     Since the entire purpose of publishing a standard serialization is that other
     tools can read it, the statements go in the default graph and the bundle is
     described as an ordinary node within it.
+
+    The version links to its bundle with PROV-AQ's ``prov:has_provenance``, stated from
+    the bundle's node with ``@reverse``: PROV has no term for "this bundle describes
+    that entity", only its inverse, which the upstream entities of a product use too.
     """
     return {
         "@context": {**PREFIXES},
@@ -68,7 +72,7 @@ def _bundle(
             {
                 "@id": bundle_uri,
                 "@type": "prov:Bundle",
-                "prov:describes": {"@id": describes_uri},
+                "@reverse": {"prov:has_provenance": {"@id": describes_uri}},
                 "dct:isPartOf": {"@id": describes_uri},
             },
             *graph,
