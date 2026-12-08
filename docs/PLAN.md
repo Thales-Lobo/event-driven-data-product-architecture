@@ -7,12 +7,10 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #24 CloudEvents envelope for the control-plane events
-- Active branch: none
+- Active branch: `feat/m2-thin-events`
 - Last merged PR: #135 docs(adr): ADR 0004, a standard for each metadata concern
-- Next action: #24, on `feat/m2-cloudevents-envelope`: both control-plane messages as CloudEvents
-  1.0.2 in the Kafka binding's structured mode (ADR 0004, decision 2): `id` the event's derived URI,
-  thin `data` (the version's key), the Kafka key unchanged, each message validated offline against
-  the pinned CloudEvents JSON Schema, and the reset documented.
+- Next action: open the PR for #24 part 1 of 2 from `feat/m2-thin-events` (events carry only the
+  version's key, D-029); then part 2 on `feat/m2-cloudevents-envelope`, the CloudEvents envelope.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
