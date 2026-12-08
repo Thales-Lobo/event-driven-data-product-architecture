@@ -158,6 +158,9 @@ equivalent mutant, one that changes no behaviour, counts as survived, so the sco
   (`min_length=1` on `composition_lineage`, `extra="forbid"`, field constraints), so `domain`
   yields three mutants, its validators. The declarations are guarded by
   `tests/unit/test_metadata.py` and by the checks in each PR.
+- The architecture tests (`tests/unit/test_architecture.py`) are left out of its runs
+  (`[tool.mutmut]`). They read the import graph, and in mutmut's copy every mutated module
+  imports mutmut itself. A mutant never changes an import, so they could kill none.
 - A test runs against a mutant only from its body. A value computed while pytest *collects*, such
   as an argument of `@pytest.mark.parametrize`, is computed before any mutant is active, so it is
   checked against the original code only. Compute what a test asserts inside the test.
