@@ -1,0 +1,56 @@
+# http://www.w3.org/ns/dcat#
+# Source: https://www.w3.org/ns/dcat3.ttl
+# SHA-256: d1624d3bbf364f6fc1d43b9a188bbb9e67639b1a7d46a5cb7ea3f5d47d02b62f
+# Pinned: 2026-12-08 by scripts/pin_vocabularies.py; do not edit by hand.
+Catalog
+CatalogRecord
+DataService
+Dataset
+DatasetSeries
+Distribution
+Relationship
+Resource
+Role
+accessService
+accessURL
+bbox
+byteSize
+catalog
+centroid
+compressFormat
+contactPoint
+dataset
+distribution
+downloadURL
+endDate
+endpointDescription
+endpointURL
+first
+hadRole
+hasCurrentVersion
+hasVersion
+inCatalog
+inSeries
+isDistributionOf
+isVersionOf
+keyword
+landingPage
+last
+mediaType
+next
+nextVersion
+packageFormat
+prev
+previousVersion
+qualifiedRelation
+record
+resource
+seriesMember
+servesDataset
+service
+spatialResolutionInMeters
+startDate
+temporalResolution
+theme
+themeTaxonomy
+version

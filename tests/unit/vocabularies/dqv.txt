@@ -1,0 +1,25 @@
+# http://www.w3.org/ns/dqv#
+# Source: https://www.w3.org/ns/dqv.ttl
+# SHA-256: cc333223d13c663e027456ea43b15a63c1a25505bc752599953f380420573863
+# Pinned: 2026-12-08 by scripts/pin_vocabularies.py; do not edit by hand.
+Category
+Dimension
+Metric
+QualityAnnotation
+QualityCertificate
+QualityMeasurement
+QualityMeasurementDataset
+QualityMetadata
+QualityPolicy
+UserQualityFeedback
+computedOn
+expectedDataType
+hasQualityAnnotation
+hasQualityMeasurement
+hasQualityMetadata
+inCategory
+inDimension
+isMeasurementOf
+precision
+qualityAssessment
+value
