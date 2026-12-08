@@ -86,7 +86,7 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    DCAT 3 series, period and revision levels (D-022).
 2. #63 ✓ (#94 ✓) §5.3's retroactive correction as one ordered end-to-end scenario, extending the
    test from #16 ✓; a skip is observed through the orchestrator's metrics (D-023).
-3. #95 ✓ documentation restructure (maintainer, 2026-12-07): before the standards work, so #23–#28
+3. #95 ✓ documentation restructure (maintainer, 2026-12-07): before the standards work, so its issues
    land in the document whose question they answer instead of in the README. The audit and the
    split are in #95 ✓. Landing order: #96 ✓ (#105 ✓) anchors checked · #97 ✓ (#106 ✓) conventions
    cite their authority · #107 ✓ (#108 ✓) the JSON-LD context declares every key, a defect found
@@ -106,8 +106,8 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    restricted input's value to `bi_reader`, and the timeline view a restricted product, against
    D-012; #113 ✓ (#128 ✓) `datamesh_asset_version` was no longer monotonic with per-period versions;
    #114 (M4, before #52) the event-to-product latency stops when recalculation starts. Found by
-   #102 ✓: #119 ✓ (#129 ✓) the catalog's routes, tested in-process before #23–#28 change them: 0% to
-   98%. The Mutation workflow was red on `main` from #127 ✓ until #130 ✓: mutmut's instrumented copy
+   #102 ✓: #119 ✓ (#129 ✓) the catalog's routes, tested in-process before the standards work changes
+   them: 0% to 98%. The Mutation workflow was red on `main` from #127 ✓ until #130 ✓: mutmut's instrumented copy
    of the domain imports mutmut, which the architecture tests reject.
 5. #23 ✓ (#135 ✓) the standards ADR: ADR 0004 gives each concern one standard (D-026, D-027,
    D-028). Then #24 CloudEvents; #133 producers declare the update frequency, before #25 so the
