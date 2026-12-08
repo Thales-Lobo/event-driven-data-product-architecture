@@ -1,14 +1,18 @@
 """Thin async Kafka producer wrapping aiokafka.
 
-Events are serialized as JSON via Pydantic. Keys are the entity id so all events
-for a given asset land on the same partition, preserving per-entity ordering --
-critical for correct "latest version wins" reasoning downstream.
+It sends a JSON document with the content type it is given; what the document is (a
+CloudEvent, ADR 0004) is decided by the caller, so messaging stays free of any
+standard. Keys are the entity id so all events for a given asset land on the same
+partition, preserving per-entity ordering.
 """
 
 from __future__ import annotations
 
+import json
+from collections.abc import Mapping
+from typing import Any
+
 from aiokafka import AIOKafkaProducer
-from pydantic import BaseModel
 
 
 class EventProducer:
@@ -31,12 +35,15 @@ class EventProducer:
             await self._producer.stop()
             self._producer = None
 
-    async def publish(self, topic: str, key: str, event: BaseModel) -> None:
-        """Publish a Pydantic event, blocking until the broker acknowledges."""
+    async def publish(
+        self, topic: str, key: str, document: Mapping[str, Any], content_type: str
+    ) -> None:
+        """Publish a JSON document, blocking until the broker acknowledges."""
         if self._producer is None:  # pragma: no cover - guard rail
             raise RuntimeError("EventProducer.start() must be called first.")
         await self._producer.send_and_wait(
             topic,
             key=key.encode("utf-8"),
-            value=event.model_dump_json().encode("utf-8"),
+            value=json.dumps(document, separators=(",", ":")).encode("utf-8"),
+            headers=[("content-type", content_type.encode("utf-8"))],
         )

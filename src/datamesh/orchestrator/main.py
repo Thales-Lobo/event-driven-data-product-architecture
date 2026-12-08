@@ -25,6 +25,7 @@ from typing import Any
 from aiokafka import AIOKafkaConsumer
 from prometheus_client import start_http_server
 
+from datamesh.adapters.standards import cloudevents
 from datamesh.application.product_service import ProductRecalculationService
 from datamesh.config import get_settings
 from datamesh.domain.events import BaseDataUpdatedEvent
@@ -87,7 +88,7 @@ async def _run() -> None:
     logger.info("Orchestrator listening on '%s'", settings.topic_base_data_updated)
 
     async def handle(message: Any) -> None:
-        event = BaseDataUpdatedEvent.model_validate_json(message.value)
+        event = cloudevents.parse(message.value, BaseDataUpdatedEvent)
         # Broker/queueing delay, isolated from processing time so the
         # end-to-end latency metric can be attributed correctly.
         metrics.EVENT_CONSUME_LAG.labels(topic=settings.topic_base_data_updated).observe(

@@ -8,13 +8,13 @@ own topics, so tests never see each other's rows or events.
 from __future__ import annotations
 
 import asyncio
+import json
 import uuid
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator, Iterator, Mapping
 from typing import Any, Self
 
 import pytest
 from aiokafka import AIOKafkaConsumer
-from pydantic import BaseModel
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlmodel import SQLModel, col
@@ -22,6 +22,7 @@ from testcontainers.community.postgres import PostgresContainer
 from testcontainers.core.container import DockerContainer
 from testcontainers.core.wait_strategies import LogMessageWaitStrategy
 
+from datamesh.adapters.standards import cloudevents
 from datamesh.api.seed import seed_definitions
 from datamesh.application.ingestion_service import IngestionService
 from datamesh.application.product_service import ProductRecalculationService
@@ -153,11 +154,19 @@ class CommitCheckingProducer(EventProducer):
         self._session_factory = session_factory
         self.committed_at_publish: list[bool] = []
 
-    async def publish(self, topic: str, key: str, event: BaseModel) -> None:
-        self.committed_at_publish.append(await self._is_committed(event))
-        await super().publish(topic, key, event)
+    async def publish(
+        self, topic: str, key: str, document: Mapping[str, Any], content_type: str
+    ) -> None:
+        self.committed_at_publish.append(await self._is_committed(document))
+        await super().publish(topic, key, document, content_type)
 
-    async def _is_committed(self, event: BaseModel) -> bool:
+    async def _is_committed(self, document: Mapping[str, Any]) -> bool:
+        wire = json.dumps(document)
+        event: BaseDataUpdatedEvent | DataProductRecalculatedEvent
+        if document["type"].endswith("base_data.updated"):
+            event = cloudevents.parse(wire, BaseDataUpdatedEvent)
+        else:
+            event = cloudevents.parse(wire, DataProductRecalculatedEvent)
         async with self._session_factory() as session:
             if isinstance(event, BaseDataUpdatedEvent):
                 row: Any = await session.scalar(
@@ -167,7 +176,7 @@ class CommitCheckingProducer(EventProducer):
                         col(BaseDataRecord.version) == event.version,
                     )
                 )
-            elif isinstance(event, DataProductRecalculatedEvent):
+            else:
                 row = await session.scalar(
                     select(DataProductRecord).where(
                         col(DataProductRecord.product_id) == event.product_id,
@@ -175,8 +184,6 @@ class CommitCheckingProducer(EventProducer):
                         col(DataProductRecord.version) == event.version,
                     )
                 )
-            else:
-                raise TypeError(f"unexpected event {type(event).__name__}")
             return row is not None
 
 

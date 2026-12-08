@@ -7,11 +7,13 @@ versions they were computed from, all for the period of the event that triggered
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from sqlalchemy import select
 from sqlmodel import col
 
+from datamesh.adapters.standards import cloudevents, identity
 from datamesh.api.seed import seed_definitions
 from datamesh.application.ingestion_service import IngestionService
 from datamesh.application.product_service import ProductRecalculationService
@@ -92,7 +94,15 @@ async def test_ingestion_publishes_a_keyed_event_only_after_the_commit(
         settings.kafka_bootstrap_servers, settings.topic_base_data_updated, count=1
     )
     assert record.key == I.encode()
-    assert BaseDataUpdatedEvent.model_validate_json(record.value) == event
+    # A structured CloudEvent (ADR 0004): the header names the format, and the envelope
+    # carries the event, the record's key and an id derived from the version announced.
+    assert dict(record.headers)["content-type"] == cloudevents.CONTENT_TYPE.encode()
+    assert cloudevents.parse(record.value, BaseDataUpdatedEvent) == event
+    envelope = json.loads(record.value)
+    assert envelope["partitionkey"] == I
+    assert envelope["id"] == identity.control_plane_event_uri(
+        settings.catalog_base_uri, "base_data.updated", I, "2026-01", 1
+    )
 
 
 async def test_recalculation_pins_the_exact_upstream_versions(
@@ -143,7 +153,7 @@ async def test_recalculation_pins_the_exact_upstream_versions(
     )
     assert {r.key for r in records} == {GDP.encode()}
     events = sorted(
-        (DataProductRecalculatedEvent.model_validate_json(r.value) for r in records),
+        (cloudevents.parse(r.value, DataProductRecalculatedEvent) for r in records),
         key=lambda e: e.version,
     )
     # Each message names the version it announces, and nothing the version holds.

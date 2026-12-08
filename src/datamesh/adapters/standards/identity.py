@@ -96,6 +96,21 @@ def recalculation_run_uri(
     )
 
 
+def control_plane_event_uri(
+    base: str, event_type: str, entity_id: str, reference_period: str, version: int
+) -> str:
+    """URI of the control-plane message that announced a version.
+
+    Derived from the key of the version it announces, as run URIs are. It is the
+    CloudEvents ``id`` of the message and the ``prov:Entity`` a recalculation
+    ``prov:wasStartedBy``, so the message on Kafka and the trigger in the provenance
+    graph are one resource, and a re-sent notification of one version keeps its id.
+    """
+    return (
+        f"{base.rstrip('/')}/events/{event_type}/{entity_id}/{reference_period}/{version}"
+    )
+
+
 def plan_uri(base: str, rule_id: str, rule_version: str) -> str:
     """URI of the ``prov:Plan`` -- the versioned business rule that was followed.
 

@@ -26,7 +26,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlmodel import col
 
-from datamesh.adapters.standards import openlineage
+from datamesh.adapters.standards import cloudevents, openlineage
 from datamesh.config import Settings
 from datamesh.domain.events import BaseDataUpdatedEvent
 from datamesh.domain.ingestion import IngestionPayload
@@ -111,7 +111,8 @@ class IngestionService:
         await self._producer.publish(
             topic=self._settings.topic_base_data_updated,
             key=payload.base_data_id,
-            event=event,
+            document=cloudevents.envelope(event, self._settings.catalog_base_uri),
+            content_type=cloudevents.CONTENT_TYPE,
         )
         metrics.EVENTS_PUBLISHED.labels(
             topic=self._settings.topic_base_data_updated
