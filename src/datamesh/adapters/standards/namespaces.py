@@ -39,15 +39,14 @@ PROVONE = "http://purl.dataone.org/provone/2015/01/15/ontology#"
 # a dissertation artifact should own a permanent, resolvable namespace URI.
 EDP = "https://w3id.org/edp#"
 
-#: Every property and class minted in ``edp:``, declared once. A published document may
-#: use an ``edp:`` predicate or class only if it is listed here, so a misspelling cannot
-#: mint a new term unnoticed (tests/unit/test_projections.py); this is also the
-#: vocabulary a w3id.org registration would publish. Concepts used as values
+#: Every class and property minted in ``edp:``, declared once. A published document may
+#: use an ``edp:`` class or predicate only if it is listed here, as what it is, so a
+#: misspelling cannot mint a new term unnoticed (tests/unit/test_projections.py); this is
+#: also the vocabulary a w3id.org registration would publish. Concepts used as values
 #: (``edp:onDemand``, ``edp:frequency/...``) are individuals, not terms of the schema.
-EDP_TERMS = frozenset(
+EDP_CLASSES = frozenset({"ControlPlaneEvent"})
+EDP_PROPERTIES = frozenset(
     {
-        # classes
-        "ControlPlaneEvent",
         # the native payload's own keys (TERM_MAP)
         "compression",
         "dataQualityScore",

@@ -68,9 +68,9 @@ each dimension has a natural home, and *operational* metadata has none.
 
 Terms in `edp:` are the platform's own, declared in the same context. Minting terms where no
 standard fits is how standards profiles work: DCAT-AP does the same. Every `edp:` property and class
-is listed once, in `EDP_TERMS` (`adapters/standards/namespaces.py`), so a misspelling cannot mint a
-new one. The `edp:` namespace (`https://w3id.org/edp#`) is a placeholder until it is registered at
-w3id.org.
+is listed once, as a class or a property (`adapters/standards/namespaces.py`), so a misspelling
+cannot mint a new one. The `edp:` namespace (`https://w3id.org/edp#`) is a placeholder until it is
+registered at w3id.org.
 
 ## Identity
 
@@ -187,7 +187,7 @@ not: `variableMeasured` carries the value, `isAccessibleForFree` follows `sensit
 | The annotation is lossless | `tests/unit/test_jsonld_context.py` |
 | Identifiers are derived and period-qualified | `tests/unit/test_identity.py` |
 | Every projection keeps a version inside its own period | `tests/unit/test_projections.py` |
-| Every predicate and class published is a term its vocabulary defines; no key is dropped by a JSON-LD processor; every statement is in the default graph | `tests/unit/test_projections.py`, offline, against the terms of each vocabulary's published RDF, pinned in `tests/unit/vocabularies/` by `scripts/pin_vocabularies.py` (with the source URL and its SHA-256), and `edp:` against `EDP_TERMS` (#123) |
+| Every predicate and class published is a term its vocabulary defines; no key is dropped by a JSON-LD processor; every statement is in the default graph | `tests/unit/test_projections.py`, offline, against the terms of each vocabulary's published RDF, pinned in `tests/unit/vocabularies/` by `scripts/pin_vocabularies.py` (with the source URL and its SHA-256), and `edp:` against `EDP_CLASSES` and `EDP_PROPERTIES` (#123). A term is checked as what it is: a property used as a class fails, as does a literal whose datatype XSD does not define |
 | `domain/` knows no standard | `tests/unit/test_architecture.py`: `domain/` imports only pydantic and the standard library, and `adapters/standards/` only `domain` |
 
 `validate_standards.py` runs in CI, in the `e2e (compose stack)` job after the end-to-end tests,

@@ -16,12 +16,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from rdflib import RDF, Graph, URIRef
+from rdflib import RDF, Graph, Literal, URIRef
+from rdflib.namespace import XSD
 
 from datamesh.adapters.standards import dcat, identity, openlineage, prov
 from datamesh.adapters.standards.namespaces import (
     EDP,
-    EDP_TERMS,
+    EDP_CLASSES,
+    EDP_PROPERTIES,
     PREFIXES,
     PROV,
     SCHEMA,
@@ -136,6 +138,7 @@ def test_a_product_cites_each_input_and_its_trigger_in_the_products_period() -> 
     assert event["prov:wasDerivedFrom"] == {
         "@id": identity.base_data_version_uri(BASE, I, "2026-02", 2)
     }
+    assert event["dct:type"] == "base_data.updated"  # the topic, which names the event
     # Each input is cited at the exact version used, in the run and as an entity.
     assert event["dcat:version"] == "2"
     assert [u["dcat:version"] for u in run["prov:qualifiedUsage"]] == ["2", "1"]
@@ -321,9 +324,14 @@ def test_openlineage_keeps_the_same_product_version_of_two_periods_apart() -> No
 def _linked_data(base: str) -> list[dict[str, Any]]:
     """One JSON-LD document of each kind the catalog publishes, as its routes do."""
     product = _product("2026-01")
-    # A quality score, so the DQV measurement is published too.
+    # Keywords and a quality score, so dcat:keyword and the DQV measurement are published.
     measured = product.model_copy(
-        update={"operational": OperationalMetadata(data_quality_score=98.5)}
+        update={
+            "operational": OperationalMetadata(data_quality_score=98.5),
+            "business": BusinessMetadata(
+                domain="macro", description="Monthly GDP.", semantic_tags=["gdp"]
+            ),
+        }
     )
     return [
         dcat.catalog(
@@ -632,6 +640,21 @@ def test_a_dataset_states_its_sensitivity_as_an_eu_access_right(
     }
 
 
+def test_a_datasets_access_control_is_an_odrl_permission_to_read_it() -> None:
+    dataset = dcat.base_data_dataset(
+        base=BASE,
+        base_data_id=I,
+        version=1,
+        value=112.5,
+        reference_period="2026-01",
+        created_at=AT,
+        metadata=_base_data("2026-01"),
+    )
+    [permission] = dataset["odrl:hasPolicy"]["odrl:permission"]
+    assert permission["odrl:action"] == {"@id": "odrl:read"}
+    assert permission["odrl:target"] == {"@id": dataset["@id"]}
+
+
 def test_a_dcat_dataset_names_its_run_inputs_agent_and_times_in_prov() -> None:
     product = dcat.product_dataset(
         base=BASE,
@@ -893,25 +916,32 @@ parses_json_ld = pytest.mark.filterwarnings(
 
 
 @cache
-def _vocabularies() -> dict[str, frozenset[str]]:
-    """Each namespace -> the terms it defines: the pinned lists and the platform's own.
+def _vocabularies() -> dict[tuple[str, str], frozenset[str]]:
+    """(namespace, kind) -> the terms of that kind the vocabulary defines.
 
-    The lists are written by ``scripts/pin_vocabularies.py`` from each vocabulary's
-    published RDF; the first line of each is its namespace.
+    The pinned lists are written by ``scripts/pin_vocabularies.py`` from each
+    vocabulary's published RDF: the first line is the namespace, then one
+    ``<kind> <name>`` per term. The platform's own terms are declared in code.
     """
-    defined = {EDP: EDP_TERMS}
+    defined = {
+        (EDP, "class"): EDP_CLASSES,
+        (EDP, "property"): EDP_PROPERTIES,
+    }
     for path in sorted(VOCABULARIES.glob("*.txt")):
         lines = path.read_text(encoding="utf-8").splitlines()
-        defined[lines[0].removeprefix("# ")] = frozenset(
-            line for line in lines if not line.startswith("#")
-        )
+        namespace = lines[0].removeprefix("# ")
+        terms = [line.split() for line in lines if not line.startswith("#")]
+        for kind in ("class", "property"):
+            defined[namespace, kind] = frozenset(n for k, n in terms if k == kind)
     return defined
 
 
-def _is_defined(iri: str) -> bool:
+def _is_defined(iri: str, kind: str) -> bool:
+    """Whether a vocabulary defines the IRI as a term of this kind."""
     return any(
         iri.startswith(namespace) and iri.removeprefix(namespace) in terms
-        for namespace, terms in _vocabularies().items()
+        for (namespace, of_kind), terms in _vocabularies().items()
+        if of_kind == kind
     )
 
 
@@ -931,12 +961,15 @@ def _graph(document: dict[str, Any]) -> Graph:
     return Graph().parse(data=json.dumps(_json_ld(document)), format="json-ld")
 
 
-def _published_terms(documents: list[dict[str, Any]]) -> set[str]:
-    """Every predicate, and every class, the documents state."""
-    terms: set[str] = set()
+def _published_terms(documents: list[dict[str, Any]]) -> set[tuple[str, str]]:
+    """Every class and every predicate the documents state, with which of the two."""
+    terms: set[tuple[str, str]] = set()
     for document in documents:
         for _, predicate, value in _graph(document):
-            terms.add(str(value) if predicate == RDF.type else str(predicate))
+            if predicate == RDF.type:
+                terms.add((str(value), "class"))
+            else:
+                terms.add((str(predicate), "property"))
     return terms
 
 
@@ -990,23 +1023,48 @@ def test_no_key_of_a_published_document_is_dropped_by_a_json_ld_processor() -> N
 
 @parses_json_ld
 def test_every_predicate_and_class_published_is_a_term_of_its_vocabulary() -> None:
+    # As what it is: a property used as a class (odrl:permission for odrl:Permission)
+    # is a term of the vocabulary and still a statement nobody can interpret.
     published = _published_terms(_linked_data(BASE))
-    assert sorted(term for term in published if not _is_defined(term)) == []
+    undefined = [(term, kind) for term, kind in published if not _is_defined(term, kind)]
+    assert sorted(undefined) == []
 
 
-def test_every_term_the_context_declares_is_a_term_of_its_vocabulary() -> None:
+def test_every_term_the_context_declares_is_a_property_of_its_vocabulary() -> None:
     # The context is published on its own (/context.jsonld), so a term it declares and
     # no document happens to use is checked here.
-    undefined = {k: iri for k, iri in _context_terms().items() if not _is_defined(iri)}
+    undefined = {
+        key: iri
+        for key, iri in _context_terms().items()
+        if not _is_defined(iri, "property")
+    }
     assert undefined == {}
 
 
 @parses_json_ld
+def test_every_literal_has_a_datatype_rdf_defines() -> None:
+    # A typed literal whose datatype is unknown is opaque: a misspelled xsd:dateTime
+    # turns a timestamp into a string nobody can compare.
+    datatypes = {
+        str(value.datatype)
+        for document in _linked_data(BASE)
+        for value in _graph(document).objects()
+        if isinstance(value, Literal) and value.datatype is not None
+    }
+    assert sorted(d for d in datatypes if URIRef(d) not in XSD) == []
+
+
+@parses_json_ld
 def test_every_edp_term_declared_is_published() -> None:
-    # The converse: EDP_TERMS lists the platform's vocabulary, not terms once used.
-    published = _published_terms(_linked_data(BASE)) | set(_context_terms().values())
-    used = {term.removeprefix(EDP) for term in published if term.startswith(EDP)}
-    assert sorted(EDP_TERMS - used) == []
+    # The converse: the declaration lists the platform's vocabulary, not terms once used.
+    published = _published_terms(_linked_data(BASE)) | {
+        (iri, "property") for iri in _context_terms().values()
+    }
+    used = {(t.removeprefix(EDP), kind) for t, kind in published if t.startswith(EDP)}
+    declared = {(t, "class") for t in EDP_CLASSES} | {
+        (t, "property") for t in EDP_PROPERTIES
+    }
+    assert sorted(declared - used) == []
 
 
 def _named_graphs(node: Any, top: bool = True) -> Iterator[str]:
