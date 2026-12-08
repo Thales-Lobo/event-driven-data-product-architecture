@@ -27,6 +27,8 @@ dev = [
     "testcontainers>=4.15.0",
     "pre-commit>=4.7.0",
     "mutmut>=3.10.0",
+    "jsonschema>=4.26.0",
+    "types-jsonschema>=4.26.0.20261006",
 ]
 
 [build-system]
@@ -109,8 +111,9 @@ pytest_add_cli_args_test_selection = ["tests/unit/"]
 # appears to import a third-party package. A mutant changes a function body, never an
 # import, so these tests can kill none; they run on the real source in every CI job.
 pytest_add_cli_args = ["--ignore=tests/unit/test_architecture.py"]
-# The unit tests import scripts/ (pythonpath) and the connectors read data/.
-also_copy = ["scripts/", "data/"]
+# The unit tests import scripts/ (pythonpath), the connectors read data/, and the
+# OpenLineage tests validate against the platform's own facet schemas in docs/schemas/.
+also_copy = ["scripts/", "data/", "docs/schemas/"]
 # A mutant mypy --strict rejects can never pass CI: it is stillborn, not survived, and is
 # left out of the score (Papadakis et al., 2019).
 type_check_command = [

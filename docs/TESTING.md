@@ -219,14 +219,32 @@ default graph. The terms are pinned offline from each vocabulary's published RDF
 (`scripts/pin_vocabularies.py`). It found `prov:describes`, a term PROV never defined, in every
 PROV document.
 
+**After the OpenLineage validation** (#124):
+
+| Module | Mutants | Detected | Survived | No tests | Stillborn | Score |
+|---|---:|---:|---:|---:|---:|---:|
+| `domain.metadata` | 3 | 3 | 0 | 0 | 0 | 100.0% |
+| `application.business_rules` | 16 | 8 | 2 | 0 | 6 | 80.0% |
+| `adapters.standards.dcat` | 820 | 543 | 10 | 0 | 267 | 98.2% |
+| `adapters.standards.openlineage` | 578 | 390 | 12 | 0 | 176 | 97.0% |
+| `adapters.standards.prov` | 589 | 399 | 19 | 0 | 171 | 95.5% |
+| `adapters.standards.identity` | 38 | 23 | 11 | 0 | 4 | 67.6% |
+| **Total** | 2044 | 1366 | 54 | 0 | 624 | 96.2% |
+
+`tests/unit/test_openlineage.py` validates every event against the spec's JSON Schema and every
+facet against the definition its `_schemaURL` points to, offline
+(`scripts/pin_openlineage_schemas.py`). It also checks that each facet sits where its kind belongs,
+under the name its schema gives it. It found three defects: a facet version that does not exist, a
+job facet on datasets, and custom facets whose schemas were never published.
+
 What survives, by kind:
 
-| Kind | After #125 | After #123 | Followed by |
-|---|---:|---:|---|
-| A vocabulary term changed: a key, a class or a keyword (`"prov:hadActivity"` to `"PROV:HADACTIVITY"`, `"@id"` to `"XX@idXX"`) | 354 | 0 | Killed by #123 |
-| An OpenLineage field dropped or changed, among them a product run's `inputs` | 283 | 283 | #124: events validated against the spec's JSON Schemas |
-| Human-readable text: titles, descriptions, error messages | 22 | 22 | Nothing: the text is not a claim, and a test pinning it would check its spelling |
-| Equivalent: no behaviour changes | 26 | 26 | Nothing, as below |
+| Kind | After #125 | After #123 | After #124 | Followed by |
+|---|---:|---:|---:|---|
+| A vocabulary term changed: a key, a class or a keyword (`"prov:hadActivity"` to `"PROV:HADACTIVITY"`, `"@id"` to `"XX@idXX"`) | 354 | 0 | 0 | Killed by #123 |
+| An OpenLineage field dropped or changed, among them a product run's `inputs` | 283 | 283 | 0 | Killed by #124 |
+| Human-readable text: titles, descriptions (the text, or the key that carries it), error messages | 22 | 22 | 28 | Nothing: the text is not a claim, and a test pinning it would check its spelling |
+| Equivalent: no behaviour changes | 26 | 26 | 26 | Nothing, as below |
 
 - `rstrip('/')` to `rstrip('XX/XX')` (17): the same for any base that does not end in `X`. Killing it
   would need a base chosen for mutmut's replacement string, not for a claim.

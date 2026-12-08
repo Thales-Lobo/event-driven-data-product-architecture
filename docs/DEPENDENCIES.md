@@ -56,12 +56,14 @@ Installed by `uv sync`, never in the image.
 |---|---|
 | `ruff` | Formatting and linting (CI `lint` job and the pre-commit hook, both from `uv.lock`) |
 | `mypy` | Strict type checking of `src`, `scripts` and `tests` |
-| `rdflib` | `scripts/validate_standards.py`: the published JSON-LD documents really parse as RDF |
+| `rdflib` | `scripts/validate_standards.py` and the unit tests' vocabulary check (#123): the published JSON-LD documents parse as RDF, in the standards' vocabularies |
 | `pytest` | Test runner for the three layers (`docs/TESTING.md`) |
 | `pytest-asyncio` | Async tests (the write path, the consumer loop) |
 | `pytest-cov` | Coverage of the unit and integration runs, written as `coverage json` for the per-layer gate |
 | `testcontainers` | Real Postgres and Kafka for the integration layer |
 | `pre-commit` | Runs the hooks in `.pre-commit-config.yaml`, locally and in CI |
+| `jsonschema` | The unit tests validate every OpenLineage event and facet against the spec's JSON Schemas (2020-12), resolved offline from pinned copies through `referencing` (#124). The reference implementation of JSON Schema for Python; with `referencing`, `jsonschema-specifications`, `rpds-py` and `attrs`, none with a known advisory |
+| `types-jsonschema` | Its type stubs (typeshed), so `mypy --strict` checks the tests that use it |
 | `mutmut` | Mutation score of the unit suite over the layers without I/O (the `Mutation` workflow, `docs/TESTING.md`). Chosen over Cosmic Ray, whose 8.9.0 declares Python up to 3.13 and runs each mutant in a fresh process; mutmut 3.10.0 declares 3.14, runs the 1934 mutants in about 25 s, and filters the mutants `mypy` rejects. It brings `libcst`, `setproctitle` and `textual` (its terminal browser) with their dependencies; none has a known advisory |
 
 `httpx` also drives the host-side demo, `scripts/trigger_demo.py`, and the end-to-end tests.

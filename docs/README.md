@@ -48,7 +48,7 @@ Each arrives with the milestone that needs it.
 | Document | Answers | Feeds | Issue |
 |---|---|---|---|
 | `SPEC.md` | What exactly is the metadata model, field by field? | The metadata model (§4.4) | #28 (M2) |
-| `schemas/` | Which JSON Schemas validate the metadata, versioned and checked in CI? | Validation (§4.4.4) | #25 (M2) |
+| `schemas/` | Which JSON Schemas validate the metadata, versioned and checked in CI? | Validation (§4.4.4) | #25 (M2); the OpenLineage facets' are there already (#124) |
 | `DESIGN.md` | How is the catalog and lineage explorer designed? | Discovery and the web UI (§4.8) | #43 (M4) |
 | `SECURITY_MODEL.md` | What are the threats, and what mitigates each? | Access control (§4.4.3), requirement SE | #44 (M5) |
 | `evaluation/` | What did the experiments measure, and how can they be rerun? | The evaluation (§4.10, §5.3) | #52–#54, #64 (M6) |

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Thales-Lobo/event-driven-data-product-architecture/main/docs/schemas/openlineage/1-0-0/DatameshRuleJobFacet.json",
+  "$defs": {
+    "DatameshRuleJobFacet": {
+      "description": "The versioned business rule a recalculation job follows: the OpenLineage counterpart of prov:Plan.",
+      "allOf": [
+        {
+          "$ref": "https://openlineage.io/spec/2-0-2/OpenLineage.json#/$defs/JobFacet"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "_producer": true,
+            "_schemaURL": true,
+            "_deleted": true,
+            "ruleId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "ruleVersion": {
+              "type": "string",
+              "minLength": 1
+            },
+            "planUri": {
+              "description": "The rule version as a prov:Plan in the catalog.",
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "required": [
+            "ruleId",
+            "ruleVersion",
+            "planUri"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "datamesh_rule": {
+      "$ref": "#/$defs/DatameshRuleJobFacet"
+    }
+  }
+}
