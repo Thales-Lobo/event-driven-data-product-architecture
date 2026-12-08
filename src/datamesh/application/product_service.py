@@ -37,7 +37,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlmodel import col
 
-from datamesh.adapters.standards import openlineage
+from datamesh.adapters.standards import cloudevents, openlineage
 from datamesh.application.business_rules import get_rule
 from datamesh.config import Settings
 from datamesh.domain.events import BaseDataUpdatedEvent, DataProductRecalculatedEvent
@@ -213,7 +213,10 @@ class ProductRecalculationService:
             await self._producer.publish(
                 topic=self._settings.topic_data_product_recalculated,
                 key=event.product_id,
-                event=event.event(),
+                document=cloudevents.envelope(
+                    event.event(), self._settings.catalog_base_uri
+                ),
+                content_type=cloudevents.CONTENT_TYPE,
             )
             metrics.EVENTS_PUBLISHED.labels(
                 topic=self._settings.topic_data_product_recalculated

@@ -14,3 +14,4 @@ uv.lock linguist-generated=true -diff
 # re-pin is reviewed term by term.
 tests/unit/vocabularies/*.txt linguist-generated=true
 tests/unit/openlineage_schemas/** linguist-generated=true
+tests/unit/cloudevents_schemas/** linguist-generated=true
