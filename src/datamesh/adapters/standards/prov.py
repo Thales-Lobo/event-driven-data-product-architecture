@@ -80,15 +80,6 @@ def _bundle(
     }
 
 
-def control_plane_event_uri(
-    base: str, event_type: str, entity_id: str, reference_period: str, version: int
-) -> str:
-    """URI of the control-plane message that triggered an activity."""
-    return (
-        f"{base.rstrip('/')}/events/{event_type}/{entity_id}/{reference_period}/{version}"
-    )
-
-
 def software_agent(base: str, slug: str, label: str) -> dict[str, Any]:
     """A platform service, as a ``prov:SoftwareAgent``."""
     return {
@@ -317,7 +308,7 @@ def product_provenance(
     # the event-driven control plane auditable rather than implicit. An event for
     # period P only ever recomputes P, so the trigger's period is the product's.
     if triggered_by is not None and trigger_version is not None:
-        event_uri = control_plane_event_uri(
+        event_uri = identity.control_plane_event_uri(
             base, "base_data.updated", triggered_by, period, trigger_version
         )
         activity["prov:wasStartedBy"] = {"@id": event_uri}
