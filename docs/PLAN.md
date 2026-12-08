@@ -7,12 +7,10 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #23 the standards ADR: each metadata dimension mapped to a recognized standard
-- Active branch: none
+- Active branch: `docs/m2-standards-adr`
 - Last merged PR: #132 test(standards): OpenLineage events validate against the spec's JSON Schemas
-- Next action: #23, on `docs/m2-standards-adr`: ADR 0004 (MADR 4, with a Confirmation section)
-  mapping each metadata dimension to a recognized standard (CloudEvents, OpenLineage, PROV-O,
-  DCAT and Dublin Core, ODPS, ODCS, SDMX, DDI, JSON Schema), and whether a schema registry is
-  warranted; the internal model stays canonical, standards stay at the boundary.
+- Next action: open the PR for #23 from `docs/m2-standards-adr` (ADR 0004, D-026..D-028; it files
+  #133 and #134 for the Dublin Core profile), then write the merge-time state and merge on green.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
