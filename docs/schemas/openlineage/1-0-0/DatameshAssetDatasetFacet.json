@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Thales-Lobo/event-driven-data-product-architecture/main/docs/schemas/openlineage/1-0-0/DatameshAssetDatasetFacet.json",
+  "$defs": {
+    "DatameshAssetDatasetFacet": {
+      "description": "An asset version of the event-driven data product platform: its URI, its period and, on a run's output, its value and provenance; on a product, the exact input versions it was computed from.",
+      "allOf": [
+        {
+          "$ref": "https://openlineage.io/spec/2-0-2/OpenLineage.json#/$defs/DatasetFacet"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "_producer": true,
+            "_schemaURL": true,
+            "_deleted": true,
+            "assetUri": {
+              "description": "The version's URI: its key (id, reference period, version) under the catalog's base.",
+              "type": "string",
+              "format": "uri"
+            },
+            "provenanceUri": {
+              "description": "The version's W3C PROV-O bundle.",
+              "type": "string",
+              "format": "uri"
+            },
+            "observationValue": {
+              "description": "The value of this version.",
+              "type": "number"
+            },
+            "referencePeriod": {
+              "description": "The calendar month the value refers to (ADR 0003).",
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            },
+            "usedAt": {
+              "description": "On a run's input: when the run read this version.",
+              "type": "string",
+              "format": "date-time"
+            },
+            "compositionLineage": {
+              "description": "On a product's output: every input version it was computed from.",
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/LineageEntry"
+              }
+            }
+          },
+          "required": [
+            "assetUri",
+            "referencePeriod"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "LineageEntry": {
+      "description": "One input version a product was computed from.",
+      "type": "object",
+      "properties": {
+        "baseDataId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "referencePeriod": {
+          "description": "The calendar month the value refers to (ADR 0003).",
+          "type": "string",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestampUsed": {
+          "description": "When the run read this version.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "assetUri": {
+          "description": "The input version's URI.",
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "baseDataId",
+        "referencePeriod",
+        "version",
+        "timestampUsed",
+        "assetUri"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "datamesh_asset": {
+      "$ref": "#/$defs/DatameshAssetDatasetFacet"
+    }
+  }
+}

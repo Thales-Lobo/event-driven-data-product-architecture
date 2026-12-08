@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Thales-Lobo/event-driven-data-product-architecture/main/docs/schemas/openlineage/1-0-0/DatameshTriggerRunFacet.json",
+  "$defs": {
+    "DatameshTriggerRunFacet": {
+      "description": "The control-plane event that started a recalculation run.",
+      "allOf": [
+        {
+          "$ref": "https://openlineage.io/spec/2-0-2/OpenLineage.json#/$defs/RunFacet"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "_producer": true,
+            "_schemaURL": true,
+            "_deleted": true,
+            "triggeredBy": {
+              "description": "The Base Data asset whose update started the run.",
+              "type": "string",
+              "minLength": 1
+            },
+            "triggerType": {
+              "description": "The topic of the event.",
+              "type": "string",
+              "enum": [
+                "base_data.updated"
+              ]
+            }
+          },
+          "required": [
+            "triggeredBy",
+            "triggerType"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "datamesh_trigger": {
+      "$ref": "#/$defs/DatameshTriggerRunFacet"
+    }
+  }
+}

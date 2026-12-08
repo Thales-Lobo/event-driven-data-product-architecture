@@ -32,7 +32,28 @@ from datamesh.domain.metadata import CompositionLineageEntry
 
 PRODUCER = "https://github.com/Thales-Lobo/event-driven-data-product-architecture"
 _SPEC = "https://openlineage.io/spec/2-0-2/OpenLineage.json#/$defs/RunEvent"
-_FACET_BASE = "https://openlineage.io/spec/facets/1-0-0"
+#: The platform's own facets, published as JSON Schemas in docs/schemas/openlineage/. A
+#: published version is never changed; a changed facet gets a new version directory.
+CUSTOM_FACETS = (
+    "https://raw.githubusercontent.com/Thales-Lobo/event-driven-data-product-architecture"
+    "/main/docs/schemas/openlineage/1-0-0"
+)
+
+
+def _standard(name: str, version: str = "1-0-0") -> str:
+    """The ``_schemaURL`` of a facet the spec defines.
+
+    The spec asks for a JSON Pointer to the facet's definition, not only its document.
+    Facets are versioned one by one: 1-0-0 is the first version of most of them, and
+    ``JobTypeJobFacet`` first appeared at 2-0-2.
+    """
+    return f"https://openlineage.io/spec/facets/{version}/{name}.json#/$defs/{name}"
+
+
+def _custom(name: str) -> str:
+    """The ``_schemaURL`` of one of the platform's own facets."""
+    return f"{CUSTOM_FACETS}/{name}.json#/$defs/{name}"
+
 
 EventType = Literal["START", "COMPLETE", "FAIL", "ABORT"]
 
@@ -55,7 +76,7 @@ def _dataset(
 def _value_schema_facet(field_name: str, description: str) -> dict[str, Any]:
     """Schema facet: every asset here is a single named numeric observation."""
     return _facet(
-        f"{_FACET_BASE}/SchemaDatasetFacet.json",
+        _standard("SchemaDatasetFacet"),
         fields=[
             {"name": field_name, "type": "double", "description": description},
             {
@@ -104,7 +125,7 @@ def base_data_run_event(
             "runId": identity.run_id(activity_uri),
             "facets": {
                 "nominalTime": _facet(
-                    f"{_FACET_BASE}/NominalTimeRunFacet.json",
+                    _standard("NominalTimeRunFacet"),
                     nominalStartTime=occurred_at.isoformat(),
                 ),
             },
@@ -114,17 +135,17 @@ def base_data_run_event(
             "name": f"ingest.{base_data_id}",
             "facets": {
                 "documentation": _facet(
-                    f"{_FACET_BASE}/DocumentationJobFacet.json",
+                    _standard("DocumentationJobFacet"),
                     description=f"Ingest {base_data_id} from {source_system}.",
                 ),
                 "jobType": _facet(
-                    f"{_FACET_BASE}/JobTypeJobFacet.json",
+                    _standard("JobTypeJobFacet", "2-0-2"),
                     processingType="STREAMING",
                     integration="DATAMESH",
                     jobType="INGESTION",
                 ),
                 "ownership": _facet(
-                    f"{_FACET_BASE}/OwnershipJobFacet.json",
+                    _standard("OwnershipJobFacet"),
                     owners=[{"name": owner_domain, "type": "DOMAIN"}],
                 ),
             },
@@ -135,7 +156,7 @@ def base_data_run_event(
                 base_data_id,
                 {
                     "dataSource": _facet(
-                        f"{_FACET_BASE}/DatasourceDatasetFacet.json",
+                        _standard("DatasourceDatasetFacet"),
                         name=source_system,
                         uri=f"source://{source_system}",
                     )
@@ -155,23 +176,23 @@ def base_data_run_event(
                 {
                     "schema": _value_schema_facet(base_data_id, description),
                     "documentation": _facet(
-                        f"{_FACET_BASE}/DocumentationJobFacet.json",
+                        _standard("DocumentationDatasetFacet"),
                         description=description,
                     ),
                     "version": _facet(
-                        f"{_FACET_BASE}/DatasetVersionDatasetFacet.json",
+                        _standard("DatasetVersionDatasetFacet"),
                         datasetVersion=identity.dataset_version(
                             reference_period, version
                         ),
                     ),
                     "ownership": _facet(
-                        f"{_FACET_BASE}/OwnershipDatasetFacet.json",
+                        _standard("OwnershipDatasetFacet"),
                         owners=[{"name": owner_domain, "type": "DOMAIN"}],
                     ),
                     # Custom facet: cross-links the operational serialization back
                     # to the semantic one, so a Marquez user can jump to PROV.
                     "datamesh_asset": _facet(
-                        f"{PRODUCER}/schemas/DatameshAssetFacet.json",
+                        _custom("DatameshAssetDatasetFacet"),
                         assetUri=asset_uri,
                         provenanceUri=f"{asset_uri}/prov",
                         observationValue=value,
@@ -180,7 +201,7 @@ def base_data_run_event(
                 },
                 outputFacets={
                     "outputStatistics": _facet(
-                        f"{_FACET_BASE}/OutputStatisticsOutputDatasetFacet.json",
+                        _standard("OutputStatisticsOutputDatasetFacet"),
                         rowCount=1,
                     )
                 },
@@ -223,13 +244,13 @@ def product_run_event(
             f"base_data.{entry.base_data_id}",
             {
                 "version": _facet(
-                    f"{_FACET_BASE}/DatasetVersionDatasetFacet.json",
+                    _standard("DatasetVersionDatasetFacet"),
                     datasetVersion=identity.dataset_version(
                         entry.reference_period, entry.version
                     ),
                 ),
                 "datamesh_asset": _facet(
-                    f"{PRODUCER}/schemas/DatameshAssetFacet.json",
+                    _custom("DatameshAssetDatasetFacet"),
                     assetUri=identity.base_data_version_uri(
                         base, entry.base_data_id, entry.reference_period, entry.version
                     ),
@@ -250,13 +271,13 @@ def product_run_event(
             "runId": identity.run_id(activity_uri),
             "facets": {
                 "nominalTime": _facet(
-                    f"{_FACET_BASE}/NominalTimeRunFacet.json",
+                    _standard("NominalTimeRunFacet"),
                     nominalStartTime=occurred_at.isoformat(),
                 ),
                 # What *caused* this run. Batch schedulers cannot express this;
                 # an event-driven control plane can, and the audit trail needs it.
                 "datamesh_trigger": _facet(
-                    f"{PRODUCER}/schemas/DatameshTriggerFacet.json",
+                    _custom("DatameshTriggerRunFacet"),
                     triggeredBy=triggered_by,
                     triggerType="base_data.updated",
                 ),
@@ -267,22 +288,22 @@ def product_run_event(
             "name": f"recalculate.{product_id}",
             "facets": {
                 "documentation": _facet(
-                    f"{_FACET_BASE}/DocumentationJobFacet.json", description=description
+                    _standard("DocumentationJobFacet"), description=description
                 ),
                 "jobType": _facet(
-                    f"{_FACET_BASE}/JobTypeJobFacet.json",
+                    _standard("JobTypeJobFacet", "2-0-2"),
                     processingType="STREAMING",
                     integration="DATAMESH",
                     jobType="RECALCULATION",
                 ),
                 "ownership": _facet(
-                    f"{_FACET_BASE}/OwnershipJobFacet.json",
+                    _standard("OwnershipJobFacet"),
                     owners=[{"name": owner_domain, "type": "DOMAIN"}],
                 ),
                 # The Job is the *prospective* side, so the versioned rule it
                 # follows belongs here -- the OpenLineage equivalent of prov:Plan.
                 "datamesh_rule": _facet(
-                    f"{PRODUCER}/schemas/DatameshRuleFacet.json",
+                    _custom("DatameshRuleJobFacet"),
                     ruleId=rule_id,
                     ruleVersion=rule_version,
                     planUri=identity.plan_uri(base, rule_id, rule_version),
@@ -305,19 +326,19 @@ def product_run_event(
                 {
                     "schema": _value_schema_facet(product_id, description),
                     "documentation": _facet(
-                        f"{_FACET_BASE}/DocumentationJobFacet.json",
+                        _standard("DocumentationDatasetFacet"),
                         description=description,
                     ),
                     "version": _facet(
-                        f"{_FACET_BASE}/DatasetVersionDatasetFacet.json",
+                        _standard("DatasetVersionDatasetFacet"),
                         datasetVersion=dataset_version,
                     ),
                     "ownership": _facet(
-                        f"{_FACET_BASE}/OwnershipDatasetFacet.json",
+                        _standard("OwnershipDatasetFacet"),
                         owners=[{"name": owner_domain, "type": "DOMAIN"}],
                     ),
                     "datamesh_asset": _facet(
-                        f"{PRODUCER}/schemas/DatameshAssetFacet.json",
+                        _custom("DatameshAssetDatasetFacet"),
                         assetUri=asset_uri,
                         provenanceUri=f"{asset_uri}/prov",
                         observationValue=value,
@@ -341,7 +362,7 @@ def product_run_event(
                 },
                 outputFacets={
                     "outputStatistics": _facet(
-                        f"{_FACET_BASE}/OutputStatisticsOutputDatasetFacet.json",
+                        _standard("OutputStatisticsOutputDatasetFacet"),
                         rowCount=1,
                     )
                 },
