@@ -8,13 +8,25 @@ right period.
 
 from __future__ import annotations
 
+import json
+from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
+from functools import cache
+from pathlib import Path
 from typing import Any
 
 import pytest
+from rdflib import RDF, Graph, URIRef
 
 from datamesh.adapters.standards import dcat, identity, openlineage, prov
-from datamesh.adapters.standards.namespaces import PREFIXES
+from datamesh.adapters.standards.namespaces import (
+    EDP,
+    EDP_TERMS,
+    PREFIXES,
+    PROV,
+    SCHEMA,
+    json_ld_context,
+)
 from datamesh.domain.metadata import (
     BaseDataMetadata,
     BusinessMetadata,
@@ -306,10 +318,34 @@ def test_openlineage_keeps_the_same_product_version_of_two_periods_apart() -> No
     assert versions == ["2026-01/v1", "2026-02/v1"]
 
 
-def _documents(base: str) -> list[dict[str, Any]]:
-    """One document of each projection that mints identifiers, for one base URI."""
+def _linked_data(base: str) -> list[dict[str, Any]]:
+    """One JSON-LD document of each kind the catalog publishes, as its routes do."""
     product = _product("2026-01")
+    # A quality score, so the DQV measurement is published too.
+    measured = product.model_copy(
+        update={"operational": OperationalMetadata(data_quality_score=98.5)}
+    )
     return [
+        dcat.catalog(
+            base=base,
+            publisher="IME-USP",
+            series=[{"@id": identity.product_series_uri(base, "monthly_gdp")}],
+        ),
+        dcat.dataset_series(
+            base=base,
+            identifier=I,
+            is_product=False,
+            description="Industrial production.",
+            versions=VERSIONS,
+        ),
+        dcat.period_dataset(
+            base=base,
+            identifier="monthly_gdp",
+            is_product=True,
+            reference_period="2026-01",
+            description="Monthly GDP.",
+            versions=VERSIONS[:2],
+        ),
         dcat.base_data_dataset(
             base=base,
             base_data_id=I,
@@ -325,7 +361,7 @@ def _documents(base: str) -> list[dict[str, Any]]:
             version=2,
             value=249.68,
             created_at=AT,
-            metadata=product,
+            metadata=measured,
         ),
         prov.base_data_provenance(
             base=base,
@@ -345,6 +381,55 @@ def _documents(base: str) -> list[dict[str, Any]]:
             triggered_by=I,
             trigger_version=2,
         ),
+        # The route wraps the plan in the full context (/data-products/{id}/definition).
+        {
+            "@context": json_ld_context(),
+            **prov.plan(
+                base=base,
+                rule_id="calc_gdp_weighted_avg",
+                rule_version="v2.1",
+                product_id="monthly_gdp",
+                dependencies=[I, S],
+            ),
+        },
+        dcat.schema_org_dataset(
+            base=base,
+            identifier="monthly_gdp",
+            is_product=True,
+            version=2,
+            value=249.68,
+            created_at=AT,
+            description="Monthly GDP.",
+            keywords=["gdp"],
+            owner_domain="economic_indicators",
+            sensitivity_level="internal",
+            reference_period="2026-01",
+            derived_from=[identity.base_data_version_uri(base, I, "2026-01", 2)],
+        ),
+        # ?profile=jsonld: the native payload, annotated.
+        dcat.annotate(
+            {
+                "product_id": "monthly_gdp",
+                "reference_period": "2026-01",
+                "version": 2,
+                "value": 249.68,
+                "metadata": product.model_dump(mode="json"),
+                "composition_lineage": [
+                    entry.model_dump(mode="json") for entry in product.composition_lineage
+                ],
+                "created_at": AT.isoformat(),
+            },
+            resource_uri=identity.product_version_uri(base, "monthly_gdp", "2026-01", 2),
+            types=["dcat:Dataset", "prov:Entity"],
+        ),
+    ]
+
+
+def _documents(base: str) -> list[dict[str, Any]]:
+    """One document of each projection that mints identifiers, for one base URI."""
+    product = _product("2026-01")
+    return [
+        *_linked_data(base),
         openlineage.base_data_run_event(
             event_type="COMPLETE",
             base=base,
@@ -761,3 +846,207 @@ def test_a_document_served_alone_carries_its_context_and_an_embedded_one_does_no
     ]
     assert [document.get("@context") for document in alone] == [PREFIXES] * 4
     assert ["@context" in document for document in embedded] == [False] * 4
+
+
+# --- Every term published is a term of its vocabulary (#123) --------------------------
+#
+# The tests above check what the projections claim: which version a link names, and which
+# period it stays in. These check the vocabulary the claims are written in, for every kind
+# of document at once: a misspelled term, or one the vocabulary never defined, is
+# otherwise valid JSON-LD that a harvester reads as a fact nobody can interpret.
+
+VOCABULARIES = Path(__file__).parent / "vocabularies"
+
+#: JSON-LD 1.1's keywords. A processor ignores any other key that starts with "@".
+KEYWORDS = frozenset(
+    {
+        "@base",
+        "@container",
+        "@context",
+        "@direction",
+        "@graph",
+        "@id",
+        "@import",
+        "@included",
+        "@index",
+        "@json",
+        "@language",
+        "@list",
+        "@nest",
+        "@none",
+        "@prefix",
+        "@propagate",
+        "@protected",
+        "@reverse",
+        "@set",
+        "@type",
+        "@value",
+        "@version",
+        "@vocab",
+    }
+)
+
+# rdflib's JSON-LD parser warns about its own internals.
+parses_json_ld = pytest.mark.filterwarnings(
+    "ignore:ConjunctiveGraph is deprecated:DeprecationWarning"
+)
+
+
+@cache
+def _vocabularies() -> dict[str, frozenset[str]]:
+    """Each namespace -> the terms it defines: the pinned lists and the platform's own.
+
+    The lists are written by ``scripts/pin_vocabularies.py`` from each vocabulary's
+    published RDF; the first line of each is its namespace.
+    """
+    defined = {EDP: EDP_TERMS}
+    for path in sorted(VOCABULARIES.glob("*.txt")):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        defined[lines[0].removeprefix("# ")] = frozenset(
+            line for line in lines if not line.startswith("#")
+        )
+    return defined
+
+
+def _is_defined(iri: str) -> bool:
+    return any(
+        iri.startswith(namespace) and iri.removeprefix(namespace) in terms
+        for namespace, terms in _vocabularies().items()
+    )
+
+
+def _json_ld(document: dict[str, Any]) -> dict[str, Any]:
+    """The document as a processor reads it, without fetching anything.
+
+    The schema.org document names schema.org's own context by URL, which declares
+    schema.org as the vocabulary of every key; that declaration stands in for it.
+    """
+    if document.get("@context") == SCHEMA:
+        return {**document, "@context": {"@vocab": SCHEMA}}
+    return document
+
+
+def _graph(document: dict[str, Any]) -> Graph:
+    """The default graph, which is all a plain-``Graph`` consumer reads."""
+    return Graph().parse(data=json.dumps(_json_ld(document)), format="json-ld")
+
+
+def _published_terms(documents: list[dict[str, Any]]) -> set[str]:
+    """Every predicate, and every class, the documents state."""
+    terms: set[str] = set()
+    for document in documents:
+        for _, predicate, value in _graph(document):
+            terms.add(str(value) if predicate == RDF.type else str(predicate))
+    return terms
+
+
+def _context_terms() -> dict[str, str]:
+    """Each key the JSON-LD context declares -> the IRI it expands to."""
+    context = json_ld_context()
+    expanded = {}
+    for key, definition in context.items():
+        if isinstance(definition, dict):
+            prefix, _, name = definition["@id"].partition(":")
+            namespace = context.get(prefix)
+            expanded[key] = (
+                f"{namespace}{name}" if isinstance(namespace, str) else definition["@id"]
+            )
+    return expanded
+
+
+def _dropped(node: Any, context: dict[str, Any]) -> Iterator[str]:
+    """The keys a JSON-LD processor would ignore without a word.
+
+    A key is kept if it is a keyword, a term of the active context, or a compact or
+    absolute IRI (it contains a colon; whether it names a real term is checked on the
+    graph), or if the context declares a ``@vocab``. Anything else is dropped.
+    """
+    if isinstance(node, list):
+        for item in node:
+            yield from _dropped(item, context)
+    elif isinstance(node, dict):
+        local = node.get("@context")
+        if isinstance(local, dict):
+            context = {**context, **local}
+        for key, value in node.items():
+            if key == "@context":
+                continue
+            if key.startswith("@"):
+                if key not in KEYWORDS:
+                    yield key
+            elif key not in context and ":" not in key and "@vocab" not in context:
+                yield key
+            yield from _dropped(value, context)
+
+
+def test_no_key_of_a_published_document_is_dropped_by_a_json_ld_processor() -> None:
+    dropped = {
+        str(document.get("@type")): keys
+        for document in _linked_data(BASE)
+        if (keys := sorted(_dropped(_json_ld(document), {})))
+    }
+    assert dropped == {}
+
+
+@parses_json_ld
+def test_every_predicate_and_class_published_is_a_term_of_its_vocabulary() -> None:
+    published = _published_terms(_linked_data(BASE))
+    assert sorted(term for term in published if not _is_defined(term)) == []
+
+
+def test_every_term_the_context_declares_is_a_term_of_its_vocabulary() -> None:
+    # The context is published on its own (/context.jsonld), so a term it declares and
+    # no document happens to use is checked here.
+    undefined = {k: iri for k, iri in _context_terms().items() if not _is_defined(iri)}
+    assert undefined == {}
+
+
+@parses_json_ld
+def test_every_edp_term_declared_is_published() -> None:
+    # The converse: EDP_TERMS lists the platform's vocabulary, not terms once used.
+    published = _published_terms(_linked_data(BASE)) | set(_context_terms().values())
+    used = {term.removeprefix(EDP) for term in published if term.startswith(EDP)}
+    assert sorted(EDP_TERMS - used) == []
+
+
+def _named_graphs(node: Any, top: bool = True) -> Iterator[str]:
+    """Where a document opens a graph other than the default one.
+
+    ``@graph`` is the default graph only at the top, next to ``@context`` alone; with an
+    ``@id`` or any other key beside it, or deeper in, it is a named graph.
+    """
+    if isinstance(node, list):
+        for item in node:
+            yield from _named_graphs(item, top=False)
+    elif isinstance(node, dict):
+        if "@graph" in node and not (top and set(node) <= {"@context", "@graph"}):
+            yield str(node.get("@id", "a blank node"))
+        for key, value in node.items():
+            if key != "@context":
+                yield from _named_graphs(value, top=False)
+
+
+@parses_json_ld
+def test_every_published_document_states_its_facts_in_the_default_graph() -> None:
+    # A node with both @id and @graph makes a named graph, which a plain-Graph consumer
+    # reads as nothing at all; only the end-to-end validation used to catch it (#109).
+    for document in _linked_data(BASE):
+        assert list(_named_graphs(document)) == []
+        assert len(_graph(document)) > 0
+
+
+@parses_json_ld
+def test_a_version_has_its_bundle_as_its_provenance() -> None:
+    # PROV-AQ's link from an entity to its provenance: what a consumer holding only the
+    # version follows to find who and what produced it.
+    reading = identity.base_data_version_uri(BASE, I, "2026-01", 2)
+    gdp = identity.product_version_uri(BASE, "monthly_gdp", "2026-01", 2)
+    has_provenance = URIRef(f"{PROV}has_provenance")
+    links = set()
+    for document in _linked_data(BASE):
+        if document.get("@graph"):
+            links |= set(_graph(document).subject_objects(has_provenance))
+    assert {
+        (URIRef(reading), URIRef(f"{reading}/prov")),
+        (URIRef(gdp), URIRef(f"{gdp}/prov")),
+    } <= links
