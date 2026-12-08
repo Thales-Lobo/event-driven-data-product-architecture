@@ -116,9 +116,9 @@ which deletes the data:
 docker compose down -v && docker compose up --build -d
 ```
 
-**`datamesh_events_failed_total` keeps rising, with `extra_forbidden` in the orchestrator's log**
-The topic still holds events written before the events were made thin (#24): they carry a
-`value` the current contract rejects, and a failed event is retried in place, so it blocks its
+**`datamesh_events_failed_total` keeps rising, with a validation error in the orchestrator's log**
+The topic still holds events in a format from before #24: without the CloudEvents envelope, or with
+a `value` the current contract rejects. A failed event is retried in place, so it blocks its
 partition. The same reset clears the topics.
 
 **Orchestrator logs show connection errors right after startup**

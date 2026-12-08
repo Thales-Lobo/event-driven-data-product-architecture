@@ -21,7 +21,7 @@ metrics, on `:9100`. Why the planes are separate processes is
 | Method | Path | Answers |
 |---|---|---|
 | `GET` | `/connectors` | Which sources can I ingest from? |
-| `POST` | `/ingest/{connector}` | Ingest one reading. Answers `202` with the `base_data.updated` event it published: the version's key (`base_data_id`, `reference_period`, `version`) and `occurred_at`. The value is read from the catalog |
+| `POST` | `/ingest/{connector}` | Ingest one reading. Answers `202` with the `base_data.updated` event it published, without its CloudEvents envelope: the version's key (`base_data_id`, `reference_period`, `version`) and `occurred_at`. The value is read from the catalog |
 | `GET` | `/health` | Is the plane up? |
 | `GET` | `/metrics` | Prometheus metrics |
 

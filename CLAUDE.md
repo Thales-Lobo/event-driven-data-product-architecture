@@ -79,6 +79,9 @@ the layering or a plane rule.
   governance, not decoration — do not relax it for convenience.
 - Publish Kafka events only AFTER the DB commit succeeds.
 - Kafka messages are keyed by entity id to preserve per-entity ordering.
+- Events are thin: a version's key and its time, never its value or lineage (D-029). They travel
+  as structured CloudEvents whose `id` is derived from that key; the envelope lives in
+  `adapters/standards/cloudevents.py`, never in `domain/` (ADR 0004).
 - The orchestrator commits offsets only after successful processing
   (at-least-once). Do not enable auto-commit. A failed event is retried in place
   (seek back, pause), never skipped: see `infrastructure/kafka_consumer.py`.

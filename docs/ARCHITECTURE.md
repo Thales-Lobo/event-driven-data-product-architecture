@@ -147,6 +147,9 @@ sequenceDiagram
 - **Events are thin** (§4.6): each names one version's key and when it was written, never its
   value or its lineage. A consumer reads those from the version, which is durable before the event
   exists, so the version stays their one source (#24).
+- **Events are CloudEvents** (ADR 0004): each message is a structured CloudEvent whose id is derived
+  from the version announced, like a run's id. The envelope is added at the boundary
+  (`adapters/standards/cloudevents.py`); the domain events do not know it.
 - **At-least-once:** an offset is committed only for the record just processed, never
   automatically. A failed event is retried in place: its partition is rewound to it and read again
   after `ORCHESTRATOR_RETRY_PAUSE_SECONDS`, so nothing after it on that partition (same key) runs

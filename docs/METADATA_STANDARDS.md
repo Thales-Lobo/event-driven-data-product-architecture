@@ -84,7 +84,7 @@ agent and event has one, under `CATALOG_BASE_URI` (`adapters/standards/identity.
 | One reference period | `…/{id}/periods/{P}` |
 | One immutable version | `…/{id}/periods/{P}/versions/{v}` |
 | The run that produced it | `{base}/runs/{ingestion or recalculation}/{id}/{P}/{v}` |
-| The event that started a run | `{base}/events/base_data.updated/{id}/{P}/{v}` |
+| A control-plane message, and the event that started a run | `{base}/events/{type}/{id}/{P}/{v}` |
 | A versioned business rule | `{base}/plans/{rule_id}/{rule_version}` |
 | A platform service or domain | `{base}/agents/{slug}` |
 
@@ -160,6 +160,26 @@ The platform's three facets (`datamesh_asset` on a dataset, `datamesh_trigger` o
 [`docs/schemas/openlineage/1-0-0/`](schemas/openlineage/1-0-0/), served from this repository. A
 published version is never changed: a changed facet gets a new version directory.
 
+## Control-plane messages: CloudEvents
+
+The Kafka messages are CloudEvents 1.0.2 in the Kafka binding's structured mode (ADR 0004,
+decision 2). Each message is one JSON document (`application/cloudevents+json`), so one schema
+validation covers it, and a copy of it outside its topic keeps its envelope.
+
+| Attribute | Value |
+|---|---|
+| `id` | The event's URI, derived from the key of the version announced. It is also the entity a recalculation `prov:wasStartedBy`, so the message and the trigger in the provenance graph are one resource. A re-sent notification of one version keeps its id, and CloudEvents lets a consumer treat it as a duplicate |
+| `source` | The service that wrote it: `{base}/agents/ingestion-service` or `{base}/agents/orchestrator` |
+| `type` | `org.w3id.edp.base_data.updated` or `org.w3id.edp.data_product.recalculated`: the reverse-DNS prefix the specification recommends, from the `edp:` namespace |
+| `subject` | The URI of the version announced, which the catalog serves: the event says where its value is |
+| `time` | When the version was written |
+| `partitionkey` | The entity id, which is also the record's Kafka key (the Partitioning extension) |
+| `data` | The version's key and nothing else (D-029) |
+
+The domain events know nothing of the envelope: `adapters/standards/cloudevents.py` wraps them for
+the producer and unwraps them for the orchestrator, which rejects any other message, an event
+written before the envelope included.
+
 ## Web discovery: schema.org
 
 `/schema-org` publishes each asset as a schema.org `Dataset`, which web search indexes and DCAT is
@@ -168,9 +188,7 @@ not: `variableMeasured` carries the value, `isAccessibleForFree` follows `sensit
 ## Where the platform deliberately does not follow a standard
 
 1. **Persistence.** RDF is a publication format here, never the stored form (see the stance above).
-2. **The control-plane messages, until #24.** Kafka events are contracts for triggering
-   behaviour, not descriptions. ADR 0004 wraps them in the CloudEvents envelope.
-3. **The four-dimension taxonomy.** No standard treats *operational* metadata as a dimension of its
+2. **The four-dimension taxonomy.** No standard treats *operational* metadata as a dimension of its
    own. Its fields map where a term exists and fall back to `edp:` where none does.
 
 ## The standards, and how far each is trusted
@@ -182,6 +200,7 @@ not: `variableMeasured` carries the value, `isAccessibleForFree` follows `sensit
 | [JSON-LD 1.1](https://www.w3.org/TR/json-ld11/) | W3C Recommendation | The mechanism every document uses, not a vocabulary |
 | [W3C PROV-O](https://www.w3.org/TR/prov-o/) | W3C Recommendation | Semantic provenance |
 | [OpenLineage](https://openlineage.io/) | LF AI & Data project | Operational lineage, for existing tools |
+| [CloudEvents](https://github.com/cloudevents/spec/tree/v1.0.2) | CNCF specification | The envelope of the control-plane messages |
 | [schema.org](https://schema.org/Dataset) | De facto | Web discovery |
 | [ODRL](https://www.w3.org/TR/odrl-model/) | W3C Recommendation | Access policy, as DCAT-AP uses it |
 | [ProvONE](https://github.com/DataONEorg/sem-prov-ontologies/tree/main/provenance/ProvONE) | DataONE, never standardized | Its prospective/retrospective model is adopted; its classes are an optional layer on PROV-O |
@@ -197,6 +216,7 @@ not: `variableMeasured` carries the value, `isAccessibleForFree` follows `sensit
 | Every projection keeps a version inside its own period | `tests/unit/test_projections.py` |
 | Every predicate and class published is a term its vocabulary defines; no key is dropped by a JSON-LD processor; every statement is in the default graph | `tests/unit/test_projections.py`, offline, against the terms of each vocabulary's published RDF, pinned in `tests/unit/vocabularies/` by `scripts/pin_vocabularies.py` (with the source URL and its SHA-256), and `edp:` against `EDP_CLASSES` and `EDP_PROPERTIES` (#123). A term is checked as what it is: a property used as a class fails, as does a literal whose datatype XSD does not define |
 | Every OpenLineage event is a valid `RunEvent`, and every facet is valid against its definition and sits where its kind belongs; a recalculation names its inputs at the exact versions used, its rule and its trigger | `tests/unit/test_openlineage.py`, offline, against the spec's schemas pinned in `tests/unit/openlineage_schemas/` by `scripts/pin_openlineage_schemas.py` (with each URL's SHA-256) and the platform's own (#124) |
+| Every control-plane message is a valid CloudEvent whose id is derived from the version it announces and names the same trigger as PROV-O; the orchestrator reads back exactly the event sent, and rejects anything else | `tests/unit/test_cloudevents.py`, offline, against the specification's JSON Schema pinned in `tests/unit/cloudevents_schemas/` by `scripts/pin_cloudevents_schema.py`; `tests/integration/test_write_path.py` reads the records from Kafka (#24) |
 | `domain/` knows no standard | `tests/unit/test_architecture.py`: `domain/` imports only pydantic and the standard library, and `adapters/standards/` only `domain` |
 
 `validate_standards.py` runs in CI, in the `e2e (compose stack)` job after the end-to-end tests,
@@ -207,8 +227,6 @@ which leave the data every endpoint it reads needs (#109). It also runs by hand 
 [ADR 0004](adr/0004-metadata-standards.md) decides the remaining mappings, and the rejected
 alternatives. Each mapping lands in this document when it is built:
 
-- #24: the control-plane messages as CloudEvents, in structured mode, with ids derived from the
-  version's key.
 - #133 and #134: the Dublin Core extension that §1.3 and §2.5 cite (Silva et al., 2024), as a
   profile of three descriptors: completeness, validity (`dct:valid`) and usage restrictions (D-027).
 - #25: versioned JSON Schemas, validated in CI. The platform is the schema registry, and no
