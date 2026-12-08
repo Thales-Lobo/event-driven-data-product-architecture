@@ -6,11 +6,12 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #123 every DCAT and PROV-O term published is defined in its vocabulary
+- Active issue: #124 OpenLineage events validated against the spec's JSON Schemas
 - Active branch: none
-- Last merged PR: #130 ci: leave the architecture tests out of mutmut's runs
-- Next action: #123, on `test/m2-standards-vocabulary` (pushed, no PR yet): rebase on `main`, rerun
-  mutmut for the score table in `docs/TESTING.md`, write the post-merge PLAN state, open the PR.
+- Last merged PR: #131 test(standards): every term published is defined in its vocabulary
+- Next action: #124, on `test/m2-openlineage-schemas`: validate every OpenLineage event the
+  projections build against the spec's JSON Schemas, pinned offline as the vocabularies are, and
+  make the two `_schemaURL`s that do not resolve point at schemas that exist.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -23,7 +24,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 · #124 · #104 · #23 · #24 · #25 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 · #104 · #23 · #24 · #25 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -93,11 +94,12 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
 4. Carried over (maintainer, 2026-12-07): #102 ✓ (#120 ✓) coverage gated per architectural layer,
    #103 ✓ mutation testing as a permanent measure (tool and baseline: #121 ✓; a trailing slash in
    `CATALOG_BASE_URI` published a second `dcat:endpointURL`, fixed in #122 ✓; the unchecked claims
-   tested and the survivors triaged, 15.4% to 48.8%: #125 ✓). Found by #103 ✓: #123 every DCAT and
-   PROV-O term published is defined in its vocabulary; #124 OpenLineage events validated against the
-   spec's schemas (two `_schemaURL`s do not resolve). Found by the fact check of #98 ✓: #109 ✓
-   (#126 ✓) `validate_standards.py` in CI, #110 ✓ (#127 ✓, D-025) the layering and plane rules as
-   tests; the orchestrator was documented as "consumes only" but publishes
+   tested and the survivors triaged, 15.4% to 48.8%: #125 ✓). Found by #103 ✓: #123 ✓ (#131 ✓) every
+   DCAT and PROV-O term published is defined in its vocabulary, as a class or a property (48.8% to
+   75.3%; it found `prov:describes`, which PROV never defined); #124 OpenLineage events validated
+   against the spec's schemas (two `_schemaURL`s do not resolve). Found by the fact check of #98 ✓:
+   #109 ✓ (#126 ✓) `validate_standards.py` in CI, #110 ✓ (#127 ✓, D-025) the layering and plane
+   rules as tests; the orchestrator was documented as "consumes only" but publishes
    `data_product.recalculated`. Found by #100 ✓: #115 ✓ (#118 ✓, D-024) `v_lineage_edges` showed a
    restricted input's value to `bi_reader`, and the timeline view a restricted product, against
    D-012; #113 ✓ (#128 ✓) `datamesh_asset_version` was no longer monotonic with per-period versions;

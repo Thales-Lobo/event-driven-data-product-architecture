@@ -1,0 +1,25 @@
+# http://www.w3.org/ns/dqv#
+# Source: https://www.w3.org/ns/dqv.ttl
+# SHA-256: cc333223d13c663e027456ea43b15a63c1a25505bc752599953f380420573863
+# Pinned: 2026-12-08 by scripts/pin_vocabularies.py; do not edit by hand.
+class Category
+class Dimension
+class Metric
+class QualityAnnotation
+class QualityCertificate
+class QualityMeasurement
+class QualityMeasurementDataset
+class QualityMetadata
+class QualityPolicy
+class UserQualityFeedback
+other precision
+other qualityAssessment
+property computedOn
+property expectedDataType
+property hasQualityAnnotation
+property hasQualityMeasurement
+property hasQualityMetadata
+property inCategory
+property inDimension
+property isMeasurementOf
+property value

@@ -1,0 +1,25 @@
+# http://purl.dataone.org/provone/2015/01/15/ontology#
+# Source: https://purl.dataone.org/provone/2015/01/15/ontology
+# SHA-256: 5c4e9750c36a6fe13e90cff1e93554bd522748d530f53e292922374b71637248
+# Pinned: 2026-12-08 by scripts/pin_vocabularies.py; do not edit by hand.
+class Channel
+class Controller
+class Data
+class Document
+class Execution
+class Port
+class Program
+class User
+class Visualization
+class Workflow
+property connectsTo
+property controlledBy
+property controls
+property hadEntity
+property hadInPort
+property hadOutPort
+property hasDefaultParam
+property hasInPort
+property hasOutPort
+property hasSubProgram
+property wasPartOf

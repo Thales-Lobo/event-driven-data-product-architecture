@@ -1,0 +1,36 @@
+# http://www.w3.org/2004/02/skos/core#
+# Source: https://www.w3.org/2009/08/skos-reference/skos.rdf
+# SHA-256: e79633b8d0564816cee8a99f5c9acf9a0e6fc7257c7209acd684ecad53a89dd6
+# Pinned: 2026-12-08 by scripts/pin_vocabularies.py; do not edit by hand.
+class Collection
+class Concept
+class ConceptScheme
+class OrderedCollection
+property altLabel
+property broadMatch
+property broader
+property broaderTransitive
+property changeNote
+property closeMatch
+property definition
+property editorialNote
+property exactMatch
+property example
+property hasTopConcept
+property hiddenLabel
+property historyNote
+property inScheme
+property mappingRelation
+property member
+property memberList
+property narrowMatch
+property narrower
+property narrowerTransitive
+property notation
+property note
+property prefLabel
+property related
+property relatedMatch
+property scopeNote
+property semanticRelation
+property topConceptOf
