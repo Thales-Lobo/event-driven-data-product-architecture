@@ -7,10 +7,12 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #24 CloudEvents envelope for the control-plane events
-- Active branch: `feat/m2-thin-events`
-- Last merged PR: #135 docs(adr): ADR 0004, a standard for each metadata concern
-- Next action: open the PR for #24 part 1 of 2 from `feat/m2-thin-events` (events carry only the
-  version's key, D-029); then part 2 on `feat/m2-cloudevents-envelope`, the CloudEvents envelope.
+- Active branch: none
+- Last merged PR: #136 feat(domain): control-plane events carry only the version's key
+- Next action: #24 part 2 of 2, on `feat/m2-cloudevents-envelope`: both control-plane messages as
+  CloudEvents 1.0.2 in the Kafka binding's structured mode (ADR 0004, decision 2): `id` the event's
+  derived URI, `data` the thin event's key, the Kafka key unchanged, each message validated offline
+  against the pinned CloudEvents JSON Schema, and the reset documented.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -107,11 +109,11 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    #102 ✓: #119 ✓ (#129 ✓) the catalog's routes, tested in-process before the standards work changes
    them: 0% to 98%. The Mutation workflow was red on `main` from #127 ✓ until #130 ✓: mutmut's instrumented copy
    of the domain imports mutmut, which the architecture tests reject.
-5. #23 ✓ (#135 ✓) the standards ADR: ADR 0004 gives each concern one standard (D-026, D-027,
-   D-028). Then #24 CloudEvents; #133 producers declare the update frequency, before #25 so the
-   payload schema is exported once; #25 JSON Schemas, the platform as the registry; #134 the
-   Dublin Core profile (Silva et al., 2024); #27 RDF Data Cube with SDMX concepts; #26 ODPS and
-   ODCS; #28 SPEC.
+5. #23 ✓ (#135 ✓) the standards ADR: ADR 0004 gives each concern one standard (D-026, D-027, D-028).
+   Then #24 CloudEvents, in two PRs: #136 ✓ thin events (D-029), then the envelope; #133 producers
+   declare the update frequency, before #25 so the payload schema is exported once; #25 JSON
+   Schemas, the platform as the registry; #134 the Dublin Core profile (Silva et al., 2024); #27 RDF
+   Data Cube with SDMX concepts; #26 ODPS and ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer
