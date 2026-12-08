@@ -186,7 +186,9 @@ article (IEEE, ACM or data-engineering venues).
 - Karkoňková (2024): eight-stage product lifecycle; the "Data Shop".
 - Blohm et al. (2024): mesh (organizational) vs fabric (metadata automation); product as managed
   artifact.
-- Silva, Braghetto and Valle (2024, SBBD): Dublin Core extension for government data sources.
+- Silva et al. (2024, SBBD): Dublin Core extension for government data sources, 31 elements. The
+  qualification's entry names the wrong co-authors and pages: the paper is by Silva, Santos, Jochem,
+  Fleck, Mello, Dorneles and Fileto, pp. 876–882 (D-027).
 - W3C (2024): DCAT 3. Simmhan et al. (2005): provenance survey.
 
 ## Vocabulary to keep

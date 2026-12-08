@@ -6,13 +6,13 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #23 the standards ADR: each metadata dimension mapped to a recognized standard
+- Active issue: #24 CloudEvents envelope for the control-plane events
 - Active branch: none
-- Last merged PR: #132 test(standards): OpenLineage events validate against the spec's JSON Schemas
-- Next action: #23, on `docs/m2-standards-adr`: ADR 0004 (MADR 4, with a Confirmation section)
-  mapping each metadata dimension to a recognized standard (CloudEvents, OpenLineage, PROV-O,
-  DCAT and Dublin Core, ODPS, ODCS, SDMX, DDI, JSON Schema), and whether a schema registry is
-  warranted; the internal model stays canonical, standards stay at the boundary.
+- Last merged PR: #135 docs(adr): ADR 0004, a standard for each metadata concern
+- Next action: #24, on `feat/m2-cloudevents-envelope`: both control-plane messages as CloudEvents
+  1.0.2 in the Kafka binding's structured mode (ADR 0004, decision 2): `id` the event's derived URI,
+  thin `data` (the version's key), the Kafka key unchanged, each message validated offline against
+  the pinned CloudEvents JSON Schema, and the reset documented.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -25,7 +25,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #104 · #23 · #24 · #25 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #104 · #24 · #133 · #25 · #134 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -86,7 +86,7 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    DCAT 3 series, period and revision levels (D-022).
 2. #63 ✓ (#94 ✓) §5.3's retroactive correction as one ordered end-to-end scenario, extending the
    test from #16 ✓; a skip is observed through the orchestrator's metrics (D-023).
-3. #95 ✓ documentation restructure (maintainer, 2026-12-07): before the standards work, so #23–#28
+3. #95 ✓ documentation restructure (maintainer, 2026-12-07): before the standards work, so its issues
    land in the document whose question they answer instead of in the README. The audit and the
    split are in #95 ✓. Landing order: #96 ✓ (#105 ✓) anchors checked · #97 ✓ (#106 ✓) conventions
    cite their authority · #107 ✓ (#108 ✓) the JSON-LD context declares every key, a defect found
@@ -106,10 +106,14 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    restricted input's value to `bi_reader`, and the timeline view a restricted product, against
    D-012; #113 ✓ (#128 ✓) `datamesh_asset_version` was no longer monotonic with per-period versions;
    #114 (M4, before #52) the event-to-product latency stops when recalculation starts. Found by
-   #102 ✓: #119 ✓ (#129 ✓) the catalog's routes, tested in-process before #23–#28 change them: 0% to
-   98%. The Mutation workflow was red on `main` from #127 ✓ until #130 ✓: mutmut's instrumented copy
+   #102 ✓: #119 ✓ (#129 ✓) the catalog's routes, tested in-process before the standards work changes
+   them: 0% to 98%. The Mutation workflow was red on `main` from #127 ✓ until #130 ✓: mutmut's instrumented copy
    of the domain imports mutmut, which the architecture tests reject.
-5. #23 standards ADR, then #24 CloudEvents, #25 JSON Schemas, #27 SDMX/DDI, #26 ODPS/ODCS, #28 SPEC.
+5. #23 ✓ (#135 ✓) the standards ADR: ADR 0004 gives each concern one standard (D-026, D-027,
+   D-028). Then #24 CloudEvents; #133 producers declare the update frequency, before #25 so the
+   payload schema is exported once; #25 JSON Schemas, the platform as the registry; #134 the
+   Dublin Core profile (Silva et al., 2024); #27 RDF Data Cube with SDMX concepts; #26 ODPS and
+   ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer
@@ -124,6 +128,7 @@ Batched; work continues on everything that does not depend on them (approved by 
 | R3 | Review ADR 0001 (pre-M0 architecture, recorded retroactively). Status set to `proposed`; a 15-line summary was re-sent on 2026-12-06 after the first was not seen | — | open, not blocking |
 | R4 | First release PR #86 (0.1.0): its diagnosis and options are in #104 (the CI gate; a latent red `main`, because PLAN.md names the release PR; the 0.1.0 notes). Decide there. The agent does not approve the held CI run | — | open, not blocking |
 | R5 | OpenSSF Best Practices badge: file the self-certification at bestpractices.dev (it needs the maintainer's account); most "passing" criteria are met (ADR 0002, decision 9) | — | open, not blocking |
+| R6 | The qualification's entry for Silva et al. (2024) names other co-authors and pages than the paper (D-027); correct it in the dissertation. Review ADR 0004's decision 6, which makes contribution 2 concrete as a three-descriptor Dublin Core profile | #134 | open, not blocking |
 
 ## Pointers
 
@@ -131,4 +136,5 @@ Batched; work continues on everything that does not depend on them (approved by 
   [`thesis/qualification.pdf`](thesis/qualification.pdf).
 - Departures from the qualification: [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md).
 - Architecture: [`ARCHITECTURE.md`](ARCHITECTURE.md). Decisions: [`adr/`](adr/) — 0001 baseline
-  architecture (proposed) · 0002 repository automation · 0003 reference periods.
+  architecture (proposed) · 0002 repository automation · 0003 reference periods · 0004 metadata
+  standards.
