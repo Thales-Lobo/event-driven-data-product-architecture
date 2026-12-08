@@ -1,0 +1,263 @@
+"""The publication plane's HTTP routes, in-process against real Postgres (#119).
+
+The end-to-end tests reach the catalog through its container, which coverage cannot
+measure, and they check what a scenario needs rather than what each route promises. These
+tests call the same FastAPI app in-process, over httpx's ASGI transport, against the
+period-keyed history of ``conftest.history``, and check what a client relies on:
+
+- the media type: a JSON-LD document is ``application/ld+json``, which the JSON-LD
+  specification registers and conformant consumers look for;
+- the status: an unknown asset, an empty period and an unwritten version are 404s, never
+  a 200 with an empty or a neighbouring answer;
+- the version a path resolves to: the latest period, not the latest write.
+"""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from typing import Any
+
+import httpx
+import pytest
+from prometheus_client import CONTENT_TYPE_LATEST
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from datamesh.catalog.main import app
+from datamesh.infrastructure.database import get_session
+
+from .conftest import FEB, GDP, JAN, I, S, SessionFactory
+
+LD_JSON = "application/ld+json"
+JSON = "application/json"
+
+B = f"/base-data/{I}"
+P = f"/data-products/{GDP}"
+
+#: Every route that publishes a standard document, at every level it is served.
+STANDARDS = [
+    "/context.jsonld",
+    "/catalog",
+    f"{B}/dcat",
+    f"{B}/periods/{JAN}/dcat",
+    f"{B}/periods/{JAN}/versions/1/dcat",
+    f"{B}/prov",
+    f"{B}/periods/{JAN}/versions/1/prov",
+    f"{B}/schema-org",
+    f"{B}?profile=jsonld",
+    f"{B}/periods/{JAN}?profile=jsonld",
+    f"{B}/periods/{JAN}/versions/1?profile=jsonld",
+    f"{P}/dcat",
+    f"{P}/periods/{JAN}/dcat",
+    f"{P}/periods/{JAN}/versions/1/dcat",
+    f"{P}/prov",
+    f"{P}/periods/{JAN}/versions/1/prov",
+    f"{P}/schema-org",
+    f"{P}/definition",
+    f"{P}/openlineage",
+    f"{P}?profile=jsonld",
+    f"{P}/periods/{JAN}?profile=jsonld",
+    f"{P}/periods/{JAN}/versions/1?profile=jsonld",
+]
+
+#: Every route that serves the platform's own JSON.
+NATIVE = [
+    "/health",
+    "/base-data",
+    "/data-products",
+    B,
+    f"{B}/versions",
+    f"{B}/periods/{JAN}",
+    f"{B}/periods/{JAN}/versions/1",
+    P,
+    f"{P}/history",
+    f"{P}/periods/{JAN}",
+    f"{P}/periods/{JAN}/versions/1",
+]
+
+NO_BASE_DATA = "Base data not found."
+NO_PRODUCT = "Data product not yet computed."
+
+#: What is absent, by the route that resolves it, and the reason the 404 gives.
+ABSENT = {
+    # An asset that was never ingested, on every route that resolves one.
+    **{
+        f"/base-data/unknown{rest}": NO_BASE_DATA
+        for rest in (
+            "",
+            "/versions",
+            "/dcat",
+            "/prov",
+            "/schema-org",
+            f"/periods/{JAN}",
+            f"/periods/{JAN}/dcat",
+            f"/periods/{JAN}/versions/1",
+            f"/periods/{JAN}/versions/1/dcat",
+            f"/periods/{JAN}/versions/1/prov",
+        )
+    },
+    **{
+        f"/data-products/unknown{rest}": NO_PRODUCT
+        for rest in (
+            "",
+            "/history",
+            "/dcat",
+            "/prov",
+            "/schema-org",
+            "/openlineage",
+            f"/periods/{JAN}",
+            f"/periods/{JAN}/dcat",
+            f"/periods/{JAN}/versions/1",
+            f"/periods/{JAN}/versions/1/dcat",
+            f"/periods/{JAN}/versions/1/prov",
+        )
+    },
+    "/data-products/unknown/definition": "Product definition not found.",
+    # A period with nothing in it: not the nearest period's data.
+    f"{B}/periods/2025-12": NO_BASE_DATA,
+    f"{B}/periods/2025-12/dcat": NO_BASE_DATA,
+    f"{B}/periods/2025-12/versions/1": NO_BASE_DATA,
+    f"{P}/periods/2025-12": NO_PRODUCT,
+    f"{P}/periods/2025-12/dcat": NO_PRODUCT,
+    f"{P}/periods/2025-12/versions/1": NO_PRODUCT,
+    # A revision not written yet: not the latest one. January has two, February one.
+    f"{B}/periods/{JAN}/versions/3": NO_BASE_DATA,
+    f"{B}/periods/{JAN}/versions/3/dcat": NO_BASE_DATA,
+    f"{B}/periods/{JAN}/versions/3/prov": NO_BASE_DATA,
+    f"{P}/periods/{FEB}/versions/2": NO_PRODUCT,
+    f"{P}/periods/{FEB}/versions/2/dcat": NO_PRODUCT,
+    f"{P}/periods/{FEB}/versions/2/prov": NO_PRODUCT,
+}
+
+
+@pytest.fixture
+async def client(session_factory: SessionFactory) -> AsyncIterator[httpx.AsyncClient]:
+    """The catalog app, in-process, reading the test database.
+
+    The transport does not run the app's lifespan; ``session_factory`` has already
+    created the schema, and no route here reads the consumption views.
+    """
+
+    async def session() -> AsyncIterator[AsyncSession]:
+        async with session_factory() as session:
+            yield session
+
+    app.dependency_overrides[get_session] = session
+    try:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://catalog.test"
+        ) as client:
+            yield client
+    finally:
+        app.dependency_overrides.clear()
+
+
+async def _served(client: httpx.AsyncClient, path: str) -> tuple[int, str]:
+    response = await client.get(path)
+    return response.status_code, response.headers["content-type"].split(";")[0]
+
+
+async def _get(client: httpx.AsyncClient, path: str) -> Any:
+    response = await client.get(path)
+    assert response.status_code == 200, (path, response.text)
+    return response.json()
+
+
+@pytest.mark.usefixtures("history")
+async def test_every_standard_document_is_served_as_json_ld(
+    client: httpx.AsyncClient,
+) -> None:
+    served = {path: await _served(client, path) for path in STANDARDS}
+    assert served == dict.fromkeys(STANDARDS, (200, LD_JSON))
+
+
+@pytest.mark.usefixtures("history")
+async def test_the_native_representation_is_plain_json(
+    client: httpx.AsyncClient,
+) -> None:
+    served = {path: await _served(client, path) for path in NATIVE}
+    assert served == dict.fromkeys(NATIVE, (200, JSON))
+
+    metrics = await client.get("/metrics")
+    assert metrics.status_code == 200
+    assert metrics.headers["content-type"] == CONTENT_TYPE_LATEST
+
+
+@pytest.mark.usefixtures("history")
+async def test_what_was_never_written_is_a_404(client: httpx.AsyncClient) -> None:
+    answered = {}
+    for path in ABSENT:
+        response = await client.get(path)
+        answered[path] = (response.status_code, response.json().get("detail"))
+    assert answered == {path: (404, detail) for path, detail in ABSENT.items()}
+
+
+@pytest.mark.usefixtures("history")
+async def test_each_path_resolves_the_version_it_names(
+    client: httpx.AsyncClient,
+) -> None:
+    async def key(path: str) -> tuple[str, int, float]:
+        body = await _get(client, path)
+        return body["reference_period"], body["version"], body["value"]
+
+    # January's correction was written last; February is still the current reading.
+    assert await key(B) == (FEB, 1, 121.7)
+    assert await key(f"{B}/periods/{JAN}") == (JAN, 2, 113.0)
+    # A version is immutable: the correction did not change v1.
+    assert await key(f"{B}/periods/{JAN}/versions/1") == (JAN, 1, 112.5)
+    assert [
+        (v["reference_period"], v["version"]) for v in await _get(client, f"{B}/versions")
+    ] == [(JAN, 1), (JAN, 2), (FEB, 1)]
+
+    assert await key(P) == (FEB, 1, 259.94)
+    assert await key(f"{P}/periods/{JAN}/versions/1") == (JAN, 1, 249.48)
+    corrected = await _get(client, f"{P}/periods/{JAN}")
+    assert (corrected["version"], corrected["value"]) == (2, 249.68)
+    # The correction names the revised input and the input it did not revise.
+    assert sorted(
+        (e["base_data_id"], e["reference_period"], e["version"])
+        for e in corrected["composition_lineage"]
+    ) == [(I, JAN, 2), (S, JAN, 1)]
+    assert [
+        (h["reference_period"], h["version"], h["triggered_by"])
+        for h in await _get(client, f"{P}/history")
+    ] == [(JAN, 1, S), (JAN, 2, I), (FEB, 1, I)]
+
+
+@pytest.mark.usefixtures("history")
+async def test_discovery_lists_every_asset_at_its_latest_period(
+    client: httpx.AsyncClient,
+) -> None:
+    assets = (await _get(client, "/base-data"))["assets"]
+    products = (await _get(client, "/data-products"))["products"]
+    assert {(a["asset_id"], a["latest_reference_period"]) for a in assets} == {
+        (I, FEB),
+        (S, FEB),
+    }
+    assert [(p["asset_id"], p["latest_reference_period"]) for p in products] == [
+        (GDP, FEB)
+    ]
+
+
+@pytest.mark.usefixtures("history")
+@pytest.mark.parametrize(
+    "path", [B, f"{B}/periods/{JAN}", f"{P}/periods/{JAN}/versions/2"]
+)
+async def test_the_json_ld_profile_is_the_native_payload_plus_its_context(
+    client: httpx.AsyncClient, path: str
+) -> None:
+    # The dissertation's claim made executable: the standard is adopted by declaring
+    # what the existing keys mean, so no native key is renamed, dropped or changed.
+    native = await _get(client, path)
+    annotated = await _get(client, f"{path}?profile=jsonld")
+
+    assert {k: v for k, v in annotated.items() if not k.startswith("@")} == native
+    assert set(annotated) - set(native) == {"@context", "@id", "@type"}
+    # The @id is the version the path resolved to, not the path that was asked for.
+    version = f"/periods/{native['reference_period']}/versions/{native['version']}"
+    assert annotated["@id"].endswith(path.split("/periods/")[0] + version)
+
+
+@pytest.mark.usefixtures("history")
+async def test_an_unknown_profile_is_rejected(client: httpx.AsyncClient) -> None:
+    response = await client.get(f"{B}?profile=xml")
+    assert response.status_code == 422

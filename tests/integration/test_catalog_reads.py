@@ -12,37 +12,10 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 
-from datamesh.api.seed import seed_definitions
 from datamesh.application.catalog_service import CatalogService
-from datamesh.application.ingestion_service import IngestionService
-from datamesh.application.product_service import ProductRecalculationService
-from datamesh.config import Settings
 from datamesh.infrastructure.consumption_views import create_views
 
-from .conftest import CommitCheckingProducer, SessionFactory, payload
-
-I = "base_industrial_production"  # noqa: E741 - the qualification's symbol
-S = "base_services_revenue"
-GDP = "monthly_gdp"
-JAN, FEB = "2026-01", "2026-02"
-
-
-@pytest.fixture
-async def history(
-    session_factory: SessionFactory, producer: CommitCheckingProducer, settings: Settings
-) -> None:
-    """GDP for January (v1), for February (v1), then a correction of January (v2)."""
-    await seed_definitions(session_factory)
-    ingestion = IngestionService(session_factory, producer, settings)
-    recalculation = ProductRecalculationService(session_factory, producer, settings)
-    for reading in (
-        payload(I, 112.5),
-        payload(S, 340.8),
-        payload(S, 352.1, period=FEB),
-        payload(I, 121.7, period=FEB),
-        payload(I, 113.0),
-    ):
-        await recalculation.recalculate_for_event(await ingestion.ingest(reading))
+from .conftest import FEB, GDP, JAN, I, S, SessionFactory
 
 
 @pytest.mark.usefixtures("history")
