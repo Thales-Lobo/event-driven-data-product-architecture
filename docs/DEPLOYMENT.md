@@ -116,6 +116,11 @@ which deletes the data:
 docker compose down -v && docker compose up --build -d
 ```
 
+**`datamesh_events_failed_total` keeps rising, with `extra_forbidden` in the orchestrator's log**
+The topic still holds events written before the events were made thin (#24): they carry a
+`value` the current contract rejects, and a failed event is retried in place, so it blocks its
+partition. The same reset clears the topics.
+
 **Orchestrator logs show connection errors right after startup**
 Kafka's healthcheck can pass a few seconds before it reliably accepts
 producer/consumer connections. `scripts/wait_for_stack.sh` mitigates this by

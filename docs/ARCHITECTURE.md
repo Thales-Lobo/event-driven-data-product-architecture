@@ -144,6 +144,9 @@ sequenceDiagram
   once the data they announce is durable. Lineage is descriptive and is emitted last, fail-open.
 - **Keys = entity id**, so per-entity ordering holds across 3 partitions. The producer is
   idempotent, so its own retries neither duplicate nor reorder an event.
+- **Events are thin** (§4.6): each names one version's key and when it was written, never its
+  value or its lineage. A consumer reads those from the version, which is durable before the event
+  exists, so the version stays their one source (#24).
 - **At-least-once:** an offset is committed only for the record just processed, never
   automatically. A failed event is retried in place: its partition is rewound to it and read again
   after `ORCHESTRATOR_RETRY_PAUSE_SECONDS`, so nothing after it on that partition (same key) runs
