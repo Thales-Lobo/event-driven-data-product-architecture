@@ -324,12 +324,16 @@ def test_openlineage_keeps_the_same_product_version_of_two_periods_apart() -> No
 def _linked_data(base: str) -> list[dict[str, Any]]:
     """One JSON-LD document of each kind the catalog publishes, as its routes do."""
     product = _product("2026-01")
-    # Keywords and a quality score, so dcat:keyword and the DQV measurement are published.
+    # Every optional list and score filled in, so each term that carries one is published:
+    # dcat:keyword, edp:complianceTag and the DQV measurement.
     measured = product.model_copy(
         update={
             "operational": OperationalMetadata(data_quality_score=98.5),
             "business": BusinessMetadata(
                 domain="macro", description="Monthly GDP.", semantic_tags=["gdp"]
+            ),
+            "governance": GovernanceMetadata(
+                owner_domain="economic_indicators", compliance_tags=["LGPD"]
             ),
         }
     )
