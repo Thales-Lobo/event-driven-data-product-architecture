@@ -112,6 +112,10 @@ uv run python scripts/coverage_by_layer.py --all coverage.json --unit coverage-u
   than the layers do: it is reported (64.12% as of #102), not gated.
 - **Coverage is branch coverage** (`branch = true`), computed as coverage.py does: covered lines
   and branches over all lines and branches. Its input is the `coverage json` of each run.
+- **It follows greenlets** (`concurrency = ["greenlet", "thread"]`). SQLAlchemy's async engine
+  runs its work in greenlets, and the tracer coverage.py uses on Python 3.12 does not follow a
+  greenlet switch: without the setting, the 3.12 leg measured the catalog at 67.81% where 3.14
+  measured 98.28% (#119).
 
 Coverage measures what the tests *execute*, not what they *check*. Deleting
 `tests/unit/test_metadata.py`, 52 tests of the domain's validation, leaves `domain` at 100%:

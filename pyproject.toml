@@ -65,6 +65,7 @@ filterwarnings = ["error"]
 [tool.coverage.run]
 source_pkgs = ["datamesh"]
 branch = true
+concurrency = ["greenlet", "thread"]
 
 [tool.coverage.report]
 # No global gate: coverage is gated per layer below (#102).
