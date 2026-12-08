@@ -1,0 +1,15 @@
+# Pinned: 2026-12-08 by scripts/pin_openlineage_schemas.py; do not edit by hand.
+# <url> <sha-256 of the bytes read>
+https://openlineage.io/spec/1-0-2/OpenLineage.json 262bda97312d2271f40b0ddd30c01251239c9b8292603039960f307b1a4d94fd
+https://openlineage.io/spec/1-0-3/OpenLineage.json 59469346677397d9a30a4d54fac9e670a3ca9a2caced4ff685a27fa5880abf6f
+https://openlineage.io/spec/2-0-2/OpenLineage.json 69f68bee00b9beac88a87059c0102410e7bb05f3f43c46d02a0409831eceb0d2
+https://openlineage.io/spec/facets/1-0-0/DatasetVersionDatasetFacet.json de983b6eef3b095d25599b2a5a39627b3181425a9fdf665ae59547e0eeb323ce
+https://openlineage.io/spec/facets/1-0-0/DatasourceDatasetFacet.json c4dab4e4bd31c5ea4ee4296dd949fe1ea0fa1ee49f0652fad21f73cf193c856f
+https://openlineage.io/spec/facets/1-0-0/DocumentationDatasetFacet.json d025e952a4eae39102814d72c0f0b3149aac96c893e2a75e12a61ad0060905cf
+https://openlineage.io/spec/facets/1-0-0/DocumentationJobFacet.json 790462136964644d31ff618373c0f57c1b0b1d0fbe3dc334597f1f86dfcebc07
+https://openlineage.io/spec/facets/1-0-0/NominalTimeRunFacet.json f8bc1af32cfe06731285f0458a6c60299e43b3c87ecead141ed30145b3f305e0
+https://openlineage.io/spec/facets/1-0-0/OutputStatisticsOutputDatasetFacet.json 6ab35cc6c162d69bca33639cdee27300448a8c7338f04daf22e1c1ee98511bf2
+https://openlineage.io/spec/facets/1-0-0/OwnershipDatasetFacet.json f164ea74ebe8539200193c0769066e029ff832450765f357b204aa2c72da02cd
+https://openlineage.io/spec/facets/1-0-0/OwnershipJobFacet.json fefd794831d923ed5a83ed960fb3cff776c8f53b71b2bd628a032e24e216b1bc
+https://openlineage.io/spec/facets/1-0-0/SchemaDatasetFacet.json a93e4b7e3a40cddbafa9839181cb54d8824de894a9ea1e9283107b6a2d5b3b29
+https://openlineage.io/spec/facets/2-0-2/JobTypeJobFacet.json 0716fc27d8f4ac450e64bfd25de002523f313d03e510bbc90d212d3af6259d1c

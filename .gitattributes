@@ -13,3 +13,4 @@ uv.lock linguist-generated=true -diff
 # Pinned by scripts/pin_vocabularies.py: collapsed on GitHub, still diffed locally, because a
 # re-pin is reviewed term by term.
 tests/unit/vocabularies/*.txt linguist-generated=true
+tests/unit/openlineage_schemas/** linguist-generated=true
