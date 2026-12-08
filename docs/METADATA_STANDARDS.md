@@ -152,6 +152,13 @@ and must never break it. Datasets carry their period-qualified version (`dataset
 and a facet pointing back to their PROV document. `GET /data-products/{id}/openlineage` returns the
 same `RunEvent` the orchestrator posted.
 
+Every facet's `_schemaURL` points to its definition (`…/X.json#/$defs/X`), as the spec asks. The
+standard facets are at their first version, 1-0-0, except `JobTypeJobFacet`, which starts at 2-0-2.
+The platform's three facets (`datamesh_asset` on a dataset, `datamesh_trigger` on a run,
+`datamesh_rule` on a job) have their schemas in
+[`docs/schemas/openlineage/1-0-0/`](schemas/openlineage/1-0-0/), served from this repository. A
+published version is never changed: a changed facet gets a new version directory.
+
 ## Web discovery: schema.org
 
 `/schema-org` publishes each asset as a schema.org `Dataset`, which web search indexes and DCAT is
@@ -188,6 +195,7 @@ not: `variableMeasured` carries the value, `isAccessibleForFree` follows `sensit
 | Identifiers are derived and period-qualified | `tests/unit/test_identity.py` |
 | Every projection keeps a version inside its own period | `tests/unit/test_projections.py` |
 | Every predicate and class published is a term its vocabulary defines; no key is dropped by a JSON-LD processor; every statement is in the default graph | `tests/unit/test_projections.py`, offline, against the terms of each vocabulary's published RDF, pinned in `tests/unit/vocabularies/` by `scripts/pin_vocabularies.py` (with the source URL and its SHA-256), and `edp:` against `EDP_CLASSES` and `EDP_PROPERTIES` (#123). A term is checked as what it is: a property used as a class fails, as does a literal whose datatype XSD does not define |
+| Every OpenLineage event is a valid `RunEvent`, and every facet is valid against its definition and sits where its kind belongs; a recalculation names its inputs at the exact versions used, its rule and its trigger | `tests/unit/test_openlineage.py`, offline, against the spec's schemas pinned in `tests/unit/openlineage_schemas/` by `scripts/pin_openlineage_schemas.py` (with each URL's SHA-256) and the platform's own (#124) |
 | `domain/` knows no standard | `tests/unit/test_architecture.py`: `domain/` imports only pydantic and the standard library, and `adapters/standards/` only `domain` |
 
 `validate_standards.py` runs in CI, in the `e2e (compose stack)` job after the end-to-end tests,
