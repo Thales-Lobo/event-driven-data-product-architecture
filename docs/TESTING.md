@@ -13,7 +13,7 @@ checked against a deliberate mutation before it is merged.
 | Layer | Directory | What it exercises | Needs | Run it |
 |---|---|---|---|---|
 | Unit | `tests/unit/` | Domain models, events, rules, identity, the standards projections, connectors, the layering and plane rules on the import graph, the PLAN.md checker; no I/O | nothing | `uv run pytest -m unit` |
-| Integration | `tests/integration/` | The write path, the consumer, the catalog's reads and the governance views against real Postgres 16 and Kafka 3.9 | Docker | `uv run pytest -m integration` |
+| Integration | `tests/integration/` | The write path, the consumer, the catalog's reads and routes, and the governance views against real Postgres 16 and Kafka 3.9 | Docker | `uv run pytest -m integration` |
 | End-to-end | `tests/e2e/` | The running Compose stack, over HTTP only, through all three planes | the stack up | `uv run pytest -m e2e` |
 
 - **Unit** tests import the code directly and never touch the network, a database or a broker.
@@ -96,12 +96,13 @@ uv run python scripts/coverage_by_layer.py --all coverage.json --unit coverage-u
 | Layer | Measured by | Gate | Why this measure |
 |---|---|---:|---|
 | `domain` | unit only | 100% | No I/O: its claims must be proven by tests that cannot pass by accident through a database |
-| `adapters/standards` | unit only | 92% | No I/O, as `domain` |
+| `adapters/standards` | unit only | 97% | No I/O, as `domain` |
 | `adapters/sources` | unit + integration | 85% | |
-| `application` | unit + integration | 81% | The use cases are exercised against real Postgres and Kafka |
+| `application` | unit + integration | 92% | The use cases are exercised against real Postgres and Kafka |
 | `infrastructure` | unit + integration | 77% | |
 | `config` | unit + integration | 100% | |
-| `api`, `orchestrator`, `catalog` | unit + integration | 22%, 0%, 0% | The entrypoints run inside containers, so only the end-to-end tests reach them, and those are not measured. The gates record this gap rather than hide it in a total |
+| `catalog` | unit + integration | 98% | Its routes are called in-process, over httpx's ASGI transport, against the integration Postgres (#119): media types, 404s, and which version each path resolves to |
+| `api`, `orchestrator` | unit + integration | 22%, 0% | They run inside containers, so only the end-to-end tests reach them, and those are not measured. The gates record this gap rather than hide it in a total |
 
 - **A ratchet per layer.** Each gate is the layer's measured coverage, rounded down. The PR that
   improves a layer raises its gate, and the report says when one can be raised ("raise the gate to
