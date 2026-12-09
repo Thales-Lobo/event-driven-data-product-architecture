@@ -25,6 +25,7 @@ from datamesh.application.ingestion_service import IngestionService
 from datamesh.config import get_settings
 from datamesh.infrastructure.database import async_session_factory, init_db
 from datamesh.infrastructure.kafka_producer import EventProducer
+from datamesh.infrastructure.kafka_topology import apply_topology, declared_topics
 from datamesh.infrastructure.lineage_client import LineageClient
 
 
@@ -35,6 +36,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await init_db()
     await seed_definitions(async_session_factory)
 
+    # Before the first publish: auto-creation is off, so an undeclared topic would fail.
+    await apply_topology(settings.kafka_bootstrap_servers, declared_topics(settings))
     producer = EventProducer(settings.kafka_bootstrap_servers)
     await producer.start()
 

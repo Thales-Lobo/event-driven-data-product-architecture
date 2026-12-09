@@ -33,6 +33,7 @@ from datamesh.infrastructure import metrics
 from datamesh.infrastructure.database import async_session_factory, init_db
 from datamesh.infrastructure.kafka_consumer import consume_at_least_once
 from datamesh.infrastructure.kafka_producer import EventProducer
+from datamesh.infrastructure.kafka_topology import apply_topology, declared_topics
 from datamesh.infrastructure.lineage_client import LineageClient
 
 # Short HH:MM:SS timestamp, no redundant "[orchestrator]" tag -- the
@@ -58,6 +59,13 @@ async def _run() -> None:
         # that this container never serves the application API is unaffected.
         start_http_server(settings.orchestrator_metrics_port, registry=metrics.REGISTRY)
         logger.info("Metrics exposed on :%s/metrics", settings.orchestrator_metrics_port)
+
+    # Before the consumer subscribes: whichever plane starts first creates the declared
+    # topics, and the other only checks them (auto-creation is off).
+    created = await apply_topology(
+        settings.kafka_bootstrap_servers, declared_topics(settings)
+    )
+    logger.info("Kafka topology applied (created: %s)", ", ".join(created) or "none")
 
     producer = EventProducer(settings.kafka_bootstrap_servers)
     await producer.start()
