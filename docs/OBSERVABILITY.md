@@ -111,7 +111,7 @@ and opens seven terminals, grouped side by side:
 |---|---|
 | Application logs | `📡 API Logs`, `🔁 Orchestrator Logs`, `📚 Catalog Logs`: one per plane |
 | Kafka | `📨 Kafka - base_data.updated`, `📨 Kafka - data_product.recalculated`: each event with its key and time, as indented JSON |
-| Postgres | `🐘 Postgres - base_data`, `🐘 Postgres - data_product`: the tables, refreshed every 15 seconds |
+| Postgres | `🐘 Postgres - base_data`, `🐘 Postgres - data_product`: the tables, refreshed by each control-plane event |
 
 Re-running the task reuses the same terminals. More tasks are under **Tasks: Run Task**: the demo,
 the standards validation, a health check, a no-cache rebuild, stop, and stop with the volumes wiped.
@@ -125,5 +125,5 @@ bash scripts/watch_table.sh "SELECT * FROM data_product ORDER BY created_at DESC
 bash scripts/watch_table.sh "SELECT * FROM v_lineage_edges ORDER BY product_reference_period, product_version;"
 ```
 
-The Kafka watcher reads its topic from the beginning. The table watcher re-runs its query every 15
-seconds, or every N given as a second argument.
+The Kafka watcher reads its topic from the beginning. The table watcher re-runs its query each time
+an event arrives on either topic, and not otherwise.

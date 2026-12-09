@@ -162,7 +162,7 @@
     },
 
     // ------------------------------------------------------------------
-    // Group 3 - Postgres Tables (live state, refreshed every 15 seconds)
+    // Group 3 - Postgres Tables (live state, refreshed by each control-plane event)
     // ------------------------------------------------------------------
     {
       "label": "🐘 Postgres - base_data",
@@ -170,8 +170,7 @@
       "command": "bash",
       "args": [
         "scripts/watch_table.sh",
-        "SELECT base_data_id, version, value, reference_period, created_at FROM base_data ORDER BY created_at DESC LIMIT 15;",
-        "15"
+        "SELECT base_data_id, version, value, reference_period, created_at FROM base_data ORDER BY created_at DESC LIMIT 15;"
       ],
       "isBackground": true,
       "presentation": {
@@ -189,8 +188,7 @@
       "command": "bash",
       "args": [
         "scripts/watch_table.sh",
-        "SELECT product_id, version, value, created_at FROM data_product ORDER BY created_at DESC LIMIT 15;",
-        "15"
+        "SELECT product_id, version, value, created_at FROM data_product ORDER BY created_at DESC LIMIT 15;"
       ],
       "isBackground": true,
       "presentation": {
