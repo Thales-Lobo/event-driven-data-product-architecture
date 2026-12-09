@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Thales-Lobo/event-driven-data-product-architecture/main/docs/schemas/edp/1-0-0/IngestionPayload.json",
+  "title": "IngestionPayload",
+  "description": "One Base Data reading, as a source connector hands it to the ingestion plane.",
+  "$defs": {
+    "BusinessMetadata": {
+      "additionalProperties": false,
+      "description": "Contextual/semantic information bridging data and its real-world meaning.",
+      "properties": {
+        "domain": {
+          "title": "Domain",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "semantic_tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Semantic Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "domain",
+        "description"
+      ],
+      "title": "BusinessMetadata",
+      "type": "object"
+    },
+    "GovernanceMetadata": {
+      "additionalProperties": false,
+      "description": "Access-control, ownership and compliance markers.",
+      "properties": {
+        "owner_domain": {
+          "title": "Owner Domain",
+          "type": "string"
+        },
+        "sensitivity_level": {
+          "$ref": "#/$defs/SensitivityLevel",
+          "default": "internal"
+        },
+        "access_control": {
+          "default": "restricted_internal",
+          "title": "Access Control",
+          "type": "string"
+        },
+        "compliance_tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Compliance Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "owner_domain"
+      ],
+      "title": "GovernanceMetadata",
+      "type": "object"
+    },
+    "SensitivityLevel": {
+      "description": "Governance sensitivity, driving API gateway routing/restriction.",
+      "enum": [
+        "public",
+        "internal",
+        "restricted"
+      ],
+      "title": "SensitivityLevel",
+      "type": "string"
+    },
+    "TechnicalMetadata": {
+      "additionalProperties": false,
+      "description": "Schema/storage details that make an asset machine-readable.",
+      "properties": {
+        "source_system": {
+          "description": "External system that produced the asset.",
+          "title": "Source System",
+          "type": "string"
+        },
+        "storage_format": {
+          "default": "json",
+          "title": "Storage Format",
+          "type": "string"
+        },
+        "compression": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Compression"
+        },
+        "schema_version": {
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_system"
+      ],
+      "title": "TechnicalMetadata",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "base_data_id": {
+      "title": "Base Data Id",
+      "type": "string"
+    },
+    "value": {
+      "title": "Value",
+      "type": "number"
+    },
+    "reference_period": {
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+      "title": "Reference Period",
+      "type": "string"
+    },
+    "raw_data_pointer": {
+      "title": "Raw Data Pointer",
+      "type": "string"
+    },
+    "update_frequency": {
+      "enum": [
+        "on_demand",
+        "continuous",
+        "daily",
+        "weekly",
+        "monthly",
+        "quarterly",
+        "annual",
+        "irregular"
+      ],
+      "title": "Update Frequency",
+      "type": "string"
+    },
+    "technical": {
+      "$ref": "#/$defs/TechnicalMetadata"
+    },
+    "business": {
+      "$ref": "#/$defs/BusinessMetadata"
+    },
+    "governance": {
+      "$ref": "#/$defs/GovernanceMetadata"
+    }
+  },
+  "required": [
+    "base_data_id",
+    "value",
+    "reference_period",
+    "raw_data_pointer",
+    "update_frequency",
+    "technical",
+    "business",
+    "governance"
+  ],
+  "type": "object"
+}

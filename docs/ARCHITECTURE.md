@@ -85,7 +85,7 @@ structural argument that standards and infrastructure are swappable around a sta
 | `infrastructure/` | `domain`, `config`, drivers | SQLModel tables, engine, Kafka producer, OpenLineage transport, metrics, views |
 | `application/` | `domain`, `config`, `infrastructure`, `adapters` | use cases (ingest, recalculate, catalog reads), rule registry |
 | `adapters/sources/` | `domain` | inbound connectors: CSV, TXT, mock API |
-| `adapters/standards/` | `domain` | outbound projections: JSON-LD context, DCAT 3, PROV-O, schema.org, OpenLineage |
+| `adapters/standards/` | `domain` | outbound projections: JSON-LD context, DCAT 3, PROV-O, schema.org, OpenLineage, CloudEvents, JSON Schema |
 | `api/`, `orchestrator/`, `catalog/` | any layer above, to wire it; never one another | process entrypoints, composition roots |
 
 `tests/unit/test_architecture.py` reads every import in the package and fails on one this table

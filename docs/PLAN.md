@@ -8,11 +8,11 @@ cold session resuming the work (`/resume`).
 - Active milestone: M2 Metadata standards
 - Active issue: #25 versioned JSON Schemas, the platform as the registry
 - Active branch: none
-- Last merged PR: #148 docs(adr): schema compatibility and identity, decided before any schema
-- Next action: #25, on `feat/m2-json-schemas`: export the five schemas of `docs/SPEC.md` at 1-0-0
-  under `docs/schemas/edp/`, with a CI check that fails on a stale export, an invalid schema, a
-  changed published file or an under-numbered version (ADR 0005, decision 6); then the open
-  readers and `dataschema` in a second PR.
+- Last merged PR: #149 feat(standards): publish the platform's JSON Schemas, checked in CI
+- Next action: #25, on `feat/m2-schema-versions`: classify each new version of a schema against
+  its predecessor by `docs/SPEC.md`'s table, and fail the `schemas` job when the declared number
+  is lower than the change requires (ADR 0005, decision 6); then the open readers and
+  `dataschema` in a last PR.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -25,7 +25,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #25 · #134 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #25 · #134 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -121,7 +121,7 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    end-to-end tests wait on events, pulled forward from M4 because #144 ✓ built the mechanism
    (maintainer, 2026-12-09); #25 JSON Schemas, the platform as the registry, its compatibility
    policy decided before any schema is written (maintainer, 2026-12-09): #148 ✓ ADR 0005 and the
-   rules in `SPEC.md` (D-033); #134 the
+   rules in `SPEC.md` (D-033), #149 ✓ the schemas at 1.0.0 and the `schemas` job; #134 the
    Dublin Core profile (Silva et al., 2024); #27 RDF Data Cube with SDMX concepts; #26 ODPS and
    ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.

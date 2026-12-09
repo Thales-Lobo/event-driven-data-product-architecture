@@ -189,6 +189,28 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  # The platform is its own schema registry (ADR 0004, decision 3; ADR 0005): every declared
+  # schema is its model's export, valid, identified by its own URL, and never changed once
+  # published. Published means present on the branch this one merges into (main for a push).
+  schemas:
+    name: schemas (JSON Schema export)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the published schemas are read from the base branch
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+      - name: Install (locked)
+        run: uv sync --frozen
+      - name: Schemas are current, valid and unchanged once published
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: uv run python scripts/export_schemas.py --check --base "origin/${BASE_REF:-main}"
+
   plan:
     name: plan (PLAN.md vs GitHub)
     runs-on: ubuntu-latest
@@ -211,7 +233,7 @@ jobs:
   ok:
     name: ok
     if: always()
-    needs: [pr-title, hooks, lint, test, e2e, docs, plan]
+    needs: [pr-title, hooks, lint, test, e2e, docs, schemas, plan]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

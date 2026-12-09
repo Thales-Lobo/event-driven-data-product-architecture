@@ -1,0 +1,149 @@
+"""The published JSON Schemas (#25, ADR 0005): current, valid, closed, and immutable."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Iterator
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import export_schemas as es
+import pytest
+from jsonschema import Draft202012Validator
+
+from datamesh.adapters.standards import cloudevents
+from datamesh.adapters.standards.json_schema import (
+    DIALECT,
+    EVENT_ATTRIBUTES,
+    REPOSITORY_URL,
+    SCHEMAS,
+)
+from datamesh.domain.events import BaseDataUpdatedEvent, DataProductRecalculatedEvent
+
+ROOT = Path(__file__).resolve().parents[2]
+TREE = es._tree(ROOT)
+NOW = datetime(2026, 2, 1, tzinfo=UTC)
+EVENT = "docs/schemas/edp/1-0-0/BaseDataUpdated.json"
+
+
+def _committed(name: str) -> dict[str, Any]:
+    schema: dict[str, Any] = json.loads(TREE[SCHEMAS[name].path])
+    return schema
+
+
+def test_every_declared_schema_is_committed_exactly_as_its_model_exports_it() -> None:
+    # A model changed without a new version, or a version declared and never exported.
+    assert {path: TREE.get(path) for path in es.exports()} == es.exports()
+
+
+def test_every_published_schema_is_valid_2020_12_and_identified_by_its_own_url() -> None:
+    assert TREE  # the OpenLineage facets' (#124) are checked too
+    for path, content in TREE.items():
+        assert es._document_problems(path, content) == []
+        assert json.loads(content)["$id"] == f"{REPOSITORY_URL}/{path}"
+
+
+def _objects(node: Any) -> Iterator[dict[str, Any]]:
+    """Every subschema that describes an object, at any depth."""
+    if isinstance(node, dict):
+        if node.get("type") == "object":
+            yield node
+        for value in node.values():
+            yield from _objects(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _objects(value)
+
+
+@pytest.mark.parametrize("name", sorted(SCHEMAS))
+def test_every_write_is_closed_at_every_depth(name: str) -> None:
+    # SPEC: the platform never writes a member its schema does not declare.
+    objects = list(_objects(_committed(name)))
+    assert objects
+    assert all(obj.get("additionalProperties") is False for obj in objects)
+
+
+@pytest.mark.parametrize(
+    ("name", "event"),
+    [
+        (
+            "BaseDataUpdated",
+            BaseDataUpdatedEvent(
+                base_data_id="base_industrial_production",
+                reference_period="2026-01",
+                version=2,
+                occurred_at=NOW,
+            ),
+        ),
+        (
+            "DataProductRecalculated",
+            DataProductRecalculatedEvent(
+                product_id="monthly_gdp",
+                reference_period="2026-01",
+                version=3,
+                occurred_at=NOW,
+            ),
+        ),
+    ],
+)
+def test_an_event_schema_describes_exactly_the_data_its_cloudevent_carries(
+    name: str, event: BaseDataUpdatedEvent | DataProductRecalculatedEvent
+) -> None:
+    schema = _committed(name)
+    data = cloudevents.envelope(event, "http://localhost:8001")["data"]
+    Draft202012Validator(schema).validate(data)
+    # The members carried as context attributes are not in data, nor in its schema.
+    assert set(schema["properties"]) == set(data)
+    assert not set(EVENT_ATTRIBUTES) & set(schema["properties"])
+
+
+def test_a_stale_export_of_an_unpublished_version_is_reported_as_stale() -> None:
+    tree = {**TREE, EVENT: TREE[EVENT].replace(b"Base Data Id", b"Base data id")}
+    assert es.check(tree, base={}) == [
+        f"{EVENT}: is not its model's export. Run scripts/export_schemas.py."
+    ]
+
+
+def test_a_published_version_that_changes_needs_a_new_version() -> None:
+    tree = {**TREE, EVENT: TREE[EVENT].replace(b"Base Data Id", b"Base data id")}
+    assert es.check(tree, base={EVENT: TREE[EVENT]}) == [
+        f"{EVENT}: is not its model's export. It is published, so the change needs a new"
+        " version (docs/SPEC.md).",
+        f"{EVENT}: published, and changed; publish a new version instead",
+    ]
+
+
+def test_a_published_version_that_disappears_is_reported() -> None:
+    old = "docs/schemas/edp/0-9-0/BaseDataUpdated.json"
+    assert es.check(TREE, base={old: b"{}"}) == [
+        f"{old}: published, and removed; a published version stays"
+    ]
+
+
+def test_a_file_above_the_declared_version_is_reported() -> None:
+    ahead = "docs/schemas/edp/1-1-0/BaseDataUpdated.json"
+    content = TREE[EVENT].replace(b"/1-0-0/", b"/1-1-0/")
+    assert es.check({**TREE, ahead: content}, base={}) == [
+        f"{ahead}: above the declared version of BaseDataUpdated"
+    ]
+
+
+def test_a_schema_with_another_id_or_an_invalid_keyword_is_reported() -> None:
+    path = "docs/schemas/other/1-0-0/X.json"
+    document = {"$schema": DIALECT, "$id": "https://example.org/X", "type": "objekt"}
+    problems = es.check({**TREE, path: es.render(document)}, base={})
+    assert [problem.split(" (")[0] for problem in problems] == [
+        f"{path}: $id is not the file's own URL, {REPOSITORY_URL}/{path}",
+        f"{path}: not a valid JSON Schema 2020-12",
+    ]
+
+
+def test_export_writes_what_is_missing_and_never_rewrites_a_published_file() -> None:
+    tree = {path: content for path, content in TREE.items() if path != EVENT}
+    assert es.export(tree, base={}) == ({EVENT: TREE[EVENT]}, [])
+    stale = {**TREE, EVENT: b"{}\n"}
+    assert es.export(stale, base={EVENT: b"{}\n"}) == (
+        {},
+        [f"{EVENT}: published; declare a new version (docs/SPEC.md)"],
+    )

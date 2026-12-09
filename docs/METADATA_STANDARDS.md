@@ -191,6 +191,15 @@ not: `variableMeasured` carries the value, `isAccessibleForFree` follows `sensit
 2. **The four-dimension taxonomy.** No standard treats *operational* metadata as a dimension of its
    own. Its fields map where a term exists and fall back to `edp:` where none does.
 
+## Record and event shapes: JSON Schema
+
+Each model that crosses a boundary (the ingestion payload, the stored metadata of both kinds of
+asset, and the `data` of both events) is published as a JSON Schema 2020-12 document in
+[`schemas/edp/`](schemas/edp/). The platform is the registry: no registry service runs (ADR
+0004, decision 3). Each schema is versioned on its own, never changed once published, and
+identified by its own URL. Which change needs which version, and which reader each schema has,
+is normative in [`SPEC.md`](SPEC.md) (ADR 0005).
+
 ## The standards, and how far each is trusted
 
 | Standard | Status | Role here |
@@ -201,6 +210,7 @@ not: `variableMeasured` carries the value, `isAccessibleForFree` follows `sensit
 | [W3C PROV-O](https://www.w3.org/TR/prov-o/) | W3C Recommendation | Semantic provenance |
 | [OpenLineage](https://openlineage.io/) | LF AI & Data project | Operational lineage, for existing tools |
 | [CloudEvents](https://github.com/cloudevents/spec/tree/v1.0.2) | CNCF specification | The envelope of the control-plane messages |
+| [JSON Schema 2020-12](https://json-schema.org/specification) | JSON Schema project (OpenJS Foundation), published as IETF Internet-Drafts | The shape of every record, payload and event `data` |
 | [schema.org](https://schema.org/Dataset) | De facto | Web discovery |
 | [ODRL](https://www.w3.org/TR/odrl-model/) | W3C Recommendation | Access policy, as DCAT-AP uses it |
 | [ProvONE](https://github.com/DataONEorg/sem-prov-ontologies/tree/main/provenance/ProvONE) | DataONE, never standardized | Its prospective/retrospective model is adopted; its classes are an optional layer on PROV-O |
@@ -217,6 +227,7 @@ not: `variableMeasured` carries the value, `isAccessibleForFree` follows `sensit
 | Every predicate and class published is a term its vocabulary defines; no key is dropped by a JSON-LD processor; every statement is in the default graph | `tests/unit/test_projections.py`, offline, against the terms of each vocabulary's published RDF, pinned in `tests/unit/vocabularies/` by `scripts/pin_vocabularies.py` (with the source URL and its SHA-256), and `edp:` against `EDP_CLASSES` and `EDP_PROPERTIES` (#123). A term is checked as what it is: a property used as a class fails, as does a literal whose datatype XSD does not define |
 | Every OpenLineage event is a valid `RunEvent`, and every facet is valid against its definition and sits where its kind belongs; a recalculation names its inputs at the exact versions used, its rule and its trigger | `tests/unit/test_openlineage.py`, offline, against the spec's schemas pinned in `tests/unit/openlineage_schemas/` by `scripts/pin_openlineage_schemas.py` (with each URL's SHA-256) and the platform's own (#124) |
 | Every control-plane message is a valid CloudEvent whose id is derived from the version it announces and names the same trigger as PROV-O; the orchestrator reads back exactly the event sent, and rejects anything else | `tests/unit/test_cloudevents.py`, offline, against the specification's JSON Schema pinned in `tests/unit/cloudevents_schemas/` by `scripts/pin_cloudevents_schema.py`; `tests/integration/test_write_path.py` reads the records from Kafka (#24) |
+| Every published schema is exactly its model's export, a valid JSON Schema 2020-12 document identified by its own URL, and unchanged once published | `scripts/export_schemas.py --check`, the `schemas` CI job, against the branch it merges into; `tests/unit/test_json_schema.py` (#25) |
 | `domain/` knows no standard | `tests/unit/test_architecture.py`: `domain/` imports only pydantic and the standard library, and `adapters/standards/` only `domain` |
 
 `validate_standards.py` runs in CI, in the `e2e (compose stack)` job after the end-to-end tests,
@@ -229,7 +240,7 @@ alternatives. Each mapping lands in this document when it is built:
 
 - #133 and #134: the Dublin Core extension that §1.3 and §2.5 cite (Silva et al., 2024), as a
   profile of three descriptors: completeness, validity (`dct:valid`) and usage restrictions (D-027).
-- #25: versioned JSON Schemas, validated in CI. The platform is the schema registry, and no
-  registry service runs (D-026).
+- #25, the rest of it: each new version classified in CI by `SPEC.md`'s table, the open readers,
+  and each CloudEvent's `dataschema` (ADR 0005).
 - #27: each indicator as a W3C RDF Data Cube dataset with SDMX concepts. DDI is not adopted.
 - #26: each product as a Bitol ODPS document, its ports bound to ODCS contracts (D-028).

@@ -14,8 +14,9 @@ model field by field: its four dimensions, provenance and lineage.
 ### What is published
 
 Each model that crosses a boundary is published as a JSON Schema 2020-12 document under
-`docs/schemas/edp/`. The Pydantic models in `domain/` are the validators at runtime, and
-each schema is their export.
+[`schemas/edp/`](schemas/edp/). The Pydantic models in `domain/` are the validators at runtime,
+and each schema is their export, at the version `adapters/standards/json_schema.py` declares for
+it.
 
 | Schema | Describes | Written by | Read by | Reader |
 |---|---|---|---|---|
@@ -81,7 +82,11 @@ changes first, so their open readers may still run the previous version.
   `https://raw.githubusercontent.com/Thales-Lobo/event-driven-data-product-architecture/main/docs/schemas/edp/X-Y-Z/Name.json`.
 - A schema file is self-contained: every definition it uses is bundled under its `$defs`.
 - The export of each model must equal, byte for byte, the file at the version the code declares
-  for it.
+  for it. Its annotations are part of it: a changed description, even a nested model's, is a
+  PATCH version.
+- To change a schema: change the model, declare the new version in
+  `adapters/standards/json_schema.py`, and run `uv run python scripts/export_schemas.py`, which
+  writes the new file and never rewrites a published one. The `schemas` CI job checks the rest.
 
 ### Events name their schema
 
