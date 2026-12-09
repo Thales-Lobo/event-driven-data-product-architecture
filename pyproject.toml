@@ -86,7 +86,7 @@ layers = [
     { name = "adapters/standards", path = "adapters/standards/", gate = 97, unit = true },
     { name = "adapters/sources", path = "adapters/sources/", gate = 85 },
     { name = "application", path = "application/", gate = 92 },
-    { name = "infrastructure", path = "infrastructure/", gate = 77 },
+    { name = "infrastructure", path = "infrastructure/", gate = 80 },
     { name = "config", path = "config.py", gate = 100 },
     # The api and the orchestrator run inside containers, so only end-to-end tests reach
     # them, and those are not measured. Their gates record that, rather than hiding it. The
