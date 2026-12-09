@@ -227,7 +227,7 @@ is normative in [`SPEC.md`](SPEC.md) (ADR 0005).
 | Every predicate and class published is a term its vocabulary defines; no key is dropped by a JSON-LD processor; every statement is in the default graph | `tests/unit/test_projections.py`, offline, against the terms of each vocabulary's published RDF, pinned in `tests/unit/vocabularies/` by `scripts/pin_vocabularies.py` (with the source URL and its SHA-256), and `edp:` against `EDP_CLASSES` and `EDP_PROPERTIES` (#123). A term is checked as what it is: a property used as a class fails, as does a literal whose datatype XSD does not define |
 | Every OpenLineage event is a valid `RunEvent`, and every facet is valid against its definition and sits where its kind belongs; a recalculation names its inputs at the exact versions used, its rule and its trigger | `tests/unit/test_openlineage.py`, offline, against the spec's schemas pinned in `tests/unit/openlineage_schemas/` by `scripts/pin_openlineage_schemas.py` (with each URL's SHA-256) and the platform's own (#124) |
 | Every control-plane message is a valid CloudEvent whose id is derived from the version it announces and names the same trigger as PROV-O; the orchestrator reads back exactly the event sent, and rejects anything else | `tests/unit/test_cloudevents.py`, offline, against the specification's JSON Schema pinned in `tests/unit/cloudevents_schemas/` by `scripts/pin_cloudevents_schema.py`; `tests/integration/test_write_path.py` reads the records from Kafka (#24) |
-| Every published schema is exactly its model's export, a valid JSON Schema 2020-12 document identified by its own URL, and unchanged once published | `scripts/export_schemas.py --check`, the `schemas` CI job, against the branch it merges into; `tests/unit/test_json_schema.py` (#25) |
+| Every published schema is exactly its model's export, a valid JSON Schema 2020-12 document identified by its own URL, and unchanged once published; each new version is numbered for what its change breaks | `scripts/export_schemas.py --check`, the `schemas` CI job, against the branch it merges into; `tests/unit/test_json_schema.py` and `tests/unit/test_schema_versions.py`, one case per row of `SPEC.md`'s table and reader (#25) |
 | `domain/` knows no standard | `tests/unit/test_architecture.py`: `domain/` imports only pydantic and the standard library, and `adapters/standards/` only `domain` |
 
 `validate_standards.py` runs in CI, in the `e2e (compose stack)` job after the end-to-end tests,
@@ -240,7 +240,6 @@ alternatives. Each mapping lands in this document when it is built:
 
 - #133 and #134: the Dublin Core extension that §1.3 and §2.5 cite (Silva et al., 2024), as a
   profile of three descriptors: completeness, validity (`dct:valid`) and usage restrictions (D-027).
-- #25, the rest of it: each new version classified in CI by `SPEC.md`'s table, the open readers,
-  and each CloudEvent's `dataschema` (ADR 0005).
+- #25, the rest of it: the open readers, and each CloudEvent's `dataschema` (ADR 0005).
 - #27: each indicator as a W3C RDF Data Cube dataset with SDMX concepts. DDI is not adopted.
 - #26: each product as a Bitol ODPS document, its ports bound to ODCS contracts (D-028).
