@@ -2,6 +2,7 @@
 
 - Date: 2026-12-07
 - Status: accepted. Every decision is the agent's recommendation and may be rejected in review.
+  Decision 3's "No forward compatibility" is superseded by ADR 0005 (2026-12-09).
   Decision 6 makes the qualification's second contribution concrete and is flagged for the
   maintainer.
 - Implementation: #24 (decision 2), #133 and #134 (decision 6), #25 (decision 3), #27 (decision 5),
@@ -126,7 +127,9 @@ doi:10.5753/sbbd.2024.243162).
      need this: the orchestrator, which may replay events retained from before an upgrade, and the
      catalog, which reads immutable versions written under any earlier schema.
    - **No forward compatibility.** One image runs all three planes, so producers and consumers
-     upgrade together. A breaking change is a new major version.
+     upgrade together. A breaking change is a new major version. *Superseded by ADR 0005*: since
+     #144, events have readers outside the image, and the planes are meant to change apart, so
+     readers of another plane's output are open.
    - **Why no registry.** A registry service (Confluent Schema Registry, Apicurio) coordinates
      producers that are deployed independently: it checks compatibility when a schema is registered,
      and every message carries a schema id. Here every producer is in this repository, so CI runs
