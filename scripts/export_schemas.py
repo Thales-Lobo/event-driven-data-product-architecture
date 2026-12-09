@@ -12,12 +12,16 @@ With ``--check`` (the ``schemas`` CI job), fails when:
 - a file under ``docs/schemas/`` is not a valid JSON Schema 2020-12 document, or its
   ``$id`` is not its own URL;
 - a file that exists on the base revision has changed or gone: a published version is
-  immutable.
+  immutable;
+- a version's number moved by less than its change from the previous version needs
+  (``docs/SPEC.md``, "What breaks a reader"), or it reuses a member name that an earlier
+  version retired.
 """
 
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import subprocess
 import sys
@@ -27,6 +31,7 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 from jsonschema.exceptions import SchemaError
+from schema_versions import bump, changes, members
 
 from datamesh.adapters.standards.json_schema import (
     DIALECT,
@@ -83,6 +88,47 @@ def _document_problems(path: str, content: bytes) -> list[str]:
     return problems
 
 
+def _label(version: tuple[int, ...]) -> str:
+    return ".".join(str(n) for n in version)
+
+
+def version_problems(tree: Files) -> list[str]:
+    """Each version of each declared schema, against the one before it."""
+    history: dict[str, list[tuple[tuple[int, ...], str]]] = {}
+    for path in tree:
+        found = _version(path)
+        if found and found[0] in SCHEMAS:
+            history.setdefault(found[0], []).append((found[1], path))
+    problems: list[str] = []
+    for name, versions in sorted(history.items()):
+        reader = SCHEMAS[name].reader
+        retired: set[str] = set()
+        ordered = sorted(versions)
+        for (before, old_path), (after, new_path) in itertools.pairwise(ordered):
+            try:
+                old, new = json.loads(tree[old_path]), json.loads(tree[new_path])
+            except ValueError:
+                continue  # reported as not JSON
+            found_changes = changes(old, new, reader)
+            needed = max((change.level for change in found_changes), default=None)
+            moved = bump(before, after)
+            if needed is not None and (moved is None or moved < needed):
+                why = "; ".join(
+                    f"{change.where}: {change.what}"
+                    for change in found_changes
+                    if change.level == needed
+                )
+                problems.append(
+                    f"{new_path}: from {_label(before)}, a {reader} reader needs a"
+                    f" {needed.name} version ({why})"
+                )
+            reused = (members(new) - members(old)) & retired
+            if reused:
+                problems.append(f"{new_path}: reuses retired members {sorted(reused)}")
+            retired |= members(old) - members(new)
+    return problems
+
+
 def check(tree: Files, base: Files) -> list[str]:
     """Every way the committed schemas break the rules; empty when they hold."""
     problems: list[str] = []
@@ -107,6 +153,7 @@ def check(tree: Files, base: Files) -> list[str]:
         found = _version(path)
         if found and found[0] in declared and found[1] > declared[found[0]]:
             problems.append(f"{path}: above the declared version of {found[0]}")
+    problems.extend(version_problems(tree))
     for path, published in sorted(base.items()):
         if path not in tree:
             problems.append(f"{path}: published, and removed; a published version stays")
