@@ -44,7 +44,7 @@ on the event that answers the question, with a bound, and only when the next ste
 | A PR's checks, when the next task needs their result | `gh pr checks <N> --watch`, or `gh run watch <run-id>` |
 | A PR's state, or a review | `gh event listen --resource <PR URL> --event <type>` (a GitHub CLI preview) |
 | The stack to be ready | `docker compose up --wait`, on the healthchecks in `docker-compose.yml` |
-| The control plane to react | its `data_product.recalculated` event, as `scripts/trigger_demo.py` does |
+| The control plane to react | its `data_product.recalculated` event, as `scripts/trigger_demo.py` and `tests/e2e/` do |
 | A table to change | the events that follow its commits, as `scripts/watch_table.sh` does |
 
 - **A task that only needs a PR's code**, not its merge, branches from that PR's branch and merges
@@ -52,8 +52,6 @@ on the event that answers the question, with a bound, and only when the next ste
 - **A readiness probe is still a probe**: a process that announces nothing can only be asked. It is
   declared once, where the platform runs it (a compose healthcheck), and clients block on its
   result instead of writing their own loop.
-- **Still polling:** the end-to-end tests' `eventually` helper reads the catalog until a bound
-  (#141).
 
 ## Local setup
 
