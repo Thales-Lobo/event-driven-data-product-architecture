@@ -8,12 +8,11 @@ cold session resuming the work (`/resume`).
 - Active milestone: M2 Metadata standards
 - Active issue: #25 versioned JSON Schemas, the platform as the registry
 - Active branch: none
-- Last merged PR: #147 test(e2e): wait on the control plane's events, never poll
-- Next action: #25, on `docs/m2-schema-compatibility`: before any schema is written, ADR 0005
-  decides the compatibility policy (strict where data enters and where the platform writes,
-  must-ignore where one plane reads what another wrote) and the schema identifiers (a versioned,
-  resolvable `$id`, named by each CloudEvent's `dataschema`), with its rules in `docs/SPEC.md`
-  (maintainer, 2026-12-09); then the export and its CI check.
+- Last merged PR: #148 docs(adr): schema compatibility and identity, decided before any schema
+- Next action: #25, on `feat/m2-json-schemas`: export the five schemas of `docs/SPEC.md` at 1-0-0
+  under `docs/schemas/edp/`, with a CI check that fails on a stale export, an invalid schema, a
+  changed published file or an under-numbered version (ADR 0005, decision 6); then the open
+  readers and `dataschema` in a second PR.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -26,7 +25,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 ✓ · #25 · #134 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #25 · #134 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -121,7 +120,8 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    (#104's P1, decided by the maintainer on 2026-12-09 with the release gate); #141 ✓ (#147 ✓) the
    end-to-end tests wait on events, pulled forward from M4 because #144 ✓ built the mechanism
    (maintainer, 2026-12-09); #25 JSON Schemas, the platform as the registry, its compatibility
-   policy decided in an ADR before any schema is written (maintainer, 2026-12-09); #134 the
+   policy decided before any schema is written (maintainer, 2026-12-09): #148 ✓ ADR 0005 and the
+   rules in `SPEC.md` (D-033); #134 the
    Dublin Core profile (Silva et al., 2024); #27 RDF Data Cube with SDMX concepts; #26 ODPS and
    ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
@@ -139,6 +139,7 @@ Batched; work continues on everything that does not depend on them (approved by 
 | R4 | The first release (0.1.0): the open release PR's CI gate, PLAN.md's reference to it, and its notes (#104) | — | **decided** 2026-12-09: the maintainer approves the held run on the release PR's head before merging; no App token while releases are rare; PLAN.md never names a release PR, and the `plan` job rejects one (ADR 0002, decision 8). Open: the 0.1.0 notes (N1, N2 or N3 in #104) |
 | R5 | OpenSSF Best Practices badge: file the self-certification at bestpractices.dev (it needs the maintainer's account); most "passing" criteria are met (ADR 0002, decision 9) | — | open, not blocking |
 | R6 | The qualification's entry for Silva et al. (2024) names other co-authors and pages than the paper (D-027); correct it in the dissertation. Review ADR 0004's decision 6, which makes contribution 2 concrete as a three-descriptor Dublin Core profile | #134 | open, not blocking |
+| R7 | Register the `edp` namespace with w3id.org: a pull request to `perma-id/w3id.org` from the maintainer's account, redirecting `https://w3id.org/edp` (the `edp:` vocabulary, a placeholder in `namespaces.py`) and `https://w3id.org/edp/schemas/` (ADR 0005, identity option 2). The name was free on 2026-12-09 | permanent identifiers | open, not blocking |
 
 ## Pointers
 
@@ -147,4 +148,4 @@ Batched; work continues on everything that does not depend on them (approved by 
 - Departures from the qualification: [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md).
 - Architecture: [`ARCHITECTURE.md`](ARCHITECTURE.md). Decisions: [`adr/`](adr/) — 0001 baseline
   architecture (proposed) · 0002 repository automation · 0003 reference periods · 0004 metadata
-  standards.
+  standards · 0005 schema compatibility and identity.
