@@ -6,13 +6,14 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #25 versioned JSON Schemas, the platform as the registry
+- Active issue: #134 Dublin Core profile for completeness, validity and usage restrictions
 - Active branch: none
-- Last merged PR: #150 feat(schemas): classify each new schema version by what it breaks, in CI
-- Next action: #25's last PR, on `feat/m2-open-readers`: every CloudEvent carries `dataschema`;
-  `cloudevents.parse` and the catalog's record reads become open readers (discard unknown
-  members, validate known ones strictly, refuse an unknown major); the tests named in ADR 0005's
-  Confirmation.
+- Last merged PR: #151 feat(standards): events name their schema; readers between planes are open
+- Next action: #134 on `feat/m2-dublin-core-profile`: publish ADR 0004 decision 6's three
+  descriptors (completeness as a `dqv:QualityMeasurement`, validity as `dct:valid` from the declared
+  frequency, usage restrictions naming the published `dct:accessRights` and ODRL policy), the
+  profile as a DCTAP file in `docs/schemas/` with a test that fails on a missing property or a broken
+  cardinality, and `ldqd` pinned in the term check.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -25,7 +26,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #25 · #134 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #134 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -116,15 +117,15 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    before #140 ✓ because the demo subscribes to a topic that must exist; #140 ✓ (#144 ✓) the
    repository's own automation waits on events, never a sleep loop, and merges by auto-merge
    (maintainer, 2026-12-08); #133 ✓ (#145 ✓, D-032) producers declare the update frequency,
-   before #25 so the payload schema is exported once; #146 ✓ PLAN.md never names a release PR
+   before #25 ✓ so the payload schema is exported once; #146 ✓ PLAN.md never names a release PR
    (#104's P1, decided by the maintainer on 2026-12-09 with the release gate); #141 ✓ (#147 ✓) the
    end-to-end tests wait on events, pulled forward from M4 because #144 ✓ built the mechanism
-   (maintainer, 2026-12-09); #25 JSON Schemas, the platform as the registry, its compatibility
+   (maintainer, 2026-12-09); #25 ✓ JSON Schemas, the platform as the registry, its compatibility
    policy decided before any schema is written (maintainer, 2026-12-09): #148 ✓ ADR 0005 and the
-   rules in `SPEC.md` (D-033), #149 ✓ the schemas at 1.0.0 and the `schemas` job, #150 ✓ each version classified by
-   `SPEC.md`'s table; #134 the
-   Dublin Core profile (Silva et al., 2024); #27 RDF Data Cube with SDMX concepts; #26 ODPS and
-   ODCS; #28 SPEC.
+   rules in `SPEC.md` (D-033), #149 ✓ the schemas at 1.0.0 and the `schemas` job, #150 ✓ each
+   version classified by `SPEC.md`'s table, #151 ✓ every event names its schema and readers between
+   planes are open; #134 the Dublin Core profile (Silva et al., 2024); #27 RDF Data Cube with SDMX
+   concepts; #26 ODPS and ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer
