@@ -104,7 +104,7 @@ database `datamesh`, user `bi_reader`, password `bi_reader`.
 ### In VS Code: one key
 
 `Ctrl+Shift+B` (`Cmd+Shift+B` on macOS) runs the default build task in `.vscode/tasks.json`. It
-starts the full stack, waits until `/health` answers instead of sleeping, closes its own terminal,
+starts the full stack, returns once Docker reports the planes healthy, closes its own terminal,
 and opens seven terminals, grouped side by side:
 
 | Group | Terminals |

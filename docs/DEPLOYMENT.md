@@ -33,7 +33,7 @@ plane may and may not do is in [`ARCHITECTURE.md`](ARCHITECTURE.md#three-planes-
 ## Start, rebuild, stop, reset
 
 ```bash
-docker compose up --build -d                                   # everything
+docker compose up --build --detach --wait                      # everything, returns when healthy
 docker compose up --build --detach --wait api orchestrator catalog   # the three planes only
 ```
 
@@ -123,8 +123,9 @@ partition. The same reset clears the topics.
 
 **Orchestrator logs show connection errors right after startup**
 Kafka's healthcheck can pass a few seconds before it reliably accepts
-producer/consumer connections. `scripts/wait_for_stack.sh` mitigates this by
-polling `/health` (which itself depends on the Kafka producer connecting)
+producer/consumer connections. The `api` and `catalog` healthchecks pass only once
+`/health` answers, which for the `api` needs its Kafka producer connected, and
+`docker compose up --wait` (what `scripts/start_stack.sh` runs) returns only then,
 before the observability terminals open. If it still happens, just retry the
 ingestion — messages aren't lost, only delayed.
 

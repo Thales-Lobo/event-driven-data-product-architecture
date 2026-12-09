@@ -66,7 +66,7 @@ scripts/
 ├── trigger_demo.py        # the GDP case end to end, over HTTP
 ├── validate_standards.py  # the published documents parse as RDF
 ├── check_plan_sync.py     # docs/PLAN.md agrees with GitHub (the plan CI job)
-├── start_stack.sh, wait_for_stack.sh                       # start, then wait for /health
+├── start_stack.sh                                         # start, return once healthy
 └── watch_table.sh, watch_kafka_topic.sh, format_kafka_line.py  # live views of tables and topics
 data/                  # the mock sources' files, copied into the image
 docker/                # Postgres init (databases, least-privilege roles), Prometheus, Grafana

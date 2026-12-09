@@ -65,6 +65,16 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       CATALOG_BASE_URI: http://localhost:8001
       OPENLINEAGE_URL: http://marquez:5000
+    # Ready means /health answers, which uvicorn allows only once the lifespan has created the
+    # tables and connected the Kafka producer. Declared here so a client blocks on Docker's
+    # health state (`docker compose up --wait`) instead of looping on the endpoint itself.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+      start_interval: 1s
     depends_on:
       postgres:
         condition: service_healthy
@@ -98,6 +108,13 @@ services:
     environment:
       POSTGRES_HOST: postgres
       CATALOG_BASE_URI: http://localhost:8001
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+      start_interval: 1s
     depends_on:
       postgres:
         condition: service_healthy
