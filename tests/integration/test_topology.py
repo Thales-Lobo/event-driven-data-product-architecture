@@ -59,6 +59,14 @@ async def test_an_existing_topic_unlike_its_declaration_is_refused_not_repaired(
 ) -> None:
     name = f"mismatch.{uuid.uuid4().hex[:8]}"
     await apply_topology(kafka_bootstrap, [TopicSpec(name, 1, REPLICATION_FACTOR)])
+    # A record written to it means the broker's metadata has the topic: the producer
+    # itself waits for that. Only then is it a topic that exists, not one being created.
+    producer = AIOKafkaProducer(bootstrap_servers=kafka_bootstrap)
+    await producer.start()
+    try:
+        await producer.send_and_wait(name, b"x")
+    finally:
+        await producer.stop()
 
     with pytest.raises(TopologyMismatchError, match="has 1 partition"):
         await apply_topology(

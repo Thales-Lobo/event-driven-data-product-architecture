@@ -31,7 +31,9 @@ PARTITIONS = 3
 #: three, with ``min.insync.replicas=2``, so that ``acks="all"`` survives losing a broker.
 REPLICATION_FACTOR = 1
 
-# Kafka error code: another process created the topic between our list and our create.
+# Kafka error codes: a topic the metadata does not know, and one another plane created
+# between our metadata read and our create.
+_UNKNOWN_TOPIC_OR_PARTITION = 3
 _TOPIC_ALREADY_EXISTS = 36
 
 
@@ -63,18 +65,31 @@ def declared_topics(settings: Settings) -> tuple[TopicSpec, ...]:
 async def apply_topology(
     bootstrap_servers: str, topics: Iterable[TopicSpec]
 ) -> list[str]:
-    """Create each declared topic that is missing, then check every one against its spec.
+    """Check each declared topic that exists against its spec, and create the others.
 
     Idempotent: a second call creates nothing. Returns the names it created. Raises
     ``TopologyMismatchError`` if a topic exists with another partition count or
     replication factor, or could not be created.
+
+    One metadata snapshot decides both what exists and what it looks like, and nothing
+    is re-read after a create: the broker's metadata can lag a CreateTopics by a moment,
+    and the protocol has no notice of when it catches up. Nothing needs re-reading. A
+    topic created here is exactly as requested, or the request fails. One that another
+    plane created in the meantime came from this same declaration, in this same image.
     """
     specs = list(topics)
     admin = AIOKafkaAdminClient(bootstrap_servers=bootstrap_servers)
     await admin.start()
     try:
-        existing = set(await admin.list_topics())
-        missing = [spec for spec in specs if spec.name not in existing]
+        described = await admin.describe_topics([spec.name for spec in specs])
+        found = {topic["topic"]: topic for topic in described}
+        missing = [
+            spec
+            for spec in specs
+            if spec.name not in found
+            or found[spec.name]["error_code"] == _UNKNOWN_TOPIC_OR_PARTITION
+        ]
+        _check([spec for spec in specs if spec not in missing], found)
         created: list[str] = []
         if missing:
             response = await admin.create_topics(
@@ -90,19 +105,19 @@ async def apply_topology(
                     raise TopologyMismatchError(
                         f"topic {name!r} could not be created (Kafka error {error_code})"
                     )
-        described = await admin.describe_topics([spec.name for spec in specs])
     finally:
         await admin.close()
-    _check(specs, described)
     return created
 
 
-def _check(specs: list[TopicSpec], described: list[dict[str, Any]]) -> None:
-    found = {topic["topic"]: topic for topic in described}
+def _check(specs: list[TopicSpec], found: dict[str, dict[str, Any]]) -> None:
     for spec in specs:
-        topic = found.get(spec.name)
-        if topic is None or topic["error_code"] != 0:
-            raise TopologyMismatchError(f"topic {spec.name!r} does not exist")
+        topic = found[spec.name]
+        if topic["error_code"] != 0:
+            raise TopologyMismatchError(
+                f"topic {spec.name!r} could not be described (Kafka error "
+                f"{topic['error_code']})"
+            )
         partitions = topic["partitions"]
         replicas = {len(partition["replicas"]) for partition in partitions}
         if len(partitions) != spec.partitions or replicas != {spec.replication_factor}:
