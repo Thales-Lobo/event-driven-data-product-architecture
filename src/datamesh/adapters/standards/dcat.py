@@ -223,12 +223,7 @@ def _common_dataset_fields(
                 governance.sensitivity_level.value, "edp:unknownAccessRight"
             )
         },
-        "dct:accrualPeriodicity": {
-            "@id": FREQUENCY_MAP.get(
-                operational.update_frequency,
-                f"edp:frequency/{operational.update_frequency}",
-            )
-        },
+        "dct:accrualPeriodicity": {"@id": FREQUENCY_MAP[operational.update_frequency]},
         "dct:conformsTo": {
             "@id": f"{base.rstrip('/')}/schemas/{identifier}/{technical.schema_version}"
         },

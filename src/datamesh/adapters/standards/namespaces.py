@@ -16,6 +16,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from datamesh.domain.metadata import UpdateFrequency
+
 # --- Established vocabularies -------------------------------------------------
 DCAT = "http://www.w3.org/ns/dcat#"
 DCT = "http://purl.org/dc/terms/"
@@ -87,9 +89,10 @@ ACCESS_RIGHTS_MAP: dict[str, str] = {
     "restricted": f"{EU_ACCESS_RIGHT}NON_PUBLIC",
 }
 
-#: ``update_frequency`` -> EU Frequency concept. ``on_demand`` has no authority
-#: equivalent, so it deliberately falls through to an ``edp:`` term.
-FREQUENCY_MAP: dict[str, str] = {
+#: ``update_frequency`` -> EU Frequency concept, one entry per value the domain allows
+#: (``UpdateFrequency``), so no value is ever published as a term nobody defined.
+#: ``on_demand`` has no authority equivalent, so it is the platform's own ``edp:`` term.
+FREQUENCY_MAP: dict[UpdateFrequency, str] = {
     "daily": f"{EU_FREQUENCY}DAILY",
     "weekly": f"{EU_FREQUENCY}WEEKLY",
     "monthly": f"{EU_FREQUENCY}MONTHLY",
