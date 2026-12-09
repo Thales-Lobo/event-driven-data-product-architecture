@@ -121,6 +121,12 @@ The topic still holds events in a format from before #24: without the CloudEvent
 a `value` the current contract rejects. A failed event is retried in place, so it blocks its
 partition. The same reset clears the topics.
 
+**The api or the orchestrator exits at startup with `TopologyMismatchError`**
+A Kafka topic exists, but not as `src/datamesh/infrastructure/kafka_topology.py` declares it, for
+example with another partition count. It is never altered in place, because that would move keys
+between partitions. The broker keeps no volume, so `docker compose down` and starting again
+recreates the topics as declared.
+
 **Orchestrator logs show connection errors right after startup**
 Kafka's healthcheck can pass a few seconds before it reliably accepts
 producer/consumer connections. `scripts/wait_for_stack.sh` mitigates this by
