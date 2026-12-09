@@ -46,6 +46,8 @@ it.
      the one the reader expects.
 - The models in `domain/` keep `extra="forbid"`. Open reading happens where a document is
   deserialized, never by relaxing a model.
+- The catalog publishes a record's metadata as its model reads it: a member it does not know is
+  not published, and what it publishes has been validated.
 
 ### What breaks a reader
 
