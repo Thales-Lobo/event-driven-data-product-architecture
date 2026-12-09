@@ -20,6 +20,7 @@ section ([`DISSERTATION_CONTEXT.md`](DISSERTATION_CONTEXT.md)).
 |---|---|---|
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | How is the platform built, and why that way? | The proposed architecture (Ch. 4) |
 | [`METADATA_STANDARDS.md`](METADATA_STANDARDS.md) | How does the metadata map onto established standards, and where does it deliberately not? | Standards and the metadata model (§2.5, §4.4) |
+| [`SPEC.md`](SPEC.md) | What exactly must a record, a payload or an event be to be valid, and which schema changes break which reader? | Validation (§4.4.4); the metadata model (§4.4) with #28 |
 | [`adr/`](adr/) | Which decision was taken, against which alternatives, and what fails if it is broken? | The decisions each chapter cites |
 
 ## The dissertation
@@ -47,7 +48,7 @@ Each arrives with the milestone that needs it.
 
 | Document | Answers | Feeds | Issue |
 |---|---|---|---|
-| `SPEC.md` | What exactly is the metadata model, field by field? | The metadata model (§4.4) | #28 (M2) |
+| `SPEC.md`, the model | The metadata model field by field, in [`SPEC.md`](SPEC.md) | The metadata model (§4.4) | #28 (M2) |
 | `schemas/` | Which JSON Schemas validate the metadata, versioned and checked in CI? | Validation (§4.4.4) | #25 (M2); the OpenLineage facets' are there already (#124) |
 | `DESIGN.md` | How is the catalog and lineage explorer designed? | Discovery and the web UI (§4.8) | #43 (M4) |
 | `SECURITY_MODEL.md` | What are the threats, and what mitigates each? | Access control (§4.4.3), requirement SE | #44 (M5) |
