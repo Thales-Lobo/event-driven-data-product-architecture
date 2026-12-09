@@ -16,6 +16,12 @@ import pytest
 from aiokafka import AIOKafkaConsumer, AIOKafkaProducer
 
 from datamesh.infrastructure.kafka_consumer import consume_at_least_once
+from datamesh.infrastructure.kafka_topology import (
+    PARTITIONS,
+    REPLICATION_FACTOR,
+    TopicSpec,
+    apply_topology,
+)
 
 KEY = b"base_industrial_production"  # one key: both messages share a partition
 PAUSE = 0.05  # seconds before a failed message is retried
@@ -24,6 +30,9 @@ PAUSE = 0.05  # seconds before a failed message is retried
 @pytest.fixture
 async def topic(kafka_bootstrap: str) -> str:
     name = f"at-least-once.{uuid.uuid4().hex[:8]}"
+    await apply_topology(
+        kafka_bootstrap, [TopicSpec(name, PARTITIONS, REPLICATION_FACTOR)]
+    )
     producer = AIOKafkaProducer(bootstrap_servers=kafka_bootstrap)
     await producer.start()
     try:

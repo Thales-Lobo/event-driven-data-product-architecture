@@ -36,6 +36,7 @@ from datamesh.domain.metadata import (
     TechnicalMetadata,
 )
 from datamesh.infrastructure.kafka_producer import EventProducer
+from datamesh.infrastructure.kafka_topology import apply_topology, declared_topics
 from datamesh.infrastructure.models import BaseDataRecord, DataProductRecord
 
 POSTGRES_IMAGE = "postgres:16-alpine"
@@ -77,8 +78,7 @@ class KRaftKafkaContainer(DockerContainer):
             KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR="1",
             KAFKA_TRANSACTION_STATE_LOG_MIN_ISR="1",
             KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS="0",
-            KAFKA_AUTO_CREATE_TOPICS_ENABLE="true",
-            KAFKA_NUM_PARTITIONS="3",  # as in compose: keyed ordering across partitions
+            KAFKA_AUTO_CREATE_TOPICS_ENABLE="false",  # as in compose: topics are declared
         )
         self.with_command(
             f'sh -c "while [ ! -f {self._SCRIPT} ]; do sleep 0.1; done; '
@@ -131,15 +131,18 @@ async def session_factory(postgres_url: str) -> AsyncIterator[SessionFactory]:
 
 
 @pytest.fixture
-def settings(kafka_bootstrap: str) -> Settings:
+async def settings(kafka_bootstrap: str) -> Settings:
+    """Settings with this test's own topics, declared as the planes declare theirs."""
     suffix = uuid.uuid4().hex[:8]
-    return Settings(
+    settings = Settings(
         _env_file=None,
         kafka_bootstrap_servers=kafka_bootstrap,
         topic_base_data_updated=f"base_data.updated.{suffix}",
         topic_data_product_recalculated=f"data_product.recalculated.{suffix}",
         openlineage_enabled=False,
     )
+    await apply_topology(kafka_bootstrap, declared_topics(settings))
+    return settings
 
 
 class CommitCheckingProducer(EventProducer):

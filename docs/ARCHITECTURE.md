@@ -142,8 +142,21 @@ sequenceDiagram
 
 - **Ordering is commit → Kafka → OpenLineage.** Events are control-plane facts and are published only
   once the data they announce is durable. Lineage is descriptive and is emitted last, fail-open.
-- **Keys = entity id**, so per-entity ordering holds across 3 partitions. The producer is
-  idempotent, so its own retries neither duplicate nor reorder an event.
+- **The topology is declared, never auto-created** (#142, D-031). Each topic is declared with its
+  partitions and replication factor in `infrastructure/kafka_topology.py`: `base_data.updated` and
+  `data_product.recalculated`, 3 partitions each, replication factor 1 (one broker; a production
+  cluster would declare 3, with `min.insync.replicas=2`). The api and the orchestrator apply the
+  declaration at startup, before their producer or consumer starts, as each runs `init_db`:
+  whichever starts first creates the topics, the other finds them. The broker's auto-creation is
+  off, so an undeclared topic fails instead of appearing with defaults. A topic that exists unlike
+  its declaration stops the process: it is never repaired in place, because adding partitions moves
+  keys, and an entity's next event could overtake those still on its old partition.
+- **Keys = entity id**, so per-entity ordering holds across the 3 partitions. On one partition it
+  would hold whatever the key; on three it holds because of the key, which
+  `tests/integration/test_topology.py` proves through the real ingestion path (it fails if the key
+  is the period, or the period with the id). Three partitions are also how many orchestrator
+  replicas one consumer group keeps busy. The producer is idempotent, so its own retries neither
+  duplicate nor reorder an event.
 - **Events are thin** (§4.6): each names one version's key and when it was written, never its
   value or its lineage. A consumer reads those from the version, which is durable before the event
   exists, so the version stays their one source (#24).
