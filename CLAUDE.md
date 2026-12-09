@@ -162,6 +162,9 @@ between any two steps, so it must be true at every moment:
 - `monthly_gdp` needs BOTH dependencies ingested at least once, otherwise the
   orchestrator skips it (by design — no silent zeros; counted in
   `datamesh_recalculations_skipped_total`).
+- Kafka auto-creation is off: a new topic is declared in `infrastructure/kafka_topology.py`, or
+  producing to it fails. A topic left with another partition count stops the api and the
+  orchestrator at startup (`TopologyMismatchError`); `docker compose down` clears it.
 - Postgres schema changes may require `docker compose down -v` (destroys data).
   So does editing `docker/postgres/*.sql` — init scripts only run on a fresh volume.
 - Read endpoints moved to the catalog container (port **8001**). Port 8000 now

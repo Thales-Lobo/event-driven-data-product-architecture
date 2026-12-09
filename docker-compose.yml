@@ -42,12 +42,10 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
-      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
-      # Auto-created topics default to ONE partition, which caps the consumer
-      # group at a single active orchestrator -- extra replicas would sit idle.
-      # Three partitions make horizontal scaling of the control plane possible.
-      # Messages stay keyed by entity id, so per-entity ordering is preserved.
-      KAFKA_NUM_PARTITIONS: 3
+      # Off: every topic, with its partitions and replication, is declared in
+      # src/datamesh/infrastructure/kafka_topology.py and applied at startup by the
+      # planes that use Kafka. An undeclared topic fails instead of appearing with defaults.
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
     healthcheck:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1"]
       interval: 10s
