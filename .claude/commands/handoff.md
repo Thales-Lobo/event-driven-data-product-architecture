@@ -19,7 +19,8 @@ continue from it. Run it after every discrete unit of work, not only at the end 
 2. Commit only `docs/PLAN.md` with `docs(plan): <short reason>`:
    - on the active branch if there is one, then push it;
    - otherwise on a new branch `docs/m<N>-plan-handoff`, push, open a PR with `gh pr create`, and
-     squash-merge it once `ok` is green. Never commit to `main` directly.
+     enable auto-merge (`gh pr merge --auto --squash`); GitHub merges it once `ok` is green. Never
+     commit to `main` directly, and never wait in a sleep loop (`CONTRIBUTING.md`, Waiting).
 3. Print exactly three lines:
    - `Done: <what was finished>`
    - `State: <milestone, branch, open PRs>`

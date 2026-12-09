@@ -121,7 +121,10 @@ between any two steps, so it must be true at every moment:
   explicitly; `/resume` starts a session.
 - **Merge-time state.** A PR's last commit, pushed just before merging, writes the state as it will
   be after the merge: `Last merged PR` is this PR, the issues it closes are ticked, `Active branch`
-  is none, `Next action` is the next task. Merge only when `ok` is green on that commit.
+  is none, `Next action` is the next task. Then `gh pr merge --auto --squash`: GitHub merges once
+  `ok` is green on that commit, and work moves to the next unit without waiting.
+- **Never poll.** No sleep loops on `gh pr view`, an endpoint or a table: block on the event, with
+  a bound, and only when the next task needs the result (`CONTRIBUTING.md`, Waiting).
 - **Changes outside your own PRs** (merging a Dependabot PR, closing an issue by hand, a maintainer
   decision) go into PLAN.md at once: on the active branch, or in a `docs(plan)` PR merged straight
   away.
@@ -133,8 +136,8 @@ between any two steps, so it must be true at every moment:
 - Conventional Commits scoped by layer or module (`feat(domain):`, `fix(orchestrator):`,
   `docs(adr):`, `test(connectors):`, `ci:`, `chore(deps):`). One concern per commit.
 - One PR per logical unit (aim for under ~400 changed lines), opened with `gh pr create`. Body: what
-  changed, why, `Closes #N`, how it was verified, divergence-log entries, follow-ups. Squash-merge
-  once the `ok` check is green on the merge-time PLAN.md commit.
+  changed, why, `Closes #N`, how it was verified, divergence-log entries, follow-ups. Auto-merge
+  (squash) once the merge-time PLAN.md commit is pushed.
 - An architecturally significant PR (an ADR, an invariant, a plane boundary, the metadata model or
   its standards projections, the write path, the event contracts, the evaluation) also has a section
   **What I need to understand to defend this**, written for the maintainer: the claim it supports,
