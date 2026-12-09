@@ -163,6 +163,11 @@ sequenceDiagram
 - **Events are CloudEvents** (ADR 0004): each message is a structured CloudEvent whose id is derived
   from the version announced, like a run's id. The envelope is added at the boundary
   (`adapters/standards/cloudevents.py`); the domain events do not know it.
+- **Strict where data enters, open between planes** (ADR 0005): the ingestion payload is read
+  closed, and every record and event is written closed. A plane reading what another wrote (the
+  orchestrator reading events, the catalog reading records) discards members it does not know
+  and validates the rest strictly, so a writer can add a member without stopping its readers.
+  Every event's `dataschema` names the schema of its data (`docs/SPEC.md`).
 - **At-least-once:** an offset is committed only for the record just processed, never
   automatically. A failed event is retried in place: its partition is rewound to it and read again
   after `ORCHESTRATOR_RETRY_PAUSE_SECONDS`, so nothing after it on that partition (same key) runs

@@ -196,3 +196,22 @@ def test_the_control_plane_serves_no_http_api() -> None:
         if name.split(".")[0] in {"fastapi", "starlette", "uvicorn"}
     ]
     assert frameworks == []
+
+
+def test_every_domain_model_stays_closed() -> None:
+    # ADR 0005: every write is closed, and open reading discards unknown members at the
+    # boundary that deserializes. A domain model with extra="ignore" would make the write
+    # path itself drop what it does not know.
+    import importlib
+    import inspect
+
+    from pydantic import BaseModel
+
+    models = {
+        f"{name}.{cls.__name__}": cls.model_config.get("extra")
+        for name in sorted(_in_layer("domain"))
+        for _, cls in inspect.getmembers(importlib.import_module(name), inspect.isclass)
+        if issubclass(cls, BaseModel) and cls.__module__ == name
+    }
+    assert models
+    assert {model: extra for model, extra in models.items() if extra != "forbid"} == {}

@@ -19,6 +19,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import col
 
+from datamesh.adapters.standards.json_schema import read_open
 from datamesh.domain.metadata import BaseDataMetadata, DataProductMetadata
 from datamesh.infrastructure.models import (
     BaseDataRecord,
@@ -58,7 +59,7 @@ class CatalogService:
             record = await self.get_base_data(session, asset_id)
             if record is None:  # deleted between the two queries; never in practice
                 continue
-            metadata = BaseDataMetadata.model_validate(record.asset_metadata)
+            metadata = read_open(BaseDataMetadata, record.asset_metadata)
             summaries.append(
                 AssetSummary(
                     asset_id=asset_id,
@@ -144,7 +145,7 @@ class CatalogService:
             record = await self.get_product(session, asset_id)
             if record is None:  # deleted between the two queries; never in practice
                 continue
-            metadata = DataProductMetadata.model_validate(record.asset_metadata)
+            metadata = read_open(DataProductMetadata, record.asset_metadata)
             summaries.append(
                 AssetSummary(
                     asset_id=asset_id,

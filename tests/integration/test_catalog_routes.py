@@ -20,10 +20,13 @@ from typing import Any
 import httpx
 import pytest
 from prometheus_client import CONTENT_TYPE_LATEST
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlmodel import col
 
 from datamesh.catalog.main import app
 from datamesh.infrastructure.database import get_session
+from datamesh.infrastructure.models import BaseDataRecord
 
 from .conftest import FEB, GDP, JAN, I, S, SessionFactory
 
@@ -261,3 +264,46 @@ async def test_the_json_ld_profile_is_the_native_payload_plus_its_context(
 async def test_an_unknown_profile_is_rejected(client: httpx.AsyncClient) -> None:
     response = await client.get(f"{B}?profile=xml")
     assert response.status_code == 422
+
+
+@pytest.mark.usefixtures("history")
+async def test_a_record_from_a_newer_writer_is_read_openly(
+    client: httpx.AsyncClient, session_factory: SessionFactory
+) -> None:
+    # ADR 0005: the catalog reads what another plane wrote, so a member added by a newer
+    # writer is discarded, never a 500. What it knows is still validated and published.
+    newer = "base_from_a_newer_writer"
+    async with session_factory() as session:
+        [original] = (
+            await session.execute(
+                select(BaseDataRecord).where(
+                    col(BaseDataRecord.base_data_id) == I,
+                    col(BaseDataRecord.reference_period) == JAN,
+                    col(BaseDataRecord.version) == 1,
+                )
+            )
+        ).scalars()
+        metadata = {
+            **original.asset_metadata,
+            "lineage_hint": "added by a newer writer",
+            "technical": {**original.asset_metadata["technical"], "checksum": "sha256:0"},
+        }
+        session.add(
+            BaseDataRecord(
+                base_data_id=newer,
+                reference_period=JAN,
+                version=1,
+                value=original.value,
+                asset_metadata=metadata,
+                created_at=original.created_at,
+            )
+        )
+        await session.commit()
+
+    path = f"/base-data/{newer}/periods/{JAN}/versions/1"
+    served = await _get(client, path)
+    original_served = await _get(client, f"{B}/periods/{JAN}/versions/1")
+    assert served["metadata"] == original_served["metadata"]
+    assert "lineage_hint" not in served["metadata"]
+    assert "checksum" not in served["metadata"]["technical"]
+    assert (await client.get(f"{path}/dcat")).status_code == 200

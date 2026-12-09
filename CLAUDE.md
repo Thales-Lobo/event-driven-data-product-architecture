@@ -83,6 +83,9 @@ the layering or a plane rule.
 - Events are thin: a version's key and its time, never its value or lineage (D-029). They travel
   as structured CloudEvents whose `id` is derived from that key; the envelope lives in
   `adapters/standards/cloudevents.py`, never in `domain/` (ADR 0004).
+- Every write is closed; a reader of another plane's output is open (ADR 0005, `docs/SPEC.md`): it
+  discards unknown members (`json_schema.read_open`), validates known ones strictly, and refuses an
+  unknown major `dataschema`. Never relax a domain model to get this.
 - The orchestrator commits offsets only after successful processing
   (at-least-once). Do not enable auto-commit. A failed event is retried in place
   (seek back, pause), never skipped: see `infrastructure/kafka_consumer.py`.

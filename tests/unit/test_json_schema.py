@@ -6,13 +6,14 @@ import json
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 import export_schemas as es
 import pytest
 from jsonschema import Draft202012Validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from datamesh.adapters.standards import cloudevents
+from datamesh.adapters.standards import cloudevents, json_schema
 from datamesh.adapters.standards.json_schema import (
     DIALECT,
     EVENT_ATTRIBUTES,
@@ -20,6 +21,13 @@ from datamesh.adapters.standards.json_schema import (
     SCHEMAS,
 )
 from datamesh.domain.events import BaseDataUpdatedEvent, DataProductRecalculatedEvent
+from datamesh.domain.metadata import (
+    BusinessMetadata,
+    DataProductMetadata,
+    GovernanceMetadata,
+    OperationalMetadata,
+    TechnicalMetadata,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 TREE = es._tree(ROOT)
@@ -147,3 +155,82 @@ def test_export_writes_what_is_missing_and_never_rewrites_a_published_file() -> 
         {},
         [f"{EVENT}: published; declare a new version (docs/SPEC.md)"],
     )
+
+
+class _Sub(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    x: int
+
+
+class _Outer(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    one: _Sub
+    maybe: _Sub | None = None
+    many: list[Annotated[_Sub, Field(description="annotated items")]] = []
+
+
+def test_an_open_reader_discards_unknown_members_at_every_depth() -> None:
+    # SPEC, "Readers", step 2: in a nested model, an optional one, and a list of them.
+    document = {
+        "one": {"x": 1, "new": "a"},
+        "maybe": {"x": 2, "new": "b"},
+        "many": [{"x": 3, "new": "c"}],
+        "added": True,
+    }
+    assert json_schema.read_open(_Outer, document) == _Outer(
+        one=_Sub(x=1), maybe=_Sub(x=2), many=[_Sub(x=3)]
+    )
+    # What is unknown is discarded, never coerced into what is known.
+    assert json_schema.read_open(_Outer, {"one": {"x": 1}, "maybe": None}).maybe is None
+
+
+def test_an_open_reader_still_validates_what_it_knows() -> None:
+    with pytest.raises(ValidationError):
+        json_schema.read_open(_Outer, {"one": {"x": "one"}, "new": 1})
+    with pytest.raises(ValidationError):
+        json_schema.read_open(_Outer, ["not", "an", "object"])
+
+
+def test_the_records_the_catalog_reads_lose_only_what_their_model_does_not_know() -> None:
+    lineage = {
+        "base_data_id": "base_industrial_production",
+        "reference_period": "2026-01",
+        "version": 1,
+        "timestamp_used": "2026-02-01T00:00:00Z",
+    }
+    record = DataProductMetadata(
+        technical=TechnicalMetadata(source_system="orchestrator"),
+        operational=OperationalMetadata(last_refresh=NOW),
+        business=BusinessMetadata(domain="economy", description="GDP"),
+        governance=GovernanceMetadata(owner_domain="economy"),
+        reference_period="2026-01",
+        composition_lineage=[lineage],
+        rule_id="gdp",
+    ).model_dump(mode="json")
+    newer = {
+        **record,
+        "note": "a newer writer's member",
+        "technical": {**record["technical"], "checksum": "sha256:0"},
+        "composition_lineage": [{**lineage, "weight": 0.4}],
+    }
+    assert (
+        json_schema.read_open(DataProductMetadata, newer).model_dump(mode="json")
+        == record
+    )
+
+
+@pytest.mark.parametrize(
+    ("uri", "named"),
+    [
+        (SCHEMAS["BaseDataUpdated"].id, ("BaseDataUpdated", 1)),
+        (json_schema.schema_id("BaseDataUpdated", "2.1.0"), ("BaseDataUpdated", 2)),
+        ("https://example.org/docs/schemas/edp/1-0-0/BaseDataUpdated.json", None),
+        (f"{REPOSITORY_URL}/docs/schemas/edp/one-0-0/BaseDataUpdated.json", None),
+        (f"{REPOSITORY_URL}/docs/schemas/edp/1-0/BaseDataUpdated.json", None),
+        (f"{REPOSITORY_URL}/docs/schemas/edp/1-0-0/BaseDataUpdated.yaml", None),
+    ],
+)
+def test_a_schema_id_names_its_schema_and_major_version(
+    uri: str, named: tuple[str, int] | None
+) -> None:
+    assert json_schema.named_schema(uri) == named
