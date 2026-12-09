@@ -77,6 +77,7 @@ class IngestionService:
             metadata = BaseDataMetadata(
                 technical=payload.technical,
                 operational=OperationalMetadata(
+                    update_frequency=payload.update_frequency,
                     last_refresh=now,
                     quality_status=QualityStatus.VALIDATED,
                     data_quality_score=99.0,

@@ -202,6 +202,33 @@ def test_enum_vocabularies_are_closed() -> None:
     ]
 
 
+def test_an_update_frequency_outside_the_closed_set_is_rejected() -> None:
+    with pytest.raises(ValidationError) as exc:
+        OperationalMetadata.model_validate(
+            {**operational(), "update_frequency": "hourly"}
+        )
+    assert _error_types(exc) == {"literal_error"}
+
+
+def test_a_reading_must_declare_its_update_frequency() -> None:
+    reading = {
+        "base_data_id": "base_x",
+        "value": 1.0,
+        "reference_period": "2026-01",
+        "raw_data_pointer": "file:///x",
+        "technical": technical(),
+        "business": business(),
+        "governance": governance(),
+    }
+    with pytest.raises(ValidationError) as exc:
+        ingestion.IngestionPayload.model_validate(reading)
+    assert _error_types(exc) == {"missing"}
+    declared = ingestion.IngestionPayload.model_validate(
+        {**reading, "update_frequency": "weekly"}
+    )
+    assert declared.update_frequency == "weekly"
+
+
 def test_an_unknown_sensitivity_level_is_rejected() -> None:
     with pytest.raises(ValidationError) as exc:
         GovernanceMetadata.model_validate({**governance(), "sensitivity_level": "secret"})

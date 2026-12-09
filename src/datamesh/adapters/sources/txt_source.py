@@ -36,6 +36,7 @@ class TxtServicesRevenueSource:
             value=float(raw_value),
             reference_period=reference_period,
             raw_data_pointer=f"file://{self._file_path.resolve()}",
+            update_frequency="monthly",  # the source publishes once a month
             technical=TechnicalMetadata(
                 source_system="Treasury_Inbound_TXT",
                 storage_format="txt",

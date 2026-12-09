@@ -16,6 +16,7 @@ from datamesh.domain.metadata import (
     GovernanceMetadata,
     ReferencePeriod,
     TechnicalMetadata,
+    UpdateFrequency,
 )
 
 
@@ -28,6 +29,10 @@ class IngestionPayload(BaseModel):
     value: float
     reference_period: ReferencePeriod
     raw_data_pointer: str
+    #: How often this source publishes. Only its producer knows it, so it is declared
+    #: here rather than assumed by the platform (Listing 4.1); it lands in the
+    #: version's operational metadata, where §2.4 places freshness.
+    update_frequency: UpdateFrequency
     technical: TechnicalMetadata
     business: BusinessMetadata
     governance: GovernanceMetadata

@@ -34,6 +34,7 @@ from datamesh.domain.metadata import (
     GovernanceMetadata,
     SensitivityLevel,
     TechnicalMetadata,
+    UpdateFrequency,
 )
 from datamesh.infrastructure.kafka_producer import EventProducer
 from datamesh.infrastructure.kafka_topology import apply_topology, declared_topics
@@ -228,12 +229,14 @@ def payload(
     value: float,
     period: str = "2026-01",
     sensitivity: SensitivityLevel = SensitivityLevel.INTERNAL,
+    update_frequency: UpdateFrequency = "monthly",
 ) -> IngestionPayload:
     return IngestionPayload(
         base_data_id=base_data_id,
         value=value,
         reference_period=period,
         raw_data_pointer=f"file:///test/{base_data_id}/{period}",
+        update_frequency=update_frequency,
         technical=TechnicalMetadata(source_system="integration_test"),
         business=BusinessMetadata(domain="test", description="integration test reading"),
         governance=GovernanceMetadata(owner_domain="test", sensitivity_level=sensitivity),
