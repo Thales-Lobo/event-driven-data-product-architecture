@@ -13,7 +13,7 @@ from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
 import pytest
 from rdflib import RDF, Graph, Literal, URIRef
@@ -24,6 +24,8 @@ from datamesh.adapters.standards.namespaces import (
     EDP,
     EDP_CLASSES,
     EDP_PROPERTIES,
+    EU_FREQUENCY,
+    FREQUENCY_MAP,
     PREFIXES,
     PROV,
     SCHEMA,
@@ -39,6 +41,7 @@ from datamesh.domain.metadata import (
     Provenance,
     SensitivityLevel,
     TechnicalMetadata,
+    UpdateFrequency,
 )
 
 BASE = "http://catalog.test"
@@ -787,16 +790,28 @@ def test_a_plan_is_the_versioned_rule_with_a_port_per_input_and_one_for_its_prod
     ]
 
 
+def test_every_update_frequency_the_domain_allows_has_one_published_concept() -> None:
+    # The domain's closed set and the projection's map are one vocabulary: a value added
+    # to one and not the other would be published as a term nobody defined.
+    assert set(get_args(UpdateFrequency)) == set(FREQUENCY_MAP)
+    assert FREQUENCY_MAP["on_demand"] == f"{EDP}onDemand"
+    assert {
+        concept.removeprefix(EU_FREQUENCY)
+        for frequency, concept in FREQUENCY_MAP.items()
+        if frequency != "on_demand"
+    } == {"CONT", "DAILY", "WEEKLY", "MONTHLY", "QUARTERLY", "ANNUAL", "IRREG"}
+
+
 @pytest.mark.parametrize(
     ("frequency", "published"),
     [
         ("monthly", "http://publications.europa.eu/resource/authority/frequency/MONTHLY"),
         # No EU Frequency concept for it: published as the platform's own term.
-        ("hourly", "edp:frequency/hourly"),
+        ("on_demand", f"{EDP}onDemand"),
     ],
 )
 def test_a_dataset_states_how_often_it_is_refreshed_and_when_it_last_was(
-    frequency: str, published: str
+    frequency: UpdateFrequency, published: str
 ) -> None:
     refreshed = AT + timedelta(days=1)
     metadata = _base_data("2026-01")

@@ -80,6 +80,20 @@ async def test_ingestion_numbers_revisions_within_a_period_and_never_rewrites(
     assert rows[0] == january_before
 
 
+async def test_the_producers_declared_update_frequency_is_what_the_version_records(
+    session_factory: SessionFactory,
+    producer: CommitCheckingProducer,
+    settings: Settings,
+) -> None:
+    ingestion = IngestionService(session_factory, producer, settings)
+
+    await ingestion.ingest(payload(I, 112.5, update_frequency="weekly"))
+    [row] = await _base_rows(session_factory, I)
+
+    # Declared by the producer, never assumed by the platform (Listing 4.1, #133).
+    assert row["asset_metadata"]["operational"]["update_frequency"] == "weekly"
+
+
 async def test_ingestion_publishes_a_keyed_event_only_after_the_commit(
     session_factory: SessionFactory,
     producer: CommitCheckingProducer,

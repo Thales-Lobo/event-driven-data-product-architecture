@@ -56,6 +56,7 @@ class ApiIndustrialProductionSource:
             # The reading's own period, not a moving "latest": a version's raw pointer
             # must keep naming the data that version was built from.
             raw_data_pointer=f"https://mock-api.local/fiesp/industrial/{self._reference_period}",
+            update_frequency="monthly",  # the source publishes once a month
             technical=TechnicalMetadata(
                 source_system="FIESP_REST_API",
                 storage_format="json",

@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from datetime import datetime
 from enum import StrEnum
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
@@ -23,6 +23,22 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 #: month is enforced here rather than normalized later: ``2026-1`` or ``2026-01-31``
 #: would otherwise be a different period.
 ReferencePeriod = Annotated[str, StringConstraints(pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$")]
+
+#: How often a producer publishes a new reading, declared by the producer (Listing 4.1).
+#: A closed set, so an unknown value is rejected here instead of published as a term
+#: nobody defined. ``on_demand`` is the absence of a schedule; the others name a
+#: periodicity that an established vocabulary also has, which the standards projection
+#: maps them to.
+UpdateFrequency = Literal[
+    "on_demand",
+    "continuous",
+    "daily",
+    "weekly",
+    "monthly",
+    "quarterly",
+    "annual",
+    "irregular",
+]
 
 
 class SensitivityLevel(StrEnum):
@@ -65,7 +81,7 @@ class OperationalMetadata(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    update_frequency: str = Field(default="on_demand")
+    update_frequency: UpdateFrequency = "on_demand"
     last_refresh: datetime | None = None
     data_quality_score: float | None = Field(default=None, ge=0, le=100)
     quality_status: QualityStatus = QualityStatus.PENDING

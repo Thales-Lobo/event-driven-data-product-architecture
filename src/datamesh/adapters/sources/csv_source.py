@@ -38,6 +38,7 @@ class CsvIndustrialProductionSource:
             value=float(latest["industrial_production_index"]),
             reference_period=latest["reference_period"],
             raw_data_pointer=f"file://{self._file_path.resolve()}",
+            update_frequency="monthly",  # the source publishes once a month
             technical=TechnicalMetadata(
                 source_system="FIESP_Inbound_CSV",
                 storage_format="csv",

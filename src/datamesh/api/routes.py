@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Request, Response, status
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+from pydantic import ValidationError
 
 from datamesh.api.dependencies import AppState
 from datamesh.domain.events import BaseDataUpdatedEvent
@@ -59,5 +60,14 @@ async def ingest(connector_name: str, request: Request) -> BaseDataUpdatedEvent:
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Unknown connector '{connector_name}'.",
         )
-    payload = connector.read()
+    try:
+        payload = connector.read()
+    except ValidationError as exc:
+        # The source's reading breaks the ingestion contract (an undeclared or unknown
+        # update frequency, a malformed period): the content is unprocessable, which is
+        # the source's fault, not the server's.
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=exc.errors(include_url=False, include_context=False),
+        ) from exc
     return await state.ingestion_service.ingest(payload)
