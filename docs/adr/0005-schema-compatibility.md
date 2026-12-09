@@ -126,6 +126,12 @@ directory per version, never changed once published.
      Widening breaks: an old reader validates a new enum value strictly and rejects it.
    - **The full classification** is the table in [`SPEC.md`](../SPEC.md), "What breaks a reader".
      A removed member's name is retired, never reused.
+   - **In a schema registry's terms**, this is the choice of a compatibility mode per schema, made
+     by who changes first. The ingestion payload is *backward* compatible: a new reader accepts
+     every old document. Events and records are *fully* compatible: a new reader accepts old
+     documents, as when retained events are replayed or old versions are served, and an old reader
+     accepts new ones. Both hold across every version within a major. CI checks this before merge,
+     where a registry would check it when the schema is registered (ADR 0004, decision 3).
 
 3. **Versions: Semantic Versioning 2.0.0, one schema at a time.**
    - MAJOR is a change a reader cannot absorb under decision 2. MINOR is one it can. PATCH changes
