@@ -27,6 +27,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from datamesh.adapters.standards import dcat, identity, openlineage, prov
+from datamesh.adapters.standards.json_schema import read_open
 from datamesh.adapters.standards.namespaces import json_ld_context
 from datamesh.application.catalog_service import CatalogService
 from datamesh.config import get_settings
@@ -54,25 +55,34 @@ def _ld(document: dict[str, Any]) -> JSONResponse:
 
 
 def _base_data_payload(record: BaseDataRecord) -> dict[str, Any]:
-    """The native representation this platform has always returned."""
+    """The native representation this platform has always returned.
+
+    The metadata is what this catalog's model reads in the record (ADR 0005). Another
+    plane wrote it, so a member a newer writer added is not published until the catalog
+    knows it, and what it does know is validated before it is served.
+    """
+    metadata = read_open(BaseDataMetadata, record.asset_metadata)
     return {
         "base_data_id": record.base_data_id,
         "reference_period": record.reference_period,
         "version": record.version,
         "value": record.value,
-        "metadata": record.asset_metadata,
+        "metadata": metadata.model_dump(mode="json"),
         "created_at": record.created_at.isoformat(),
     }
 
 
 def _product_payload(record: DataProductRecord) -> dict[str, Any]:
+    metadata = read_open(DataProductMetadata, record.asset_metadata).model_dump(
+        mode="json"
+    )
     return {
         "product_id": record.product_id,
         "reference_period": record.reference_period,
         "version": record.version,
         "value": record.value,
-        "composition_lineage": record.asset_metadata["composition_lineage"],
-        "metadata": record.asset_metadata,
+        "composition_lineage": metadata["composition_lineage"],
+        "metadata": metadata,
         "created_at": record.created_at.isoformat(),
     }
 
@@ -261,7 +271,7 @@ async def base_data_series(base_data_id: str, session: SessionDep) -> JSONRespon
     records = await _service.list_base_data_versions(session, base_data_id)
     if not records:
         raise HTTPException(status_code=404, detail="Base data not found.")
-    metadata = BaseDataMetadata.model_validate(records[-1].asset_metadata)
+    metadata = read_open(BaseDataMetadata, records[-1].asset_metadata)
     return _ld(
         dcat.dataset_series(
             base=_base(),
@@ -283,7 +293,7 @@ async def base_data_period_dcat(
     )
     if not records:
         raise HTTPException(status_code=404, detail="Base data not found.")
-    metadata = BaseDataMetadata.model_validate(records[-1].asset_metadata)
+    metadata = read_open(BaseDataMetadata, records[-1].asset_metadata)
     return _ld(
         dcat.period_dataset(
             base=_base(),
@@ -310,7 +320,7 @@ async def base_data_version_dcat(
             value=record.value,
             reference_period=record.reference_period,
             created_at=record.created_at,
-            metadata=BaseDataMetadata.model_validate(record.asset_metadata),
+            metadata=read_open(BaseDataMetadata, record.asset_metadata),
         )
     )
 
@@ -323,7 +333,7 @@ def _base_data_prov(record: BaseDataRecord) -> JSONResponse:
             version=record.version,
             value=record.value,
             created_at=record.created_at,
-            metadata=BaseDataMetadata.model_validate(record.asset_metadata),
+            metadata=read_open(BaseDataMetadata, record.asset_metadata),
         )
     )
 
@@ -348,7 +358,7 @@ async def base_data_version_prov(
 async def base_data_schema_org(base_data_id: str, session: SessionDep) -> JSONResponse:
     """The asset as a schema.org ``Dataset`` (what Google Dataset Search indexes)."""
     record = await _require_base_data(session, base_data_id)
-    metadata = BaseDataMetadata.model_validate(record.asset_metadata)
+    metadata = read_open(BaseDataMetadata, record.asset_metadata)
     return _ld(
         dcat.schema_org_dataset(
             base=_base(),
@@ -415,18 +425,23 @@ async def product_history(product_id: str, session: SessionDep) -> list[dict[str
     records = await _service.list_product_versions(session, product_id)
     if not records:
         raise HTTPException(status_code=404, detail="Data product not yet computed.")
-    return [
-        {
-            "reference_period": r.reference_period,
-            "version": r.version,
-            "value": r.value,
-            "composition_lineage": r.asset_metadata["composition_lineage"],
-            "triggered_by": r.asset_metadata.get("triggered_by"),
-            "triggered_by_version": r.asset_metadata.get("triggered_by_version"),
-            "created_at": r.created_at.isoformat(),
-        }
-        for r in records
-    ]
+    rows = []
+    for r in records:
+        metadata = read_open(DataProductMetadata, r.asset_metadata)
+        rows.append(
+            {
+                "reference_period": r.reference_period,
+                "version": r.version,
+                "value": r.value,
+                "composition_lineage": metadata.model_dump(mode="json")[
+                    "composition_lineage"
+                ],
+                "triggered_by": metadata.triggered_by,
+                "triggered_by_version": metadata.triggered_by_version,
+                "created_at": r.created_at.isoformat(),
+            }
+        )
+    return rows
 
 
 @router.get(_PRODUCT_PERIOD, tags=["catalog"])
@@ -460,7 +475,7 @@ async def product_series(product_id: str, session: SessionDep) -> JSONResponse:
     records = await _service.list_product_versions(session, product_id)
     if not records:
         raise HTTPException(status_code=404, detail="Data product not yet computed.")
-    metadata = DataProductMetadata.model_validate(records[-1].asset_metadata)
+    metadata = read_open(DataProductMetadata, records[-1].asset_metadata)
     return _ld(
         dcat.dataset_series(
             base=_base(),
@@ -480,7 +495,7 @@ async def product_period_dcat(
     records = await _service.list_product_versions(session, product_id, reference_period)
     if not records:
         raise HTTPException(status_code=404, detail="Data product not yet computed.")
-    metadata = DataProductMetadata.model_validate(records[-1].asset_metadata)
+    metadata = read_open(DataProductMetadata, records[-1].asset_metadata)
     return _ld(
         dcat.period_dataset(
             base=_base(),
@@ -506,13 +521,13 @@ async def product_version_dcat(
             version=record.version,
             value=record.value,
             created_at=record.created_at,
-            metadata=DataProductMetadata.model_validate(record.asset_metadata),
+            metadata=read_open(DataProductMetadata, record.asset_metadata),
         )
     )
 
 
 async def _product_prov(session: AsyncSession, record: DataProductRecord) -> JSONResponse:
-    metadata = DataProductMetadata.model_validate(record.asset_metadata)
+    metadata = read_open(DataProductMetadata, record.asset_metadata)
     definition = await _service.get_definition(session, record.product_id)
     return _ld(
         prov.product_provenance(
@@ -579,7 +594,7 @@ async def product_definition(product_id: str, session: SessionDep) -> JSONRespon
 async def product_schema_org(product_id: str, session: SessionDep) -> JSONResponse:
     """The product as a schema.org ``Dataset``, with lineage as ``isBasedOn``."""
     record = await _require_product(session, product_id)
-    metadata = DataProductMetadata.model_validate(record.asset_metadata)
+    metadata = read_open(DataProductMetadata, record.asset_metadata)
     return _ld(
         dcat.schema_org_dataset(
             base=_base(),
@@ -612,7 +627,7 @@ async def product_openlineage(product_id: str, session: SessionDep) -> JSONRespo
     running (the ``runId`` is derived from the run URI, so it is identical).
     """
     record = await _require_product(session, product_id)
-    metadata = DataProductMetadata.model_validate(record.asset_metadata)
+    metadata = read_open(DataProductMetadata, record.asset_metadata)
     settings = get_settings()
     return _ld(
         openlineage.product_run_event(
