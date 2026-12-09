@@ -10,7 +10,10 @@ what the platform relies on:
   duplicate a consumer can recognize, and it is the trigger PROV-O names;
 - the envelope carries the Kafka key, and a subject the catalog serves;
 - what the orchestrator reads back is the domain event that was sent, and anything
-  else is rejected rather than half-read.
+  else is rejected rather than half-read;
+- every message names the schema of its data, which validates it, and reading is open
+  (ADR 0005): unknown attributes and members are discarded, known ones validated strictly,
+  and a major version the reader does not know is refused.
 """
 
 from __future__ import annotations
@@ -22,10 +25,11 @@ from typing import Any
 from urllib.parse import urlparse
 
 import pytest
-from jsonschema import Draft7Validator
+from jsonschema import Draft7Validator, Draft202012Validator
 from pydantic import ValidationError
 
 from datamesh.adapters.standards import cloudevents, identity, prov
+from datamesh.adapters.standards.json_schema import REPOSITORY_URL, SCHEMAS
 from datamesh.domain.events import BaseDataUpdatedEvent, DataProductRecalculatedEvent
 from datamesh.domain.metadata import (
     BusinessMetadata,
@@ -183,21 +187,96 @@ def _tampered(**changes: Any) -> bytes:
     return json.dumps({**cloudevents.envelope(UPDATED, BASE), **changes}).encode()
 
 
+def _with_data(**changes: Any) -> bytes:
+    message = cloudevents.envelope(UPDATED, BASE)
+    return _tampered(data={**message["data"], **changes})
+
+
+def _without(attribute: str) -> bytes:
+    message = cloudevents.envelope(UPDATED, BASE)
+    del message[attribute]
+    return json.dumps(message).encode()
+
+
+def _schema_version(version: str, name: str = "BaseDataUpdated") -> str:
+    return f"{REPOSITORY_URL}/docs/schemas/edp/{version}/{name}.json"
+
+
+@pytest.mark.parametrize("event", EVENTS, ids=lambda e: e.event_type)
+def test_every_message_names_the_schema_that_validates_its_data(
+    event: BaseDataUpdatedEvent | DataProductRecalculatedEvent,
+) -> None:
+    message = cloudevents.envelope(event, BASE)
+    name = (
+        "BaseDataUpdated"
+        if event.event_type == "base_data.updated"
+        else ("DataProductRecalculated")
+    )
+    assert message["dataschema"] == SCHEMAS[name].id
+    # Resolved offline: the $id is the file's URL in this repository.
+    path = Path(__file__).parents[2] / message["dataschema"].removeprefix(
+        f"{REPOSITORY_URL}/"
+    )
+    schema = json.loads(path.read_text(encoding="utf-8"))
+    assert schema["$id"] == message["dataschema"]
+    Draft202012Validator(schema).validate(message["data"])
+
+
 @pytest.mark.parametrize(
     "message",
     [
-        # An event written before #24: the domain event alone, with no envelope.
-        UPDATED.model_dump_json().encode(),
-        # A product event read as a Base Data one.
-        _wire(RECALCULATED),
-        # The right event type outside the platform's prefix.
-        _tampered(type="base_data.updated"),
-        _tampered(specversion="0.3"),
-        _tampered(datacontenttype="text/plain"),
+        # A CloudEvents extension, such as the Distributed Tracing one.
+        _tampered(traceparent="00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"),
         _tampered(unknown="attribute"),
+        # A member a newer minor version of the data's schema added.
+        _tampered(
+            dataschema=_schema_version("1-1-0"),
+            data={**cloudevents.envelope(UPDATED, BASE)["data"], "note": "added in 1.1"},
+        ),
+        # An event written before #25 names no schema: it is at 1.0.0.
+        _without("dataschema"),
     ],
-    ids=["no envelope", "other type", "unprefixed type", "old spec", "not json", "extra"],
+    ids=["extension", "unknown attribute", "newer minor", "no dataschema"],
 )
-def test_anything_else_is_rejected_not_half_read(message: bytes) -> None:
-    with pytest.raises(ValidationError):
+def test_what_a_reader_does_not_know_is_discarded_not_rejected(message: bytes) -> None:
+    assert cloudevents.parse(message, BaseDataUpdatedEvent) == UPDATED
+
+
+@pytest.mark.parametrize(
+    ("message", "error"),
+    [
+        # An event written before #24: the domain event alone, with no envelope.
+        (UPDATED.model_dump_json().encode(), ValidationError),
+        # A product event read as a Base Data one: its data has another schema.
+        (_wire(RECALCULATED), cloudevents.UnknownSchemaError),
+        # The right event type outside the platform's prefix.
+        (_tampered(type="base_data.updated"), ValidationError),
+        (_tampered(specversion="0.3"), ValidationError),
+        (_tampered(datacontenttype="text/plain"), ValidationError),
+        # What the reader knows is still validated as strictly as it was written.
+        (_with_data(version="two"), ValidationError),
+        (_with_data(reference_period="2026-13"), ValidationError),
+        # A major version the reader does not know, or a schema that is not this one.
+        (_tampered(dataschema=_schema_version("2-0-0")), cloudevents.UnknownSchemaError),
+        (
+            _tampered(dataschema="https://example.org/1-0-0/BaseDataUpdated.json"),
+            cloudevents.UnknownSchemaError,
+        ),
+    ],
+    ids=[
+        "no envelope",
+        "other type",
+        "unprefixed type",
+        "old spec",
+        "not json",
+        "known member mistyped",
+        "known member invalid",
+        "unknown major",
+        "foreign schema",
+    ],
+)
+def test_anything_else_is_rejected_not_half_read(
+    message: bytes, error: type[Exception]
+) -> None:
+    with pytest.raises(error):
         cloudevents.parse(message, BaseDataUpdatedEvent)

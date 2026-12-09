@@ -13,8 +13,9 @@ checks in CI that each declared version's file is exactly the model's export.
 
 from __future__ import annotations
 
+import types
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Annotated, Any, Literal, Union, get_args, get_origin
 
 from pydantic import BaseModel
 
@@ -48,6 +49,56 @@ def schema_path(name: str, version: str) -> str:
     return f"{DIRECTORY}/{version.replace('.', '-')}/{name}.json"
 
 
+def named_schema(uri: str) -> tuple[str, int] | None:
+    """The schema name and major version an ``$id`` names; None if it names none here."""
+    segment, _, file = uri.removeprefix(f"{REPOSITORY_URL}/{DIRECTORY}/").partition("/")
+    numbers = segment.split("-")
+    if not uri.startswith(f"{REPOSITORY_URL}/{DIRECTORY}/") or len(numbers) != 3:
+        return None
+    if not (file.endswith(".json") and all(n.isdigit() for n in numbers)):
+        return None
+    return file.removesuffix(".json"), int(numbers[0])
+
+
+# --- Open reading (ADR 0005, decision 1; docs/SPEC.md, "Readers") -----------------------
+# A reader of what another plane wrote discards the members it does not know, and
+# validates the rest with the strict model. The models stay closed (``extra="forbid"``):
+# the tolerance is one rule, applied where a document is deserialized.
+
+
+def known_members(model: type[BaseModel], document: Any) -> Any:
+    """``document`` without the members ``model`` does not declare, at any depth."""
+    if not isinstance(document, dict):
+        return document  # not an object: the strict model will say so
+    return {
+        name: _known(model.model_fields[name].annotation, value)
+        for name, value in document.items()
+        if name in model.model_fields
+    }
+
+
+def _known(annotation: Any, value: Any) -> Any:
+    if isinstance(annotation, type) and issubclass(annotation, BaseModel):
+        return known_members(annotation, value)
+    origin, arguments = get_origin(annotation), get_args(annotation)
+    if origin is Annotated:
+        return _known(arguments[0], value)
+    if origin is list and isinstance(value, list):
+        return [_known(arguments[0], item) for item in value]
+    if origin in (Union, types.UnionType):
+        models = [
+            a for a in arguments if isinstance(a, type) and issubclass(a, BaseModel)
+        ]
+        if len(models) == 1 and isinstance(value, dict):
+            return known_members(models[0], value)
+    return value
+
+
+def read_open[M: BaseModel](model: type[M], document: Any) -> M:
+    """``document`` as an open reader reads it: unknown members discarded, rest strict."""
+    return model.model_validate(known_members(model, document))
+
+
 @dataclass(frozen=True)
 class Schema:
     """One published schema: its name, its current version, and the model it exports."""
@@ -67,6 +118,10 @@ class Schema:
     @property
     def path(self) -> str:
         return schema_path(self.name, self.version)
+
+    @property
+    def major(self) -> int:
+        return int(self.version.split(".")[0])
 
     def export(self) -> dict[str, Any]:
         """The schema document: the model's validation schema, under this name and id."""
