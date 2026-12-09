@@ -61,15 +61,22 @@ changes first, so their open readers may still run the previous version.
 | Make an optional member required | MAJOR: an old document may lack it | MAJOR: an old document may lack it |
 | Remove an optional member | MAJOR: a writer still sending it is rejected | MINOR: old documents still carry it, and readers discard it |
 | Remove a required member | MAJOR: a writer still sending it is rejected | MAJOR: a reader not yet upgraded still requires it |
-| Widen a member: make it optional, add an enum value, loosen a bound, widen its type | MINOR: every old document stays valid | MAJOR: a reader not yet upgraded validates the new value strictly and rejects it |
+| Widen a member: make it optional, accept `null`, add an enum value, loosen a bound, widen its type | MINOR: every old document stays valid | MAJOR: a reader not yet upgraded validates the new value strictly and rejects it |
 | Narrow a member: the reverse of any widening | MAJOR | MAJOR |
 | Rename a member | MAJOR | MAJOR: a reader would silently lose the value under its old name |
+| Change a member's default | MAJOR: a reader fills a missing member with it, so an old document changes meaning | MAJOR, for the same reason |
 | Change annotations only (`description`, `title`, `examples`) | PATCH | PATCH |
 
 - A removed member's name is retired. No later version of the schema may reuse it, because a
   reader of an old document would give the old value the new meaning.
 - A change that spans several rows takes the highest level among them. A difference the CI check
   cannot classify counts as MAJOR.
+- A version that removes a member and adds another to the same object counts as a rename, so
+  MAJOR: a diff cannot tell a rename from two unrelated edits. Unrelated edits go in two
+  versions.
+- The `schemas` CI job classifies each version of a schema against the one before it, by its
+  reader, and fails when the version number moved by less than the change needs
+  (`scripts/schema_versions.py`).
 
 ### Versions and identity
 
