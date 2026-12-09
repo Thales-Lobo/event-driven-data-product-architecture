@@ -6,12 +6,13 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #25 versioned JSON Schemas, the platform as the registry
+- Active issue: #141 the end-to-end tests wait on events, never poll
 - Active branch: none
-- Last merged PR: #145 feat(domain): Base Data producers declare their update frequency
-- Next action: #25, on `feat/m2-json-schemas`: export the metadata, ingestion-payload and event
-  models as versioned JSON Schemas under `docs/schemas/`, check in CI that the export is current and
-  valid, and document the schema evolution and compatibility rules (§4.4.4).
+- Last merged PR: #146 ci(plan): never name a release PR in PLAN.md
+- Next action: #141, on `test/m2-e2e-wait-on-events`: make `tests/e2e/` wait on the
+  `data_product.recalculated` CloudEvent through the host Kafka port, as the demo does since #144 ✓, prove a
+  skip by a later event on the same partition, and drop every sleep loop; then #25, whose
+  compatibility policy is an ADR before any schema is written (maintainer, 2026-12-09).
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -24,9 +25,9 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #25 · #134 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 · #25 · #134 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
-| M4 Observability | planned | #114 · #141 · #39 · #40 · #41 · #42 · #43 |
+| M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
 | M6 Evaluation | planned | #52 · #53 · #54 · #64 · #55 |
 
@@ -114,10 +115,14 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    (#143 ✓, D-031) the Kafka topology declared, with auto-creation off (maintainer, 2026-12-09),
    before #140 ✓ because the demo subscribes to a topic that must exist; #140 ✓ (#144 ✓) the
    repository's own automation waits on events, never a sleep loop, and merges by auto-merge
-   (maintainer, 2026-12-08; the end-to-end tests' polling is #141, M4); #133 ✓ (#145 ✓, D-032)
-   producers declare the update frequency, before #25 so the payload schema is exported once; #25
-   JSON Schemas, the platform as the registry; #134 the Dublin Core profile (Silva et al., 2024);
-   #27 RDF Data Cube with SDMX concepts; #26 ODPS and ODCS; #28 SPEC.
+   (maintainer, 2026-12-08); #133 ✓ (#145 ✓, D-032) producers declare the update frequency,
+   before #25 so the payload schema is exported once; #146 ✓ PLAN.md never names a release PR
+   (#104's P1, decided by the maintainer on 2026-12-09 with the release gate); #141 the
+   end-to-end tests wait on events, pulled forward from M4 because #144 ✓ built the mechanism
+   (maintainer, 2026-12-09); #25 JSON Schemas, the platform as the registry, its compatibility
+   policy decided in an ADR before any schema is written (maintainer, 2026-12-09); #134 the
+   Dublin Core profile (Silva et al., 2024); #27 RDF Data Cube with SDMX concepts; #26 ODPS and
+   ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer
@@ -130,7 +135,7 @@ Batched; work continues on everything that does not depend on them (approved by 
 | R1 | Reference-period semantics and retroactive corrections (#37 ✓, D-010) | M2 | **decided** 2026-12-06: per-period products; ADR 0003, D-018; implemented in #37 ✓ (D-021, D-022), tested in #63 ✓ (D-023), evaluated in #64 |
 | R2 | Untracked Portuguese guide `docs/arquitetura-e-metadados.{html,pdf}` and `docs/README.md` | — | **decided** 2026-12-06: deleted, rendered docs ignored, English `docs/README.md` (#65 ✓, #69 ✓) |
 | R3 | Review ADR 0001 (pre-M0 architecture, recorded retroactively). Status set to `proposed`; a 15-line summary was re-sent on 2026-12-06 after the first was not seen | — | open, not blocking |
-| R4 | First release PR #86 (0.1.0): its diagnosis and options are in #104 (the CI gate; a latent red `main`, because PLAN.md names the release PR; the 0.1.0 notes). Decide there. The agent does not approve the held CI run | — | open, not blocking |
+| R4 | The first release (0.1.0): the open release PR's CI gate, PLAN.md's reference to it, and its notes (#104) | — | **decided** 2026-12-09: the maintainer approves the held run on the release PR's head before merging; no App token while releases are rare; PLAN.md never names a release PR, and the `plan` job rejects one (ADR 0002, decision 8). Open: the 0.1.0 notes (N1, N2 or N3 in #104) |
 | R5 | OpenSSF Best Practices badge: file the self-certification at bestpractices.dev (it needs the maintainer's account); most "passing" criteria are met (ADR 0002, decision 9) | — | open, not blocking |
 | R6 | The qualification's entry for Silva et al. (2024) names other co-authors and pages than the paper (D-027); correct it in the dissertation. Review ADR 0004's decision 6, which makes contribution 2 concrete as a three-descriptor Dublin Core profile | #134 | open, not blocking |
 
