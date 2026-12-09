@@ -18,6 +18,10 @@ Release PRs are the exception (#21). release-please rewrites its branch on every
 version and the changelog: it changes nothing PLAN.md records. A release PR is checked
 like ``main``, and "the tip of ``main``" skips release merges.
 
+For the same reason PLAN.md never names a release PR (#104): it would assert an open PR
+that release-please merges, and then replaces with another number, so ``main`` would go
+red on the release merge itself. PLAN.md says "the open release PR" instead.
+
 Stdlib only, plus the ``gh`` CLI for a single GraphQL query.
 """
 
@@ -65,6 +69,7 @@ class GitHubState:
     pr_files: frozenset[str] = frozenset()
     pr_closes: frozenset[int] = frozenset()
     pr_is_release: bool = False
+    release_prs: frozenset[int] = frozenset()  # referenced numbers that are release PRs
 
 
 @dataclass(frozen=True)
@@ -127,6 +132,15 @@ def evaluate(plan: Plan, github: GitHubState, pr: int | None) -> list[Problem]:
         if state is None:
             problems.append(Problem(ref.line, f"#{ref.number} does not exist"))
             continue
+        if ref.number in github.release_prs:
+            problems.append(
+                Problem(
+                    ref.line,
+                    f"#{ref.number} is a release PR: release-please owns it and its "
+                    "number changes with every release; write 'the open release PR'",
+                )
+            )
+            continue
         done = state != "OPEN" or ref.number in done_on_merge
         if ref.ticked and not done:
             problems.append(Problem(ref.line, f"#{ref.number} ✓ but it is open"))
@@ -144,7 +158,7 @@ def evaluate(plan: Plan, github: GitHubState, pr: int | None) -> list[Problem]:
 def build_query(numbers: Iterable[int], pr: int | None) -> str:
     fields = [
         f"n{n}: issueOrPullRequest(number: {n}) "
-        "{ ... on Issue { state } ... on PullRequest { state } }"
+        "{ ... on Issue { state } ... on PullRequest { state headRefName } }"
         for n in sorted(set(numbers))
     ]
     fields.append(
@@ -173,11 +187,12 @@ def _numbers(connection: Mapping[str, Any] | None) -> frozenset[int]:
 def parse_response(body: Mapping[str, Any]) -> GitHubState:
     """Turn the GraphQL body into state; unknown numbers come back as null."""
     repository: Mapping[str, Any] = (body.get("data") or {}).get("repository") or {}
-    states = {
-        int(key[1:]): str(value["state"])
+    numbered = {
+        int(key[1:]): value
         for key, value in repository.items()
         if key.startswith("n") and key[1:].isdigit() and value
     }
+    states = {number: str(value["state"]) for number, value in numbered.items()}
     head_pr: int | None = None
     head_pr_closes: frozenset[int] = frozenset()
     history = ((repository.get("main") or {}).get("target") or {}).get("history")
@@ -201,6 +216,9 @@ def parse_response(body: Mapping[str, Any]) -> GitHubState:
         pr_files=frozenset(str(node["path"]) for node in files["nodes"]),
         pr_closes=_numbers(pr_node.get("closingIssuesReferences")),
         pr_is_release=bool(pr_node) and _is_release(pr_node),
+        release_prs=frozenset(
+            number for number, value in numbered.items() if _is_release(value)
+        ),
     )
 
 
