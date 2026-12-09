@@ -22,9 +22,10 @@ checked against a deliberate mutation before it is merged.
   (`tests/integration/conftest.py`). Each test gets truncated tables and its own topics, so tests
   never see each other's rows or events.
 - **End-to-end** tests import nothing from the platform. They write only through the ingestion
-  plane (:8000) and read only the catalog (:8001) and the orchestrator's metrics (:9100), so
+  plane (:8000), and read only the catalog (:8001), the orchestrator's metrics (:9100) and the
+  control plane's `data_product.recalculated` events (Kafka's host listener, :29092), so
   whatever they observe can only have crossed the control plane through Kafka. Start the stack
-  first:
+  first, waiting on its healthchecks:
 
   ```bash
   docker compose up --build --detach --wait api orchestrator catalog
@@ -37,8 +38,9 @@ checked against a deliberate mutation before it is merged.
   | `E2E_INGESTION_URL` | `http://localhost:8000` | Ingestion plane |
   | `E2E_CATALOG_URL` | `http://localhost:8001` | Publication plane |
   | `E2E_METRICS_URL` | `http://localhost:9100` | Control plane's metrics, where a skipped recalculation shows |
-  | `E2E_STARTUP_TIMEOUT` | `120` | Seconds to wait for `/health` (`/metrics` for the orchestrator) |
-  | `E2E_PROPAGATION_TIMEOUT` | `60` | Seconds to wait for a product to reflect an event |
+  | `E2E_KAFKA_BOOTSTRAP` | `localhost:29092` | Kafka's listener for clients outside Compose |
+  | `E2E_RECALCULATED_TOPIC` | `data_product.recalculated` | Where the control plane announces a recalculation |
+  | `E2E_PROPAGATION_TIMEOUT` | `60` | Seconds to wait for the control plane to announce a recalculation |
 
 ## Conventions
 
@@ -48,15 +50,19 @@ checked against a deliberate mutation before it is merged.
 - **Strict by default** (`[tool.pytest.ini_options]` in `pyproject.toml`): warnings are errors,
   unknown markers and config keys are errors, imports use `importlib` mode, and async tests run
   under pytest-asyncio's `auto` mode. Tests are type-checked with `mypy --strict` like the code.
-- **Assert what the platform converges to.** The control plane is asynchronous, so an end-to-end
-  assertion polls for a state within a bound (`eventually` in `tests/e2e/conftest.py`), never after
-  a fixed sleep, and does not depend on the order in which differently keyed events are consumed.
-- **Prove an absence once the event is handled, not after a sleep.** A skipped recalculation
-  leaves nothing in the catalog, so the test waits for the orchestrator to report the event handled
-  (`datamesh_recalculation_duration_seconds_count` for that Base Data: one observation per event,
-  recomputed or skipped, after its commit) and then asserts that nothing appeared. One Base Data's
-  events share a key, hence a partition, and are handled in order (step 2 of
-  `tests/e2e/test_gdp_propagation.py`, which also asserts the skip is counted).
+- **Wait on the event that answers, never poll.** The control plane is asynchronous, so an
+  end-to-end test blocks, with a bound, on the `data_product.recalculated` event that announces
+  the version it expects (`Announcements` in `tests/e2e/conftest.py`), then reads that version
+  from the catalog. Readiness is Docker's (`docker compose up --wait`): the fixtures ask each
+  plane once and fail at once. No assertion depends on the order in which differently keyed
+  events are consumed (`CONTRIBUTING.md`, Waiting).
+- **Prove an absence by the next announcement on its partition.** A skipped recalculation
+  announces nothing. One Base Data's events share a key, hence a partition, and are handled in
+  order, so once a later event of the same Base Data is announced, the skipped one has been
+  handled, and the test asserts that nothing appeared. Step 2 of
+  `tests/e2e/test_gdp_propagation.py` is proven by step 3's announcement. Its step 1 ingests
+  services first so that the industrial event always computes: that announcement settles the
+  industrial partition before step 2 begins.
 - **Assert relative to what the platform returned.** End-to-end tests compare lineage with the
   versions their own ingestions returned, never with absolute version numbers, so they also hold on
   a stack that already has history.

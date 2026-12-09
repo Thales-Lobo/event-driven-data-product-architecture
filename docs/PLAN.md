@@ -6,13 +6,14 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #141 the end-to-end tests wait on events, never poll
+- Active issue: #25 versioned JSON Schemas, the platform as the registry
 - Active branch: none
-- Last merged PR: #146 ci(plan): never name a release PR in PLAN.md
-- Next action: #141, on `test/m2-e2e-wait-on-events`: make `tests/e2e/` wait on the
-  `data_product.recalculated` CloudEvent through the host Kafka port, as the demo does since #144 ✓, prove a
-  skip by a later event on the same partition, and drop every sleep loop; then #25, whose
-  compatibility policy is an ADR before any schema is written (maintainer, 2026-12-09).
+- Last merged PR: #147 test(e2e): wait on the control plane's events, never poll
+- Next action: #25, on `docs/m2-schema-compatibility`: before any schema is written, ADR 0005
+  decides the compatibility policy (strict where data enters and where the platform writes,
+  must-ignore where one plane reads what another wrote) and the schema identifiers (a versioned,
+  resolvable `$id`, named by each CloudEvent's `dataschema`), with its rules in `docs/SPEC.md`
+  (maintainer, 2026-12-09); then the export and its CI check.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -25,7 +26,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 · #25 · #134 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 ✓ · #25 · #134 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -117,7 +118,7 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    repository's own automation waits on events, never a sleep loop, and merges by auto-merge
    (maintainer, 2026-12-08); #133 ✓ (#145 ✓, D-032) producers declare the update frequency,
    before #25 so the payload schema is exported once; #146 ✓ PLAN.md never names a release PR
-   (#104's P1, decided by the maintainer on 2026-12-09 with the release gate); #141 the
+   (#104's P1, decided by the maintainer on 2026-12-09 with the release gate); #141 ✓ (#147 ✓) the
    end-to-end tests wait on events, pulled forward from M4 because #144 ✓ built the mechanism
    (maintainer, 2026-12-09); #25 JSON Schemas, the platform as the registry, its compatibility
    policy decided in an ADR before any schema is written (maintainer, 2026-12-09); #134 the
