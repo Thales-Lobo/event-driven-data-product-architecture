@@ -212,3 +212,22 @@ def test_a_release_pr_is_checked_like_main_and_need_not_touch_the_plan() -> None
     release = _state(pr_files=frozenset({"CHANGELOG.md"}), pr_is_release=True)
     assert cps.evaluate(cps.parse_plan(PLAN), release, pr=90) == []
     assert _messages(cps.evaluate(cps.parse_plan(PLAN), release, pr=None)) == []
+
+
+def test_a_release_pr_named_in_the_plan_is_rejected_whatever_its_state() -> None:
+    # A bare #N for an open release PR turns main red the moment it merges (#104).
+    plan = cps.parse_plan("- Last merged PR: #72 x\n- Release: #86\n- Done: #85 ✓\n")
+    state = _state(states={86: "OPEN", 85: "MERGED"}, release_prs=frozenset({86, 85}))
+    assert [
+        (p.line, "is a release PR" in p.message)
+        for p in cps.evaluate(plan, state, pr=None)
+    ] == [(2, True), (3, True)]
+
+
+def test_referenced_release_prs_are_recognised_by_their_branch() -> None:
+    body = _history((72, "test/m1-x"))
+    body["data"]["repository"]["n86"] = {"state": "OPEN", "headRefName": RELEASE_BRANCH}
+    body["data"]["repository"]["n12"] = {"state": "OPEN"}  # an issue has no branch
+    state = cps.parse_response(body)
+    assert state.release_prs == frozenset({86})
+    assert state.states == {86: "OPEN", 12: "OPEN"}

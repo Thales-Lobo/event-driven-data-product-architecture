@@ -3,7 +3,8 @@
 - Date: 2026-12-06
 - Status: accepted. Amended 2026-12-07: decision 4 records what #20 resolved, decision 8 adds
   releases (#21), and decision 9 names the authority behind each convention, adopts MADR 4's
-  confirmation, and records the OpenSSF Scorecard posture (#97).
+  confirmation, and records the OpenSSF Scorecard posture (#97). Amended 2026-12-09: decision 8
+  records the maintainer's choice in #104.
 
 ## Context and problem statement
 
@@ -63,9 +64,14 @@ own merits or by the specification that defines it (decision 9).
      the required `ok`, which the first release PR, #86, showed); a personal access token or GitHub
      App for release-please, so the PR runs CI without approval (rejected for now: a long-lived
      secret to skip a click the maintainer makes before releasing anyway).
-   - Under review: #104 diagnoses the first release PR and sets out the options for its CI gate,
-     for PLAN.md's reference to it, and for the release notes. This decision changes with the
-     maintainer's choice there.
+   - Decided in #104 (maintainer, 2026-12-09). **The approval stays the gate**: before merging,
+     the maintainer approves the held run on the release PR's current head, since a push to
+     `main` rewrites the branch and holds a new run. No GitHub App token: it would be the better
+     credential than a personal access token, but this project releases rarely, and that is no
+     reason to keep a private key in a public repository's secrets. Revisit if releases become
+     routine. **PLAN.md never names a release PR**: release-please owns it, and its number changes
+     with every release, so a bare `#N` would assert an open PR that the release merge then
+     contradicts, turning `main` red. The `plan` job rejects any release PR number in PLAN.md.
 9. **Every convention cites the authority that defines it**, never another repository: a reader
    of this one needs the specification, not a precedent (#97).
 
@@ -111,7 +117,8 @@ own merits or by the specification that defines it (decision 9).
   reports the rest.
 - Decision 7: GitHub refuses `gh pr merge --auto` while the repository's `allow_auto_merge` is off,
   and an auto-merge waits for the ruleset's required `ok`.
-- Decision 8: `scripts/check_plan_sync.py` and its unit tests, for release PRs and release merges.
+- Decision 8: `scripts/check_plan_sync.py` and its unit tests, for release PRs, release merges,
+  and a release PR named in PLAN.md.
 - Decision 9: no automated check; a reviewer reads each convention's comment or ADR entry.
 
 ## Consequences
