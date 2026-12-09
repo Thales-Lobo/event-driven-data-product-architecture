@@ -110,15 +110,15 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    them: 0% to 98%. The Mutation workflow was red on `main` from #127 ✓ until #130 ✓: mutmut's instrumented copy
    of the domain imports mutmut, which the architecture tests reject.
 5. #23 ✓ (#135 ✓) the standards ADR: ADR 0004 gives each concern one standard (D-026, D-027, D-028).
-   Then #24 ✓ CloudEvents, in two PRs: #136 ✓ thin events (D-029), #137 ✓ the envelope (D-030); #138
-   ✓ (#139 ✓) the link check stops failing on the Scorecard badge API's timeouts; #142 ✓ (#143 ✓,
-   D-031) the Kafka topology declared, with auto-creation off (maintainer, 2026-12-09), before #140
-   ✓ because the demo subscribes to a topic that must exist; #140 ✓ (#144 ✓) the repository's own
-   automation waits on events, never a sleep loop, and merges by auto-merge (maintainer, 2026-12-08;
-   the end-to-end tests' polling is #141, M4); #133 producers declare the update frequency, before
-   #25 so the payload schema is exported once; #25 JSON Schemas, the platform as the registry; #134
-   the Dublin Core profile (Silva et al., 2024); #27 RDF Data Cube with SDMX concepts; #26 ODPS and
-   ODCS; #28 SPEC.
+   Then #24 ✓ CloudEvents, in two PRs: #136 ✓ thin events (D-029), #137 ✓ the envelope (D-030);
+   #138 ✓ (#139 ✓) the link check stops failing on the Scorecard badge API's timeouts; #142 ✓
+   (#143 ✓, D-031) the Kafka topology declared, with auto-creation off (maintainer, 2026-12-09),
+   before #140 ✓ because the demo subscribes to a topic that must exist; #140 ✓ (#144 ✓) the
+   repository's own automation waits on events, never a sleep loop, and merges by auto-merge
+   (maintainer, 2026-12-08; the end-to-end tests' polling is #141, M4); #133 producers declare the
+   update frequency, before #25 so the payload schema is exported once; #25 JSON Schemas, the
+   platform as the registry; #134 the Dublin Core profile (Silva et al., 2024); #27 RDF Data Cube
+   with SDMX concepts; #26 ODPS and ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer
