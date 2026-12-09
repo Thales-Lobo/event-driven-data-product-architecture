@@ -120,8 +120,9 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    (#104's P1, decided by the maintainer on 2026-12-09 with the release gate); #141 the
    end-to-end tests wait on events, pulled forward from M4 because #144 ✓ built the mechanism
    (maintainer, 2026-12-09); #25 JSON Schemas, the platform as the registry, its compatibility
-   policy decided in an ADR before any schema is written (maintainer, 2026-12-09); #134 the Dublin Core profile (Silva et al., 2024);
-   #27 RDF Data Cube with SDMX concepts; #26 ODPS and ODCS; #28 SPEC.
+   policy decided in an ADR before any schema is written (maintainer, 2026-12-09); #134 the
+   Dublin Core profile (Silva et al., 2024); #27 RDF Data Cube with SDMX concepts; #26 ODPS and
+   ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer
