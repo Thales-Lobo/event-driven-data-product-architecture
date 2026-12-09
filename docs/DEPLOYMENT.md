@@ -33,7 +33,7 @@ plane may and may not do is in [`ARCHITECTURE.md`](ARCHITECTURE.md#three-planes-
 ## Start, rebuild, stop, reset
 
 ```bash
-docker compose up --build -d                                   # everything
+docker compose up --build --detach --wait                      # everything, returns when healthy
 docker compose up --build --detach --wait api orchestrator catalog   # the three planes only
 ```
 
@@ -71,6 +71,7 @@ and after editing `docker/postgres/*.sql`, because the init scripts only run on 
 | Prometheus | <http://localhost:9090> | Raw metrics |
 | Marquez API | <http://localhost:5000> | OpenLineage ingestion endpoint |
 | Orchestrator metrics | <http://localhost:9100/metrics> | Control-plane metrics only — not an app API |
+| Kafka | `localhost:29092` | The broker, for a client outside Compose (the demo); containers use `kafka:9092` |
 
 ## Environment variables
 
@@ -85,7 +86,7 @@ these from the `environment:` block in `docker-compose.yml` instead). Copy
 | `POSTGRES_USER` | `datamesh` | Postgres user |
 | `POSTGRES_PASSWORD` | `datamesh` | Postgres password |
 | `POSTGRES_DB` | `datamesh` | Postgres database name |
-| `KAFKA_BOOTSTRAP_SERVERS` | `kafka:9092` (`.env.example`: `localhost:9092`) | Kafka broker address |
+| `KAFKA_BOOTSTRAP_SERVERS` | `kafka:9092` (`.env.example`: `localhost:29092`) | Kafka broker address |
 | `CATALOG_BASE_URI` | `http://localhost:8001` | Base URI every published `@id` is minted under. Change it and every DCAT/PROV identifier follows. |
 | `OPENLINEAGE_URL` | `http://marquez:5000` | OpenLineage backend |
 | `OPENLINEAGE_ENABLED` | `true` | Set `false` to disable lineage emission entirely |
@@ -129,8 +130,9 @@ recreates the topics as declared.
 
 **Orchestrator logs show connection errors right after startup**
 Kafka's healthcheck can pass a few seconds before it reliably accepts
-producer/consumer connections. `scripts/wait_for_stack.sh` mitigates this by
-polling `/health` (which itself depends on the Kafka producer connecting)
+producer/consumer connections. The `api` and `catalog` healthchecks pass only once
+`/health` answers, which for the `api` needs its Kafka producer connected, and
+`docker compose up --wait` (what `scripts/start_stack.sh` runs) returns only then,
 before the observability terminals open. If it still happens, just retry the
 ingestion — messages aren't lost, only delayed.
 

@@ -104,14 +104,14 @@ database `datamesh`, user `bi_reader`, password `bi_reader`.
 ### In VS Code: one key
 
 `Ctrl+Shift+B` (`Cmd+Shift+B` on macOS) runs the default build task in `.vscode/tasks.json`. It
-starts the full stack, waits until `/health` answers instead of sleeping, closes its own terminal,
+starts the full stack, returns once Docker reports the planes healthy, closes its own terminal,
 and opens seven terminals, grouped side by side:
 
 | Group | Terminals |
 |---|---|
 | Application logs | `📡 API Logs`, `🔁 Orchestrator Logs`, `📚 Catalog Logs`: one per plane |
 | Kafka | `📨 Kafka - base_data.updated`, `📨 Kafka - data_product.recalculated`: each event with its key and time, as indented JSON |
-| Postgres | `🐘 Postgres - base_data`, `🐘 Postgres - data_product`: the tables, refreshed every 15 seconds |
+| Postgres | `🐘 Postgres - base_data`, `🐘 Postgres - data_product`: the tables, refreshed by each control-plane event |
 
 Re-running the task reuses the same terminals. More tasks are under **Tasks: Run Task**: the demo,
 the standards validation, a health check, a no-cache rebuild, stop, and stop with the volumes wiped.
@@ -125,5 +125,5 @@ bash scripts/watch_table.sh "SELECT * FROM data_product ORDER BY created_at DESC
 bash scripts/watch_table.sh "SELECT * FROM v_lineage_edges ORDER BY product_reference_period, product_version;"
 ```
 
-The Kafka watcher reads its topic from the beginning. The table watcher re-runs its query every 15
-seconds, or every N given as a second argument.
+The Kafka watcher reads its topic from the beginning. The table watcher re-runs its query each time
+an event arrives on either topic, and not otherwise.

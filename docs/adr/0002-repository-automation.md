@@ -41,8 +41,12 @@ own merits or by the specification that defines it (decision 9).
    Every workflow still declares its own minimal `permissions`.
 6. **License:** MIT for the code (unchanged). The qualification text is CC BY 4.0 and is credited
    in `NOTICE`.
-7. **Merging:** the agent squash-merges its own PRs once `ok` is green. The maintainer reviews
-   asynchronously and can revert. Escalation rules are in `CLAUDE.md`.
+7. **Merging:** the agent enables auto-merge (squash) on its own PRs once their merge-time PLAN.md
+   commit is pushed, and GitHub merges each when `ok` is green; the repository allows auto-merge
+   (2026-12-08). The maintainer reviews asynchronously and can revert. Escalation rules are in
+   `CLAUDE.md`.
+   - Considered: merging by hand once `ok` is green (rejected: the agent has to wait on CI, and
+     waiting by polling contradicts the platform's own claim; `CONTRIBUTING.md`, Waiting).
 8. **Releases: release-please**, from the Conventional Commit history. The manifest starts at
    `0.0.0`, so the first release is 0.1.0, the version `pyproject.toml` already carries. The release
    PR writes `CHANGELOG.md` and bumps `pyproject.toml` and `uv.lock`. **Merging it is the
@@ -105,6 +109,8 @@ own merits or by the specification that defines it (decision 9).
 - Decision 4: the `hooks` job (pre-commit, gitleaks over the full history, zizmor on the
   workflows) and the Docker build's `uv sync --frozen` fail the build; the Scorecard workflow
   reports the rest.
+- Decision 7: GitHub refuses `gh pr merge --auto` while the repository's `allow_auto_merge` is off,
+  and an auto-merge waits for the ruleset's required `ok`.
 - Decision 8: `scripts/check_plan_sync.py` and its unit tests, for release PRs and release merges.
 - Decision 9: no automated check; a reviewer reads each convention's comment or ADR entry.
 

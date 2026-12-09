@@ -24,12 +24,36 @@ The working protocol is in [`CLAUDE.md`](CLAUDE.md), and the current state and b
 - [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) scoped by layer
   (`feat(domain): ...`, `fix(orchestrator): ...`). PRs are squash-merged, so the PR title becomes
   the commit message.
-- The `ok` CI check must pass. `main` accepts changes only through pull requests.
+- The `ok` CI check must pass. `main` accepts changes only through pull requests, merged by
+  GitHub's auto-merge once `ok` is green (see [Waiting](#waiting)).
 - Architectural decisions are recorded as [MADR](https://adr.github.io/madr/) ADRs in
   [`docs/adr/`](docs/adr/). Departures from the qualification text are logged in
   [`docs/DIVERGENCE_LOG.md`](docs/DIVERGENCE_LOG.md).
 - The architecture invariants in `CLAUDE.md` are non-negotiable. They encode the dissertation's
   claims.
+
+## Waiting
+
+The platform's claim is reactive orchestration without polling, so its own automation does not poll
+either: no sleep loops in scripts, in CI, or in the commands used to work on the repository. Block
+on the event that answers the question, with a bound, and only when the next step needs the answer.
+
+| Waiting for | Block on |
+|---|---|
+| A PR to merge once `ok` is green | Nothing: `gh pr merge --auto --squash` hands the merge to GitHub. Go on with the next task |
+| A PR's checks, when the next task needs their result | `gh pr checks <N> --watch`, or `gh run watch <run-id>` |
+| A PR's state, or a review | `gh event listen --resource <PR URL> --event <type>` (a GitHub CLI preview) |
+| The stack to be ready | `docker compose up --wait`, on the healthchecks in `docker-compose.yml` |
+| The control plane to react | its `data_product.recalculated` event, as `scripts/trigger_demo.py` does |
+| A table to change | the events that follow its commits, as `scripts/watch_table.sh` does |
+
+- **A task that only needs a PR's code**, not its merge, branches from that PR's branch and merges
+  `main` in once the PR lands.
+- **A readiness probe is still a probe**: a process that announces nothing can only be asked. It is
+  declared once, where the platform runs it (a compose healthcheck), and clients block on its
+  result instead of writing their own loop.
+- **Still polling:** the end-to-end tests' `eventually` helper reads the catalog until a bound
+  (#141).
 
 ## Local setup
 
@@ -66,7 +90,7 @@ scripts/
 ├── trigger_demo.py        # the GDP case end to end, over HTTP
 ├── validate_standards.py  # the published documents parse as RDF
 ├── check_plan_sync.py     # docs/PLAN.md agrees with GitHub (the plan CI job)
-├── start_stack.sh, wait_for_stack.sh                       # start, then wait for /health
+├── start_stack.sh                                         # start, return once healthy
 └── watch_table.sh, watch_kafka_topic.sh, format_kafka_line.py  # live views of tables and topics
 data/                  # the mock sources' files, copied into the image
 docker/                # Postgres init (databases, least-privilege roles), Prometheus, Grafana
