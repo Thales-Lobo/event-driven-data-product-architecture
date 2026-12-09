@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Thales-Lobo/event-driven-data-product-architecture/main/docs/schemas/edp/1-0-0/DataProductMetadata.json",
+  "title": "DataProductMetadata",
+  "description": "The metadata of one Data Product version, as the control plane stores it.",
+  "$defs": {
+    "BusinessMetadata": {
+      "additionalProperties": false,
+      "description": "Contextual/semantic information bridging data and its real-world meaning.",
+      "properties": {
+        "domain": {
+          "title": "Domain",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "semantic_tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Semantic Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "domain",
+        "description"
+      ],
+      "title": "BusinessMetadata",
+      "type": "object"
+    },
+    "CompositionLineageEntry": {
+      "additionalProperties": false,
+      "description": "A single upstream dependency actually consumed by a product version.\n\nCaptures not merely *which* base data was used, but the exact version -- the\n``(reference_period, version)`` pair that identifies it (ADR 0003) -- and\n``timestamp_used``. This is what enables re-runability: an auditor can prove\nwhy an indicator held value X at moment Y even after sources were revised.",
+      "properties": {
+        "base_data_id": {
+          "title": "Base Data Id",
+          "type": "string"
+        },
+        "reference_period": {
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+          "title": "Reference Period",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "integer"
+        },
+        "timestamp_used": {
+          "format": "date-time",
+          "title": "Timestamp Used",
+          "type": "string"
+        }
+      },
+      "required": [
+        "base_data_id",
+        "reference_period",
+        "version",
+        "timestamp_used"
+      ],
+      "title": "CompositionLineageEntry",
+      "type": "object"
+    },
+    "GovernanceMetadata": {
+      "additionalProperties": false,
+      "description": "Access-control, ownership and compliance markers.",
+      "properties": {
+        "owner_domain": {
+          "title": "Owner Domain",
+          "type": "string"
+        },
+        "sensitivity_level": {
+          "$ref": "#/$defs/SensitivityLevel",
+          "default": "internal"
+        },
+        "access_control": {
+          "default": "restricted_internal",
+          "title": "Access Control",
+          "type": "string"
+        },
+        "compliance_tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Compliance Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "owner_domain"
+      ],
+      "title": "GovernanceMetadata",
+      "type": "object"
+    },
+    "OperationalMetadata": {
+      "additionalProperties": false,
+      "description": "Freshness and observability metrics.",
+      "properties": {
+        "update_frequency": {
+          "default": "on_demand",
+          "enum": [
+            "on_demand",
+            "continuous",
+            "daily",
+            "weekly",
+            "monthly",
+            "quarterly",
+            "annual",
+            "irregular"
+          ],
+          "title": "Update Frequency",
+          "type": "string"
+        },
+        "last_refresh": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Refresh"
+        },
+        "data_quality_score": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Quality Score"
+        },
+        "quality_status": {
+          "$ref": "#/$defs/QualityStatus",
+          "default": "pending"
+        }
+      },
+      "title": "OperationalMetadata",
+      "type": "object"
+    },
+    "QualityStatus": {
+      "description": "Operational health signal exposed to downstream consumers.",
+      "enum": [
+        "pending",
+        "validated",
+        "failed"
+      ],
+      "title": "QualityStatus",
+      "type": "string"
+    },
+    "SensitivityLevel": {
+      "description": "Governance sensitivity, driving API gateway routing/restriction.",
+      "enum": [
+        "public",
+        "internal",
+        "restricted"
+      ],
+      "title": "SensitivityLevel",
+      "type": "string"
+    },
+    "TechnicalMetadata": {
+      "additionalProperties": false,
+      "description": "Schema/storage details that make an asset machine-readable.",
+      "properties": {
+        "source_system": {
+          "description": "External system that produced the asset.",
+          "title": "Source System",
+          "type": "string"
+        },
+        "storage_format": {
+          "default": "json",
+          "title": "Storage Format",
+          "type": "string"
+        },
+        "compression": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Compression"
+        },
+        "schema_version": {
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_system"
+      ],
+      "title": "TechnicalMetadata",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "technical": {
+      "$ref": "#/$defs/TechnicalMetadata"
+    },
+    "operational": {
+      "$ref": "#/$defs/OperationalMetadata"
+    },
+    "business": {
+      "$ref": "#/$defs/BusinessMetadata"
+    },
+    "governance": {
+      "$ref": "#/$defs/GovernanceMetadata"
+    },
+    "reference_period": {
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+      "title": "Reference Period",
+      "type": "string"
+    },
+    "composition_lineage": {
+      "items": {
+        "$ref": "#/$defs/CompositionLineageEntry"
+      },
+      "minItems": 1,
+      "title": "Composition Lineage",
+      "type": "array"
+    },
+    "rule_id": {
+      "title": "Rule Id",
+      "type": "string"
+    },
+    "rule_version": {
+      "default": "v1.0",
+      "title": "Rule Version",
+      "type": "string"
+    },
+    "triggered_by": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "base_data_id whose update started this recalculation.",
+      "title": "Triggered By"
+    },
+    "triggered_by_version": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Exact version of the triggering base data.",
+      "title": "Triggered By Version"
+    }
+  },
+  "required": [
+    "technical",
+    "operational",
+    "business",
+    "governance",
+    "reference_period",
+    "composition_lineage",
+    "rule_id"
+  ],
+  "type": "object"
+}
