@@ -112,6 +112,13 @@ uv run python scripts/trigger_demo.py
 The demo runs steps 1 to 4 in this order and prints each result. It then prints the same version
 as JSON-LD, DCAT, PROV-O and OpenLineage, and the lineage Marquez received, if Marquez is running.
 
+It waits for the control plane as any consumer would, never for a fixed time. After an ingest that
+changes January, it reads `data_product.recalculated` (through Kafka's host listener, `localhost:29092`)
+until the version whose lineage holds that reading is announced. February's skip announces nothing,
+so the demo shows it after the revision: both readings are `base_industrial_production`, one key and
+one partition, so the orchestrator handled February first. The `e2e` CI job runs the demo, which
+exits non-zero if an announcement does not arrive within 30 seconds.
+
 ## Adding readings
 
 The file connectors read the **last** row of their file, and the files are copied into the image,
