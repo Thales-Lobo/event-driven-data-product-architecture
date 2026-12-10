@@ -20,6 +20,7 @@ docker compose build --no-cache api orchestrator catalog  # REQUIRED after src/ 
 uv run python scripts/trigger_demo.py                     # end-to-end demo
 uv run python scripts/validate_standards.py               # published docs are valid RDF
 uv run python scripts/export_schemas.py                   # write a newly declared schema version
+uv run python scripts/export_vocabulary.py                # rewrite docs/vocab.ttl after an edp: term change
 uv run ruff format --check . && uv run ruff check . && uv run mypy src scripts tests  # CI lint
 uv run pytest -m unit                                    # fast, no Docker
 uv run pytest -m "unit or integration" --cov            # CI test job + gate (Docker)
@@ -176,6 +177,9 @@ between any two steps, so it must be true at every moment:
   any edit, a nested model's docstring included. Declare the new version there (`docs/SPEC.md`
   says MAJOR, MINOR or PATCH), then run `scripts/export_schemas.py`. Never edit a file under
   `docs/schemas/`: published versions are immutable, and the `schemas` job fails.
+- An `edp:` term added, removed or redefined in `adapters/standards/namespaces.py` changes
+  `docs/vocab.ttl`, which the project's namespace resolves to (ADR 0006): run
+  `scripts/export_vocabulary.py`, or `tests/unit/test_vocabulary.py` fails.
 - Postgres schema changes may require `docker compose down -v` (destroys data).
   So does editing `docker/postgres/*.sql` — init scripts only run on a fresh volume.
 - Read endpoints moved to the catalog container (port **8001**). Port 8000 now

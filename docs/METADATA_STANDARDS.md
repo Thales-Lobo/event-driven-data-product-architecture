@@ -73,7 +73,9 @@ is listed once, as a class or a property (`adapters/standards/namespaces.py`), s
 cannot mint a new one. `edp:` is the local prefix of
 `https://w3id.org/event-driven-data-product-architecture/vocab#`, under the project's permanent
 identifier: the dissertation's title and the repository's name (ADR 0006). It resolves once the
-maintainer registers it at w3id.org (#155).
+maintainer registers it at w3id.org (#155), to [`vocab.ttl`](vocab.ttl) on GitHub Pages: every term
+with its kind and definition, generated from those constants (`scripts/export_vocabulary.py`) and
+checked by the unit suite, so the document cannot drift from the code that mints the IRIs.
 
 ## Identity
 
