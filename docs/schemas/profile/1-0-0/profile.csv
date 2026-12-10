@@ -1,0 +1,12 @@
+shapeID,shapeLabel,propertyID,propertyLabel,mandatory,repeatable,valueNodeType,valueDataType,valueShape,valueConstraint,valueConstraintType,note
+version,A version of Base Data or of a Data Product,dqv:hasQualityMeasurement,Quality measurement,TRUE,TRUE,bnode,,measurement,,,"Completeness: one of the measurements is of edp:completenessMetric (in ldqd:completeness), with a value from 0 to 1. Other metrics may be measured too."
+version,,dct:valid,Validity,TRUE,FALSE,literal,xsd:string,,\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})/(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2}))?,pattern,"The ISO 8601 interval in which the version is current, from its last refresh. The end is missing when the update frequency has no period."
+version,,dct:accessRights,Access rights,TRUE,FALSE,IRI,,,http://publications.europa.eu/resource/authority/access-right/,IRIstem,A concept of the EU access-right authority table.
+version,,odrl:hasPolicy,Usage policy,TRUE,FALSE,IRI,,policy,,,
+version,,dct:license,Licence,FALSE,FALSE,IRI,,,,,"Only when the governance metadata declares a licence, and none is invented."
+policy,An ODRL policy,rdf:type,Type,TRUE,FALSE,IRI,,,odrl:Set,picklist,
+policy,,dct:identifier,Policy name,TRUE,FALSE,literal,xsd:string,,,,The declared name of the access-control policy.
+policy,,odrl:permission,Permission,TRUE,TRUE,bnode,,,,,
+measurement,A DQV quality measurement,rdf:type,Type,TRUE,FALSE,IRI,,,dqv:QualityMeasurement,picklist,
+measurement,,dqv:isMeasurementOf,Metric,TRUE,FALSE,IRI,,,,,
+measurement,,dqv:value,Value,TRUE,FALSE,literal,xsd:double,,,,

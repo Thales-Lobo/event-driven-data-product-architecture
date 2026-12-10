@@ -1,0 +1,8 @@
+prefix,namespace
+dct,http://purl.org/dc/terms/
+dqv,http://www.w3.org/ns/dqv#
+edp,https://w3id.org/event-driven-data-product-architecture/vocab#
+ldqd,http://www.w3.org/2016/05/ldqd#
+odrl,http://www.w3.org/ns/odrl/2/
+rdf,http://www.w3.org/1999/02/22-rdf-syntax-ns#
+xsd,http://www.w3.org/2001/XMLSchema#
