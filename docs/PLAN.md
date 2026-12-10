@@ -7,12 +7,12 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #134 DCAT 3 profile for completeness, validity and usage restrictions
-- Active branch: `feat/m2-dcat-profile` (#134's second PR, not yet opened)
-- Last merged PR: #163 docs(adr): ADR 0007 supersedes ADR 0004, and makes the descriptors a DCAT 3 profile
-- Next action: on `feat/m2-dcat-profile`, where the descriptors are committed (completeness,
-  `dct:valid`, the policy's `dct:identifier`, the insert-only test), rebuild the three images, run
-  the e2e suite and `scripts/validate_standards.py`, then open the PR (Part of #134, no closing
-  keyword). The third PR publishes the DCTAP and checks it.
+- Active branch: none
+- Last merged PR: #164 feat(standards): completeness, validity and the policy's dct:identifier in the DCAT projection
+- Next action: #134's last PR, on `feat/m2-dcat-profile-dctap`: the profile's constraints as DCTAP in
+  `docs/schemas/profile/1-0-0/`, kept immutable by the `schemas` job and deployed by Pages; its usage
+  guidelines in one document, by the Singapore Framework's components; and a test that checks every
+  published version against the DCTAP and that every profiled property is a DCMI, DQV or ODRL term.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -25,7 +25,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #134 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #134 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -133,8 +133,9 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    profile (Silva et al., 2024), with an ADR superseding ADR 0004 (R6): #162 ✓ `on_demand` is the EU
    frequency `AS_NEEDED`, not an `edp:` term (D-036), and the quality-score metric, the one `edp:`
    value the platform owns, is declared in the vocabulary, before 0.1.0; #163 ✓ ADR 0007 supersedes
-   ADR 0004 and makes the descriptors a DCAT 3 profile that mints no property (D-037); then the
-   descriptors in the projection; then the DCTAP and its check; #27 RDF Data Cube with SDMX
+   ADR 0004 and makes the descriptors a DCAT 3 profile that mints no property (D-037); #164 ✓ the
+   descriptors in the projection (completeness, `dct:valid`, the policy's `dct:identifier`, definitions
+   insert-only); then the DCTAP and its check; #27 RDF Data Cube with SDMX
    concepts; #26 ODPS and ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
