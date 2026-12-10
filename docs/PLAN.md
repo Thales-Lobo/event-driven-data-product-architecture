@@ -6,12 +6,14 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #157 `/resume` loads only the context it needs
+- Active issue: #134 Dublin Core profile for completeness, validity and usage restrictions
 - Active branch: none
-- Last merged PR: #160 test(architecture): no read path bypasses the model
-- Next action: #157 on `chore/m2-resume-context`: measure what `/resume` loads today (`CLAUDE.md`,
-  all of `docs/PLAN.md`, the `gh` output), cut it to `Current state` plus the active milestone's
-  queue and compact `gh` queries (`--json` with `-q`), and report the before and after in the PR.
+- Last merged PR: #161 chore(repo): /resume loads only the context it needs
+- Next action: #134's first PR, on `docs/m2-adr-0007`: ADR 0007 supersedes ADR 0004, whose premise
+  (one image, so the planes upgrade together) #144 ✓ invalidated, and reviews its decision 6 under the
+  maintainer's steer of 2026-12-10: DCMI Metadata Terms, not the fifteen-element namespace; the
+  profile says which property comes from DCAT 3 and which from dcterms, and mints nothing DCAT
+  already has; a formal application profile (Singapore Framework) or a weaker name.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -24,7 +26,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #157 · #134 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #134 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -127,9 +129,10 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    resolved from GitHub Pages (R7): #158 ✓ the namespace and the event types derived from it, ADR
    0006 (D-034); #159 ✓ the vocabulary document, the Pages workflow, and the w3id.org pull request
    drafted for the maintainer; then #156 ✓ (#160 ✓) no read path bypasses the model, checked for
-   Python and for the SQL views (a finding of #151 ✓, D-035, for #152); #157 `/resume` loads only
-   what it needs. Then #134 the Dublin Core profile (Silva et al., 2024), with an ADR superseding
-   ADR 0004 (R6); #27 RDF Data Cube with SDMX concepts; #26 ODPS and ODCS; #28 SPEC.
+   Python and for the SQL views (a finding of #151 ✓, D-035, for #152); #157 ✓ (#161 ✓) `/resume`
+   loads only what it needs, 32.9 KB to 12.4 KB at a session start. Then #134 the Dublin Core
+   profile (Silva et al., 2024), with an ADR superseding ADR 0004 (R6); #27 RDF Data Cube with SDMX
+   concepts; #26 ODPS and ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer
