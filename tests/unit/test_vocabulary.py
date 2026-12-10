@@ -13,6 +13,7 @@ from datamesh.adapters.standards.namespaces import (
     EDP,
     EDP_CLASSES,
     EDP_DEFINITIONS,
+    EDP_INDIVIDUALS,
     EDP_PROPERTIES,
     FREQUENCY_MAP,
 )
@@ -34,8 +35,9 @@ def test_the_committed_vocabulary_is_what_the_code_mints() -> None:
 
 
 def test_every_term_has_one_kind_and_one_definition() -> None:
-    assert not EDP_CLASSES & EDP_PROPERTIES
-    assert set(EDP_DEFINITIONS) == EDP_CLASSES | EDP_PROPERTIES
+    kinds = [EDP_CLASSES, EDP_PROPERTIES, set(EDP_INDIVIDUALS)]
+    assert sum(len(kind) for kind in kinds) == len(set().union(*kinds))
+    assert set(EDP_DEFINITIONS) == set().union(*kinds)
 
 
 def test_the_document_declares_each_term_as_what_it_is() -> None:
@@ -45,6 +47,7 @@ def test_the_document_declares_each_term_as_what_it_is() -> None:
     expected = {
         **dict.fromkeys(EDP_CLASSES, RDFS.Class),
         **dict.fromkeys(EDP_PROPERTIES, RDF.Property),
+        **{term: URIRef(kind) for term, kind in EDP_INDIVIDUALS.items()},
     }
     for term, kind in expected.items():
         assert set(graph.objects(VOCAB[term], RDF.type)) == {kind}, term

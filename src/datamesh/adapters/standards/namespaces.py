@@ -50,8 +50,7 @@ EVENT_TYPE_PREFIX = f"org.w3id.{NAMESPACE.removeprefix('https://w3id.org/').stri
 #: Every class and property minted in ``edp:``, declared once. A published document may
 #: use an ``edp:`` class or predicate only if it is listed here, as what it is, so a
 #: misspelling cannot mint a new term unnoticed (tests/unit/test_projections.py); this is
-#: also the vocabulary the namespace resolves to (``docs/vocab.ttl``, ADR 0006). The
-#: platform mints no values: every concept it publishes as a value has an authority.
+#: also the vocabulary the namespace resolves to (``docs/vocab.ttl``, ADR 0006).
 EDP_CLASSES = frozenset({"ControlPlaneEvent"})
 EDP_PROPERTIES = frozenset(
     {
@@ -79,8 +78,14 @@ EDP_PROPERTIES = frozenset(
         "sourceConnector",
     }
 )
-#: What each ``edp:`` term means: one entry for every class and property above, published
-#: as its ``rdfs:comment`` in the vocabulary document.
+#: Individuals minted in ``edp:``, each with its class: only what no authority defines. A
+#: value an authority defines is published as the authority's concept (``FREQUENCY_MAP``,
+#: ``ACCESS_RIGHTS_MAP``); a metric is the platform's own, since DQV leaves metrics to
+#: their publishers.
+EDP_INDIVIDUALS: dict[str, str] = {"dataQualityScoreMetric": f"{DQV}Metric"}
+
+#: What each ``edp:`` term means: one entry for every class, property and individual
+#: above, published as its ``rdfs:comment`` in the vocabulary document.
 EDP_DEFINITIONS: dict[str, str] = {
     "ControlPlaneEvent": (
         "A control-plane notification that a version of Base Data or of a Data Product"
@@ -143,6 +148,10 @@ EDP_DEFINITIONS: dict[str, str] = {
     "appliesToProduct": "The Data Product series a business rule (a prov:Plan) computes.",
     "sourceConnector": (
         "The source an ingestion activity read from, as its connector names it."
+    ),
+    "dataQualityScoreMetric": (
+        "The metric of the data quality score that a version's operational metadata"
+        " records, from 0 to 100."
     ),
 }
 
