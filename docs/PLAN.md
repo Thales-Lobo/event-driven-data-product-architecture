@@ -9,10 +9,10 @@ cold session resuming the work (`/resume`).
 - Active issue: #134 DCAT 3 profile for completeness, validity and usage restrictions
 - Active branch: none
 - Last merged PR: #163 docs(adr): ADR 0007 supersedes ADR 0004, and makes the descriptors a DCAT 3 profile
-- Next action: #134's second PR, on `feat/m2-dcat-profile`: publish the DCAT 3 profile that ADR 0007
-  decision 6 fixes: its DCTAP in `docs/schemas/profile/1-0-0/` and its usage guidelines; completeness
-  (`edp:completenessMetric`) and `dct:valid` in the DCAT projection; `dct:identifier` for the policy's
-  name; a test that checks every published document against the DCTAP; `ldqd` in the term check.
+- Next action: #134's second PR, on `feat/m2-dcat-profile`: the descriptors ADR 0007 decision 6 fixes,
+  in the DCAT projection: completeness (`edp:completenessMetric`, `ldqd` in the term check), `dct:valid`,
+  and `dct:identifier` for the policy's name, with a test that product definitions stay insert-only
+  (its precondition, noted on #31). The third PR publishes the DCTAP and checks it, closing #134.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -134,7 +134,7 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    frequency `AS_NEEDED`, not an `edp:` term (D-036), and the quality-score metric, the one `edp:`
    value the platform owns, is declared in the vocabulary, before 0.1.0; #163 ✓ ADR 0007 supersedes
    ADR 0004 and makes the descriptors a DCAT 3 profile that mints no property (D-037); then the
-   profile itself; #27 RDF Data Cube with SDMX
+   descriptors in the projection; then the DCTAP and its check; #27 RDF Data Cube with SDMX
    concepts; #26 ODPS and ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
