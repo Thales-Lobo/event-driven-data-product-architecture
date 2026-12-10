@@ -6,13 +6,13 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #134 DCAT 3 profile for completeness, validity and usage restrictions
+- Active issue: #27 statistical metadata projection (SDMX / DDI)
 - Active branch: none
-- Last merged PR: #164 feat(standards): completeness, validity and the policy's dct:identifier in the DCAT projection
-- Next action: #134's last PR, on `feat/m2-dcat-profile-dctap`: the profile's constraints as DCTAP in
-  `docs/schemas/profile/1-0-0/`, kept immutable by the `schemas` job and deployed by Pages; its usage
-  guidelines in one document, by the Singapore Framework's components; and a test that checks every
-  published version against the DCTAP and that every profiled property is a DCMI, DQV or ODRL term.
+- Last merged PR: #165 feat(standards): the DCAT 3 profile as DCTAP, documented and checked against every version
+- Next action: #27, on `feat/m2-data-cube`: first bring the issue up to ADR 0007 decision 5 (RDF
+  Data Cube with SDMX-RDF concepts; no SDMX messages, no DDI), then publish each product as a
+  `qb:DataSet` whose dimension is the reference period and whose measure is the value, with the Data
+  Cube and SDMX-RDF vocabularies pinned into the term check; #27 also decides how revisions appear.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -25,7 +25,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #134 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -129,13 +129,13 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    0006 (D-034); #159 ✓ the vocabulary document, the Pages workflow, and the w3id.org pull request
    drafted for the maintainer; then #156 ✓ (#160 ✓) no read path bypasses the model, checked for
    Python and for the SQL views (a finding of #151 ✓, D-035, for #152); #157 ✓ (#161 ✓) `/resume`
-   loads only what it needs, 32.9 KB to 12.4 KB at a session start. Then #134 the Dublin Core
-   profile (Silva et al., 2024), with an ADR superseding ADR 0004 (R6): #162 ✓ `on_demand` is the EU
+   loads only what it needs, 32.9 KB to 12.4 KB at a session start. Then #134 ✓ the descriptors
+   of Silva et al. (2024), with an ADR superseding ADR 0004 (R6): #162 ✓ `on_demand` is the EU
    frequency `AS_NEEDED`, not an `edp:` term (D-036), and the quality-score metric, the one `edp:`
    value the platform owns, is declared in the vocabulary, before 0.1.0; #163 ✓ ADR 0007 supersedes
    ADR 0004 and makes the descriptors a DCAT 3 profile that mints no property (D-037); #164 ✓ the
    descriptors in the projection (completeness, `dct:valid`, the policy's `dct:identifier`, definitions
-   insert-only); then the DCTAP and its check; #27 RDF Data Cube with SDMX
+   insert-only); #165 ✓ the profile as DCTAP, `PROFILE.md`, and its check; #27 RDF Data Cube with SDMX
    concepts; #26 ODPS and ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
@@ -151,7 +151,7 @@ Batched; work continues on everything that does not depend on them (approved by 
 | R3 | Review ADR 0001 (pre-M0 architecture, recorded retroactively). Status set to `proposed`; a 15-line summary was re-sent on 2026-12-06 after the first was not seen | — | open, not blocking |
 | R4 | The first release (0.1.0): the open release PR's CI gate, PLAN.md's reference to it, and its notes (#104) | — | **decided** 2026-12-09: the maintainer approves the held run on the release PR's head before merging; no App token while releases are rare; PLAN.md never names a release PR, and the `plan` job rejects one (ADR 0002, decision 8). Notes: N1 (#154 ✓, maintainer, 2026-12-10). Open: N3 in #104. #158 ✓ and #162 ✓ landed what 0.1.0 needed: the maintainer approves the held run and merges it |
 | R5 | OpenSSF Best Practices badge: file the self-certification at bestpractices.dev (it needs the maintainer's account); most "passing" criteria are met (ADR 0002, decision 9) | — | open, not blocking |
-| R6 | The qualification's entry for Silva et al. (2024) names other co-authors and pages than the paper (D-027); correct it in the dissertation. Review ADR 0004's decision 6, which makes contribution 2 concrete as a three-descriptor Dublin Core profile | #134 | review **decided** 2026-12-10 and done: ADR 0007 (#163 ✓) supersedes ADR 0004, and its decision 6 makes contribution 2 a DCAT 3 profile, not a Dublin Core extension (D-037). Open: the citation, in the dissertation |
+| R6 | The qualification's entry for Silva et al. (2024) names other co-authors and pages than the paper (D-027); correct it in the dissertation. Review ADR 0004's decision 6, which makes contribution 2 concrete as a three-descriptor Dublin Core profile | #134 ✓ | review **decided** 2026-12-10 and done: ADR 0007 (#163 ✓) supersedes ADR 0004, and its decision 6 makes contribution 2 a DCAT 3 profile, not a Dublin Core extension (D-037). Open: the citation, in the dissertation |
 | R7 | Register the project's namespace with w3id.org: a pull request to `perma-id/w3id.org` from the maintainer's account (#155 ✓) | permanent identifiers | **decided** 2026-12-10: not `edp`, which is too generic to claim in a shared registry, but `https://w3id.org/event-driven-data-product-architecture/`; it redirects to GitHub Pages deployed from this repository, now enabled. The pull request is drafted in #155 ✓ (its last comment); opening it needs the maintainer's account |
 
 ## Pointers
