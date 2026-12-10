@@ -83,7 +83,7 @@ the layering or a plane rule.
 - Kafka messages are keyed by entity id to preserve per-entity ordering.
 - Events are thin: a version's key and its time, never its value or lineage (D-029). They travel
   as structured CloudEvents whose `id` is derived from that key; the envelope lives in
-  `adapters/standards/cloudevents.py`, never in `domain/` (ADR 0004).
+  `adapters/standards/cloudevents.py`, never in `domain/` (ADR 0007).
 - Every write is closed; a reader of another plane's output is open (ADR 0005, `docs/SPEC.md`): it
   discards unknown members (`json_schema.read_open`), validates known ones strictly, and refuses an
   unknown major `dataschema`. Never relax a domain model to get this.

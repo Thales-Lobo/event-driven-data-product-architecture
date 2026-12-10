@@ -1,4 +1,4 @@
-"""The control-plane messages as CloudEvents (ADR 0004, decision 2; #24), offline.
+"""The control-plane messages as CloudEvents (ADR 0007, decision 2; #24), offline.
 
 Every message the platform writes is validated against the JSON Schema the CloudEvents
 specification publishes for its JSON event format, pinned at the release implemented

@@ -108,7 +108,7 @@ async def test_ingestion_publishes_a_keyed_event_only_after_the_commit(
         settings.kafka_bootstrap_servers, settings.topic_base_data_updated, count=1
     )
     assert record.key == I.encode()
-    # A structured CloudEvent (ADR 0004): the header names the format, and the envelope
+    # A structured CloudEvent (ADR 0007): the header names the format, and the envelope
     # carries the event, the record's key and an id derived from the version announced.
     assert dict(record.headers)["content-type"] == cloudevents.CONTENT_TYPE.encode()
     assert cloudevents.parse(record.value, BaseDataUpdatedEvent) == event
