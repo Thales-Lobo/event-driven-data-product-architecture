@@ -1,4 +1,4 @@
-"""Control-plane events as CloudEvents 1.0.2, in structured content mode (ADR 0004).
+"""Control-plane events as CloudEvents 1.0.2, in structured content mode (ADR 0007).
 
 The domain events are what the platform reasons about; this module is how they travel.
 Each message is one JSON document, ``application/cloudevents+json``, holding the

@@ -189,7 +189,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # The platform is its own schema registry (ADR 0004, decision 3; ADR 0005): every declared
+  # The platform is its own schema registry (ADR 0007, decision 3; ADR 0005): every declared
   # schema is its model's export, valid, identified by its own URL, and never changed once
   # published. Published means present on the branch this one merges into (main for a push).
   schemas:

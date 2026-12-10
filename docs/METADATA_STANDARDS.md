@@ -4,8 +4,8 @@
 it deliberately not? **Reader:** anyone judging the platform's interoperability: a harvester or
 catalog author, a reviewer, the committee. It is source material for the dissertation's standards
 section (Ch. 4). The decisions behind it are D-013, D-014, [ADR 0003](adr/0003-reference-periods.md)
-and [ADR 0004](adr/0004-metadata-standards.md), which assigns a standard to each concern. What is
-still to be built is in [What comes next](#what-comes-next).
+and [ADR 0007](adr/0007-metadata-standards-restated.md), which assigns a standard to each concern.
+What is still to be built is in [What comes next](#what-comes-next).
 
 ## The stance: standards at the edge
 
@@ -166,7 +166,7 @@ published version is never changed: a changed facet gets a new version directory
 
 ## Control-plane messages: CloudEvents
 
-The Kafka messages are CloudEvents 1.0.2 in the Kafka binding's structured mode (ADR 0004,
+The Kafka messages are CloudEvents 1.0.2 in the Kafka binding's structured mode (ADR 0007,
 decision 2). Each message is one JSON document (`application/cloudevents+json`), so one schema
 validation covers it, and a copy of it outside its topic keeps its envelope.
 
@@ -244,10 +244,11 @@ which leave the data every endpoint it reads needs (#109). It also runs by hand 
 
 ## What comes next
 
-[ADR 0004](adr/0004-metadata-standards.md) decides the remaining mappings, and the rejected
-alternatives. Each mapping lands in this document when it is built:
+[ADR 0007](adr/0007-metadata-standards-restated.md) decides the remaining mappings. The alternatives
+rejected are in it and in [ADR 0004](adr/0004-metadata-standards.md), which it supersedes. Each
+mapping lands in this document when it is built:
 
-- #133 and #134: the Dublin Core extension that §1.3 and §2.5 cite (Silva et al., 2024), as a
-  profile of three descriptors: completeness, validity (`dct:valid`) and usage restrictions (D-027).
+- #134: the Dublin Core extension that §1.3 and §2.5 cite (Silva et al., 2024), as a DCAT 3
+  profile of three descriptors: completeness, validity (`dct:valid`) and usage restrictions (D-037).
 - #27: each indicator as a W3C RDF Data Cube dataset with SDMX concepts. DDI is not adopted.
 - #26: each product as a Bitol ODPS document, its ports bound to ODCS contracts (D-028).

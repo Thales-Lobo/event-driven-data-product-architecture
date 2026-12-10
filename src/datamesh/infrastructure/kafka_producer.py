@@ -1,7 +1,7 @@
 """Thin async Kafka producer wrapping aiokafka.
 
 It sends a JSON document with the content type it is given; what the document is (a
-CloudEvent, ADR 0004) is decided by the caller, so messaging stays free of any
+CloudEvent, ADR 0007) is decided by the caller, so messaging stays free of any
 standard. Keys are the entity id so all events for a given asset land on the same
 partition, preserving per-entity ordering.
 """

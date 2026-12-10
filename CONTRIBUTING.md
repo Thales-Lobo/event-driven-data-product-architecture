@@ -27,7 +27,10 @@ The working protocol is in [`CLAUDE.md`](CLAUDE.md), and the current state and b
 - The `ok` CI check must pass. `main` accepts changes only through pull requests, merged by
   GitHub's auto-merge once `ok` is green (see [Waiting](#waiting)).
 - Architectural decisions are recorded as [MADR](https://adr.github.io/madr/) ADRs in
-  [`docs/adr/`](docs/adr/). Departures from the qualification text are logged in
+  [`docs/adr/`](docs/adr/). An accepted ADR's body never changes: a decision that changes, or
+  whose premise stops holding, gets a new ADR that supersedes it, and only the old one's status
+  line changes, to name its successor. The record then shows what was believed and when it
+  stopped holding. Departures from the qualification text are logged in
   [`docs/DIVERGENCE_LOG.md`](docs/DIVERGENCE_LOG.md).
 - The architecture invariants in `CLAUDE.md` are non-negotiable. They encode the dissertation's
   claims.
