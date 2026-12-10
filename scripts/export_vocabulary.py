@@ -23,7 +23,6 @@ from datamesh.adapters.standards.namespaces import (
     EDP,
     EDP_CLASSES,
     EDP_DEFINITIONS,
-    EDP_INDIVIDUALS,
     EDP_PROPERTIES,
 )
 
@@ -66,8 +65,6 @@ def render() -> str:
     kinds = [
         *((term, "rdfs:Class") for term in sorted(EDP_CLASSES)),
         *((term, "rdf:Property") for term in sorted(EDP_PROPERTIES)),
-        # dct:accrualPeriodicity, which carries it, ranges over dct:Frequency.
-        *((term, "dct:Frequency") for term in sorted(EDP_INDIVIDUALS)),
     ]
     prefixes = "".join(f"@prefix {name}: <{iri}> .\n" for name, iri in _PREFIXES.items())
     ontology = (

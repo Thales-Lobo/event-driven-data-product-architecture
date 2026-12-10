@@ -7,13 +7,12 @@ from pathlib import Path
 import export_vocabulary as ev
 import pytest
 from rdflib import RDF, RDFS, Graph, Namespace, URIRef
-from rdflib.namespace import DCTERMS, OWL
+from rdflib.namespace import OWL
 
 from datamesh.adapters.standards.namespaces import (
     EDP,
     EDP_CLASSES,
     EDP_DEFINITIONS,
-    EDP_INDIVIDUALS,
     EDP_PROPERTIES,
     FREQUENCY_MAP,
 )
@@ -35,9 +34,8 @@ def test_the_committed_vocabulary_is_what_the_code_mints() -> None:
 
 
 def test_every_term_has_one_kind_and_one_definition() -> None:
-    kinds = [EDP_CLASSES, EDP_PROPERTIES, EDP_INDIVIDUALS]
-    assert sum(len(kind) for kind in kinds) == len(set().union(*kinds))
-    assert set(EDP_DEFINITIONS) == set().union(*kinds)
+    assert not EDP_CLASSES & EDP_PROPERTIES
+    assert set(EDP_DEFINITIONS) == EDP_CLASSES | EDP_PROPERTIES
 
 
 def test_the_document_declares_each_term_as_what_it_is() -> None:
@@ -47,7 +45,6 @@ def test_the_document_declares_each_term_as_what_it_is() -> None:
     expected = {
         **dict.fromkeys(EDP_CLASSES, RDFS.Class),
         **dict.fromkeys(EDP_PROPERTIES, RDF.Property),
-        **dict.fromkeys(EDP_INDIVIDUALS, DCTERMS.Frequency),
     }
     for term, kind in expected.items():
         assert set(graph.objects(VOCAB[term], RDF.type)) == {kind}, term
@@ -58,9 +55,9 @@ def test_the_document_declares_each_term_as_what_it_is() -> None:
     assert minted == {VOCAB[term] for term in expected}
 
 
-def test_every_value_minted_for_a_frequency_is_in_the_vocabulary() -> None:
-    minted = {iri for iri in FREQUENCY_MAP.values() if iri.startswith(EDP)}
-    assert minted == {str(VOCAB[term]) for term in EDP_INDIVIDUALS}
+def test_the_platform_mints_no_value_an_authority_has() -> None:
+    # Every frequency is a concept of the EU table, on_demand included (AS_NEEDED).
+    assert not [iri for iri in FREQUENCY_MAP.values() if iri.startswith(EDP)]
 
 
 @pytest.mark.parametrize(

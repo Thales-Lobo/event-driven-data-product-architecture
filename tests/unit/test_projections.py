@@ -794,20 +794,28 @@ def test_every_update_frequency_the_domain_allows_has_one_published_concept() ->
     # The domain's closed set and the projection's map are one vocabulary: a value added
     # to one and not the other would be published as a term nobody defined.
     assert set(get_args(UpdateFrequency)) == set(FREQUENCY_MAP)
-    assert FREQUENCY_MAP["on_demand"] == f"{EDP}onDemand"
-    assert {
-        concept.removeprefix(EU_FREQUENCY)
-        for frequency, concept in FREQUENCY_MAP.items()
-        if frequency != "on_demand"
-    } == {"CONT", "DAILY", "WEEKLY", "MONTHLY", "QUARTERLY", "ANNUAL", "IRREG"}
+    assert all(concept.startswith(EU_FREQUENCY) for concept in FREQUENCY_MAP.values())
+    assert {concept.removeprefix(EU_FREQUENCY) for concept in FREQUENCY_MAP.values()} == {
+        "AS_NEEDED",
+        "CONT",
+        "DAILY",
+        "WEEKLY",
+        "MONTHLY",
+        "QUARTERLY",
+        "ANNUAL",
+        "IRREG",
+    }
 
 
 @pytest.mark.parametrize(
     ("frequency", "published"),
     [
         ("monthly", "http://publications.europa.eu/resource/authority/frequency/MONTHLY"),
-        # No EU Frequency concept for it: published as the platform's own term.
-        ("on_demand", f"{EDP}onDemand"),
+        # The table's "as needed": updated as deemed necessary, not on a schedule.
+        (
+            "on_demand",
+            "http://publications.europa.eu/resource/authority/frequency/AS_NEEDED",
+        ),
     ],
 )
 def test_a_dataset_states_how_often_it_is_refreshed_and_when_it_last_was(

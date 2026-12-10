@@ -113,8 +113,3 @@ edp:versionCount a rdf:Property ;
     rdfs:label "version count"@en ;
     rdfs:comment "The number of versions a dataset holds, or a dataset series across its periods."@en ;
     rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
-
-edp:onDemand a dct:Frequency ;
-    rdfs:label "on demand"@en ;
-    rdfs:comment "An update frequency: the asset is updated when its inputs change, not on a schedule."@en ;
-    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
