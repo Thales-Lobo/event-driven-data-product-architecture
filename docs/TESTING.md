@@ -256,7 +256,6 @@ What survives, by kind:
   would need a base chosen for mutmut's replacement string, not for a claim.
 - `zip(..., strict=True)` relaxed (4, `prov`): both sequences are built from the same composition
   lineage, so their lengths cannot differ.
-- The default of `ACCESS_RIGHTS_MAP.get` (5, `dcat`): every `SensitivityLevel` is in the map.
 
 ## In CI
 

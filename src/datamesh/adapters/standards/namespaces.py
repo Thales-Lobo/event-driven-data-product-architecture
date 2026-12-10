@@ -50,8 +50,7 @@ EVENT_TYPE_PREFIX = f"org.w3id.{NAMESPACE.removeprefix('https://w3id.org/').stri
 #: Every class and property minted in ``edp:``, declared once. A published document may
 #: use an ``edp:`` class or predicate only if it is listed here, as what it is, so a
 #: misspelling cannot mint a new term unnoticed (tests/unit/test_projections.py); this is
-#: also the vocabulary the namespace resolves to (``docs/vocab.ttl``, ADR 0006). Concepts
-#: used as values are individuals, not terms of the schema (``EDP_INDIVIDUALS``).
+#: also the vocabulary the namespace resolves to (``docs/vocab.ttl``, ADR 0006).
 EDP_CLASSES = frozenset({"ControlPlaneEvent"})
 EDP_PROPERTIES = frozenset(
     {
@@ -79,8 +78,11 @@ EDP_PROPERTIES = frozenset(
         "sourceConnector",
     }
 )
-#: Values minted in ``edp:``: the update frequency no authority table has.
-EDP_INDIVIDUALS = frozenset({"onDemand"})
+#: Individuals minted in ``edp:``, each with its class: only what no authority defines. A
+#: value an authority defines is published as the authority's concept (``FREQUENCY_MAP``,
+#: ``ACCESS_RIGHTS_MAP``); a metric is the platform's own, since DQV leaves metrics to
+#: their publishers.
+EDP_INDIVIDUALS: dict[str, str] = {"dataQualityScoreMetric": f"{DQV}Metric"}
 
 #: What each ``edp:`` term means: one entry for every class, property and individual
 #: above, published as its ``rdfs:comment`` in the vocabulary document.
@@ -147,9 +149,9 @@ EDP_DEFINITIONS: dict[str, str] = {
     "sourceConnector": (
         "The source an ingestion activity read from, as its connector names it."
     ),
-    "onDemand": (
-        "An update frequency: the asset is updated when its inputs change, not on a"
-        " schedule."
+    "dataQualityScoreMetric": (
+        "The metric of the data quality score that a version's operational metadata"
+        " records, from 0 to 100."
     ),
 }
 
@@ -170,7 +172,9 @@ ACCESS_RIGHTS_MAP: dict[str, str] = {
 
 #: ``update_frequency`` -> EU Frequency concept, one entry per value the domain allows
 #: (``UpdateFrequency``), so no value is ever published as a term nobody defined.
-#: ``on_demand`` has no authority equivalent, so it is the platform's own ``edp:`` term.
+#: ``on_demand`` is the table's AS_NEEDED, "updated as deemed necessary": a product is
+#: recalculated when an input changes, and a source without a schedule is updated when its
+#: producer decides. The platform defines no frequency of its own (#134).
 FREQUENCY_MAP: dict[UpdateFrequency, str] = {
     "daily": f"{EU_FREQUENCY}DAILY",
     "weekly": f"{EU_FREQUENCY}WEEKLY",
@@ -179,7 +183,7 @@ FREQUENCY_MAP: dict[UpdateFrequency, str] = {
     "annual": f"{EU_FREQUENCY}ANNUAL",
     "irregular": f"{EU_FREQUENCY}IRREG",
     "continuous": f"{EU_FREQUENCY}CONT",
-    "on_demand": f"{EDP}onDemand",
+    "on_demand": f"{EU_FREQUENCY}AS_NEEDED",
 }
 
 #: Namespace prefixes emitted at the top of every JSON-LD document we publish.

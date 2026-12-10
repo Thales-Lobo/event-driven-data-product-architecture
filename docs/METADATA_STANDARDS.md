@@ -45,7 +45,7 @@ each dimension has a natural home, and *operational* metadata has none.
 | `schema_version` | `dct:conformsTo` | |
 | `compression` | `edp:compression` | |
 | **Operational** | | **The partial gap** |
-| `update_frequency` | `dct:accrualPeriodicity` | Declared by the source's producer, from a closed set (#133). Each value is a concept of the EU Frequency authority table; `on_demand` has none and becomes `edp:onDemand`. A value outside the set is refused at ingestion, never published as a term nobody defined |
+| `update_frequency` | `dct:accrualPeriodicity` | Declared by the source's producer, from a closed set (#133). Each value is a concept of the EU Frequency authority table; `on_demand` is `AS_NEEDED`, "updated as deemed necessary". The platform defines no frequency of its own. A value outside the set is refused at ingestion, never published as a term nobody defined |
 | `last_refresh` | `dct:modified` | |
 | `data_quality_score` | `dqv:hasQualityMeasurement` | A `dqv:QualityMeasurement` of the metric `edp:dataQualityScoreMetric` |
 | `quality_status` | `edp:qualityStatus` | No standard term |

@@ -20,6 +20,7 @@ from pathlib import Path
 
 from datamesh.adapters.standards.namespaces import (
     DCT,
+    DQV,
     EDP,
     EDP_CLASSES,
     EDP_DEFINITIONS,
@@ -35,6 +36,7 @@ TITLE = "Event-Driven Data Product Architecture vocabulary"
 
 _PREFIXES = {
     "dct": DCT,
+    "dqv": DQV,
     "edp": EDP,
     "owl": "http://www.w3.org/2002/07/owl#",
     "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
@@ -45,6 +47,14 @@ _PREFIXES = {
 def _literal(text: str) -> str:
     escaped = text.replace("\\", "\\\\").replace('"', '\\"')
     return f'"{escaped}"@en'
+
+
+def _compact(iri: str) -> str:
+    """``http://www.w3.org/ns/dqv#Metric`` -> ``dqv:Metric``, if a prefix is declared."""
+    for name, namespace in _PREFIXES.items():
+        if iri.startswith(namespace):
+            return f"{name}:{iri.removeprefix(namespace)}"
+    return f"<{iri}>"
 
 
 def label(term: str) -> str:
@@ -66,8 +76,7 @@ def render() -> str:
     kinds = [
         *((term, "rdfs:Class") for term in sorted(EDP_CLASSES)),
         *((term, "rdf:Property") for term in sorted(EDP_PROPERTIES)),
-        # dct:accrualPeriodicity, which carries it, ranges over dct:Frequency.
-        *((term, "dct:Frequency") for term in sorted(EDP_INDIVIDUALS)),
+        *((term, _compact(EDP_INDIVIDUALS[term])) for term in sorted(EDP_INDIVIDUALS)),
     ]
     prefixes = "".join(f"@prefix {name}: <{iri}> .\n" for name, iri in _PREFIXES.items())
     ontology = (

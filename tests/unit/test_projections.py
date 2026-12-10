@@ -23,6 +23,7 @@ from datamesh.adapters.standards import dcat, identity, openlineage, prov
 from datamesh.adapters.standards.namespaces import (
     EDP,
     EDP_CLASSES,
+    EDP_INDIVIDUALS,
     EDP_PROPERTIES,
     EU_FREQUENCY,
     FREQUENCY_MAP,
@@ -794,20 +795,28 @@ def test_every_update_frequency_the_domain_allows_has_one_published_concept() ->
     # The domain's closed set and the projection's map are one vocabulary: a value added
     # to one and not the other would be published as a term nobody defined.
     assert set(get_args(UpdateFrequency)) == set(FREQUENCY_MAP)
-    assert FREQUENCY_MAP["on_demand"] == f"{EDP}onDemand"
-    assert {
-        concept.removeprefix(EU_FREQUENCY)
-        for frequency, concept in FREQUENCY_MAP.items()
-        if frequency != "on_demand"
-    } == {"CONT", "DAILY", "WEEKLY", "MONTHLY", "QUARTERLY", "ANNUAL", "IRREG"}
+    assert all(concept.startswith(EU_FREQUENCY) for concept in FREQUENCY_MAP.values())
+    assert {concept.removeprefix(EU_FREQUENCY) for concept in FREQUENCY_MAP.values()} == {
+        "AS_NEEDED",
+        "CONT",
+        "DAILY",
+        "WEEKLY",
+        "MONTHLY",
+        "QUARTERLY",
+        "ANNUAL",
+        "IRREG",
+    }
 
 
 @pytest.mark.parametrize(
     ("frequency", "published"),
     [
         ("monthly", "http://publications.europa.eu/resource/authority/frequency/MONTHLY"),
-        # No EU Frequency concept for it: published as the platform's own term.
-        ("on_demand", f"{EDP}onDemand"),
+        # The table's "as needed": updated as deemed necessary, not on a schedule.
+        (
+            "on_demand",
+            "http://publications.europa.eu/resource/authority/frequency/AS_NEEDED",
+        ),
     ],
 )
 def test_a_dataset_states_how_often_it_is_refreshed_and_when_it_last_was(
@@ -1047,6 +1056,20 @@ def test_every_predicate_and_class_published_is_a_term_of_its_vocabulary() -> No
     published = _published_terms(_linked_data(BASE))
     undefined = [(term, kind) for term, kind in published if not _is_defined(term, kind)]
     assert sorted(undefined) == []
+
+
+@parses_json_ld
+def test_every_value_published_in_the_platform_namespace_is_one_it_declares() -> None:
+    # An edp: IRI used as a value (a metric) must resolve to its definition in the
+    # vocabulary like any term (ADR 0006), and a value an authority defines is the
+    # authority's concept, never an edp: one.
+    values = {
+        str(value)
+        for document in _linked_data(BASE)
+        for _, predicate, value in _graph(document)
+        if predicate != RDF.type and str(value).startswith(EDP)
+    }
+    assert values == {f"{EDP}{term}" for term in EDP_INDIVIDUALS}
 
 
 def test_every_term_the_context_declares_is_a_property_of_its_vocabulary() -> None:

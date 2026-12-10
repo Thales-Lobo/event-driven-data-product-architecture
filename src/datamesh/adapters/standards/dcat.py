@@ -219,9 +219,7 @@ def _common_dataset_fields(
         "dcat:theme": _theme(base, business.domain),
         "dcat:keyword": business.semantic_tags,
         "dct:accessRights": {
-            "@id": ACCESS_RIGHTS_MAP.get(
-                governance.sensitivity_level.value, "edp:unknownAccessRight"
-            )
+            "@id": ACCESS_RIGHTS_MAP[governance.sensitivity_level.value]
         },
         "dct:accrualPeriodicity": {"@id": FREQUENCY_MAP[operational.update_frequency]},
         "dct:conformsTo": {

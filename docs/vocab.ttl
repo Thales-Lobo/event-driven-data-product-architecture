@@ -1,4 +1,5 @@
 @prefix dct: <http://purl.org/dc/terms/> .
+@prefix dqv: <http://www.w3.org/ns/dqv#> .
 @prefix edp: <https://w3id.org/event-driven-data-product-architecture/vocab#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
@@ -114,7 +115,7 @@ edp:versionCount a rdf:Property ;
     rdfs:comment "The number of versions a dataset holds, or a dataset series across its periods."@en ;
     rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
 
-edp:onDemand a dct:Frequency ;
-    rdfs:label "on demand"@en ;
-    rdfs:comment "An update frequency: the asset is updated when its inputs change, not on a schedule."@en ;
+edp:dataQualityScoreMetric a dqv:Metric ;
+    rdfs:label "data quality score metric"@en ;
+    rdfs:comment "The metric of the data quality score that a version's operational metadata records, from 0 to 100."@en ;
     rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
