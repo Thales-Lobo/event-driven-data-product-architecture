@@ -268,5 +268,11 @@ What survives, by kind:
 | `schemas` | `scripts/export_schemas.py --check`: every declared JSON Schema is exactly its model's export, every file under `docs/schemas/` is a valid 2020-12 schema whose `$id` is its own URL, no file the base branch has was changed or removed, and each version of a schema moved its number by at least what its change needs, by `docs/SPEC.md`'s table, without reusing a retired member (ADR 0005). Fetches the whole history, to read the base branch |
 | `docs` | markdownlint over every Markdown file, then lychee (`lychee.toml`) over every link in them: relative file links, their anchors (`file.md#section`, within and across files), and external URLs (2xx or 429 accepted, three retries). Excluded, each for a reason given in `lychee.toml`: `localhost` (the stack is not running in the job), URL templates such as `{version}`, repository pages that need a login or do not exist before a release, and the generated `CHANGELOG.md`. The link check also runs daily, so link rot is reported when no PR is open |
 
-All of them are required through the single `ok` check (ADR 0002). Two workflows run outside it,
-on `main` and on a schedule: `Mutation` ([mutation score](#mutation-score)) and Scorecard.
+All of them are required through the single `ok` check (ADR 0002). Three workflows run outside it,
+on `main`:
+
+- `Mutation` ([mutation score](#mutation-score)), also on a schedule;
+- Scorecard, also on a schedule;
+- `Pages`, which deploys `docs/schemas/` and `docs/vocab.ttl` to GitHub Pages, where the project's
+  namespace resolves (ADR 0006). The unit suite checks the vocabulary before it is deployed
+  (`tests/unit/test_vocabulary.py`).

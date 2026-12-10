@@ -50,8 +50,8 @@ EVENT_TYPE_PREFIX = f"org.w3id.{NAMESPACE.removeprefix('https://w3id.org/').stri
 #: Every class and property minted in ``edp:``, declared once. A published document may
 #: use an ``edp:`` class or predicate only if it is listed here, as what it is, so a
 #: misspelling cannot mint a new term unnoticed (tests/unit/test_projections.py); this is
-#: also the vocabulary a w3id.org registration would publish. Concepts used as values
-#: (``edp:onDemand``, ``edp:frequency/...``) are individuals, not terms of the schema.
+#: also the vocabulary the namespace resolves to (``docs/vocab.ttl``, ADR 0006). Concepts
+#: used as values are individuals, not terms of the schema (``EDP_INDIVIDUALS``).
 EDP_CLASSES = frozenset({"ControlPlaneEvent"})
 EDP_PROPERTIES = frozenset(
     {
@@ -79,6 +79,79 @@ EDP_PROPERTIES = frozenset(
         "sourceConnector",
     }
 )
+#: Values minted in ``edp:``: the update frequency no authority table has.
+EDP_INDIVIDUALS = frozenset({"onDemand"})
+
+#: What each ``edp:`` term means: one entry for every class, property and individual
+#: above, published as its ``rdfs:comment`` in the vocabulary document.
+EDP_DEFINITIONS: dict[str, str] = {
+    "ControlPlaneEvent": (
+        "A control-plane notification that a version of Base Data or of a Data Product"
+        " was written. A recalculation is started by one (prov:wasStartedBy)."
+    ),
+    "compression": "The compression of the stored data, if any.",
+    "dataQualityScore": "The data quality score of a version, from 0 to 100.",
+    "qualityStatus": (
+        "Where a version stands in quality checking: pending, validated or failed."
+    ),
+    "accessControl": (
+        "The name of the access-control policy that governs an asset. The catalog"
+        " publishes the policy itself in ODRL (odrl:hasPolicy)."
+    ),
+    "complianceTag": (
+        "A compliance regime that applies to an asset, such as a data-protection law."
+    ),
+    "baseDataId": (
+        "The identifier of the Base Data series that an entry of a composition lineage"
+        " used."
+    ),
+    "ruleId": "The identifier of the business rule that computed a Data Product version.",
+    "ruleVersion": (
+        "The version of the business rule that computed a Data Product version."
+    ),
+    "triggeredBy": (
+        "The identifier of the Base Data series whose update started the recalculation"
+        " that produced a Data Product version."
+    ),
+    "triggeredByVersion": (
+        "The version of the Base Data series whose update started the recalculation"
+        " that produced a Data Product version."
+    ),
+    "observationValue": (
+        "The value a version records: an observation for Base Data, the computed"
+        " indicator for a Data Product."
+    ),
+    "metadata": (
+        "The metadata of a version, in four dimensions: technical, operational,"
+        " business and governance."
+    ),
+    "technical": (
+        "The technical dimension of a version's metadata: its source, format and schema."
+    ),
+    "operational": (
+        "The operational dimension of a version's metadata: its freshness and quality."
+    ),
+    "business": (
+        "The business dimension of a version's metadata: its domain, description and"
+        " tags."
+    ),
+    "governance": (
+        "The governance dimension of a version's metadata: its owner, sensitivity,"
+        " access control and compliance."
+    ),
+    "periodCount": "The number of reference periods a dataset series has.",
+    "versionCount": (
+        "The number of versions a dataset holds, or a dataset series across its periods."
+    ),
+    "appliesToProduct": "The Data Product series a business rule (a prov:Plan) computes.",
+    "sourceConnector": (
+        "The source an ingestion activity read from, as its connector names it."
+    ),
+    "onDemand": (
+        "An update frequency: the asset is updated when its inputs change, not on a"
+        " schedule."
+    ),
+}
 
 # --- Controlled vocabularies reused instead of inventing our own --------------
 # The EU Authority Tables are the vocabularies DCAT-AP mandates; reusing them is

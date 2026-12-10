@@ -1,0 +1,120 @@
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix edp: <https://w3id.org/event-driven-data-product-architecture/vocab#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://w3id.org/event-driven-data-product-architecture/vocab> a owl:Ontology ;
+    dct:title "Event-Driven Data Product Architecture vocabulary"@en ;
+    dct:description "The terms the platform mints where no standard has one. Every other term it publishes comes from a standard vocabulary, such as DCAT 3, DCMI Metadata Terms or PROV-O."@en ;
+    rdfs:seeAlso <https://github.com/Thales-Lobo/event-driven-data-product-architecture/blob/main/docs/METADATA_STANDARDS.md> .
+
+edp:ControlPlaneEvent a rdfs:Class ;
+    rdfs:label "control plane event"@en ;
+    rdfs:comment "A control-plane notification that a version of Base Data or of a Data Product was written. A recalculation is started by one (prov:wasStartedBy)."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:accessControl a rdf:Property ;
+    rdfs:label "access control"@en ;
+    rdfs:comment "The name of the access-control policy that governs an asset. The catalog publishes the policy itself in ODRL (odrl:hasPolicy)."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:appliesToProduct a rdf:Property ;
+    rdfs:label "applies to product"@en ;
+    rdfs:comment "The Data Product series a business rule (a prov:Plan) computes."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:baseDataId a rdf:Property ;
+    rdfs:label "base data id"@en ;
+    rdfs:comment "The identifier of the Base Data series that an entry of a composition lineage used."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:business a rdf:Property ;
+    rdfs:label "business"@en ;
+    rdfs:comment "The business dimension of a version's metadata: its domain, description and tags."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:complianceTag a rdf:Property ;
+    rdfs:label "compliance tag"@en ;
+    rdfs:comment "A compliance regime that applies to an asset, such as a data-protection law."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:compression a rdf:Property ;
+    rdfs:label "compression"@en ;
+    rdfs:comment "The compression of the stored data, if any."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:dataQualityScore a rdf:Property ;
+    rdfs:label "data quality score"@en ;
+    rdfs:comment "The data quality score of a version, from 0 to 100."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:governance a rdf:Property ;
+    rdfs:label "governance"@en ;
+    rdfs:comment "The governance dimension of a version's metadata: its owner, sensitivity, access control and compliance."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:metadata a rdf:Property ;
+    rdfs:label "metadata"@en ;
+    rdfs:comment "The metadata of a version, in four dimensions: technical, operational, business and governance."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:observationValue a rdf:Property ;
+    rdfs:label "observation value"@en ;
+    rdfs:comment "The value a version records: an observation for Base Data, the computed indicator for a Data Product."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:operational a rdf:Property ;
+    rdfs:label "operational"@en ;
+    rdfs:comment "The operational dimension of a version's metadata: its freshness and quality."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:periodCount a rdf:Property ;
+    rdfs:label "period count"@en ;
+    rdfs:comment "The number of reference periods a dataset series has."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:qualityStatus a rdf:Property ;
+    rdfs:label "quality status"@en ;
+    rdfs:comment "Where a version stands in quality checking: pending, validated or failed."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:ruleId a rdf:Property ;
+    rdfs:label "rule id"@en ;
+    rdfs:comment "The identifier of the business rule that computed a Data Product version."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:ruleVersion a rdf:Property ;
+    rdfs:label "rule version"@en ;
+    rdfs:comment "The version of the business rule that computed a Data Product version."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:sourceConnector a rdf:Property ;
+    rdfs:label "source connector"@en ;
+    rdfs:comment "The source an ingestion activity read from, as its connector names it."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:technical a rdf:Property ;
+    rdfs:label "technical"@en ;
+    rdfs:comment "The technical dimension of a version's metadata: its source, format and schema."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:triggeredBy a rdf:Property ;
+    rdfs:label "triggered by"@en ;
+    rdfs:comment "The identifier of the Base Data series whose update started the recalculation that produced a Data Product version."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:triggeredByVersion a rdf:Property ;
+    rdfs:label "triggered by version"@en ;
+    rdfs:comment "The version of the Base Data series whose update started the recalculation that produced a Data Product version."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:versionCount a rdf:Property ;
+    rdfs:label "version count"@en ;
+    rdfs:comment "The number of versions a dataset holds, or a dataset series across its periods."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:onDemand a dct:Frequency ;
+    rdfs:label "on demand"@en ;
+    rdfs:comment "An update frequency: the asset is updated when its inputs change, not on a schedule."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
