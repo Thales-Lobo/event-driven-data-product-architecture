@@ -48,6 +48,11 @@ it.
   deserialized, never by relaxing a model.
 - The catalog publishes a record's metadata as its model reads it: a member it does not know is
   not published, and what it publishes has been validated.
+- **No read path bypasses the model.** In Python, stored metadata is read only through the open
+  reader. The SQL consumption views read it by path, outside Python, so every path they read must be
+  a member of the model stored in that table. They publish only the members they name. A record
+  schema's first major version must therefore update the views with it.
+  `tests/unit/test_read_paths.py` checks both.
 
 ### What breaks a reader
 
