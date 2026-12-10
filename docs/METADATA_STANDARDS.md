@@ -70,8 +70,10 @@ each dimension has a natural home, and *operational* metadata has none.
 Terms in `edp:` are the platform's own, declared in the same context. Minting terms where no
 standard fits is how standards profiles work: DCAT-AP does the same. Every `edp:` property and class
 is listed once, as a class or a property (`adapters/standards/namespaces.py`), so a misspelling
-cannot mint a new one. The `edp:` namespace (`https://w3id.org/edp#`) is a placeholder until it is
-registered at w3id.org.
+cannot mint a new one. `edp:` is the local prefix of
+`https://w3id.org/event-driven-data-product-architecture/vocab#`, under the project's permanent
+identifier: the dissertation's title and the repository's name (ADR 0006). It resolves once the
+maintainer registers it at w3id.org (#155).
 
 ## Identity
 
@@ -170,7 +172,7 @@ validation covers it, and a copy of it outside its topic keeps its envelope.
 |---|---|
 | `id` | The event's URI, derived from the key of the version announced. It is also the entity a recalculation `prov:wasStartedBy`, so the message and the trigger in the provenance graph are one resource. A re-sent notification of one version keeps its id, and CloudEvents lets a consumer treat it as a duplicate |
 | `source` | The service that wrote it: `{base}/agents/ingestion-service` or `{base}/agents/orchestrator` |
-| `type` | `org.w3id.edp.base_data.updated` or `org.w3id.edp.data_product.recalculated`: the reverse-DNS prefix the specification recommends, from the `edp:` namespace |
+| `type` | `org.w3id.event-driven-data-product-architecture.base_data.updated` or `org.w3id.event-driven-data-product-architecture.data_product.recalculated`: the reverse-DNS prefix the specification recommends, derived from the project's namespace (ADR 0006) |
 | `subject` | The URI of the version announced, which the catalog serves: the event says where its value is |
 | `time` | When the version was written |
 | `dataschema` | The `$id` of the JSON Schema of `data` at the version written, which resolves to that schema in this repository (ADR 0005) |

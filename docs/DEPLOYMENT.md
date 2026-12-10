@@ -119,8 +119,9 @@ docker compose down -v && docker compose up --build -d
 
 **`datamesh_events_failed_total` keeps rising, with a validation error in the orchestrator's log**
 The topic still holds events in a format from before #24: without the CloudEvents envelope, or with
-a `value` the current contract rejects. A failed event is retried in place, so it blocks its
-partition. The same reset clears the topics.
+a `value` the current contract rejects. Events from before #155 have a `type` under the retired
+`org.w3id.edp` prefix, which the orchestrator also rejects. A failed event is retried in place, so it
+blocks its partition. The same reset clears the topics.
 
 **The api or the orchestrator exits at startup with `TopologyMismatchError`**
 A Kafka topic exists, but not as `src/datamesh/infrastructure/kafka_topology.py` declares it, for
