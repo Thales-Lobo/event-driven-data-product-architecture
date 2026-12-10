@@ -8,7 +8,7 @@ cold session resuming the work (`/resume`).
 - Active milestone: M2 Metadata standards
 - Active issue: #134 Dublin Core profile for completeness, validity and usage restrictions
 - Active branch: none
-- Last merged PR: #162 fix(standards): on_demand is the EU frequency AS_NEEDED, before 0.1.0
+- Last merged PR: #162 fix(standards): on_demand is the EU frequency AS_NEEDED, and every edp: value is declared
 - Next action: #134's first PR, on `docs/m2-adr-0007`: ADR 0007 supersedes ADR 0004, whose premise
   (one image, so the planes upgrade together) #144 ✓ invalidated, and reviews its decision 6 under the
   maintainer's steer of 2026-12-10: DCMI Metadata Terms, not the fifteen-element namespace; the
@@ -132,7 +132,8 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    Python and for the SQL views (a finding of #151 ✓, D-035, for #152); #157 ✓ (#161 ✓) `/resume`
    loads only what it needs, 32.9 KB to 12.4 KB at a session start. Then #134 the Dublin Core
    profile (Silva et al., 2024), with an ADR superseding ADR 0004 (R6): #162 ✓ `on_demand` is the EU
-   frequency `AS_NEEDED`, not an `edp:` term (D-036), before 0.1.0; #27 RDF Data Cube with SDMX
+   frequency `AS_NEEDED`, not an `edp:` term (D-036), and the quality-score metric, the one `edp:`
+   value the platform owns, is declared in the vocabulary, before 0.1.0; #27 RDF Data Cube with SDMX
    concepts; #26 ODPS and ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
