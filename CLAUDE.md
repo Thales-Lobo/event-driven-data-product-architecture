@@ -151,7 +151,8 @@ between any two steps, so it must be true at every moment:
 - Every planned task is a GitHub issue in its milestone (M0–M6).
 - Architectural decisions get an ADR in `docs/adr/NNNN-title.md` (MADR 4): options, recommendation,
   proceed, and a Confirmation section naming the test or check that fails when the decision is
-  broken. The maintainer may reject it in PR review.
+  broken. The maintainer may reject it in PR review. Never edit an accepted ADR's body: a new ADR
+  supersedes it, and only the old one's status line changes.
 - A convention is justified on its merits or by the authority that defines it (Conventional
   Commits, Semantic Versioning, Keep a Changelog, MADR, OpenSSF, the relevant data standard),
   never by another repository (ADR 0002, decision 9).
