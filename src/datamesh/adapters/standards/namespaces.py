@@ -29,6 +29,9 @@ ADMS = "http://www.w3.org/ns/adms#"
 SKOS = "http://www.w3.org/2004/02/skos/core#"
 ODRL = "http://www.w3.org/ns/odrl/2/"
 XSD = "http://www.w3.org/2001/XMLSchema#"
+# The quality dimensions of the DQV Note's appendix (Zaveri et al., 2016): DQV names
+# dimensions through it, and leaves metrics to their publishers.
+LDQD = "http://www.w3.org/2016/05/ldqd#"
 # ProvONE extends PROV-O with the prospective/retrospective workflow
 # distinction. Included as an *optional profile* on top of PROV-O, not as the
 # primary serialization: the conceptual model is exactly right for this
@@ -82,7 +85,14 @@ EDP_PROPERTIES = frozenset(
 #: value an authority defines is published as the authority's concept (``FREQUENCY_MAP``,
 #: ``ACCESS_RIGHTS_MAP``); a metric is the platform's own, since DQV leaves metrics to
 #: their publishers.
-EDP_INDIVIDUALS: dict[str, str] = {"dataQualityScoreMetric": f"{DQV}Metric"}
+EDP_INDIVIDUALS: dict[str, str] = {
+    "completenessMetric": f"{DQV}Metric",
+    "dataQualityScoreMetric": f"{DQV}Metric",
+}
+
+#: The dimension each metric measures, where it measures one (``dqv:inDimension``). The
+#: data quality score aggregates checks across dimensions, so it names none.
+METRIC_DIMENSIONS: dict[str, str] = {"completenessMetric": f"{LDQD}completeness"}
 
 #: What each ``edp:`` term means: one entry for every class, property and individual
 #: above, published as its ``rdfs:comment`` in the vocabulary document.
@@ -149,6 +159,12 @@ EDP_DEFINITIONS: dict[str, str] = {
     "sourceConnector": (
         "The source an ingestion activity read from, as its connector names it."
     ),
+    "completenessMetric": (
+        "The share, from 0 to 1, of what a version's definition requires that the"
+        " version has: for a Data Product, the dependencies of its definition that its"
+        " composition lineage covers; for Base Data, the required fields of its"
+        " observation."
+    ),
     "dataQualityScoreMetric": (
         "The metric of the data quality score that a version's operational metadata"
         " records, from 0 to 100."
@@ -199,6 +215,7 @@ PREFIXES: dict[str, str] = {
     "odrl": ODRL,
     "xsd": XSD,
     "provone": PROVONE,
+    "ldqd": LDQD,
     "edp": EDP,
 }
 

@@ -30,6 +30,7 @@ from datamesh.adapters.standards.namespaces import (
     DCT,
     DQV,
     FOAF,
+    LDQD,
     ODRL,
     PROV,
     PROVONE,
@@ -72,6 +73,8 @@ VOCABULARIES = [
     # and the PROV notes, which share the namespace.
     Vocabulary("prov", PROV, "https://www.w3.org/ns/prov.ttl", "turtle"),
     Vocabulary("dqv", DQV, "https://www.w3.org/ns/dqv.ttl", "turtle"),
+    # DQV's dimensions: what the completeness metric names with dqv:inDimension.
+    Vocabulary("ldqd", LDQD, "https://www.w3.org/2016/05/ldqd.ttl", "turtle"),
     Vocabulary("odrl", ODRL, "https://www.w3.org/ns/odrl/2/ODRL22.ttl", "turtle"),
     Vocabulary("foaf", FOAF, "https://xmlns.com/foaf/spec/index.rdf", "xml"),
     Vocabulary("skos", SKOS, "https://www.w3.org/2009/08/skos-reference/skos.rdf", "xml"),

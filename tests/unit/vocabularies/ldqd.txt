@@ -1,0 +1,26 @@
+# http://www.w3.org/2016/05/ldqd#
+# Source: https://www.w3.org/2016/05/ldqd.ttl
+# SHA-256: ba8815f1c0444bd15efc7edc6dffb8383a152f03610425f7b1ac05a6a17742e8
+# Pinned: 2026-12-10 by scripts/pin_vocabularies.py; do not edit by hand.
+other accessibilityDimensions
+other availability
+other completeness
+other conciseness
+other consistency
+other contextualDimensions
+other interlinking
+other interoperability
+other interpretability
+other intrinsicDimensions
+other licensing
+other performance
+other relevancy
+other representationalConciseness
+other representationalDimensions
+other security
+other semanticAccuracy
+other syntacticValidity
+other timeliness
+other trustworthiness
+other understandability
+other versatility

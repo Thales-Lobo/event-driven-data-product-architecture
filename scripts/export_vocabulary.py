@@ -26,6 +26,8 @@ from datamesh.adapters.standards.namespaces import (
     EDP_DEFINITIONS,
     EDP_INDIVIDUALS,
     EDP_PROPERTIES,
+    LDQD,
+    METRIC_DIMENSIONS,
 )
 
 PATH = "docs/vocab.ttl"
@@ -38,6 +40,7 @@ _PREFIXES = {
     "dct": DCT,
     "dqv": DQV,
     "edp": EDP,
+    "ldqd": LDQD,
     "owl": "http://www.w3.org/2002/07/owl#",
     "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
     "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
@@ -63,9 +66,11 @@ def label(term: str) -> str:
 
 
 def _term(term: str, kind: str) -> str:
+    dimension = METRIC_DIMENSIONS.get(term)
     return (
         f"edp:{term} a {kind} ;\n"
-        f"    rdfs:label {_literal(label(term))} ;\n"
+        + (f"    dqv:inDimension {_compact(dimension)} ;\n" if dimension else "")
+        + f"    rdfs:label {_literal(label(term))} ;\n"
         f"    rdfs:comment {_literal(EDP_DEFINITIONS[term])} ;\n"
         f"    rdfs:isDefinedBy <{ONTOLOGY}> .\n"
     )

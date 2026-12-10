@@ -47,6 +47,8 @@ each dimension has a natural home, and *operational* metadata has none.
 | **Operational** | | **The partial gap** |
 | `update_frequency` | `dct:accrualPeriodicity` | Declared by the source's producer, from a closed set (#133). Each value is a concept of the EU Frequency authority table; `on_demand` is `AS_NEEDED`, "updated as deemed necessary". The platform defines no frequency of its own. A value outside the set is refused at ingestion, never published as a term nobody defined |
 | `last_refresh` | `dct:modified` | |
+| `last_refresh` and `update_frequency` | `dct:valid` | When the version is current: an ISO 8601 interval from the refresh to one update period later. A product's interval ends no later than its earliest-ending input's. The end is missing when the frequency has no period (`AS_NEEDED`, `CONT`, `IRREG`), as DCMI allows, and a product computed from an input already out of date has an interval that ends as it starts (ADR 0007) |
+| Completeness, computed | `dqv:hasQualityMeasurement` | A `dqv:QualityMeasurement` of `edp:completenessMetric`, in the dimension `ldqd:completeness`. For a product, it is the share of its definition's dependencies that its lineage covers; for Base Data, the share of its observation's required fields. It is never declared, and is 1 by construction until a source delivers many rows (ADR 0007) |
 | `data_quality_score` | `dqv:hasQualityMeasurement` | A `dqv:QualityMeasurement` of the metric `edp:dataQualityScoreMetric` |
 | `quality_status` | `edp:qualityStatus` | No standard term |
 | **Business** | | Dublin Core and DCAT |
@@ -56,7 +58,7 @@ each dimension has a natural home, and *operational* metadata has none.
 | **Governance** | | DCAT-AP's choices, and ODRL |
 | `owner_domain` | `dct:publisher` | An agent URI per owning domain |
 | `sensitivity_level` | `dct:accessRights` | The EU Access Right table. `internal` and `restricted` both map to `NON_PUBLIC`: the table's `RESTRICTED` means "available under conditions", which an internal flag does not assert |
-| `access_control` | `odrl:hasPolicy` | An `odrl:Set` granting `odrl:read`; the raw value is kept as `edp:accessControl` |
+| `access_control` | `odrl:hasPolicy` | An `odrl:Set` granting `odrl:read`, whose `dct:identifier` is the declared policy name. In the context, the record's own field is `edp:accessControl` (ADR 0007) |
 | `compliance_tags` | `edp:complianceTag` | |
 | **Provenance** (Base Data) | | W3C PROV-O |
 | `extraction_timestamp` | `prov:generatedAtTime` | |
@@ -224,6 +226,7 @@ is normative in [`SPEC.md`](SPEC.md) (ADR 0005).
 | [ODRL](https://www.w3.org/TR/odrl-model/) | W3C Recommendation | Access policy, as DCAT-AP uses it |
 | [ProvONE](https://github.com/DataONEorg/sem-prov-ontologies/tree/main/provenance/ProvONE) | DataONE, never standardized | Its prospective/retrospective model is adopted; its classes are an optional layer on PROV-O |
 | [DQV](https://www.w3.org/TR/vocab-dqv/) | W3C **Note** | The weakest link; used because DCAT-AP uses it |
+| [DQV dimensions (`ldqd`)](https://www.w3.org/2016/05/ldqd) | Published with the DQV Note, from Zaveri et al. (2016) | The completeness dimension; DQV names dimensions through it and leaves metrics to their publishers |
 
 ## How the claims are checked
 
@@ -234,6 +237,8 @@ is normative in [`SPEC.md`](SPEC.md) (ADR 0005).
 | Identifiers are derived and period-qualified | `tests/unit/test_identity.py` |
 | Every projection keeps a version inside its own period | `tests/unit/test_projections.py` |
 | Every predicate and class published is a term its vocabulary defines; no key is dropped by a JSON-LD processor; every statement is in the default graph | `tests/unit/test_projections.py`, offline, against the terms of each vocabulary's published RDF, pinned in `tests/unit/vocabularies/` by `scripts/pin_vocabularies.py` (with the source URL and its SHA-256), and `edp:` against `EDP_CLASSES` and `EDP_PROPERTIES` (#123). A term is checked as what it is: a property used as a class fails, as does a literal whose datatype XSD does not define |
+| Every IRI published as a value in a pinned vocabulary's namespace is a term that vocabulary describes (`ldqd:completeness`, `odrl:read`), and the completeness metric's dimension is one `ldqd` describes | `tests/unit/test_projections.py` and `tests/unit/test_vocabulary.py`, against the same pins |
+| A product version's completeness cannot change: product definitions are insert-only until #31 versions them | `tests/unit/test_definitions.py` |
 | Every OpenLineage event is a valid `RunEvent`, and every facet is valid against its definition and sits where its kind belongs; a recalculation names its inputs at the exact versions used, its rule and its trigger | `tests/unit/test_openlineage.py`, offline, against the spec's schemas pinned in `tests/unit/openlineage_schemas/` by `scripts/pin_openlineage_schemas.py` (with each URL's SHA-256) and the platform's own (#124) |
 | Every control-plane message is a valid CloudEvent whose id is derived from the version it announces and names the same trigger as PROV-O, and whose `dataschema` resolves to the schema that validates its data; a reader gets back exactly the event sent, discards what it does not know, and rejects anything else | `tests/unit/test_cloudevents.py`, offline, against the specification's JSON Schema pinned in `tests/unit/cloudevents_schemas/` by `scripts/pin_cloudevents_schema.py`; `tests/integration/test_write_path.py` reads the records from Kafka (#24) |
 | Every published schema is exactly its model's export, a valid JSON Schema 2020-12 document identified by its own URL, and unchanged once published; each new version is numbered for what its change breaks | `scripts/export_schemas.py --check`, the `schemas` CI job, against the branch it merges into; `tests/unit/test_json_schema.py` and `tests/unit/test_schema_versions.py`, one case per row of `SPEC.md`'s table and reader (#25) |
