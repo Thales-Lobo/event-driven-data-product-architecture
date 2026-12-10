@@ -20,6 +20,7 @@ section ([`DISSERTATION_CONTEXT.md`](DISSERTATION_CONTEXT.md)).
 |---|---|---|
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | How is the platform built, and why that way? | The proposed architecture (Ch. 4) |
 | [`METADATA_STANDARDS.md`](METADATA_STANDARDS.md) | How does the metadata map onto established standards, and where does it deliberately not? | Standards and the metadata model (§2.5, §4.4) |
+| [`PROFILE.md`](PROFILE.md) | What must a published version state about its completeness, validity and usage restrictions, and how is that checked? | Contribution 2 (§1.3, §2.5) |
 | [`schemas/`](schemas/) | Which JSON Schemas does a record, a payload or an event follow, at which version? | Validation (§4.4.4) |
 | [`SPEC.md`](SPEC.md) | What exactly must a record, a payload or an event be to be valid, and which schema changes break which reader? | Validation (§4.4.4); the metadata model (§4.4) with #28 |
 | [`adr/`](adr/) | Which decision was taken, against which alternatives, and what fails if it is broken? | The decisions each chapter cites |
