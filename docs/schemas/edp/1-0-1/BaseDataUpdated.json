@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Thales-Lobo/event-driven-data-product-architecture/main/docs/schemas/edp/1-0-1/BaseDataUpdated.json",
+  "title": "BaseDataUpdated",
+  "description": "The data of an org.w3id.event-driven-data-product-architecture.base_data.updated CloudEvent: the key of the Base Data version it announces.",
+  "additionalProperties": false,
+  "properties": {
+    "base_data_id": {
+      "title": "Base Data Id",
+      "type": "string"
+    },
+    "reference_period": {
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+      "title": "Reference Period",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "base_data_id",
+    "reference_period",
+    "version"
+  ],
+  "type": "object"
+}

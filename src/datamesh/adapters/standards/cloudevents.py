@@ -17,8 +17,7 @@ The attributes carry what the domain event already knows, nothing new:
 - ``partitionkey`` (the Partitioning extension) is the entity id, the record's Kafka key,
   so a copy of the message outside its topic still says how it was ordered.
 - ``type`` is the domain event's type under a reverse-DNS prefix, as the specification
-  recommends: ``org.w3id.edp`` mirrors the platform's ``edp:`` namespace
-  (``https://w3id.org/edp#``), a placeholder until it is registered.
+  recommends: the reverse-DNS form of the platform's namespace (ADR 0006).
 - ``time`` is when the version was written, and ``data`` is the rest of the domain
   event: the version's key.
 - ``dataschema`` is the ``$id`` of the JSON Schema of ``data`` at the version this code
@@ -46,13 +45,14 @@ from datamesh.adapters.standards.json_schema import (
     named_schema,
     read_open,
 )
+from datamesh.adapters.standards.namespaces import EVENT_TYPE_PREFIX
 from datamesh.domain.events import BaseDataUpdatedEvent, DataProductRecalculatedEvent
 
 #: The ``content-type`` of the Kafka record: the JSON event format, structured mode.
 CONTENT_TYPE = "application/cloudevents+json; charset=UTF-8"
 
-#: Reverse-DNS form of ``https://w3id.org/edp``, the platform's namespace.
-TYPE_PREFIX = "org.w3id.edp."
+#: Every event ``type`` starts with this, the namespace's reverse-DNS form (ADR 0006).
+TYPE_PREFIX = EVENT_TYPE_PREFIX
 
 #: The platform service that writes each kind of event, as a ``prov:Agent`` slug.
 _SOURCES = {

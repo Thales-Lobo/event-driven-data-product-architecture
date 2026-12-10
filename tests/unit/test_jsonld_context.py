@@ -19,7 +19,13 @@ from pydantic import BaseModel
 from rdflib import Graph
 
 from datamesh.adapters.standards.dcat import annotate
-from datamesh.adapters.standards.namespaces import EDP, json_ld_context
+from datamesh.adapters.standards.namespaces import (
+    EDP,
+    EVENT_TYPE_PREFIX,
+    NAMESPACE,
+    PREFIXES,
+    json_ld_context,
+)
 from datamesh.domain.metadata import (
     BaseDataMetadata,
     BusinessMetadata,
@@ -103,3 +109,11 @@ def test_an_annotated_product_keeps_its_trigger_as_rdf() -> None:
         if str(predicate).startswith(f"{EDP}triggeredBy")
     }
     assert triggers == {(f"{EDP}triggeredBy", I), (f"{EDP}triggeredByVersion", "2")}
+
+
+def test_the_platform_identifiers_are_its_own_and_change_only_on_purpose() -> None:
+    # Every document and event already published carries these (ADR 0006), so changing
+    # one breaks them all: it happens here, deliberately, or not at all.
+    assert NAMESPACE == "https://w3id.org/event-driven-data-product-architecture/"
+    assert PREFIXES["edp"] == EDP == f"{NAMESPACE}vocab#"
+    assert EVENT_TYPE_PREFIX == "org.w3id.event-driven-data-product-architecture."

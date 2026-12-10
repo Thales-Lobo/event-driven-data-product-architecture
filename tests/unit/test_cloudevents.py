@@ -75,7 +75,9 @@ def test_every_message_is_a_valid_cloudevent(
     assert datetime.fromisoformat(message["time"]) == AT
     assert urlparse(message["source"]).scheme == "http"
     # The specification recommends a reverse-DNS prefix on the type.
-    assert message["type"] == f"org.w3id.edp.{event.event_type}"
+    assert message["type"] == (
+        f"org.w3id.event-driven-data-product-architecture.{event.event_type}"
+    )
 
 
 @pytest.mark.parametrize("event", EVENTS, ids=lambda e: e.event_type)

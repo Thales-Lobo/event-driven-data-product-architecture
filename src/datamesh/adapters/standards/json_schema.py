@@ -19,6 +19,7 @@ from typing import Annotated, Any, Literal, Union, get_args, get_origin
 
 from pydantic import BaseModel
 
+from datamesh.adapters.standards.namespaces import EVENT_TYPE_PREFIX
 from datamesh.domain.events import BaseDataUpdatedEvent, DataProductRecalculatedEvent
 from datamesh.domain.ingestion import IngestionPayload
 from datamesh.domain.metadata import BaseDataMetadata, DataProductMetadata
@@ -172,20 +173,20 @@ SCHEMAS: dict[str, Schema] = {
         ),
         Schema(
             "BaseDataUpdated",
-            "1.0.0",
+            "1.0.1",
             "open",
             BaseDataUpdatedEvent,
-            "The data of an org.w3id.edp.base_data.updated CloudEvent: the key of the"
-            " Base Data version it announces.",
+            f"The data of an {EVENT_TYPE_PREFIX}base_data.updated CloudEvent: the key of"
+            " the Base Data version it announces.",
             event_data=True,
         ),
         Schema(
             "DataProductRecalculated",
-            "1.0.0",
+            "1.0.1",
             "open",
             DataProductRecalculatedEvent,
-            "The data of an org.w3id.edp.data_product.recalculated CloudEvent: the key"
-            " of the Data Product version it announces.",
+            f"The data of an {EVENT_TYPE_PREFIX}data_product.recalculated CloudEvent: the"
+            " key of the Data Product version it announces.",
             event_data=True,
         ),
     )
