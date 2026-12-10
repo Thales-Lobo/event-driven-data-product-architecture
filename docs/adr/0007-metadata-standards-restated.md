@@ -153,6 +153,14 @@ nothing in it that rests on the invalidated premise.
      DQV leaves metrics to whoever publishes them, and `ldqd` defines dimensions, not metrics. Today
      the value is 1 by construction (ADR 0004 gives the reason). Publishing it lets a consumer check
      an invariant the platform enforces.
+     - **Precondition.** A measurement of an immutable version must not change. A product's value
+       reads its definition, which is one unversioned row per product. It is fixed only because a
+       definition is inserted once and never updated: `api/seed.py` inserts it only when absent,
+       and nothing else writes one. The PROV plan's input ports already rest on the same
+       precondition.
+     - **When it stops holding.** #31, which loads definitions from YAML, makes them changeable.
+       Before it lands, definitions must be versioned, and each product version must record the
+       definition it was computed under.
    - **Validity** is `dct:valid`, the interval during which a version is current. It is distinct
      from `dct:temporal`, which the catalog already publishes as the reference period the data
      describes.
@@ -213,3 +221,7 @@ nothing in it that rests on the invalidated premise.
     defined in its vocabulary.
   - **The metric is declared.** `tests/unit/test_vocabulary.py` fails unless
     `edp:completenessMetric` is declared as a `dqv:Metric` in `ldqd:completeness`.
+  - **A published profile never changes.** The `schemas` job fails when a file under
+    `docs/schemas/profile/` that is already on `main` changes.
+  - **Definitions stay insert-only.** A test fails when code other than the seed's insert-if-absent
+    writes a product definition.
