@@ -7,12 +7,12 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #134 DCAT 3 profile for completeness, validity and usage restrictions
-- Active branch: none
+- Active branch: `feat/m2-dcat-profile` (#134's second PR, not yet opened)
 - Last merged PR: #163 docs(adr): ADR 0007 supersedes ADR 0004, and makes the descriptors a DCAT 3 profile
-- Next action: #134's second PR, on `feat/m2-dcat-profile`: the descriptors ADR 0007 decision 6 fixes,
-  in the DCAT projection: completeness (`edp:completenessMetric`, `ldqd` in the term check), `dct:valid`,
-  and `dct:identifier` for the policy's name, with a test that product definitions stay insert-only
-  (its precondition, noted on #31). The third PR publishes the DCTAP and checks it, closing #134.
+- Next action: on `feat/m2-dcat-profile`, where the descriptors are committed (completeness,
+  `dct:valid`, the policy's `dct:identifier`, the insert-only test), rebuild the three images, run
+  the e2e suite and `scripts/validate_standards.py`, then open the PR (Part of #134, no closing
+  keyword). The third PR publishes the DCTAP and checks it.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
