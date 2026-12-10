@@ -48,8 +48,9 @@ def test_every_declared_schema_is_committed_exactly_as_its_model_exports_it() ->
 
 
 def test_every_published_schema_is_valid_2020_12_and_identified_by_its_own_url() -> None:
-    assert TREE  # the OpenLineage facets' (#124) are checked too
-    for path, content in TREE.items():
+    schemas = {path: content for path, content in TREE.items() if path.endswith(".json")}
+    assert schemas  # the OpenLineage facets' (#124) are checked too
+    for path, content in schemas.items():
         assert es._document_problems(path, content) == []
         assert json.loads(content)["$id"] == f"{REPOSITORY_URL}/{path}"
 
@@ -147,6 +148,16 @@ def test_a_schema_with_another_id_or_an_invalid_keyword_is_reported() -> None:
     assert [problem.split(" (")[0] for problem in problems] == [
         f"{path}: $id is not the file's own URL, {REPOSITORY_URL}/{path}",
         f"{path}: not a valid JSON Schema 2020-12",
+    ]
+
+
+def test_a_published_profile_is_immutable_and_not_read_as_a_schema() -> None:
+    # The profile's tables live beside the schemas (ADR 0007): never JSON Schemas, and
+    # never changed once published.
+    table = "docs/schemas/profile/1-0-0/profile.csv"
+    assert es.check({**TREE, table: b"shapeID\n"}, base={}) == []
+    assert es.check({**TREE, table: b"shapeID,note\n"}, base={table: b"shapeID\n"}) == [
+        f"{table}: published, and changed; publish a new version instead"
     ]
 
 

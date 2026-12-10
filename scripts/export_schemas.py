@@ -11,8 +11,8 @@ With ``--check`` (the ``schemas`` CI job), fails when:
 - a schema has a file for a version above the one the code declares;
 - a file under ``docs/schemas/`` is not a valid JSON Schema 2020-12 document, or its
   ``$id`` is not its own URL;
-- a file that exists on the base revision has changed or gone: a published version is
-  immutable;
+- a file under ``docs/schemas/`` that exists on the base revision has changed or gone: a
+  published version is immutable, a schema's or the profile's (ADR 0007);
 - a version's number moved by less than its change from the previous version needs
   (``docs/SPEC.md``, "What breaks a reader"), or it reuses a member name that an earlier
   version retired.
@@ -40,7 +40,8 @@ from datamesh.adapters.standards.json_schema import (
     SCHEMAS,
 )
 
-#: Every published schema of the repository, the OpenLineage facets' included (#124).
+#: Every published schema of the repository, the OpenLineage facets' included (#124), and
+#: the versions of the DCAT 3 profile (ADR 0007), which are tables, not schemas.
 ROOT = "docs/schemas"
 
 #: Repository path -> content, for the files under ``ROOT``.
@@ -149,7 +150,8 @@ def check(tree: Files, base: Files) -> list[str]:
         for name, schema in SCHEMAS.items()
     }
     for path, content in sorted(tree.items()):
-        problems.extend(_document_problems(path, content))
+        if path.endswith(".json"):
+            problems.extend(_document_problems(path, content))
         found = _version(path)
         if found and found[0] in declared and found[1] > declared[found[0]]:
             problems.append(f"{path}: above the declared version of {found[0]}")
@@ -181,7 +183,8 @@ def export(tree: Files, base: Files) -> tuple[dict[str, bytes], list[str]]:
 def _tree(root: Path) -> dict[str, bytes]:
     return {
         path.relative_to(root).as_posix(): path.read_bytes()
-        for path in sorted((root / ROOT).rglob("*.json"))
+        for path in sorted((root / ROOT).rglob("*"))
+        if path.is_file()
     }
 
 
@@ -194,9 +197,7 @@ def _base(ref: str) -> dict[str, bytes]:
         listed = _git("ls-tree", "-r", "--name-only", ref, "--", ROOT).decode().split()
     except subprocess.CalledProcessError as error:
         sys.exit(f"cannot read {ref}: {error.stderr.decode().strip()}")
-    return {
-        path: _git("show", f"{ref}:{path}") for path in listed if path.endswith(".json")
-    }
+    return {path: _git("show", f"{ref}:{path}") for path in listed}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -215,7 +216,7 @@ def main(argv: list[str] | None = None) -> int:
             print(problem)
         if problems:
             return 1
-        print(f"{len(tree)} schemas under {ROOT}/ are current, valid and unchanged")
+        print(f"{len(tree)} files under {ROOT}/ are current, valid and unchanged")
         return 0
 
     writes, refused = export(tree, base)
