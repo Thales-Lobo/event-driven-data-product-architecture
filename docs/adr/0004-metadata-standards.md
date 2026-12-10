@@ -1,10 +1,9 @@
 # ADR 0004: A standard for each metadata concern, at the boundary
 
 - Date: 2026-12-07
-- Status: accepted. Every decision is the agent's recommendation and may be rejected in review.
-  Decision 3's "No forward compatibility" is superseded by ADR 0005 (2026-12-09).
-  Decision 6 makes the qualification's second contribution concrete and is flagged for the
-  maintainer.
+- Status: superseded by [ADR 0007](0007-metadata-standards-restated.md) (2026-12-10), whose context
+  names the premise that stopped holding. Accepted 2026-12-07; decision 3's "No forward
+  compatibility" was superseded by ADR 0005 (2026-12-09).
 - Implementation: #24 (decision 2), #133 and #134 (decision 6), #25 (decision 3), #27 (decision 5),
   #26 (decision 4).
 - Continues D-013: a standard is a projection of the canonical model, never its stored form.
