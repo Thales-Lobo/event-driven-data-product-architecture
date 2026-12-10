@@ -6,13 +6,12 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #156 no read path bypasses the model
+- Active issue: #157 `/resume` loads only the context it needs
 - Active branch: none
-- Last merged PR: #159 feat(standards): the vocabulary document, deployed to GitHub Pages
-- Next action: #156 on `test/m2-read-paths`: a unit test that every Python read of stored metadata
-  (`.asset_metadata`) goes through `read_open`; a unit test that every JSON path the consumption
-  views read is a member of the model stored in that table; D-035 recorded as a finding (its
-  evaluation line is in #152).
+- Last merged PR: #160 test(architecture): no read path bypasses the model
+- Next action: #157 on `chore/m2-resume-context`: measure what `/resume` loads today (`CLAUDE.md`,
+  all of `docs/PLAN.md`, the `gh` output), cut it to `Current state` plus the active milestone's
+  queue and compact `gh` queries (`--json` with `-q`), and report the before and after in the PR.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -25,7 +24,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #156 · #157 · #134 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #157 · #134 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -127,10 +126,10 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    the release notes show tests and CI (#104's N1); #155 ✓ the project's w3id.org namespace,
    resolved from GitHub Pages (R7): #158 ✓ the namespace and the event types derived from it, ADR
    0006 (D-034); #159 ✓ the vocabulary document, the Pages workflow, and the w3id.org pull request
-   drafted for the maintainer; then #156 no read path bypasses the model (a finding of #151 ✓,
-   D-035, for #152); #157 `/resume` loads only what it needs. Then #134 the Dublin Core profile
-   (Silva et al., 2024), with an ADR superseding ADR 0004 (R6); #27 RDF Data Cube with SDMX
-   concepts; #26 ODPS and ODCS; #28 SPEC.
+   drafted for the maintainer; then #156 ✓ (#160 ✓) no read path bypasses the model, checked for
+   Python and for the SQL views (a finding of #151 ✓, D-035, for #152); #157 `/resume` loads only
+   what it needs. Then #134 the Dublin Core profile (Silva et al., 2024), with an ADR superseding
+   ADR 0004 (R6); #27 RDF Data Cube with SDMX concepts; #26 ODPS and ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer
