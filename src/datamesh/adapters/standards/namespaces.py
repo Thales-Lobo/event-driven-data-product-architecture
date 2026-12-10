@@ -37,9 +37,15 @@ XSD = "http://www.w3.org/2001/XMLSchema#"
 PROVONE = "http://purl.dataone.org/provone/2015/01/15/ontology#"
 
 # --- This platform's own namespace --------------------------------------------
-# Placeholder pending a w3id.org registration (a free PR to the w3id.org repo);
-# a dissertation artifact should own a permanent, resolvable namespace URI.
-EDP = "https://w3id.org/edp#"
+#: The platform's permanent identifier (ADR 0006): the dissertation's title and this
+#: repository's name, so it names one work and claims nothing generic in the shared
+#: w3id.org registry. It redirects to GitHub Pages deployed from this repository (#155).
+NAMESPACE = "https://w3id.org/event-driven-data-product-architecture/"
+#: The vocabulary of the terms this platform mints; ``edp`` is only its local prefix.
+EDP = f"{NAMESPACE}vocab#"
+#: The reverse-DNS form of ``NAMESPACE``, which CloudEvents recommends as the prefix of an
+#: event ``type``: derived, so the two cannot disagree.
+EVENT_TYPE_PREFIX = f"org.w3id.{NAMESPACE.removeprefix('https://w3id.org/').strip('/')}."
 
 #: Every class and property minted in ``edp:``, declared once. A published document may
 #: use an ``edp:`` class or predicate only if it is listed here, as what it is, so a

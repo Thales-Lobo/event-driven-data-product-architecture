@@ -15,7 +15,7 @@ import pytest
 import schema_versions as sv
 from pydantic import BaseModel, ConfigDict, Field
 
-from datamesh.adapters.standards.json_schema import REPOSITORY_URL, SCHEMAS
+from datamesh.adapters.standards.json_schema import REPOSITORY_URL, SCHEMAS, schema_path
 
 MAJOR, MINOR, PATCH = sv.Level.MAJOR, sv.Level.MINOR, sv.Level.PATCH
 
@@ -197,12 +197,19 @@ def test_version_numbers_move_by_the_level_of_their_largest_part() -> None:
 
 EVENT = SCHEMAS["BaseDataUpdated"]
 TREE = es._tree(Path(__file__).resolve().parents[2])
+#: Versions after BaseDataUpdated's current one, so the scenarios hold whatever it is.
+_MAJOR, _MINOR, _PATCH = map(int, EVENT.version.split("."))
+NEXT_PATCH = f"{_MAJOR}.{_MINOR}.{_PATCH + 1}"
+
+
+def _next_minor(step: int = 1) -> str:
+    return f"{_MAJOR}.{_MINOR + step}.0"
 
 
 def _version(version: str, edit: Any = None) -> tuple[str, bytes]:
     """The current BaseDataUpdated schema, edited, published as ``version``."""
     schema = json.loads(TREE[EVENT.path])
-    path = EVENT.path.replace("/1-0-0/", f"/{version.replace('.', '-')}/")
+    path = schema_path(EVENT.name, version)
     schema["$id"] = f"{REPOSITORY_URL}/{path}"
     if edit:
         edit(schema)
@@ -214,18 +221,20 @@ def _add(name: str) -> Any:
 
 
 def test_the_check_rejects_a_version_numbered_below_its_change() -> None:
-    path, content = _version("1.0.1", _add("note"))
+    path, content = _version(NEXT_PATCH, _add("note"))
     assert es.version_problems({**TREE, path: content}) == [
-        f"{path}: from 1.0.0, a open reader needs a MINOR version (#/note: member added)"
+        f"{path}: from {EVENT.version}, a open reader needs a MINOR version"
+        " (#/note: member added)"
     ]
-    path, content = _version("1.1.0", _add("note"))
+    path, content = _version(_next_minor(), _add("note"))
     assert es.version_problems({**TREE, path: content}) == []
 
 
 def test_the_check_rejects_a_retired_member_brought_back() -> None:
-    added = _version("1.1.0", _add("note"))
-    removed = _version("1.2.0")  # an optional member removed: MINOR for open readers
-    back = _version("1.3.0", _add("note"))
+    added = _version(_next_minor(1), _add("note"))
+    # An optional member removed: MINOR for open readers.
+    removed = _version(_next_minor(2))
+    back = _version(_next_minor(3), _add("note"))
     tree = {**TREE, **dict([added, removed, back])}
     assert es.version_problems(tree) == [f"{back[0]}: reuses retired members ['#/note']"]
 

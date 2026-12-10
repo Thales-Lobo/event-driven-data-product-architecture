@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Thales-Lobo/event-driven-data-product-architecture/main/docs/schemas/edp/1-0-1/DataProductRecalculated.json",
+  "title": "DataProductRecalculated",
+  "description": "The data of an org.w3id.event-driven-data-product-architecture.data_product.recalculated CloudEvent: the key of the Data Product version it announces.",
+  "additionalProperties": false,
+  "properties": {
+    "product_id": {
+      "title": "Product Id",
+      "type": "string"
+    },
+    "reference_period": {
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+      "title": "Reference Period",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "product_id",
+    "reference_period",
+    "version"
+  ],
+  "type": "object"
+}

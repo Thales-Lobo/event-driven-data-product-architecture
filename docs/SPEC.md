@@ -23,8 +23,8 @@ it.
 | `IngestionPayload` | One reading, as a connector hands it to the ingestion plane | a source connector | `api` | closed |
 | `BaseDataMetadata` | A Base Data version's metadata, as stored | `api` | `catalog` | open |
 | `DataProductMetadata` | A product version's metadata, as stored | `orchestrator` | `catalog` | open |
-| `BaseDataUpdated` | The `data` of an `org.w3id.edp.base_data.updated` CloudEvent | `api` | `orchestrator`, consumers outside the image | open |
-| `DataProductRecalculated` | The `data` of an `org.w3id.edp.data_product.recalculated` CloudEvent | `orchestrator` | consumers outside the image (the demo, the end-to-end tests) | open |
+| `BaseDataUpdated` | The `data` of an `org.w3id.event-driven-data-product-architecture.base_data.updated` CloudEvent | `api` | `orchestrator`, consumers outside the image | open |
+| `DataProductRecalculated` | The `data` of an `org.w3id.event-driven-data-product-architecture.data_product.recalculated` CloudEvent | `orchestrator` | consumers outside the image (the demo, the end-to-end tests) | open |
 
 ### Readers
 

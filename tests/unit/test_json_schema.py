@@ -19,6 +19,7 @@ from datamesh.adapters.standards.json_schema import (
     EVENT_ATTRIBUTES,
     REPOSITORY_URL,
     SCHEMAS,
+    schema_path,
 )
 from datamesh.domain.events import BaseDataUpdatedEvent, DataProductRecalculatedEvent
 from datamesh.domain.metadata import (
@@ -32,7 +33,8 @@ from datamesh.domain.metadata import (
 ROOT = Path(__file__).resolve().parents[2]
 TREE = es._tree(ROOT)
 NOW = datetime(2026, 2, 1, tzinfo=UTC)
-EVENT = "docs/schemas/edp/1-0-0/BaseDataUpdated.json"
+#: The current version of one schema: the scenarios below hold at whatever version it is.
+EVENT = SCHEMAS["BaseDataUpdated"].path
 
 
 def _committed(name: str) -> dict[str, Any]:
@@ -130,8 +132,9 @@ def test_a_published_version_that_disappears_is_reported() -> None:
 
 
 def test_a_file_above_the_declared_version_is_reported() -> None:
-    ahead = "docs/schemas/edp/1-1-0/BaseDataUpdated.json"
-    content = TREE[EVENT].replace(b"/1-0-0/", b"/1-1-0/")
+    major, minor, _ = SCHEMAS["BaseDataUpdated"].version.split(".")
+    ahead = schema_path("BaseDataUpdated", f"{major}.{int(minor) + 1}.0")
+    content = TREE[EVENT].replace(EVENT.encode(), ahead.encode())
     assert es.check({**TREE, ahead: content}, base={}) == [
         f"{ahead}: above the declared version of BaseDataUpdated"
     ]
