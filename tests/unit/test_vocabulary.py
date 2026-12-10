@@ -1,0 +1,74 @@
+"""The ``edp:`` vocabulary document is what the code mints (#155, ADR 0006)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import export_vocabulary as ev
+import pytest
+from rdflib import RDF, RDFS, Graph, Namespace, URIRef
+from rdflib.namespace import DCTERMS, OWL
+
+from datamesh.adapters.standards.namespaces import (
+    EDP,
+    EDP_CLASSES,
+    EDP_DEFINITIONS,
+    EDP_INDIVIDUALS,
+    EDP_PROPERTIES,
+    FREQUENCY_MAP,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+VOCAB = Namespace(EDP)
+
+
+def _graph() -> Graph:
+    graph = Graph()
+    graph.parse(data=ev.render(), format="turtle")
+    return graph
+
+
+def test_the_committed_vocabulary_is_what_the_code_mints() -> None:
+    # The namespace resolves to this file (Pages), so a stale copy would describe terms
+    # the platform no longer mints, or miss one it does.
+    assert (ROOT / ev.PATH).read_text() == ev.render()
+
+
+def test_every_term_has_one_kind_and_one_definition() -> None:
+    kinds = [EDP_CLASSES, EDP_PROPERTIES, EDP_INDIVIDUALS]
+    assert sum(len(kind) for kind in kinds) == len(set().union(*kinds))
+    assert set(EDP_DEFINITIONS) == set().union(*kinds)
+
+
+def test_the_document_declares_each_term_as_what_it_is() -> None:
+    graph = _graph()
+    ontology = URIRef(ev.ONTOLOGY)
+    assert (ontology, RDF.type, OWL.Ontology) in graph
+    expected = {
+        **dict.fromkeys(EDP_CLASSES, RDFS.Class),
+        **dict.fromkeys(EDP_PROPERTIES, RDF.Property),
+        **dict.fromkeys(EDP_INDIVIDUALS, DCTERMS.Frequency),
+    }
+    for term, kind in expected.items():
+        assert set(graph.objects(VOCAB[term], RDF.type)) == {kind}, term
+        assert graph.value(VOCAB[term], RDFS.isDefinedBy) == ontology
+        assert str(graph.value(VOCAB[term], RDFS.comment)) == EDP_DEFINITIONS[term]
+        assert graph.value(VOCAB[term], RDFS.label) is not None
+    minted = {s for s in graph.subjects() if str(s).startswith(EDP)}
+    assert minted == {VOCAB[term] for term in expected}
+
+
+def test_every_value_minted_for_a_frequency_is_in_the_vocabulary() -> None:
+    minted = {iri for iri in FREQUENCY_MAP.values() if iri.startswith(EDP)}
+    assert minted == {str(VOCAB[term]) for term in EDP_INDIVIDUALS}
+
+
+@pytest.mark.parametrize(
+    ("term", "label"),
+    [
+        ("dataQualityScore", "data quality score"),
+        ("ControlPlaneEvent", "control plane event"),
+    ],
+)
+def test_a_label_is_the_term_in_words(term: str, label: str) -> None:
+    assert ev.label(term) == label
