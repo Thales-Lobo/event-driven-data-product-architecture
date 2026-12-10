@@ -512,8 +512,23 @@ async def product_period_dcat(
 async def product_version_dcat(
     product_id: str, reference_period: str, version: int, session: SessionDep
 ) -> JSONResponse:
-    """One Data Product version as an idiomatic DCAT 3 ``Dataset``."""
+    """One Data Product version as an idiomatic DCAT 3 ``Dataset``.
+
+    Its completeness reads the product's definition, and its validity the versions
+    its lineage names (ADR 0007, decision 6).
+    """
     record = await _require_product(session, product_id, reference_period, version)
+    metadata = read_open(DataProductMetadata, record.asset_metadata)
+    definition = await _service.get_definition(session, record.product_id)
+    inputs = []
+    for entry in metadata.composition_lineage:
+        upstream = await _service.get_base_data(
+            session, entry.base_data_id, entry.reference_period, entry.version
+        )
+        if upstream is not None:
+            inputs.append(
+                read_open(BaseDataMetadata, upstream.asset_metadata).operational
+            )
     return _ld(
         dcat.product_dataset(
             base=_base(),
@@ -521,7 +536,9 @@ async def product_version_dcat(
             version=record.version,
             value=record.value,
             created_at=record.created_at,
-            metadata=read_open(DataProductMetadata, record.asset_metadata),
+            metadata=metadata,
+            dependencies=definition.dependencies if definition else None,
+            inputs=inputs,
         )
     )
 

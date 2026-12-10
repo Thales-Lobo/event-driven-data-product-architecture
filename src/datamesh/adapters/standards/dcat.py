@@ -26,17 +26,25 @@ decision 8). Each asset has three levels:
 
 from __future__ import annotations
 
-from datetime import datetime
+import calendar
+from collections.abc import Collection, Sequence
+from datetime import datetime, timedelta
 from typing import Any
 
 from datamesh.adapters.standards import identity
 from datamesh.adapters.standards.namespaces import (
     ACCESS_RIGHTS_MAP,
     FREQUENCY_MAP,
+    METRIC_DIMENSIONS,
     PREFIXES,
     json_ld_context,
 )
-from datamesh.domain.metadata import BaseDataMetadata, DataProductMetadata
+from datamesh.domain.metadata import (
+    BaseDataMetadata,
+    DataProductMetadata,
+    OperationalMetadata,
+    UpdateFrequency,
+)
 
 #: ``storage_format`` -> IANA media type IRI. DCAT expects an IRI here, not the
 #: bare string, so that "json" from two catalogs is provably the same thing.
@@ -88,9 +96,10 @@ def _policy(
 ) -> dict[str, Any]:
     """Express ``access_control`` as an ODRL policy.
 
-    DCAT-AP models access conditions with ``odrl:hasPolicy``; keeping the raw
-    string as well (``edp:accessControl``) preserves the platform's own semantics
-    without pretending the ODRL rendering is lossless.
+    DCAT-AP models access conditions with ``odrl:hasPolicy``. The policy's declared
+    name is its ``dct:identifier``, so nothing inside the profiled policy is the
+    platform's own term (ADR 0007, decision 6); the ODRL rendering does not claim to
+    say everything the name stands for.
     """
     return {
         "@id": f"{asset_uri}/policy",
@@ -105,7 +114,7 @@ def _policy(
                 "odrl:target": {"@id": asset_uri},
             }
         ],
-        "edp:accessControl": access_control,
+        "dct:identifier": access_control,
     }
 
 
@@ -127,6 +136,78 @@ def _quality(score: float | None, status: str) -> dict[str, Any] | None:
         "dqv:value": score,
         "edp:qualityStatus": status,
     }
+
+
+def _share(required: Collection[str], present: Collection[str]) -> float | None:
+    """The share of what is required that is present; none when nothing is required."""
+    if not required:
+        return None
+    return len(set(required) & set(present)) / len(set(required))
+
+
+def _completeness(share: float) -> dict[str, Any]:
+    """Completeness (ADR 0007, decision 6): a DQV measurement of the platform's metric."""
+    return {
+        "@type": "dqv:QualityMeasurement",
+        "dqv:isMeasurementOf": {
+            "@id": "edp:completenessMetric",
+            "@type": "dqv:Metric",
+            "dqv:inDimension": {"@id": METRIC_DIMENSIONS["completenessMetric"]},
+        },
+        "dqv:value": share,
+    }
+
+
+#: One update period of each frequency that has one, as (months, days). ``AS_NEEDED``,
+#: ``CONT`` and ``IRREG`` have none: a version under them is current until it is replaced.
+_PERIODS: dict[UpdateFrequency, tuple[int, int]] = {
+    "daily": (0, 1),
+    "weekly": (0, 7),
+    "monthly": (1, 0),
+    "quarterly": (3, 0),
+    "annual": (12, 0),
+}
+
+
+def _add_months(moment: datetime, months: int) -> datetime:
+    """Calendar months later, on the same day or the month's last (31 Jan -> 28 Feb)."""
+    index = moment.month - 1 + months
+    year, month = moment.year + index // 12, index % 12 + 1
+    return moment.replace(
+        year=year, month=month, day=min(moment.day, calendar.monthrange(year, month)[1])
+    )
+
+
+def valid_until(operational: OperationalMetadata) -> datetime | None:
+    """When a version stops being current: one update period after its refresh.
+
+    ``None`` without a refresh or a period, and the interval's end is then missing.
+    """
+    period = _PERIODS.get(operational.update_frequency)
+    if operational.last_refresh is None or period is None:
+        return None
+    months, days = period
+    return _add_months(operational.last_refresh, months) + timedelta(days=days)
+
+
+def _validity(
+    operational: OperationalMetadata, inputs: Sequence[OperationalMetadata]
+) -> str | None:
+    """``dct:valid`` (ADR 0007, decision 6): the ISO 8601 interval a version is current.
+
+    It starts at the refresh and ends one update period later. A product's interval
+    also ends when its earliest-ending input's does, since an indicator is current only
+    while all its inputs are; an input with no end does not bound it. A product computed
+    from an input already out of date was never current: its interval ends as it
+    starts. With no end at all, the end is missing, which DCMI allows for ``dct:date``,
+    of which ``dct:valid`` is a refinement: "Either the start or end date may be missing".
+    """
+    start = operational.last_refresh
+    if start is None:
+        return None
+    ends = [end for end in map(valid_until, (operational, *inputs)) if end is not None]
+    end = max(start, min(ends)) if ends else None
+    return f"{_iso(start)}/{_iso(end) if end is not None else ''}"
 
 
 def _distribution(
@@ -197,10 +278,20 @@ def _common_dataset_fields(
     operational: Any,
     business: Any,
     governance: Any,
+    completeness: float | None,
+    inputs: Sequence[OperationalMetadata] = (),
 ) -> dict[str, Any]:
     """Fields shared by the Base Data and Data Product DCAT projections of a revision."""
     asset_uri = _version_uri(base, identifier, is_product, reference_period, version)
-    quality = _quality(operational.data_quality_score, operational.quality_status.value)
+    measurements = [
+        measurement
+        for measurement in (
+            None if completeness is None else _completeness(completeness),
+            _quality(operational.data_quality_score, operational.quality_status.value),
+        )
+        if measurement is not None
+    ]
+    valid = _validity(operational, inputs)
     fields: dict[str, Any] = {
         "@id": asset_uri,
         "@type": ["dcat:Dataset", "prov:Entity"],
@@ -239,8 +330,10 @@ def _common_dataset_fields(
     }
     if operational.last_refresh is not None:
         fields["dct:modified"] = _typed(operational.last_refresh)
-    if quality is not None:
-        fields["dqv:hasQualityMeasurement"] = quality
+    if measurements:
+        fields["dqv:hasQualityMeasurement"] = measurements
+    if valid is not None:
+        fields["dct:valid"] = valid
     if version > 1:
         fields["dcat:previousVersion"] = {
             "@id": _version_uri(
@@ -262,6 +355,9 @@ def base_data_dataset(
     embed_context: bool = True,
 ) -> dict[str, Any]:
     """Project one immutable Base Data version as a DCAT 3 ``Dataset``."""
+    # The observation's required fields. The model admits no observation without them,
+    # so the share is 1 until a source delivers many rows (M3, #35).
+    observation = {"value": value, "reference_period": reference_period}
     dataset = _common_dataset_fields(
         base=base,
         identifier=base_data_id,
@@ -274,6 +370,10 @@ def base_data_dataset(
         operational=metadata.operational,
         business=metadata.business,
         governance=metadata.governance,
+        completeness=_share(
+            observation,
+            [name for name, field in observation.items() if field is not None],
+        ),
     )
     # Provenance: a Base Data version was produced by an ingestion run and is
     # attributed to the external system it came from -- not to this platform.
@@ -296,9 +396,17 @@ def product_dataset(
     value: float,
     created_at: datetime,
     metadata: DataProductMetadata,
+    dependencies: Sequence[str] | None = None,
+    inputs: Sequence[OperationalMetadata] = (),
     embed_context: bool = True,
 ) -> dict[str, Any]:
-    """Project one immutable Data Product version as a DCAT 3 ``Dataset``."""
+    """Project one immutable Data Product version as a DCAT 3 ``Dataset``.
+
+    ``dependencies`` are its definition's, which completeness is measured against: a
+    definition is inserted once and never updated, so the share is fixed for the
+    version (ADR 0007, decision 6). ``inputs`` are the operational metadata of the
+    versions its lineage names, which bound its validity.
+    """
     period = metadata.reference_period
     dataset = _common_dataset_fields(
         base=base,
@@ -312,6 +420,11 @@ def product_dataset(
         operational=metadata.operational,
         business=metadata.business,
         governance=metadata.governance,
+        completeness=_share(
+            dependencies or (),
+            [entry.base_data_id for entry in metadata.composition_lineage],
+        ),
+        inputs=inputs,
     )
     # The composition lineage is the product's defining property, so it is
     # expressed with the strongest available DCAT/PROV terms rather than a note.

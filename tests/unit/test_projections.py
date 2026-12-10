@@ -89,6 +89,14 @@ def _product(period: str) -> DataProductMetadata:
     )
 
 
+def _measurement(dataset: dict[str, Any], metric: str) -> dict[str, Any] | None:
+    """The dataset's DQV measurement of one metric, if it has one."""
+    measurements: list[dict[str, Any]] = dataset.get("dqv:hasQualityMeasurement", [])
+    found = [m for m in measurements if m["dqv:isMeasurementOf"]["@id"] == metric]
+    assert len(found) <= 1
+    return found[0] if found else None
+
+
 def _node(bundle: dict[str, Any], uri: str) -> dict[str, Any]:
     nodes: list[dict[str, Any]] = [n for n in bundle["@graph"] if n["@id"] == uri]
     [node] = nodes
@@ -332,7 +340,7 @@ def _linked_data(base: str) -> list[dict[str, Any]]:
     # dcat:keyword, edp:complianceTag and the DQV measurement.
     measured = product.model_copy(
         update={
-            "operational": OperationalMetadata(data_quality_score=98.5),
+            "operational": OperationalMetadata(data_quality_score=98.5, last_refresh=AT),
             "business": BusinessMetadata(
                 domain="macro", description="Monthly GDP.", semantic_tags=["gdp"]
             ),
@@ -378,6 +386,8 @@ def _linked_data(base: str) -> list[dict[str, Any]]:
             value=249.68,
             created_at=AT,
             metadata=measured,
+            dependencies=[I, S],
+            inputs=[OperationalMetadata(update_frequency="monthly", last_refresh=AT)],
         ),
         prov.base_data_provenance(
             base=base,
@@ -501,7 +511,7 @@ def test_a_quality_score_is_published_as_a_dqv_measurement_and_its_absence_as_no
     dataset = dcat.base_data_dataset(**common, metadata=scored)
     unscored = dcat.base_data_dataset(**common, metadata=_base_data("2026-01"))
 
-    assert dataset["dqv:hasQualityMeasurement"] == {
+    assert _measurement(dataset, "edp:dataQualityScoreMetric") == {
         "@type": "dqv:QualityMeasurement",
         "dqv:isMeasurementOf": {
             "@id": "edp:dataQualityScoreMetric",
@@ -512,7 +522,7 @@ def test_a_quality_score_is_published_as_a_dqv_measurement_and_its_absence_as_no
         "edp:qualityStatus": "pending",
     }
     # No score is no measurement, never a measurement of nothing.
-    assert "dqv:hasQualityMeasurement" not in unscored
+    assert _measurement(unscored, "edp:dataQualityScoreMetric") is None
 
 
 def test_a_base_datas_first_version_of_a_period_revises_nothing() -> None:
@@ -847,6 +857,135 @@ def test_a_dataset_states_how_often_it_is_refreshed_and_when_it_last_was(
     }
 
 
+# --- The DCAT 3 profile's descriptors (ADR 0007, decision 6) -----------------------
+
+
+def _reading(operational: OperationalMetadata) -> dict[str, Any]:
+    """A Base Data version under this operational metadata, as DCAT."""
+    metadata = _base_data("2026-01").model_copy(update={"operational": operational})
+    return dcat.base_data_dataset(
+        base=BASE,
+        base_data_id=I,
+        version=1,
+        value=112.5,
+        reference_period="2026-01",
+        created_at=AT,
+        metadata=metadata,
+    )
+
+
+def _gdp(
+    refreshed: datetime,
+    inputs: list[OperationalMetadata],
+    dependencies: list[str] | None = None,
+) -> dict[str, Any]:
+    """A product version refreshed at ``refreshed``, from inputs with this metadata."""
+    metadata = _product("2026-01").model_copy(
+        update={"operational": OperationalMetadata(last_refresh=refreshed)}
+    )
+    return dcat.product_dataset(
+        base=BASE,
+        product_id="monthly_gdp",
+        version=1,
+        value=249.68,
+        created_at=refreshed,
+        metadata=metadata,
+        dependencies=dependencies,
+        inputs=inputs,
+    )
+
+
+@pytest.mark.parametrize(
+    ("frequency", "refreshed", "end"),
+    [
+        ("daily", datetime(2026, 1, 31, 8, tzinfo=UTC), "2026-02-01T08:00:00+00:00"),
+        ("weekly", datetime(2026, 12, 28, 8, tzinfo=UTC), "2027-01-04T08:00:00+00:00"),
+        # Calendar months: the same day, or the month's last when it has no such day.
+        ("monthly", datetime(2026, 1, 31, 8, tzinfo=UTC), "2026-02-28T08:00:00+00:00"),
+        ("quarterly", datetime(2026, 11, 30, 8, tzinfo=UTC), "2027-02-28T08:00:00+00:00"),
+        ("annual", datetime(2028, 2, 29, 8, tzinfo=UTC), "2029-02-28T08:00:00+00:00"),
+        # No period: current until replaced, so the end is missing, as DCMI allows.
+        ("on_demand", datetime(2026, 1, 31, 8, tzinfo=UTC), ""),
+        ("continuous", datetime(2026, 1, 31, 8, tzinfo=UTC), ""),
+        ("irregular", datetime(2026, 1, 31, 8, tzinfo=UTC), ""),
+    ],
+)
+def test_a_version_is_valid_from_its_refresh_for_one_update_period(
+    frequency: UpdateFrequency, refreshed: datetime, end: str
+) -> None:
+    operational = OperationalMetadata(update_frequency=frequency, last_refresh=refreshed)
+    assert _reading(operational)["dct:valid"] == f"{refreshed.isoformat()}/{end}"
+
+
+def test_a_version_never_refreshed_states_no_validity() -> None:
+    assert "dct:valid" not in _reading(OperationalMetadata(update_frequency="monthly"))
+
+
+def test_a_product_is_valid_only_while_every_input_is() -> None:
+    computed = datetime(2026, 3, 10, 9, tzinfo=UTC)
+    inputs = [
+        OperationalMetadata(update_frequency="monthly", last_refresh=AT),
+        OperationalMetadata(
+            update_frequency="quarterly", last_refresh=datetime(2026, 3, 2, tzinfo=UTC)
+        ),
+        # An input with no period does not bound the product.
+        OperationalMetadata(update_frequency="on_demand", last_refresh=AT),
+    ]
+    assert _gdp(computed, inputs)["dct:valid"] == (
+        "2026-03-10T09:00:00+00:00/2026-04-01T08:00:00+00:00"
+    )
+
+
+def test_a_product_computed_from_an_input_already_out_of_date_was_never_current() -> None:
+    computed = datetime(2026, 5, 1, tzinfo=UTC)
+    stale = OperationalMetadata(update_frequency="monthly", last_refresh=AT)
+    assert _gdp(computed, [stale])["dct:valid"] == f"{computed.isoformat()}/" + (
+        computed.isoformat()
+    )
+
+
+def test_a_product_with_no_bounded_input_is_valid_until_replaced() -> None:
+    unbounded = OperationalMetadata(update_frequency="irregular", last_refresh=AT)
+    assert _gdp(AT, [unbounded, unbounded])["dct:valid"] == f"{AT.isoformat()}/"
+
+
+def test_completeness_is_a_dqv_measurement_in_the_ldqd_completeness_dimension() -> None:
+    assert _measurement(_reading(OperationalMetadata()), "edp:completenessMetric") == {
+        "@type": "dqv:QualityMeasurement",
+        "dqv:isMeasurementOf": {
+            "@id": "edp:completenessMetric",
+            "@type": "dqv:Metric",
+            "dqv:inDimension": {"@id": "http://www.w3.org/2016/05/ldqd#completeness"},
+        },
+        "dqv:value": 1.0,
+    }
+
+
+@pytest.mark.parametrize(
+    ("dependencies", "share"),
+    [
+        ([I, S], 1.0),
+        # A definition that requires more than the lineage covers: the share is measured,
+        # not assumed. The orchestrator never writes such a version (it skips it), so
+        # this is what a consumer would see if it ever did.
+        ([I, S, "base_retail_sales", "base_exports"], 0.5),
+        # No definition, nothing to measure against: no measurement, not a guess.
+        (None, None),
+    ],
+)
+def test_a_products_completeness_is_the_share_of_its_dependencies_its_lineage_covers(
+    dependencies: list[str] | None, share: float | None
+) -> None:
+    measurement = _measurement(_gdp(AT, [], dependencies), "edp:completenessMetric")
+    assert (measurement and measurement["dqv:value"]) == share
+
+
+def test_the_policy_is_named_by_a_dcmi_term_not_by_the_platforms_own() -> None:
+    policy = _reading(OperationalMetadata())["odrl:hasPolicy"]
+    assert policy["dct:identifier"] == GovernanceMetadata(owner_domain="x").access_control
+    assert not [key for key in policy if key.startswith("edp:")]
+
+
 def test_a_document_served_alone_carries_its_context_and_an_embedded_one_does_not() -> (
     None
 ):
@@ -964,6 +1103,17 @@ def _vocabularies() -> dict[tuple[str, str], frozenset[str]]:
     return defined
 
 
+@cache
+def _described() -> dict[str, frozenset[str]]:
+    """Namespace -> every name its pinned RDF describes, of any kind, individuals too."""
+    described = {}
+    for path in sorted(VOCABULARIES.glob("*.txt")):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        names = (line.split()[1] for line in lines if not line.startswith("#"))
+        described[lines[0].removeprefix("# ")] = frozenset(names)
+    return described
+
+
 def _is_defined(iri: str, kind: str) -> bool:
     """Whether a vocabulary defines the IRI as a term of this kind."""
     return any(
@@ -1056,6 +1206,29 @@ def test_every_predicate_and_class_published_is_a_term_of_its_vocabulary() -> No
     published = _published_terms(_linked_data(BASE))
     undefined = [(term, kind) for term, kind in published if not _is_defined(term, kind)]
     assert sorted(undefined) == []
+
+
+@parses_json_ld
+def test_every_value_published_in_a_pinned_vocabulary_is_a_term_it_describes() -> None:
+    # A value is a claim too: ldqd:completeness misspelled, or an ODRL action ODRL never
+    # defined, would be a dimension or a permission nobody can interpret.
+    values = {
+        str(value)
+        for document in _linked_data(BASE)
+        for _, predicate, value in _graph(document)
+        if predicate != RDF.type and isinstance(value, URIRef)
+    }
+    undescribed = [
+        value
+        for value in values
+        for namespace, names in _described().items()
+        # The namespace itself names the vocabulary (a catalog conforms to DCAT).
+        if value.startswith(namespace)
+        and value != namespace
+        and value.removeprefix(namespace) not in names
+    ]
+    assert sorted(undescribed) == []
+    assert "http://www.w3.org/2016/05/ldqd#completeness" in values
 
 
 @parses_json_ld

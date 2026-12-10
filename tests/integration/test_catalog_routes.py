@@ -15,7 +15,9 @@ period-keyed history of ``conftest.history``, and check what a client relies on:
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
+from datetime import datetime
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 import pytest
@@ -307,3 +309,29 @@ async def test_a_record_from_a_newer_writer_is_read_openly(
     assert "lineage_hint" not in served["metadata"]
     assert "checksum" not in served["metadata"]["technical"]
     assert (await client.get(f"{path}/dcat")).status_code == 200
+
+
+@pytest.mark.usefixtures("history")
+async def test_a_products_descriptors_read_its_definition_and_its_inputs(
+    client: httpx.AsyncClient,
+) -> None:
+    # ADR 0007, decision 6: the route reads beyond the version. Completeness is measured
+    # against the product's definition, and validity ends with the earliest-ending input,
+    # as each input's own published interval states it.
+    product = await _get(client, f"{P}/periods/{JAN}/versions/2/dcat")
+    ends = [
+        (await _get(client, f"{urlsplit(source['@id']).path}/dcat"))["dct:valid"]
+        for source in product["prov:wasDerivedFrom"]
+    ]
+    start, end = product["dct:valid"].split("/")
+    assert len(ends) == 2
+    assert datetime.fromisoformat(end) == min(
+        datetime.fromisoformat(interval.split("/")[1]) for interval in ends
+    )
+    assert datetime.fromisoformat(start) < datetime.fromisoformat(end)
+    [completeness] = [
+        measurement["dqv:value"]
+        for measurement in product["dqv:hasQualityMeasurement"]
+        if measurement["dqv:isMeasurementOf"]["@id"] == "edp:completenessMetric"
+    ]
+    assert completeness == 1.0

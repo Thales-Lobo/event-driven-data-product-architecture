@@ -10,12 +10,15 @@ from rdflib import RDF, RDFS, Graph, Namespace, URIRef
 from rdflib.namespace import OWL
 
 from datamesh.adapters.standards.namespaces import (
+    DQV,
     EDP,
     EDP_CLASSES,
     EDP_DEFINITIONS,
     EDP_INDIVIDUALS,
     EDP_PROPERTIES,
     FREQUENCY_MAP,
+    LDQD,
+    METRIC_DIMENSIONS,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -56,6 +59,20 @@ def test_the_document_declares_each_term_as_what_it_is() -> None:
         assert graph.value(VOCAB[term], RDFS.label) is not None
     minted = {s for s in graph.subjects() if str(s).startswith(EDP)}
     assert minted == {VOCAB[term] for term in expected}
+
+
+def test_completeness_is_a_metric_in_a_dimension_ldqd_describes() -> None:
+    # ADR 0007, decision 6: DQV leaves metrics to their publishers, so the metric is the
+    # platform's, and the dimension is the authority's, checked against its pinned RDF.
+    graph = _graph()
+    pinned = (ROOT / "tests" / "unit" / "vocabularies" / "ldqd.txt").read_text()
+    described = {line.split()[1] for line in pinned.splitlines() if line[0] != "#"}
+    assert METRIC_DIMENSIONS["completenessMetric"] == f"{LDQD}completeness"
+    for metric, dimension in METRIC_DIMENSIONS.items():
+        assert graph.value(VOCAB[metric], URIRef(f"{DQV}inDimension")) == URIRef(
+            dimension
+        )
+        assert dimension.removeprefix(LDQD) in described
 
 
 def test_the_platform_mints_no_value_an_authority_has() -> None:
