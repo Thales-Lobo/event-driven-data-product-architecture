@@ -9,7 +9,7 @@ current state without reading a chain.
 
 [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) is the record, and it is append-only; this is
 a view of it ([ADR 0008](adr/0008-the-record-changes-only-forward.md), decision 8).
-Of its 42 rows, 40 are in force and 2 are superseded whole. A row in
+Of its 43 rows, 41 are in force and 2 are superseded whole. A row in
 force may still have a part superseded or corrected by a later row, or its gap closed,
 and its entry says which. Each row's research question and dissertation section are
 in [`THESIS_MAP.md`](THESIS_MAP.md).
@@ -22,13 +22,13 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | §1.3 | [D-015](#d-015), [D-027](#d-027), [D-037](#d-037) |
 | §2.4 | [D-032](#d-032) |
 | §2.5 | [D-013](#d-013), [D-027](#d-027), [D-034](#d-034), [D-037](#d-037) |
-| §2.6 | [D-017](#d-017) |
+| §2.6 | [D-017](#d-017), [D-043](#d-043) |
 | §2.7 | [D-024](#d-024) |
 | §4.3 | [D-009](#d-009), [D-012](#d-012) |
 | §4.4 | [D-034](#d-034) |
 | §4.4.2 | [D-011](#d-011), [D-019](#d-019), [D-021](#d-021), [D-023](#d-023), [D-038](#d-038) |
 | §4.4.3 | [D-012](#d-012), [D-024](#d-024) |
-| §4.4.4 | [D-008](#d-008), [D-026](#d-026), [D-033](#d-033), [D-035](#d-035), [D-039](#d-039), [D-040](#d-040), [D-041](#d-041) |
+| §4.4.4 | [D-008](#d-008), [D-026](#d-026), [D-033](#d-033), [D-035](#d-035), [D-039](#d-039), [D-040](#d-040), [D-041](#d-041), [D-043](#d-043) |
 | §4.5 | [D-011](#d-011) |
 | §4.5.1 | [D-007](#d-007) |
 | §4.5.2 | [D-007](#d-007) |
@@ -408,6 +408,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | §4.4.4 (p. 23): before any metadata record, "whether describing a Base Data update or a new Data Product rule", is persisted or published, it must pass strict validation; "if a domain attempts to register or update a data product with malformed metadata", the control plane rejects the request. |
 | What holds | **Gap.** A product definition, the metadata the control plane executes (dependencies, rule id and version, business and governance blocks), is validated by no domain model and published in no schema. `api/seed.py` writes it through a persistence class (`DataProductDefinition`, `infrastructure/models.py`). The orchestrator reads its blocks with closed models, although another plane wrote them, and the catalog serves its dependencies through no model at all. `tests/unit/test_read_paths.py` scans only stored asset metadata, so it could not see either read. Nor does any interface exist through which a domain registers or updates a product or submits metadata: each connector builds its payload in this repository, with the metadata blocks written in code, so the closed ingestion boundary guards today against this repository's own code only. #176 validates definitions like every other record, before #31 makes them a producer's input. |
+| Cited by later rows | [D-043](#d-043) |
 | Impact | §4.4.4 must extend validation to product definitions (after #176) and say that no registration interface exists yet: the rejection it describes is enforced on the platform's own writers. §4.5 should say which inputs a domain supplies and which the case study writes in code. |
 | Logged | 2026-12-12, M2, #173 (its gap report: G-01, G-08) |
 
@@ -417,6 +418,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | §4.4.4 (p. 23): "if a domain attempts to register or update a data product with malformed metadata or missing compliance tags, the request is immediately rejected by the control plane". |
 | What holds | **Gap.** No record is rejected for missing compliance tags. `GovernanceMetadata.compliance_tags` defaults to an empty list, only the TXT connector sets a tag (`LGPD_compliant`), so most Base Data versions are untagged and accepted, and the published schema accepts an empty list. No row, ADR or document had mentioned the requirement: it was overlooked, not deferred, and `DISSERTATION_CONTEXT.md` had distilled it as "untagged". What a compliance tag is (a free string, a term of a vocabulary, a reference to a policy) and whether its absence is rejected are the maintainer's decision (#177). |
+| Cited by later rows | [D-043](#d-043) |
 | Impact | §4.4.4 must not claim that missing compliance tags are rejected until #177 decides what a tag is; it then states the rule and where it is enforced. §2.4's governance dimension names the vocabulary the tags are drawn from. |
 | Logged | 2026-12-12, M2, #173 (its gap report: G-02) |
 
@@ -426,6 +428,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | §4.4.4 (p. 23): the platform uses "JSON Schema as the formal validation mechanism", which checks mandatory blocks and "that constraints like timestamps adhere to the correct ISO formats". |
 | What holds | **Refines** D-026 and D-033. The validator that runs is the Pydantic model, and the published JSON Schema, its export, promises less. Three rules hold in the model only: a product's lineage must be of its own period (a model validator, which JSON Schema 2020-12 cannot express); a timestamp must parse, while the schema's `format: date-time` is an annotation that a schema validator does not assert by default; and the models run in Pydantic's lax mode, which coerces values the schema types strictly. So each accepts documents the other rejects. The version classifier compares schemas, so a change to a validator alone needs no new version. ISO timestamps hold by construction, not by validation: the platform sets every timestamp, and the writing model serializes it as ISO 8601. What the schema promises against the validator, and how a validator change is versioned, is decided in #178. |
+| Cited by later rows | [D-043](#d-043) |
 | Impact | §4.4.4 should name the model as the validator and the schema as its published contract, list what the schema does not express and how a validator change is versioned (#178), and say that ISO timestamps are guaranteed by the writer, not checked on input. |
 | Logged | 2026-12-12, M2, #173 (its gap report: G-03, G-11) |
 
@@ -437,6 +440,15 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | What holds | **Concretizes** D-028. The Data Cube publication shows one observation per reference period, valued by the period's current revision and linked to it with `prov:wasDerivedFrom`. Earlier revisions stay citable at DCAT's revision level (D-022), not in the cube. The SDMX-RDF terms `sdmx-dimension:refPeriod` and `sdmx-measure:obsValue` are used directly, with periods as `xsd:gYearMonth` literals, so no term is minted. The cube is a distribution of the product's DCAT series. No unit of measure is published until a product definition declares one (#176). |
 | Impact | Ch. 4's standards section and §4.7 should say that the statistical view shows the series as it stands while DCAT carries its revisions. §5.3's evaluation can show a corrected period changing one observation and adding one DCAT revision. |
 | Logged | 2026-12-12, M2 decision: ADR 0009 (#27) |
+
+### D-043
+
+| | |
+|---|---|
+| Qualification | §4.4.4 (p. 23): strict validation makes governance computational. Malformed metadata and "missing compliance tags" are rejected, with "JSON Schema as the formal validation mechanism". §2.6 (p. 8): the control plane automates policy enforcement and validates metadata compliance at ingestion. |
+| What holds | **Refines** §4.4.4 and §2.6, as a finding (F-003, [`FINDINGS.md`](FINDINGS.md)): **governance made computational still drifted from the governance it claimed, in both directions.** The enforcement fell short of the claim three times: product definitions validated by no model (D-039), compliance tags required by nothing (D-040), and an ADR confirmation naming a test that did not exist (#187). The published contract fell short of the enforcement once: the JSON Schema, generated from the validating model, drops what JSON Schema cannot assert (D-041). |
+| Impact | §4.4.4 says which governance claims are enforced and where, and names the model and its published contract separately. §2.6 states the condition: one source for a claim and its enforcement, or a check between them. The results chapter presents F-003. The architectural review (#152) reports it under GV. |
+| Logged | 2026-12-12, M2, the maintainer's steer of 2026-12-12 on #173's gap report (#189) |
 
 ## Superseded whole
 

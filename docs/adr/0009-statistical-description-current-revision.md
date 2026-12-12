@@ -2,7 +2,11 @@
 
 - Date: 2026-12-12
 - Status: accepted. The agent's recommendation, making [ADR 0007](0007-metadata-standards-restated.md)'s
-  decision 5 concrete where it leaves the choice to #27. It may be rejected in review.
+  decision 5 concrete where it leaves the choice to #27. Approved by the maintainer on 2026-12-12,
+  with one requirement: the cube is a snapshot that identifies itself, so that a citation of it
+  cannot silently change meaning when a revision lands. Every observation must name the exact
+  product version it derives from, linking the statistical view back into the lineage chain.
+  Decision 1 already does this; the first amendment adds the test that proves it.
 - Implementation: #27.
 
 ## Context and problem statement
@@ -120,3 +124,13 @@ Three smaller choices follow from the Recommendation's own checks:
   revision.
 - #123's term check covers `qb:` and the SDMX-RDF namespaces: every term the cube publishes is
   defined in its vocabulary.
+
+## Amendments
+
+- 2026-12-12 (#191): Adds a confirmation, the requirement of the maintainer's approval. #27's tests
+  dereference each observation's `prov:wasDerivedFrom` on the catalog and find there the revision
+  whose value the observation carries. A downloaded cube then names the version behind every value,
+  and a later revision cannot change what a citation of it meant without the cube saying so.
+  Latest-wins at the publication layer has the shape of F-001's first instance (D-010), where a
+  product read whatever input was latest. It holds here only because each observation pins its
+  source.
