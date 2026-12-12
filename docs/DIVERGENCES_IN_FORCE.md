@@ -9,7 +9,7 @@ current state without reading a chain.
 
 [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) is the record, and it is append-only; this is
 a view of it ([ADR 0008](adr/0008-the-record-changes-only-forward.md), decision 8).
-Of its 41 rows, 39 are in force and 2 are superseded whole. A row in
+Of its 42 rows, 40 are in force and 2 are superseded whole. A row in
 force may still have a part superseded or corrected by a later row, or its gap closed,
 and its entry says which. Each row's research question and dissertation section are
 in [`THESIS_MAP.md`](THESIS_MAP.md).
@@ -34,12 +34,12 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | §4.5.2 | [D-007](#d-007) |
 | §4.6 | [D-002](#d-002), [D-028](#d-028), [D-029](#d-029), [D-030](#d-030), [D-031](#d-031) |
 | §4.6.2 | [D-005](#d-005), [D-009](#d-009), [D-016](#d-016), [D-020](#d-020) |
-| §4.7 | [D-038](#d-038) |
+| §4.7 | [D-038](#d-038), [D-042](#d-042) |
 | §4.7.1 | [D-003](#d-003), [D-022](#d-022) |
 | §4.7.2 | [D-006](#d-006) |
 | §4.8 | [D-013](#d-013), [D-015](#d-015), [D-028](#d-028) |
 | §4.10.1 | [D-015](#d-015) |
-| §5.3 | [D-021](#d-021), [D-023](#d-023) |
+| §5.3 | [D-021](#d-021), [D-023](#d-023), [D-042](#d-042) |
 | Fig. 4.1 | [D-001](#d-001), [D-007](#d-007), [D-017](#d-017), [D-025](#d-025) |
 | Listing 4.1 | [D-003](#d-003), [D-004](#d-004), [D-006](#d-006), [D-021](#d-021), [D-032](#d-032), [D-036](#d-036) |
 | Listing 4.2 | [D-003](#d-003), [D-004](#d-004), [D-019](#d-019), [D-021](#d-021), [D-022](#d-022) |
@@ -245,6 +245,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | As D-018: Listing 4.2 (pp. 21–22) identifies a product by `product_id` and a calendar version, with no period; §4.7.1 (p. 26) describes version histories without saying what a version counts. |
 | What holds | **Concretizes** (supersedes D-018, now implemented in full, and the interim product numbering of D-021). Products are identified by `(product_id, reference_period, version)`, with `version` counting the revisions of one period, exactly as Base Data. Product URIs and run identifiers include the period (`/data-products/{id}/periods/{P}/versions/{v}`). DCAT 3 follows the key at three levels: the asset is a `dcat:DatasetSeries` whose members are its periods (`dcat:first`, `dcat:last`); a period is a `dcat:Dataset` with `dct:temporal` whose revisions are its versions (`dcat:hasVersion`, `dcat:hasCurrentVersion`); a revision is a `dcat:Dataset` that `dct:isVersionOf` its period, with `dcat:previousVersion` inside the period. The catalog serves `/periods/{P}` as the current value of a period. |
+| Cited by later rows | [D-042](#d-042) |
 | Impact | §4.7.1 describes version histories per period, for products as for Base Data. Listing 4.2's identifier becomes `(product_id, reference_period, version)`. Ch. 4's standards section can present the three DCAT levels. |
 | Logged | 2026-12-07, M2, PR #93 (#37, part 2 of 2) |
 
@@ -302,7 +303,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | §1.2 and §4.8 (pp. 27–28): products are formalized as contracts through API catalogs (Swagger/OpenAPI). §4.6 (p. 24): the event carries the updated resource's id and the new version's timestamp. No statistical exchange standard and no event envelope are named. |
 | What holds | **Extends** D-013. The control-plane messages become CloudEvents 1.0.2 in the Kafka binding's structured mode, each with an id derived from the version's key and a thin payload (#24). Each product definition is published as a Bitol ODPS document whose ports reference ODCS contracts (#26). Each indicator is published as a W3C RDF Data Cube dataset with SDMX concepts (#27). SDMX-ML and SDMX-JSON messages, DDI and a runtime schema registry are not adopted (ADR 0004). |
-| Cited by later rows | [D-030](#d-030) |
+| Cited by later rows | [D-030](#d-030), [D-042](#d-042) |
 | Impact | §4.8: OpenAPI is the API contract, and ODPS with ODCS the data contract that maps dependencies between products. §4.6 names CloudEvents as the envelope. The Ch. 4 standards section can use ADR 0004's table of concerns. |
 | Logged | 2026-12-07, M2 decision: ADR 0004, PR #135 (#23; implementation #24, #26, #27) |
 
@@ -427,6 +428,15 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | What holds | **Refines** D-026 and D-033. The validator that runs is the Pydantic model, and the published JSON Schema, its export, promises less. Three rules hold in the model only: a product's lineage must be of its own period (a model validator, which JSON Schema 2020-12 cannot express); a timestamp must parse, while the schema's `format: date-time` is an annotation that a schema validator does not assert by default; and the models run in Pydantic's lax mode, which coerces values the schema types strictly. So each accepts documents the other rejects. The version classifier compares schemas, so a change to a validator alone needs no new version. ISO timestamps hold by construction, not by validation: the platform sets every timestamp, and the writing model serializes it as ISO 8601. What the schema promises against the validator, and how a validator change is versioned, is decided in #178. |
 | Impact | §4.4.4 should name the model as the validator and the schema as its published contract, list what the schema does not express and how a validator change is versioned (#178), and say that ISO timestamps are guaranteed by the writer, not checked on input. |
 | Logged | 2026-12-12, M2, #173 (its gap report: G-03, G-11) |
+
+### D-042
+
+| | |
+|---|---|
+| Qualification | §4.7 (pp. 26–27): hybrid versioning keeps every version re-runnable, and §5.3 has a retroactive correction yield a new product version. D-028 publishes each indicator as an RDF Data Cube data set; neither text says how a revised period appears in it. |
+| What holds | **Concretizes** D-028. The Data Cube publication shows one observation per reference period, valued by the period's current revision and linked to it with `prov:wasDerivedFrom`. Earlier revisions stay citable at DCAT's revision level (D-022), not in the cube. The SDMX-RDF terms `sdmx-dimension:refPeriod` and `sdmx-measure:obsValue` are used directly, with periods as `xsd:gYearMonth` literals, so no term is minted. The cube is a distribution of the product's DCAT series. No unit of measure is published until a product definition declares one (#176). |
+| Impact | Ch. 4's standards section and §4.7 should say that the statistical view shows the series as it stands while DCAT carries its revisions. §5.3's evaluation can show a corrected period changing one observation and adding one DCAT revision. |
+| Logged | 2026-12-12, M2 decision: ADR 0009 (#27) |
 
 ## Superseded whole
 

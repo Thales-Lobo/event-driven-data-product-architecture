@@ -8,11 +8,12 @@ cold session resuming the work (`/resume`).
 - Active milestone: M2 Metadata standards
 - Active issue: #27 statistical metadata projection: RDF Data Cube with SDMX concepts
 - Active branch: none
-- Last merged PR: #187 test(api): the route rejects an unknown member, as ADR 0005 claimed; ADR 0003
-  and 0005 amended
-- Next action: #27, on a new branch `feat/m2-rdf-data-cube` recorded as active at once: read the
-  issue and ADR 0007 (decision 5), then project each product version as RDF Data Cube with the SDMX
-  content-oriented concepts, no SDMX messages and no DDI.
+- Last merged PR: #188 docs(adr): ADR 0009, the statistical description shows each period once, at
+  its current revision
+- Next action: #27's implementation, on a new branch `feat/m2-rdf-data-cube` recorded as active at
+  once: `adapters/standards/datacube.py` per ADR 0009, the cube as a distribution of the product's
+  DCAT series and its catalog route, the Recommendation's IC-1 to IC-19 ASK queries run as a test
+  over a revised product, and #123 ✓'s term check extended to `qb:` and SDMX-RDF.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -148,7 +149,7 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    G-03, G-07 to G-09, G-11 and G-13 stated in #186 ✓, G-15 and ADR 0003 in #187 ✓. #182 ✓
    (#184 ✓) an unclean stop is harmless: commit discipline, and an integrity check as
    `/resume`'s first action (maintainer, 2026-12-12).
-   Then #27 RDF Data Cube with SDMX concepts; #26 ODPS and ODCS; #178 the ADR on what a schema
+   Then #27 RDF Data Cube with SDMX concepts (ADR 0009 in #188 ✓, D-042); #26 ODPS and ODCS; #178 the ADR on what a schema
    promises against the validator, before #28 SPEC, which follows it; #180 a `dct:conformsTo` that
    resolves; #176 definitions validated, before #31; #181 the mutation score, last before #90.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
