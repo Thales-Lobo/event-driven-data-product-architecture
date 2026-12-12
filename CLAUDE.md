@@ -163,6 +163,9 @@ between any two steps, so it must be true at every moment:
 - Anything that extends, refines, contradicts or concretizes the qualification gets an entry in
   `docs/DIVERGENCE_LOG.md` (append-only), cited in the PR body. Its rationale says why in twenty
   words of its own; the `record` job checks rows and accepted ADRs against the base (ADR 0008).
+- An empirical result of building the platform (not a choice) is a finding in `docs/FINDINGS.md`,
+  one entry per finding. Every ADR, divergence row and finding is placed in `docs/THESIS_MAP.md`
+  under its research question and dissertation section; the `record` job fails otherwise.
 - Every behavioral change ships with a test. Dependencies via `uv` only, each justified in the PR.
 - Escalate (issue labeled `needs:maintainer`, noted under `Blocked on`, do not proceed) only when a
   change would break an invariant above, a decision materially alters the dissertation's argument,

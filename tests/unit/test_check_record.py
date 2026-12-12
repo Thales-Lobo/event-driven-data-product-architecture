@@ -231,6 +231,54 @@ def test_the_repository_record_is_well_formed() -> None:
     assert cr.log_problems(log, log) == []
 
 
+# --- The thesis map -----------------------------------------------------------------
+
+EXPECTED = {"D-001", "D-002", "F-001", "ADR 0001"}
+
+
+def test_every_record_is_placed_in_the_map() -> None:
+    assert cr.map_problems("D-001, D-002, F-001 and ADR 0001", EXPECTED, ["F-001"]) == []
+    assert _messages(
+        cr.map_problems("D-001, F-001 and ADR 0001", EXPECTED, ["F-001"])
+    ) == ["D-002 is not placed in the thesis map (ADR 0008)"]
+
+
+def test_the_map_names_nothing_that_does_not_exist() -> None:
+    text = "D-001, D-002, D-003, F-001, ADR 0001 and ADR 0009"
+    assert _messages(cr.map_problems(text, EXPECTED, ["F-001"])) == [
+        "names ADR 0009, which does not exist",
+        "names D-003, which does not exist",
+    ]
+
+
+def test_findings_run_in_sequence() -> None:
+    (problem,) = cr.map_problems(
+        "D-001 D-002 F-001 ADR 0001", EXPECTED, ["F-001", "F-003"]
+    )
+    assert (problem.path, problem.message) == (
+        cr.FINDINGS_PATH,
+        "F-003 is out of sequence: expected F-002",
+    )
+
+
+def test_the_records_are_the_rows_the_findings_and_the_adrs() -> None:
+    findings = (
+        "# Findings\n\n```markdown\n## F-NNN: a template\n```\n\n"
+        "## F-001: A claim.\n\nOnly a heading names a finding, not F-001 in its text.\n"
+    )
+    expected, ids = cr.records(_log(_row()), findings, {"0001-baseline.md"})
+    assert (expected, ids) == ({"D-001", "F-001", "ADR 0001"}, ["F-001"])
+
+
+def test_the_repository_map_places_every_record() -> None:
+    root = Path(__file__).resolve().parents[2]
+    adrs = {path.name for path in (root / cr.ADR_DIR).glob("*.md")}
+    expected, ids = cr.records(
+        (root / cr.LOG_PATH).read_text(), (root / cr.FINDINGS_PATH).read_text(), adrs
+    )
+    assert cr.map_problems((root / cr.MAP_PATH).read_text(), expected, ids) == []
+
+
 # --- Against git ----------------------------------------------------------------------
 
 
@@ -245,6 +293,8 @@ def test_evaluate_compares_the_tree_with_the_merge_base(tmp_path: Path) -> None:
     (tmp_path / "docs" / "adr").mkdir(parents=True)
     (tmp_path / PATH).write_text(ADR)
     (tmp_path / cr.LOG_PATH).write_text(_log(_row()))
+    (tmp_path / cr.FINDINGS_PATH).write_text("# Findings\n\n## F-001: A claim.\n")
+    (tmp_path / cr.MAP_PATH).write_text("D-001, F-001 and ADR 0009.\n")
     _git(tmp_path, "add", ".")
     _git(tmp_path, "commit", "-q", "-m", "base")
     _git(tmp_path, "checkout", "-q", "-b", "change")
