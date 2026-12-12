@@ -6,15 +6,13 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #27 statistical metadata projection: RDF Data Cube with SDMX concepts
-- Active branch: docs/m2-governance-drift (the maintainer's batch of 2026-12-12: F-003, R9, ADR
-  0009 approved)
-- Last merged PR: #188 docs(adr): ADR 0009, the statistical description shows each period once, at
-  its current revision
-- Next action: #27's implementation, on a new branch `feat/m2-rdf-data-cube` recorded as active at
-  once: `adapters/standards/datacube.py` per ADR 0009, the cube as a distribution of the product's
-  DCAT series and its catalog route, the Recommendation's IC-1 to IC-19 ASK queries run as a test
-  over a revised product, and #123 ✓'s term check extended to `qb:` and SDMX-RDF.
+- Active issue: #190 check_session deletes local branches whose PR merged
+- Active branch: none
+- Last merged PR: #191 ✓ docs(findings): F-003 governance drift, ADR 0009 approved, R9 decided
+- Next action: #190 on a new branch `chore/m2-merged-branches` recorded as active at once:
+  `check_session.py` reports the local branches whose PR merged as one agent finding, and
+  `--delete-merged` deletes each by compare-and-delete (`git branch -d` refuses squash-merged
+  branches); then the 34 are deleted, and #27's implementation follows (the M2 queue).
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -149,10 +147,20 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    #183 ✓, G-01 to G-03, G-08, G-11 and G-12 recorded in #185 ✓ (D-039 to D-041),
    G-03, G-07 to G-09, G-11 and G-13 stated in #186 ✓, G-15 and ADR 0003 in #187 ✓. #182 ✓
    (#184 ✓) an unclean stop is harmless: commit discipline, and an integrity check as
-   `/resume`'s first action (maintainer, 2026-12-12).
-   Then #27 RDF Data Cube with SDMX concepts (ADR 0009 in #188 ✓, D-042); #26 ODPS and ODCS; #178 the ADR on what a schema
-   promises against the validator, before #28 SPEC, which follows it; #180 a `dct:conformsTo` that
-   resolves; #176 definitions validated, before #31; #181 the mutation score, last before #90.
+   `/resume`'s first action (maintainer, 2026-12-12). The maintainer's batch of 2026-12-12, in
+   #191 ✓: F-003, governance made computational still drifted from the governance it claimed, in
+   both directions (D-043); ADR 0009 approved, with a confirmation that each observation's source
+   resolves; R9 decided on #177; #189 and #190 filed.
+   Then #190 merged local branches deleted routinely; #27 RDF Data Cube with SDMX concepts (ADR
+   0009 in #188 ✓ and #191 ✓, D-042): `adapters/standards/datacube.py`, the cube as a distribution of
+   the product's DCAT series and its catalog route, the Recommendation's IC-1 to IC-19 ASK queries
+   run as a test over a revised product, each observation's `prov:wasDerivedFrom` dereferenced on
+   the catalog, and #123 ✓'s term check extended to `qb:` and SDMX-RDF; #177 compliance tags as
+   terms of a published concept scheme, required, with an explicit term for none (R9); #26 ODPS
+   and ODCS; #178 the ADR on what a schema promises against the validator, before #28 SPEC, which
+   follows it; #189 each governance claim converged with its enforcement, after #178; #180 a
+   `dct:conformsTo` that resolves; #176 definitions validated, before #31; #181 the mutation score,
+   last before #90.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer
@@ -170,7 +178,7 @@ Batched; work continues on everything that does not depend on them (approved by 
 | R6 | The qualification's entry for Silva et al. (2024) names other co-authors and pages than the paper (D-027); correct it in the dissertation. Review ADR 0004's decision 6, which makes contribution 2 concrete as a three-descriptor Dublin Core profile | #134 ✓ | review **decided** 2026-12-10 and done: ADR 0007 (#163 ✓) supersedes ADR 0004, and its decision 6 makes contribution 2 a DCAT 3 profile, not a Dublin Core extension (D-037). Open: the citation, in the dissertation |
 | R7 | Register the project's namespace with w3id.org: a pull request to `perma-id/w3id.org` from the maintainer's account (#155 ✓) | permanent identifiers | **decided** 2026-12-10: not `edp`, which is too generic to claim in a shared registry, but `https://w3id.org/event-driven-data-product-architecture/`; it redirects to GitHub Pages deployed from this repository, now enabled. The pull request is drafted in #155 ✓ (its last comment); opening it needs the maintainer's account. Checked 2026-12-11: every target resolves, and the draft needs nothing beyond the handle; one README bullet now names the profile (#155 ✓, its last comment) |
 | R8 | Enable Zenodo's GitHub integration for this repository (the maintainer's Zenodo account, signed in with GitHub), so every later release is archived with a DOI (#153) | the DOI the dissertation cites | **decided** 2026-12-11: enable now; 0.1.0 is not held for it, since the DOI that matters is the submitted version's. Steps in #153. Open: the toggle |
-| R9 | Decide what a compliance tag is, and whether validation rejects metadata without one (#177, G-02 of #173 ✓'s gap report) | §4.4.4's rejection of missing compliance tags | open, not blocking: the other gaps proceed |
+| R9 | Decide what a compliance tag is, and whether validation rejects metadata without one (#177, G-02 of #173 ✓'s gap report) | §4.4.4's rejection of missing compliance tags | **decided** 2026-12-12: a tag is a term of a published, versioned concept scheme, reusing an authority's terms and coining only where none exists, and an unknown term is rejected; the member is required, with an explicit term declaring that no obligation applies, so absence is a declaration, not an oversight (#177, after #27) |
 
 ## Pointers
 
