@@ -132,3 +132,20 @@ own merits or by the specification that defines it (decision 9).
   A Dependabot PR still needs the post-merge PLAN.md commit before it can merge (`CLAUDE.md`).
 - With version updates off, nothing bumps dependencies between milestone passes unless an advisory
   forces it.
+
+## Amendments
+
+- 2026-12-11 (#171): **Disclosure** ([ADR 0008](0008-the-record-changes-only-forward.md),
+  decision 4). This ADR was accepted in #62 on 2026-12-06. Before ADR 0008 made an accepted body
+  immutable, six PRs edited this one in place, so the text above is not the text accepted in #62:
+  - #84, decision 4: the supply chain as #20 resolved it;
+  - #85, decision 8: releases;
+  - #87, decision 8: the release PR's CI is held for the maintainer's approval instead of
+    dispatched;
+  - #106, the context and decisions 4 and 9: the conventions had been justified by another
+    repository, and each is now justified on its merits or by the authority that defines it;
+  - #144, decision 7 and its confirmation: merging by auto-merge instead of by hand;
+  - #146, decision 8 and its confirmation: the maintainer's choice in #104.
+
+  The status lines name the amendments of #84, #85, #106 and #146. Those of #87 and #144 were not
+  named anywhere in this file. `git log -p --follow` on this file shows each edit.
