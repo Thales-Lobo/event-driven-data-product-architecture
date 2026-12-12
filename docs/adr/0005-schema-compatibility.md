@@ -200,3 +200,14 @@ directory per version, never changed once published.
   the change requires.
 - Decision 5: a test validates every emitted event's `data` against the schema its `dataschema`
   names, resolved offline from `docs/schemas/`.
+
+## Amendments
+
+- 2026-12-12 (#187): **Confirmation added, and a disclosure.** Decision 1's confirmation named "the
+  ingestion route's tests keep rejecting an unknown payload member (#145)". No such test existed
+  until this amendment: the route's only test, from #145, rejected an unknown `update_frequency`
+  value, and unknown members were covered only by `extra="forbid"` on every domain model
+  (`tests/unit/test_metadata.py`, `tests/unit/test_architecture.py`). The cold-start test of the
+  record found this (#173, G-15). `tests/unit/test_ingestion_route.py` now checks it at the route:
+  a top-level and a nested undeclared member each answer `422 extra_forbidden`, and neither reaches
+  the ingestion service.
