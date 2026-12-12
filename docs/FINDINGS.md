@@ -293,3 +293,127 @@ is a description until it gets one.
 - **The method:** how the artifact was verified, and why its claims are evidence rather than
   description.
 - **Threats to validity:** the evaluation (#52–#54, #64, #152) relies on checks, not on review.
+
+## F-003: Governance made computational still drifted from the governance it claimed, in both directions
+
+- Status: established, 2026-12-12. Named by the maintainer from four instances that the cold-start
+  test of the record found (#173).
+- Research questions: RQ3 (GV). Divergence row: D-043.
+
+### Claim
+
+This platform was built to make governance computational:
+
+- every write passes a closed model;
+- the published JSON Schema is that model's export;
+- every ADR names the check that fails when it is broken.
+
+Yet four times the governance it claimed and the governance it enforced differed. They differed in
+both directions:
+
+- **The enforcement was weaker than the claim** (instances 1 to 3). A rule that the qualification,
+  `SPEC.md` or an ADR stated did not run, or ran with no check that would notice it stop.
+- **The published contract was weaker than the enforcement** (instance 4). The schema that a reader
+  in another language validates against accepts documents the platform rejects.
+
+None of the four failed a check, and review had read each claim. Each stayed hidden until a reading
+went looking for it.
+
+### Instances
+
+#### 1. Product definitions, outside validation (D-039; open, #176)
+
+- **The claim.** §4.4.4 rejects malformed metadata when a domain registers or updates a product,
+  "a new Data Product rule" included. `SPEC.md` says every write is closed.
+- **What ran.** `api/seed.py` writes each definition through a persistence class. No domain model
+  validates it and no schema publishes it, although a definition is the metadata the control plane
+  executes. No interface exists through which a domain registers a product at all.
+- **How it was found.** The cold-start test (#173, G-01).
+- **Open.** #176 gives definitions a model and a published schema, before #31.
+
+#### 2. Compliance tags, required by nothing (D-040; decided, #177)
+
+- **The claim.** §4.4.4 rejects metadata with "missing compliance tags", and Listing 4.2 has
+  `governance.compliance_tags`.
+- **What ran.** An optional list of free strings, empty by default. Only the TXT connector sets one,
+  so most Base Data versions are untagged and accepted. No row, ADR or document had mentioned the
+  requirement: it was overlooked, not deferred.
+- **How it was found.** The cold-start test (#173, G-02).
+- **Decided** by the maintainer on 2026-12-12 (R9). The tags become terms of a published, versioned
+  concept scheme, and an unknown term is rejected. The member becomes required, and one explicit
+  term declares that no obligation applies, so "nobody considered it" and "none applies" no longer
+  read the same. #177 implements it.
+
+#### 3. A confirmation that named a test which did not exist (#187; fixed)
+
+- **The claim.** ADR 0005's confirmation: the ingestion route's tests reject a payload with an
+  unknown member. This is a claim of the record itself, the place where this project states how
+  each decision is enforced.
+- **What ran.** The models did reject unknown members, but the route's only such test rejected an
+  unknown value. Had the models stopped rejecting them, nothing would have failed.
+- **How it was found.** The cold-start test (#173, G-15).
+- **Fixed.** #187 added the test, and an amendment to ADR 0005 discloses the gap.
+
+#### 4. The published contract, weaker than the validator (D-041; open, #178)
+
+- **The claim.** §4.4.4 makes JSON Schema "the formal validation mechanism", ISO timestamps
+  included. #149's commit said that a reader in any language validates against exactly what the
+  platform enforces.
+- **What ran.**
+  - The schema is not written by hand. It is generated from the validating model, and the `schemas`
+    job fails if a published file differs from the model's export.
+  - The export still drops what JSON Schema 2020-12 cannot express or does not assert: the
+    period-alignment validator, and a timestamp's format, which is an annotation.
+  - In the other direction, Pydantic's lax mode accepts values that the schema types strictly.
+- **How it was found.** The cold-start test (#173, G-03 and G-11), confirmed by running a schema
+  validator.
+- **Open.** #178 decides what the schema promises against the validator.
+
+### Mechanism
+
+The drift took two shapes:
+
+- **Authored apart** (instances 1 to 3). The claim was written in one place: the qualification,
+  `SPEC.md`, an ADR. The enforcement was written in another: a persistence class, a default, the
+  test suite. Nothing compared the two. This is F-002's mechanism, acting on the governance
+  surface itself.
+- **Projected with losses** (instance 4). Here there is one source, and the drift came anyway.
+  Generating the contract from the validator removed hand-written divergence. The projection still
+  dropped what its target language cannot say, and the published schema did not state what it had
+  dropped.
+
+So computation made governance checkable, not checked. Converging claim and enforcement takes one
+source for both. Where the projection from that source loses something, it also takes a statement
+of the loss, generated from the source, or a check of the projection against the source.
+
+### What fails if it recurs
+
+| Instance | Check |
+|---|---|
+| 1 | nothing yet: #176 |
+| 2 | nothing yet: #177 |
+| 3 | `tests/unit/test_ingestion_route.py`, for this claim only. No check ties an ADR's confirmation to the tests it names: #189 |
+| 4 | the `schemas` job checks that each file is the model's export. Nothing checks what the export drops: #178 |
+| The general question | #189: every governance claim that is written apart from its enforcement is converged with it, or checked against it |
+
+### Limits
+
+- **One reading found all four.** Unlike F-001's instances, they share one way of being found and
+  one reader (#173).
+- **The evidence overlaps F-002.** Instances 1, 3 and 4 are also F-002's instance 5. F-002 is a
+  claim about the method: an unchecked claim was found false. F-003 is a claim about the thesis:
+  governance made computational still drifted from the governance it claimed. The same evidence
+  supports both, so it does not count twice as independent support.
+- **One direction rests on one instance.** Only instance 4 shows the contract weaker than the
+  enforcement, and instance 4 also runs the other way (lax coercion).
+- **Selection.** The reading looked for gaps in this surface, so it shows that drift happened, not
+  how often.
+
+### In the dissertation
+
+- **§4.4.4 (validation):** which governance claims are enforced, and where. It names the model and
+  its published contract separately, with what each covers.
+- **§2.6 (federated governance):** the condition, either one source for claim and enforcement or a
+  check between them.
+- **The results and discussion:** a contribution, beside F-001.
+- **The evaluation:** the architectural review (#152) reports GV against the four instances.
