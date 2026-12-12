@@ -6,14 +6,14 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #166 ADR 0008, the record is revised only forward, and release notes record the engineering
-- Active branch: docs/m2-adr-0008-record
-- Last merged PR: #165 feat(standards): the DCAT 3 profile as DCTAP, documented and checked against every version
-- Next action: on `docs/m2-adr-0008-record`, write ADR 0008 (no revision of merged history for
-  presentation; release notes show every type but style and `deps`; Dependabot titles `deps:`;
-  accepted ADRs change only in their status block and a final `## Amendments` section; findings,
-  the research-question map and the log's current-state view), then open the PR closing #166 and
-  #104; then #167, #168, #169, the cold-start gap report, and #27.
+- Active issue: #167 the record check, ADRs and the divergence log
+- Active branch: none
+- Last merged PR: #170 docs(adr): ADR 0008, the record changes only forward
+- Next action: #167, on `ci/m2-record-check`: `scripts/check_record.py` and a `record` job in
+  `ok.needs`, comparing with the branch the PR merges into (an accepted ADR changes only in its
+  status block and a final `## Amendments` section; divergence rows never change, IDs in
+  sequence; a new row cites the qualification, has a substantive rationale and names its impact),
+  with the amendments disclosing the in-place edits of ADRs 0002 and 0004.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -26,7 +26,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #166 · #167 · #168 · #169 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #167 · #168 · #169 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -118,14 +118,14 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    repository's own automation waits on events, never a sleep loop, and merges by auto-merge
    (maintainer, 2026-12-08); #133 ✓ (#145 ✓, D-032) producers declare the update frequency,
    before #25 ✓ so the payload schema is exported once; #146 ✓ PLAN.md never names a release PR
-   (#104's P1, decided by the maintainer on 2026-12-09 with the release gate); #141 ✓ (#147 ✓) the
+   (#104 ✓'s P1, decided by the maintainer on 2026-12-09 with the release gate); #141 ✓ (#147 ✓) the
    end-to-end tests wait on events, pulled forward from M4 because #144 ✓ built the mechanism
    (maintainer, 2026-12-09); #25 ✓ JSON Schemas, the platform as the registry, its compatibility
    policy decided before any schema is written (maintainer, 2026-12-09): #148 ✓ ADR 0005 and the
    rules in `SPEC.md` (D-033), #149 ✓ the schemas at 1.0.0 and the `schemas` job, #150 ✓ each
    version classified by `SPEC.md`'s table, #151 ✓ every event names its schema and readers between
    planes are open. The maintainer's batch of 2026-12-10, first what must land before 0.1.0: #154 ✓
-   the release notes show tests and CI (#104's N1); #155 ✓ the project's w3id.org namespace,
+   the release notes show tests and CI (#104 ✓'s N1); #155 ✓ the project's w3id.org namespace,
    resolved from GitHub Pages (R7): #158 ✓ the namespace and the event types derived from it, ADR
    0006 (D-034); #159 ✓ the vocabulary document, the Pages workflow, and the w3id.org pull request
    drafted for the maintainer; then #156 ✓ (#160 ✓) no read path bypasses the model, checked for
@@ -137,12 +137,12 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    ADR 0004 and makes the descriptors a DCAT 3 profile that mints no property (D-037); #164 ✓ the
    descriptors in the projection (completeness, `dct:valid`, the policy's `dct:identifier`, definitions
    insert-only); #165 ✓ the profile as DCTAP, `PROFILE.md`, and its check. The maintainer's batch of
-   2026-12-11, before #27: #166 ADR 0008, the record is revised only forward (N3 declined; release
-   notes record the engineering; ADR amendments in the open); #167 the record check in CI; #168
-   findings in their own home, with the finding that an append-only model is not by itself
-   auditable, and the research-question map; #169 the divergence log in force, generated; then a
-   cold-start test whose gap report is the deliverable. Then #27 RDF Data Cube with SDMX concepts;
-   #26 ODPS and ODCS; #28 SPEC.
+   2026-12-11, before #27: #166 ✓ (#170 ✓) ADR 0008, the record changes only forward (N3
+   declined; release notes record the engineering; ADR amendments in the open; #104 ✓ closed);
+   #167 the record check in CI; #168 findings in their own home, with the finding that an
+   append-only model is not by itself auditable, and the research-question map; #169 the
+   divergence log in force, generated; then a cold-start test whose gap report is the deliverable.
+   Then #27 RDF Data Cube with SDMX concepts; #26 ODPS and ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer
@@ -155,7 +155,7 @@ Batched; work continues on everything that does not depend on them (approved by 
 | R1 | Reference-period semantics and retroactive corrections (#37 ✓, D-010) | M2 | **decided** 2026-12-06: per-period products; ADR 0003, D-018; implemented in #37 ✓ (D-021, D-022), tested in #63 ✓ (D-023), evaluated in #64 |
 | R2 | Untracked Portuguese guide `docs/arquitetura-e-metadados.{html,pdf}` and `docs/README.md` | — | **decided** 2026-12-06: deleted, rendered docs ignored, English `docs/README.md` (#65 ✓, #69 ✓) |
 | R3 | Review ADR 0001 (pre-M0 architecture, recorded retroactively). Status set to `proposed`; a 15-line summary was re-sent on 2026-12-06 after the first was not seen | — | open, not blocking |
-| R4 | The first release (0.1.0): the open release PR's CI gate, PLAN.md's reference to it, and its notes (#104) | — | **decided** 2026-12-09: the maintainer approves the held run on the release PR's head before merging; no App token while releases are rare; PLAN.md never names a release PR, and the `plan` job rejects one (ADR 0002, decision 8). Notes: N1 (#154 ✓, maintainer, 2026-12-10). Open: N3 in #104. #158 ✓ and #162 ✓ landed what 0.1.0 needed: the maintainer approves the held run and merges it |
+| R4 | The first release (0.1.0): the open release PR's CI gate, PLAN.md's reference to it, and its notes (#104 ✓) | — | **decided** 2026-12-09: the maintainer approves the held run on the release PR's head before merging; no App token while releases are rare; PLAN.md never names a release PR, and the `plan` job rejects one (ADR 0002, decision 8). Notes: N1 (#154 ✓, maintainer, 2026-12-10); N3 declined (maintainer, 2026-12-11): merged history is never revised for presentation, and the notes show every type but `style` and `deps` (ADR 0008, #170 ✓). #158 ✓ and #162 ✓ landed what 0.1.0 needed: the maintainer approves the held run and merges it |
 | R5 | OpenSSF Best Practices badge: file the self-certification at bestpractices.dev (it needs the maintainer's account); most "passing" criteria are met (ADR 0002, decision 9) | — | open, not blocking |
 | R6 | The qualification's entry for Silva et al. (2024) names other co-authors and pages than the paper (D-027); correct it in the dissertation. Review ADR 0004's decision 6, which makes contribution 2 concrete as a three-descriptor Dublin Core profile | #134 ✓ | review **decided** 2026-12-10 and done: ADR 0007 (#163 ✓) supersedes ADR 0004, and its decision 6 makes contribution 2 a DCAT 3 profile, not a Dublin Core extension (D-037). Open: the citation, in the dissertation |
 | R7 | Register the project's namespace with w3id.org: a pull request to `perma-id/w3id.org` from the maintainer's account (#155 ✓) | permanent identifiers | **decided** 2026-12-10: not `edp`, which is too generic to claim in a shared registry, but `https://w3id.org/event-driven-data-product-architecture/`; it redirects to GitHub Pages deployed from this repository, now enabled. The pull request is drafted in #155 ✓ (its last comment); opening it needs the maintainer's account |
