@@ -17,8 +17,18 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-SHOWN = {"feat", "fix", "perf", "revert", "refactor", "docs", "test", "ci", "build"} | {
-    "chore"
+# Every type that changes behaviour, reproducibility or the recorded reasoning.
+SHOWN = {
+    "feat",
+    "fix",
+    "perf",
+    "revert",
+    "refactor",
+    "docs",
+    "test",
+    "ci",
+    "build",
+    "chore",
 }
 HIDDEN = {"style", "deps"}
 
