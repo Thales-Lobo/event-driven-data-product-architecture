@@ -126,8 +126,10 @@ explicit end-to-end lineage links.
   is readable without permission on its sensitive inputs.
 - **Validation** (§4.4.4, p. 23): computational, not organizational. **JSON Schema** against a
   central schema registry (orchestrator engine or e.g. a Kafka Schema Registry) before persisting or
-  publishing; provenance and composition_lineage mandatory; ISO timestamps; malformed or untagged
-  metadata rejected by the control plane.
+  publishing, for "a Base Data update or a new Data Product rule" alike; provenance and
+  composition_lineage mandatory; timestamps in ISO formats. "If a domain attempts to register or
+  update a data product with malformed metadata or missing compliance tags", the control plane
+  rejects the request (D-039, D-040, D-041).
 - **Ingestion and refinement** (§4.5, p. 23–24): (1) **raw data preservation**, an immutable copy
   exactly as received, enabling full lineage reconstruction and reprocessing without re-extraction;
   (2) **minimum coherence formatting**: schema normalization, technical cleansing (invalid characters,
