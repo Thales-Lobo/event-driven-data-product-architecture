@@ -1,8 +1,8 @@
-# Install once with `uv run pre-commit install` (installs the pre-commit and commit-msg hooks).
+# Install once with `uv run pre-commit install` (the pre-commit, commit-msg and pre-push hooks).
 # CI runs the same hooks over every file (the `hooks` job), so a skipped install is still caught.
 # Revisions are commit SHAs, like the SHA-pinned CI actions. Check `pre-commit autoupdate --freeze`
 # against `git ls-remote --tags`: it can settle on an older tag and pins annotated tag objects.
-default_install_hook_types: [pre-commit, commit-msg]
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
 default_stages: [pre-commit]
 
 repos:
@@ -60,9 +60,21 @@ repos:
       - id: markdownlint-cli2
         pass_filenames: false # the config's globs cover every Markdown file
 
+  # `wip` marks a unit committed before it is finished, so a stop loses nothing (#182). It stays
+  # local: the no-wip-push hook refuses to push it, and the `pr-title` job rejects it.
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: 33b50eb042bee26eac0ee96ad84aa9c1b4dccdd8 # frozen: v4.5.0
     hooks:
       - id: conventional-pre-commit
         stages: [commit-msg]
-        args: [--strict, feat, fix, docs, test, refactor, perf, build, ci, chore, revert]
+        args: [--strict, feat, fix, docs, test, refactor, perf, build, ci, chore, revert, wip]
+
+  - repo: local
+    hooks:
+      - id: no-wip-push
+        name: no wip commit is pushed
+        entry: uv run --frozen python scripts/check_session.py --pre-push
+        language: system
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true

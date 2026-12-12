@@ -17,7 +17,8 @@ continue from it. Run it after every discrete unit of work, not only at the end 
    - `Blocked on`: the blocker and who can lift it, or "nothing".
    Also tick (`✓`) finished items in the milestone table and the work queue.
 2. Commit only `docs/PLAN.md` with `docs(plan): <short reason>`:
-   - on the active branch if there is one, then push it;
+   - on the active branch if there is one, then push it, unless a `wip:` commit is below it: the
+     pre-push hook refuses that, and the PLAN.md commit goes up with the finished unit;
    - otherwise on a new branch `docs/m<N>-plan-handoff`, push, open a PR with `gh pr create`, and
      enable auto-merge (`gh pr merge --auto --squash`); GitHub merges it once `ok` is green. Never
      commit to `main` directly, and never wait in a sleep loop (`CONTRIBUTING.md`, Waiting).

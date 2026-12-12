@@ -8,13 +8,31 @@ Resume the project from the state recorded in git. Do not rely on any earlier co
 `CLAUDE.md` is already in context, since Claude Code loads it at session start: do not read it
 again.
 
-1. Sync, then read only what the work needs from `docs/PLAN.md`: `Current state` (the source of
+0. **Integrity, before anything else is read.** A session can be cut off between any two tool
+   calls, so first establish what the last one left (#182):
+
+   ```bash
+   python3 scripts/check_session.py
+   ```
+
+   It fetches, then reports a dirty tree or an operation in progress, a `wip:` commit, an unpushed
+   branch, an open PR that no PLAN.md records, and PLAN.md disagreeing with GitHub. Each finding
+   names its reconciliation and whose it is.
+   - **The agent's:** reconcile it before step 1. A dirty tree: read the diff, tell the maintainer
+     whether it is finished work, partial work or scratch, then commit it, finish it, or discard
+     the scratch. A `wip:` commit is the unfinished unit: it becomes the work to resume, ahead of
+     `Next action`. An unpushed branch with no `wip:` commit: push it. An untracked PR or a PLAN.md
+     mismatch: step 3.
+   - **The maintainer's:** commits on `main`, a branch the protocol did not create, and anything
+     whose reconciliation would discard commits or rewrite pushed history. Report each in one line
+     and touch nothing.
+
+1. Read only what the work needs from `docs/PLAN.md`: `Current state` (the source of
    truth, which the maintainer reads directly), the active milestone's work queue, and the requests
    for the maintainer. The finished milestones and the pointers are history; open them only when a
    task needs them.
 
    ```bash
-   git fetch --prune -q && git status -sb
    m=$(sed -n 's/^- Active milestone: \(M[0-9]*\).*/\1/p' docs/PLAN.md)
    awk -v m="$m" '/^## /{show = /^## Current state/ || index($0, "## " m " ") == 1 || /^## Requests/} show' docs/PLAN.md
    ```
@@ -28,7 +46,6 @@ again.
      echo "#$n: $(gh pr checks "$n" --json name,bucket -q '[.[] | select(.bucket != "pass" and .bucket != "skipping") | "\(.name) \(.bucket)"] | if length == 0 then "every check passes" else join("; ") end')"
    done
    gh pr list --state merged --base main --limit 3 --json number,title -q '.[] | "#\(.number) \(.title)"'
-   git show origin/main:docs/PLAN.md | python3 scripts/check_plan_sync.py --plan -
    gh issue list --state open --milestone "$(sed -n 's/^- Active milestone: //p' docs/PLAN.md)" \
      --json number,title -q '.[] | "#\(.number) \(.title)"'
    ```

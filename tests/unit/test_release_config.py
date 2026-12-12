@@ -31,6 +31,9 @@ SHOWN = {
     "chore",
 }
 HIDDEN = {"style", "deps"}
+# A local commit's type that never reaches main (#182): the pre-push hook refuses to push
+# it, and squash merges take the PR title, which the pr-title job checks.
+LOCAL = {"wip"}
 
 
 def _sections() -> list[dict[str, object]]:
@@ -70,15 +73,15 @@ def test_the_notes_hide_only_style_and_automated_updates() -> None:
 
 def test_every_type_a_commit_may_carry_has_a_section() -> None:
     # A type with no section is dropped from the notes silently, so the commit-msg hook's
-    # list and the notes must agree.
+    # list and the notes must agree, except for the local type no merge can carry.
     hook = (ROOT / ".pre-commit-config.yaml").read_text()
     args = re.search(
         r"id: conventional-pre-commit\n.*\n\s+args: \[--strict, ([^\]]+)\]", hook
     )
     assert args is not None
     allowed = {kind.strip() for kind in args.group(1).split(",")}
-    assert allowed == SHOWN
-    assert {str(s["type"]) for s in _sections()} == allowed | HIDDEN
+    assert allowed == SHOWN | LOCAL
+    assert {str(s["type"]) for s in _sections()} == (allowed - LOCAL) | HIDDEN
 
 
 def test_dependabot_titles_every_update_with_the_hidden_type() -> None:
@@ -101,6 +104,7 @@ def test_dependabot_titles_every_update_with_the_hidden_type() -> None:
         ("deps: bump anyio from 4.14.1 to 4.14.2", "Thales-Lobo", False),
         ("fix(deps): bump anyio from 4.14.1 to 4.14.2", "dependabot[bot]", False),
         ("style: reformat", "Thales-Lobo", False),
+        ("wip: half a unit", "Thales-Lobo", False),
         ("Update the docs", "Thales-Lobo", False),
     ],
 )

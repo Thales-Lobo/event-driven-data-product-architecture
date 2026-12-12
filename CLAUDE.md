@@ -14,7 +14,8 @@ decisions are in `docs/ARCHITECTURE.md` and `docs/adr/`.
 
 ```bash
 uv sync                                                   # host-side deps (scripts)
-uv run pre-commit install                                 # once: hooks on commit (the CI hooks job)
+uv run pre-commit install                                 # once: hooks on commit and push (the CI hooks job)
+python3 scripts/check_session.py                          # what an unclean stop left (/resume's first step)
 docker compose up --build -d                              # start full stack
 docker compose build --no-cache api orchestrator catalog  # REQUIRED after src/ changes
 uv run python scripts/trigger_demo.py                     # end-to-end demo
@@ -125,6 +126,15 @@ between any two steps, so it must be true at every moment:
   result, merge), update `Current state` before starting the next one; on a branch, commit and push
   it. `Next action` is one sentence a cold reader can execute. `/handoff` is this routine, run
   explicitly; `/resume` starts a session.
+- **An unclean stop is harmless.** A session can be cut off between any two tool calls (the usage
+  limit is enforced outside it), so the stop is made recoverable, not prevented, as the consumer's
+  crash is. The working tree is never left dirty between units: commit locally as soon as a change
+  is coherent, with a Conventional Commit when the unit is done and `wip: <what remains>` when it
+  is not. A `wip:` commit is never pushed (the pre-push hook refuses it): finish the unit, then
+  reword it, or fold it into Conventional Commits with `git reset --soft`. Create a branch with
+  `git switch --no-track -c <branch> origin/main`, and commit it as `Active branch` at once.
+  `/resume` runs `scripts/check_session.py` first. No hook commits on a stop: none is known to fire
+  when a usage limit cuts a session off (#182).
 - **Merge-time state.** A PR's last commit, pushed just before merging, writes the state as it will
   be after the merge: `Last merged PR` is this PR, the issues it closes are ticked, `Active branch`
   is none, `Next action` is the next task. Then `gh pr merge --auto --squash`: GitHub merges once

@@ -67,7 +67,7 @@ on the event that answers the question, with a bound, and only when the next ste
 
 ```bash
 uv sync                          # Python from .python-version, dependencies pinned in uv.lock
-uv run pre-commit install        # hooks on commit: hygiene, ruff, gitleaks, zizmor, markdownlint
+uv run pre-commit install        # hooks on commit and push: hygiene, ruff, gitleaks, zizmor, markdownlint
 uv run ruff check . && uv run mypy src scripts tests
 docker compose up --build -d     # full stack; ports and resets: docs/DEPLOYMENT.md
 ```
@@ -98,6 +98,7 @@ scripts/
 ├── trigger_demo.py        # the GDP case end to end, over HTTP
 ├── validate_standards.py  # the published documents parse as RDF
 ├── check_plan_sync.py     # docs/PLAN.md agrees with GitHub (the plan CI job)
+├── check_session.py      # what an unclean stop left: /resume's first step, and the pre-push hook
 ├── start_stack.sh                                         # start, return once healthy
 └── watch_table.sh, watch_kafka_topic.sh, format_kafka_line.py  # live views of tables and topics
 data/                  # the mock sources' files, copied into the image
