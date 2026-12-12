@@ -6,13 +6,11 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #190 check_session deletes local branches whose PR merged
+- Active issue: #27 statistical metadata projection: RDF Data Cube with SDMX concepts
 - Active branch: none
-- Last merged PR: #191 ✓ docs(findings): F-003 governance drift, ADR 0009 approved, R9 decided
-- Next action: #190 on a new branch `chore/m2-merged-branches` recorded as active at once:
-  `check_session.py` reports the local branches whose PR merged as one agent finding, and
-  `--delete-merged` deletes each by compare-and-delete (`git branch -d` refuses squash-merged
-  branches); then the 34 are deleted, and #27's implementation follows (the M2 queue).
+- Last merged PR: #192 ✓ chore(scripts): check_session deletes local branches whose PR merged
+- Next action: #27's implementation, on a new branch `feat/m2-rdf-data-cube` recorded as active at
+  once, with the scope and the tests the M2 queue gives it (ADR 0009 and its amendment).
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -150,8 +148,10 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    `/resume`'s first action (maintainer, 2026-12-12). The maintainer's batch of 2026-12-12, in
    #191 ✓: F-003, governance made computational still drifted from the governance it claimed, in
    both directions (D-043); ADR 0009 approved, with a confirmation that each observation's source
-   resolves; R9 decided on #177; #189 and #190 filed.
-   Then #190 merged local branches deleted routinely; #27 RDF Data Cube with SDMX concepts (ADR
+   resolves; R9 decided on #177; #189 and #190 ✓ filed.
+   #190 ✓ (#192 ✓) merged local branches deleted routinely: `git branch -d` refuses every
+   squash-merged branch, so `check_session.py --delete-merged` compares and deletes; 35 deleted.
+   Then #27 RDF Data Cube with SDMX concepts (ADR
    0009 in #188 ✓ and #191 ✓, D-042): `adapters/standards/datacube.py`, the cube as a distribution of
    the product's DCAT series and its catalog route, the Recommendation's IC-1 to IC-19 ASK queries
    run as a test over a revised product, each observation's `prov:wasDerivedFrom` dereferenced on
