@@ -6,9 +6,9 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #173 cold-start test of the record: the gap report is posted on #173, and each gap
-  is routed to a fix in the record or to an issue
-- Active branch: none
+- Active issue: #182 an unclean stop is harmless: commit discipline and an integrity check in
+  `/resume`
+- Active branch: `chore/m2-session-integrity`
 - Last merged PR: #183 fix(record): the in-force view quotes what each earlier row wrote
 - Next action: #182 on a new branch `chore/m2-session-integrity`: commit discipline in `CLAUDE.md`,
   `wip` in the commit-msg hook and a pre-push guard, and `scripts/check_session.py` as `/resume`'s
