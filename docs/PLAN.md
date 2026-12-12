@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #27 statistical metadata projection: RDF Data Cube with SDMX concepts
-- Active branch: none
+- Active branch: `docs/m2-adr-0009-data-cube` (ADR 0009 for #27, before its code)
 - Last merged PR: #187 test(api): the route rejects an unknown member, as ADR 0005 claimed; ADR 0003
   and 0005 amended
 - Next action: #27, on a new branch `feat/m2-rdf-data-cube` recorded as active at once: read the
