@@ -139,7 +139,7 @@ between any two steps, so it must be true at every moment:
 - Branches `<type>/m<N>-<slug>` (e.g. `feat/m2-cloudevents-envelope`). Never commit to `main`
   (the ruleset enforces it); never force-push a shared branch.
 - Conventional Commits scoped by layer or module (`feat(domain):`, `fix(orchestrator):`,
-  `docs(adr):`, `test(connectors):`, `ci:`, `chore(deps):`). One concern per commit.
+  `docs(adr):`, `test(connectors):`, `ci:`, `build(deps):`). One concern per commit.
 - One PR per logical unit (aim for under ~400 changed lines), opened with `gh pr create`. Body: what
   changed, why, `Closes #N`, how it was verified, divergence-log entries, follow-ups. Auto-merge
   (squash) once the merge-time PLAN.md commit is pushed.
@@ -152,7 +152,11 @@ between any two steps, so it must be true at every moment:
 - Architectural decisions get an ADR in `docs/adr/NNNN-title.md` (MADR 4): options, recommendation,
   proceed, and a Confirmation section naming the test or check that fails when the decision is
   broken. The maintainer may reject it in PR review. Never edit an accepted ADR's body: a new ADR
-  supersedes it, and only the old one's status line changes.
+  supersedes it, and only the old one's status block changes; a typo, dead link or disclosure is
+  appended to its final `## Amendments` section (ADR 0008).
+- The record changes only forward (ADR 0008): never rewrite a merged PR's title or body, a commit
+  message or a divergence row so that release notes or a summary read better. Correct a factual
+  error with a comment, an amendment or a new row.
 - A convention is justified on its merits or by the authority that defines it (Conventional
   Commits, Semantic Versioning, Keep a Changelog, MADR, OpenSSF, the relevant data standard),
   never by another repository (ADR 0002, decision 9).
@@ -192,7 +196,8 @@ between any two steps, so it must be true at every moment:
   `marquez-web` refuses to boot without `WEB_PORT`.
 - The only required CI check is `ok`. A new CI job must be added to `ok.needs` in
   `.github/workflows/ci.yml`; never change the ruleset for it.
-- PR titles must be Conventional Commits (the `pr-title` job), Dependabot's included.
+- PR titles must be Conventional Commits (the `pr-title` job). Dependabot's are `deps: …`, a type
+  only it may use and the release notes hide (ADR 0008); a dependency pass is `build(deps):`.
 - The `plan` job fails on a PR until its last commit writes the post-merge PLAN.md state.
   That includes Dependabot PRs: push that commit to the Dependabot branch, then merge.
 - Release PRs (branch `release-please--…`) are the maintainer's to merge, and never pushed to:

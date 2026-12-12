@@ -4,7 +4,9 @@
 - Status: accepted. Amended 2026-12-07: decision 4 records what #20 resolved, decision 8 adds
   releases (#21), and decision 9 names the authority behind each convention, adopts MADR 4's
   confirmation, and records the OpenSSF Scorecard posture (#97). Amended 2026-12-09: decision 8
-  records the maintainer's choice in #104.
+  records the maintainer's choice in #104. Superseded in part by
+  [ADR 0008](0008-the-record-changes-only-forward.md) (2026-12-11): decision 4's Dependabot title,
+  and the reader of decision 9's changelog.
 
 ## Context and problem statement
 

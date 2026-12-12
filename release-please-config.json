@@ -22,12 +22,12 @@
           "section": "Performance Improvements"
         },
         {
-          "type": "deps",
-          "section": "Dependencies"
-        },
-        {
           "type": "revert",
           "section": "Reverts"
+        },
+        {
+          "type": "refactor",
+          "section": "Code Refactoring"
         },
         {
           "type": "docs",
@@ -42,23 +42,21 @@
           "section": "Continuous Integration"
         },
         {
+          "type": "build",
+          "section": "Build System"
+        },
+        {
+          "type": "chore",
+          "section": "Miscellaneous Chores"
+        },
+        {
           "type": "style",
           "section": "Styles",
           "hidden": true
         },
         {
-          "type": "chore",
-          "section": "Miscellaneous Chores",
-          "hidden": true
-        },
-        {
-          "type": "refactor",
-          "section": "Code Refactoring",
-          "hidden": true
-        },
-        {
-          "type": "build",
-          "section": "Build System",
+          "type": "deps",
+          "section": "Dependencies",
           "hidden": true
         }
       ],

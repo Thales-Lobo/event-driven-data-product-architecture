@@ -24,6 +24,8 @@ it in the PR body (`CLAUDE.md`).
   affected by twelve advisories.
 - **Dependabot opens security updates only** (`.github/dependabot.yml`; ADR 0002, decision 4). Version
   updates happen in one deliberate **dependency pass at the end of each milestone** (#83 for M1).
+  Dependabot's PRs are titled `deps: …`, a type only it may use, which the release notes hide; a
+  dependency pass is `build(deps): …` and shows (ADR 0008, decision 2).
 - **Everything outside uv is pinned too.** Actions are pinned to commit SHAs and pre-commit hooks
   to frozen commit SHAs. The `Dockerfile` pins its base image and the uv binary by digest, and CI
   pins the gitleaks image by digest. Compose images are pinned by tag.

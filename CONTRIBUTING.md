@@ -23,15 +23,21 @@ The working protocol is in [`CLAUDE.md`](CLAUDE.md), and the current state and b
   `<type>/m<N>-<slug>`.
 - [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) scoped by layer
   (`feat(domain): ...`, `fix(orchestrator): ...`). PRs are squash-merged, so the PR title becomes
-  the commit message.
+  the commit message. The release notes record the engineering of the artifact, so every type
+  shows in them except `deps`, which only Dependabot may use (ADR 0008).
 - The `ok` CI check must pass. `main` accepts changes only through pull requests, merged by
   GitHub's auto-merge once `ok` is green (see [Waiting](#waiting)).
 - Architectural decisions are recorded as [MADR](https://adr.github.io/madr/) ADRs in
   [`docs/adr/`](docs/adr/). An accepted ADR's body never changes: a decision that changes, or
   whose premise stops holding, gets a new ADR that supersedes it, and only the old one's status
-  line changes, to name its successor. The record then shows what was believed and when it
-  stopped holding. Departures from the qualification text are logged in
-  [`docs/DIVERGENCE_LOG.md`](docs/DIVERGENCE_LOG.md).
+  block changes, to name its successor. A typo, a dead link or a disclosure is appended to the
+  ADR's final `## Amendments` section, dated and naming its PR. The record then shows what was
+  believed, when it stopped holding, and every edit made to it. Departures from the qualification
+  text are logged in [`docs/DIVERGENCE_LOG.md`](docs/DIVERGENCE_LOG.md).
+- **The record changes only forward** (ADR 0008). A merged PR's title or body, a commit message,
+  an accepted ADR and a divergence row are never rewritten so that something derived from them,
+  such as the release notes, reads better. A factual error is corrected by a comment, an amendment
+  or a new row.
 - The architecture invariants in `CLAUDE.md` are non-negotiable. They encode the dissertation's
   claims.
 
