@@ -13,7 +13,7 @@ input to the final dissertation, not bookkeeping.
 
 - **Append-only.** Never edit, move or delete a row; IDs run in sequence. When a later change
   supersedes an entry, the new row says so in "What was implemented", after its kind:
-  `**Supersedes D-0NN**` for the whole row, or `**Supersedes part of D-0NN**` followed by the part.
+  `**Supersedes D-0NN**` for the whole row, or `**Supersedes part of D-0NN**: the part`.
   Rows up to D-037 say it in prose.
 - Add the row in the same PR that causes the divergence, and cite its ID in the PR body.
 - **ID** is the citation key. It is added to the columns the brief specifies so that PRs, ADRs and the
@@ -26,6 +26,8 @@ input to the final dissertation, not bookkeeping.
   placeholder such as "prototype scope", is not a rationale.
 - "Impact on the dissertation text" says which section, chapter, figure, listing, table or equation
   to rewrite, and how.
+- **Read what holds now in [`DIVERGENCES_IN_FORCE.md`](DIVERGENCES_IN_FORCE.md)**, generated from this log
+  by `scripts/export_divergences.py`: run it after adding a row, or the `record` job fails.
 - **Checked.** The `record` CI job (`scripts/check_record.py`) fails a PR that changes a row, or adds
   one that breaks these rules ([ADR 0008](adr/0008-the-record-changes-only-forward.md)). The rules for
   a new row apply from D-038; some earlier rows would not meet them, and stay as written.

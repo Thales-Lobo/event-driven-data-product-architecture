@@ -21,6 +21,7 @@ uv run python scripts/trigger_demo.py                     # end-to-end demo
 uv run python scripts/validate_standards.py               # published docs are valid RDF
 uv run python scripts/export_schemas.py                   # write a newly declared schema version
 uv run python scripts/export_vocabulary.py                # rewrite docs/vocab.ttl after an edp: term change
+uv run python scripts/export_divergences.py               # rewrite docs/DIVERGENCES_IN_FORCE.md after a new row
 uv run ruff format --check . && uv run ruff check . && uv run mypy src scripts tests  # CI lint
 uv run pytest -m unit                                    # fast, no Docker
 uv run pytest -m "unit or integration" --cov            # CI test job + gate (Docker)

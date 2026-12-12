@@ -9,7 +9,8 @@ committee tracing an answer to its evidence.
 - **Writing a section:** read its row under [Sections](#sections). Start from the qualification's
   text ([`DISSERTATION_CONTEXT.md`](DISSERTATION_CONTEXT.md)), then read, in order:
   1. the decisions ([`adr/`](adr/));
-  2. the departures ([`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md));
+  2. the departures, as they hold now ([`DIVERGENCES_IN_FORCE.md`](DIVERGENCES_IN_FORCE.md),
+     generated from [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md));
   3. the findings ([`FINDINGS.md`](FINDINGS.md));
   4. the evidence.
 - **Answering a research question:** read its row under

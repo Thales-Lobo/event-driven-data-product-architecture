@@ -234,6 +234,8 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: python3 scripts/check_record.py --base "origin/${BASE_REF:-main}"
+      - name: The divergence log in force is current
+        run: python3 scripts/export_divergences.py --check
 
   plan:
     name: plan (PLAN.md vs GitHub)

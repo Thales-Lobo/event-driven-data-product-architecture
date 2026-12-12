@@ -1,0 +1,406 @@
+# Divergences in force
+
+<!-- Generated from DIVERGENCE_LOG.md by scripts/export_divergences.py. Do not edit:
+the record job fails when this file differs from what the script writes. -->
+
+**Question:** what holds now, once later rows have superseded or corrected earlier
+ones? **Reader:** the author writing a section of the dissertation, who needs the
+current state without reading a chain.
+
+[`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) is the record, and it is append-only; this is
+a view of it ([ADR 0008](adr/0008-the-record-changes-only-forward.md), decision 8).
+Of its 38 rows, 36 are in force and 2 are superseded whole. A row in
+force may still have a part superseded or corrected by a later row, or its gap closed,
+and its entry says which. Each row's research question and dissertation section are
+in [`THESIS_MAP.md`](THESIS_MAP.md).
+
+## By qualification section
+
+| Section | Rows in force |
+|---|---|
+| §1.2 | [D-013](#d-013), [D-028](#d-028) |
+| §1.3 | [D-015](#d-015), [D-027](#d-027), [D-037](#d-037) |
+| §2.4 | [D-032](#d-032) |
+| §2.5 | [D-013](#d-013), [D-027](#d-027), [D-034](#d-034), [D-037](#d-037) |
+| §2.6 | [D-017](#d-017) |
+| §2.7 | [D-024](#d-024) |
+| §4.3 | [D-009](#d-009), [D-012](#d-012) |
+| §4.4 | [D-034](#d-034) |
+| §4.4.2 | [D-011](#d-011), [D-019](#d-019), [D-021](#d-021), [D-023](#d-023), [D-038](#d-038) |
+| §4.4.3 | [D-012](#d-012), [D-024](#d-024) |
+| §4.4.4 | [D-008](#d-008), [D-026](#d-026), [D-033](#d-033), [D-035](#d-035) |
+| §4.5 | [D-011](#d-011) |
+| §4.5.1 | [D-007](#d-007) |
+| §4.5.2 | [D-007](#d-007) |
+| §4.6 | [D-002](#d-002), [D-028](#d-028), [D-029](#d-029), [D-030](#d-030), [D-031](#d-031) |
+| §4.6.2 | [D-005](#d-005), [D-009](#d-009), [D-016](#d-016), [D-020](#d-020) |
+| §4.7 | [D-038](#d-038) |
+| §4.7.1 | [D-003](#d-003), [D-022](#d-022) |
+| §4.7.2 | [D-006](#d-006) |
+| §4.8 | [D-013](#d-013), [D-015](#d-015), [D-028](#d-028) |
+| §4.10.1 | [D-015](#d-015) |
+| §5.3 | [D-021](#d-021), [D-023](#d-023) |
+| Fig. 4.1 | [D-001](#d-001), [D-007](#d-007), [D-017](#d-017), [D-025](#d-025) |
+| Listing 4.1 | [D-003](#d-003), [D-004](#d-004), [D-006](#d-006), [D-021](#d-021), [D-032](#d-032), [D-036](#d-036) |
+| Listing 4.2 | [D-003](#d-003), [D-004](#d-004), [D-019](#d-019), [D-021](#d-021), [D-022](#d-022) |
+| Phase 2 | [D-002](#d-002) |
+| none cited | [D-014](#d-014) |
+
+## Open gaps
+
+| Row | Kind | Tracked in |
+|---|---|---|
+| [D-007](#d-007) | Gap | #36, #34 |
+| [D-009](#d-009) | Gap / Refines | #38 |
+| [D-011](#d-011) | Gap | #35 |
+
+## Rows in force
+
+### D-001
+
+| | |
+|---|---|
+| Qualification | Fig. 4.1 (p. 29) draws Ingestion, Refinement, Governance Orchestrator, Transformation Engine, API Catalog and Web UI as separate containers; the text fixes no process topology. |
+| What holds | **Concretizes.** Three processes from one image, split by plane: `api` (ingestion and refinement; produces to Kafka, never consumes), `orchestrator` (governance orchestrator and transformation engine; consumes only, serves no API, exposes only a Prometheus port), `catalog` (API catalog and standards publication; no Kafka at all, never writes data). |
+| Corrected by | [D-025](#d-025): the orchestrator does not "consume only": it publishes `data_product.recalculated` |
+| Impact | Ch. 4 needs a deployment view mapping Fig. 4.1's containers onto the three planes, with the argument for splitting by plane rather than by entity. |
+| Logged | 2026-12-06, M0 baseline (#3) |
+
+### D-002
+
+| | |
+|---|---|
+| Qualification | §4.6 (p. 24) and Phase 2 (p. 31) leave the broker open (Kafka or RabbitMQ); the event is called `base_data_updated`. |
+| What holds | **Concretizes.** Apache Kafka 3.8 in KRaft mode. Topics `base_data.updated` and `data_product.recalculated` with 3 partitions; messages keyed by entity id; idempotent producer with `acks=all`; consumer group with manual offset commit. |
+| Cited by later rows | [D-025](#d-025) |
+| Impact | §4.6 can name Kafka with these reasons and use the dotted topic names. |
+| Logged | 2026-12-06, M0 baseline (#3) |
+
+### D-003
+
+| | |
+|---|---|
+| Qualification | Listing 4.1 embeds the version in the id (`base_industrial_production_v1`); Listing 4.2 uses a calendar version (`2026.03.A`); lineage entries are `{base_id, timestamp_used}`; §4.7.1 proposes hybrid versioning (timestamps plus snapshots). |
+| What holds | **Refines.** A stable logical id plus a monotonic integer `version`, unique per `(id, version)`. Every change INSERTs a row; rows are never updated. Lineage entries are `{base_data_id, version, timestamp_used}`. Only the event-sourced half of the hybrid model exists; there are no snapshots. |
+| Impact | Rewrite Listings 4.1–4.2 in id + version form; §4.7.1 presents snapshots as a deferred optimization. |
+| Logged | 2026-12-06, M0 baseline (#3) |
+
+### D-004
+
+| | |
+|---|---|
+| Qualification | Listing 4.1 puts `update_frequency` and `quality_status` under governance; Listing 4.2 has a `business_logic` block `{rule_id, rule_version, last_rule_update}` and `operational.status`. |
+| What holds | **Contradicts the listings.** Freshness and quality are `operational` for both kinds (`update_frequency`, `last_refresh`, `data_quality_score`, `quality_status`). `business.domain` is mandatory for Base Data too. `rule_id` and `rule_version` are top-level product fields; `last_rule_update` is absent; `operational.status` is never set (an unused `ProductStatus` enum exists, #28). Products also carry technical metadata. Every block rejects unknown keys (`extra="forbid"`). |
+| Cited by later rows | [D-032](#d-032) |
+| Impact | Align Listings 4.1–4.2 with §2.4; decide `status` and `last_rule_update` in #28. |
+| Logged | 2026-12-06, M0 baseline (#3) |
+
+### D-005
+
+| | |
+|---|---|
+| Qualification | §4.6.2 describes the trigger only as a step of the flow; the lineage records what was consumed. |
+| What holds | **Extends.** Every product version records `triggered_by` and `triggered_by_version`, the Base Data update that started the run, published as `prov:wasStartedBy`. The SQL view `v_control_plane_timeline` derives event-to-product latency from it. |
+| Impact | New point for §4.4.2 and §4.6: reactive provenance as a contribution. |
+| Logged | 2026-12-06, M0 baseline (#3) |
+
+### D-006
+
+| | |
+|---|---|
+| Qualification | Listing 4.1: `storage_format: parquet`, `compression: snappy`; §4.7.2 treats Base Data as tables with standardized columns; the case study uses real SEADE data. |
+| What holds | **Concretizes (simplification).** Each Base Data version is one numeric observation (`value`, `reference_period`) in a Postgres row with JSONB metadata; `storage_format` records the source format (csv, txt, json). Sources are mocks: local CSV and TXT files and a canned API response. |
+| Impact | The case-study chapter must state that inputs are scalar observations, and mock data until M3. |
+| Logged | 2026-12-06, M0 baseline (#3) |
+
+### D-007
+
+| | |
+|---|---|
+| Qualification | §4.5.1: an immutable copy of the raw data as received; §4.5.2: a separate refinement step; Fig. 4.1: a Raw Data Lake, and a Refinement Service that publishes the event. |
+| What holds | **Gap.** No raw zone: `raw_data_pointer` points at the source file inside the image or at a mock URL. Connectors capture and normalize in one step, and the ingestion service publishes the event. |
+| Cited by later rows | [D-038](#d-038) |
+| Impact | Until #36, the text cannot claim lineage down to the original bytes or reprocessing without re-extraction. |
+| Logged | 2026-12-06, M0 baseline (#3) |
+
+### D-008
+
+| | |
+|---|---|
+| Qualification | §4.4.4: JSON Schema validation against a central schema registry (e.g. a Kafka Schema Registry) before persisting or publishing. |
+| What holds | **Concretizes (partially).** Pydantic v2 models (`extra="forbid"`, `composition_lineage` with `min_length=1`, bounded scores, enums) validate every record in-process before it is persisted and before its event is published. No exported JSON Schema and no registry yet. |
+| Cited by later rows | [D-026](#d-026) |
+| Impact | §4.4.4 should describe code-first models exported as JSON Schema (after #25), with the registry decision from the M2 ADR. |
+| Logged | 2026-12-06, M0 baseline (#3) |
+
+### D-009
+
+| | |
+|---|---|
+| Qualification | §4.3: products may consume other products; §4.6.2: the orchestrator finds the products that contain the updated resource "in their lineage". |
+| What holds | **Gap / Refines.** Product definitions subscribe to Base Data ids only, matched with a JSONB containment query on the *definition* (prospective), not on past lineage (retrospective). `data_product.recalculated` is published but nothing consumes it, so products cannot feed products yet. |
+| Impact | §4.6.2 should say "dependency declared in the product definition"; §4.3 remains unproven until #38. |
+| Logged | 2026-12-06, M0 baseline (#3) |
+
+### D-011
+
+| | |
+|---|---|
+| Qualification | §4.4.2: `data_quality_score` fulfils DQ and consumers only access products above a threshold; §4.5: ingestion acts as a quality filter. |
+| What holds | **Gap.** Scores are constants (99.0 for Base Data, 98.5 for products) and `quality_status` is always `validated`; no threshold is enforced. The only quality behavior is skipping a product whose dependencies are missing (no silent zeros), counted in a metric. |
+| Impact | DQ cannot be claimed as met until #35. |
+| Logged | 2026-12-06, M0 baseline (#3) |
+
+### D-012
+
+| | |
+|---|---|
+| Qualification | §4.4.3: write permissions for producers vs read permissions for consumers; API gateways route by governance metadata; the GDP is readable without access to its sensitive inputs. §4.3: composed products inherit governance policies. |
+| What holds | **Concretizes (partially).** The HTTP APIs have no authentication yet. Enforcement exists at the SQL consumption port: governance-filtered views plus a least-privilege `bi_reader` role that cannot read the raw tables, so restricted assets are invisible to BI tools. Product sensitivity is declared by the product definition (GDP `internal`), independently of its inputs (services revenue `restricted`). |
+| Corrected by | [D-024](#d-024): two views did not hold its claim, `v_lineage_edges` and `v_control_plane_timeline` |
+| Impact | §4.4.3 can cite database-level enforcement. The text must reconcile §4.3 (inheritance) with §4.4.3 (indicator readable without its inputs). |
+| Logged | 2026-12-06, M0 baseline (#3) |
+
+### D-013
+
+| | |
+|---|---|
+| Qualification | §1.2 and §2.5: DCAT 3 plus a Dublin Core extension (Silva et al., 2024) with completeness, validity and usage restrictions; §4.8: Swagger/OpenAPI as the discovery contract. |
+| What holds | **Extends / Gap.** Both HTTP planes serve OpenAPI. The catalog projects the same records onto DCAT 3 (`Catalog`, `DatasetSeries`, `Dataset`), Dublin Core terms, schema.org `Dataset`, W3C PROV-O (prospective `prov:Plan` vs retrospective `prov:Activity`, with a ProvONE profile), DQV quality measurements, ODRL access policies and OpenLineage (posted to Marquez). `?profile=jsonld` adds only `@context`, `@id` and `@type`. Operational terms with no standard home are minted under `edp:`. The Silva et al. extension is not implemented. All of it lives in `adapters/standards/`; `domain/` was not changed. |
+| Gap closed by | [D-027](#d-027): the Silva et al. extension, recorded as not implemented, is implemented |
+| Cited by later rows | [D-028](#d-028), [D-034](#d-034) |
+| Impact | Strengthens IN beyond the qualification. §2.5 and §4.8 should present "standards at the boundary". The DC extension is evaluated in the M2 ADR (#23). |
+| Logged | 2026-12-06, M0 baseline (#3) |
+
+### D-014
+
+| | |
+|---|---|
+| Qualification | Not addressed. |
+| What holds | **Extends.** Run identifiers are derived, never random: a run URI is a pure function of `(entity_id, version)`, and its OpenLineage `runId` is that URI's UUIDv5. One execution therefore has the same identity in PROV-O and in OpenLineage, and re-emitting lineage is idempotent. |
+| Impact | New point for §4.4 (traceability across standards). |
+| Logged | 2026-12-06, M0 baseline (#3) |
+
+### D-015
+
+| | |
+|---|---|
+| Qualification | §1.3: lifecycle events (schema evolution, access patterns) as first-class metadata; §4.10.1: event-to-product latency; §4.8: a web UI. |
+| What holds | **Concretizes (partially).** Prometheus metrics, including `datamesh_control_plane_latency_seconds` (event-to-product latency) and consume lag; a provisioned Grafana dashboard; Marquez for the lineage graph; Metabase over the governed views. Access patterns are not recorded, and there is no web UI. |
+| Impact | §4.10.1 can name the metric; the UI stays future work until #42. |
+| Logged | 2026-12-06, M0 baseline (#3) |
+
+### D-016
+
+| | |
+|---|---|
+| Qualification | §4.6.2: a failed update returns to the queue, so a product is never orphaned from an update. |
+| What holds | **Concretizes (with defects).** At-least-once consumption with a manual offset commit after processing; the write path is ordered commit → Kafka → OpenLineage, with lineage fail-open. Defects: a failed message is skipped when a later one commits (#13); publish-after-commit is not transactional, so a crash between the two loses the event (outbox, #48); a redelivery after the DB commit mints a duplicate product version (#49). |
+| Superseded in part by | [D-020](#d-020): the first defect, a failed message skipped when a later one commits (#13) |
+| Impact | The guarantee stated in §4.6.2 holds only after #13, #48 and #49. |
+| Logged | 2026-12-06, M0 baseline (#3) |
+
+### D-017
+
+| | |
+|---|---|
+| Qualification | §2.6: the orchestrator validates metadata compliance at ingestion; Fig. 4.1: the Governance Orchestrator enforces update policies. |
+| What holds | **Refines.** Validation runs where a record is created: in the ingestion service for Base Data, in the recalculation service for products. The orchestrator's own policy is the dependency check (skip a product with incomplete inputs). |
+| Impact | Reword §2.6 and the Fig. 4.1 caption: governance is enforced at every write, not by one component. |
+| Logged | 2026-12-06, M0 baseline (#3) |
+
+### D-019
+
+| | |
+|---|---|
+| Qualification | Listing 4.2 (p. 22) records `business_logic {rule_id, rule_version, last_rule_update}`; §4.4.2 (p. 22): versioning the computational rule "establishes strict reproducibility". The text does not say how a recorded version is bound to the code that ran. |
+| What holds | **Refines.** Rules are registered and resolved by `(rule_id, rule_version)`. A registered version is immutable (re-registering it raises), so the `rule_version` in product metadata, and the `prov:Plan` it is published as, names exactly one formula. Versions of one rule coexist, so an old product version stays re-computable with the rule it recorded. A definition naming an unregistered version stops the API at startup and fails the recalculation; it never falls back to another version. |
+| Impact | §4.4.2 can state the mechanism: the registry enforces version identity, and a formula change requires a new version. |
+| Logged | 2026-12-06, M1, PR #75 (#14) |
+
+### D-020
+
+| | |
+|---|---|
+| Qualification | §4.6.2 (p. 25): should a technical failure occur during a product update, the event "returns to the queue to be executed again", so a product is never orphaned from an update of its source. |
+| What holds | **Refines** (supersedes the first defect of D-016; #48 and #49 stand). Kafka has no per-message requeue, so "returns to the queue" is built from offsets. A failed event is retried in place: the consumer seeks its partition back to the failed offset and reads it again after a bounded pause (`ORCHESTRATOR_RETRY_PAUSE_SECONDS`, constant until M5). An offset is committed only for the record just processed. Events behind it on its partition (the same entity) wait, so per-entity order holds. An event that always fails blocks its partition until the M5 dead-letter policy (#49). |
+| Impact | §4.6.2 should describe redelivery as offset rewind with ordered, in-place retry, name head-of-line blocking as the trade-off, and point at the DLQ for poison events. The integration tests and the stop-Postgres check in PR #78 are evidence for the fault-tolerance claim (RQ evaluation, §5.3). |
+| Logged | 2026-12-06, M1, PR #78 (#13) |
+
+### D-021
+
+| | |
+|---|---|
+| Qualification | Listing 4.1 (p. 21) gives Base Data a `provenance.reference_period` in free form; Listing 4.2 (pp. 21–22) gives the product none; §4.4.2 (p. 22) and §5.3 (p. 33) require a retroactive correction to propagate through the lineage. How inputs align in time is not stated. |
+| What holds | **Concretizes** (supersedes D-010; implements D-018 for Base Data and the recalculation rule). `reference_period` is validated as `YYYY-MM` wherever it appears. Base Data is identified by `(base_data_id, reference_period, version)`, with `version` counting revisions of one period; its URIs, run identifiers and OpenLineage dataset versions include the period (`/base-data/{id}/periods/{P}/versions/{v}`). A `base_data.updated` for P recomputes P only, from each dependency's latest version for P, and skips the product when one has none. Lineage entries, product metadata and `data_product.recalculated` carry the period, and a model validator rejects a product or event whose inputs refer to another period. A Base Data asset's "latest" is the latest revision of the latest period, not the latest write. Product versions still count across periods, each recording its period, until part 2. |
+| Superseded in part by | [D-022](#d-022): the interim product numbering, versions counted across periods |
+| Impact | As D-018. In addition, §4.4.2 can state that alignment is enforced by validation, and Listing 4.1 fixes the format of `reference_period`. |
+| Logged | 2026-12-07, M2, PR #92 (#37, part 1 of 3) |
+
+### D-022
+
+| | |
+|---|---|
+| Qualification | As D-018: Listing 4.2 (pp. 21–22) identifies a product by `product_id` and a calendar version, with no period; §4.7.1 (p. 26) describes version histories without saying what a version counts. |
+| What holds | **Concretizes** (supersedes D-018, now implemented in full, and the interim product numbering of D-021). Products are identified by `(product_id, reference_period, version)`, with `version` counting the revisions of one period, exactly as Base Data. Product URIs and run identifiers include the period (`/data-products/{id}/periods/{P}/versions/{v}`). DCAT 3 follows the key at three levels: the asset is a `dcat:DatasetSeries` whose members are its periods (`dcat:first`, `dcat:last`); a period is a `dcat:Dataset` with `dct:temporal` whose revisions are its versions (`dcat:hasVersion`, `dcat:hasCurrentVersion`); a revision is a `dcat:Dataset` that `dct:isVersionOf` its period, with `dcat:previousVersion` inside the period. The catalog serves `/periods/{P}` as the current value of a period. |
+| Impact | §4.7.1 describes version histories per period, for products as for Base Data. Listing 4.2's identifier becomes `(product_id, reference_period, version)`. Ch. 4's standards section can present the three DCAT levels. |
+| Logged | 2026-12-07, M2, PR #93 (#37, part 2 of 2) |
+
+### D-023
+
+| | |
+|---|---|
+| Qualification | §5.3 (p. 33) validates the system under a retroactive correction of a Base Data source: does GDP react, recalculate and update its governance metadata without human intervention? §4.4.2 (p. 22): the correction is detected through the lineage. No acceptance criteria are given. |
+| What holds | **Concretizes.** One end-to-end scenario over the Compose stack (`tests/e2e/test_gdp_propagation.py`), in order: January's two inputs give GDP for January; February industrial production with no February services gives no February GDP, the skip is counted (`datamesh_recalculations_skipped_total`) and January is untouched; a revised January industrial figure gives January its next revision with no manual step. The criteria: the new revision's lineage pins the revised input and the unchanged services version; its lineage differs from the previous revision's in exactly the industrial entry (the services entry is identical, `timestamp_used` included); its trigger is the revision; the superseded revision is still served unchanged. |
+| Impact | §5.3's system validation can state these criteria as the pass condition and cite the test. "Governance metadata" is covered by the lineage and the trigger; the operational fields (`last_refresh`, quality) are not asserted until #35 and #64. |
+| Logged | 2026-12-07, M2, PR #94 (#63) |
+
+### D-024
+
+| | |
+|---|---|
+| Qualification | §4.4.3 (pp. 22–23): consumption permissions are separate from write permissions, and a consolidated indicator (GDP) is readable without permission on its sensitive inputs. §2.7: requirement SE (share consolidated indicators without exposing sensitive raw inputs) and TR (traceability through lineage). |
+| What holds | **Refines** D-012, and corrects it: two views did not hold its claim. `v_lineage_edges` joined every input's value whatever the input's sensitivity, and `v_control_plane_timeline` had no sensitivity filter. Governance at the consumption port now applies to each asset by its own `sensitivity_level`, not only to the asset a row is about. A restricted product has no row in any view. A restricted Base Data value appears in no view: as an input of a visible product it keeps its lineage edge (id, period, version, `timestamp_used`), with the value withheld and its label shown (`base_data_sensitivity_level`). An integration test reads every granted view as `bi_reader` and fails on any restricted value or restricted product (`tests/integration/test_consumption_port.py`). |
+| Impact | §4.4.3 can state the rule precisely: data access follows each asset's own sensitivity, and a restricted input stays visible as lineage metadata. It also offers the reconciliation of §4.3 (inheritance) with §4.4.3 that D-012 left open: a product inherits its inputs' labels, carried on its lineage, not their restriction. The governance part of the evaluation can cite the test as its pass condition. |
+| Logged | 2026-12-07, M2, PR #118 (#115) |
+
+### D-025
+
+| | |
+|---|---|
+| Qualification | As D-001: Fig. 4.1 (p. 29) draws the Governance Orchestrator between the Message Broker and storage; the text fixes no process topology. |
+| What holds | **Concretizes** D-001, and corrects it: D-001 says the orchestrator "consumes only", but after committing a recalculation it publishes `data_product.recalculated` (D-002's second topic), keyed by product id. What the plane split forbids is narrower, and is now checked on the import graph by `tests/unit/test_architecture.py`: the api reaches no Kafka consumer, the orchestrator reaches no web framework (its one port is the metrics endpoint), the catalog reaches no Kafka code, and no process imports another. The same tests check ADR 0001's layering: each layer imports only the layers it may, and `domain/` only pydantic and the standard library. |
+| Impact | Ch. 4's deployment view shows the orchestrator consuming `base_data.updated` and producing `data_product.recalculated`. The structural claims (a domain that knows no standard, three separate planes) can cite the tests as their check, as an architecture fitness function. |
+| Logged | 2026-12-07, M2, PR #127 (#110) |
+
+### D-026
+
+| | |
+|---|---|
+| Qualification | §4.4.4 (p. 23): metadata is validated by JSON Schema against "a central schema registry (the orchestrator engine or e.g. a Kafka Schema Registry)" before it is persisted or published. |
+| What holds | **Concretizes** D-008's open question. No registry service runs. The Pydantic models remain the validators in the process that writes. They are exported as JSON Schema 2020-12 into `docs/schemas/`, one directory per version, immutable once published, each with a resolvable `$id`. Evolution is backward compatible within a major version (only optional properties are added), and CI checks the export (#25). A registry is warranted when a producer outside this repository publishes to the control plane. |
+| Superseded in part by | [D-033](#d-033): "no forward compatibility" |
+| Impact | §4.4.4 can name the qualification's first option, the platform as the registry, with the schemas versioned and checked in CI. It should state the condition under which a Kafka Schema Registry would be added. |
+| Logged | 2026-12-07, M2 decision: ADR 0004, PR #135 (#23; implementation #25) |
+
+### D-027
+
+| | |
+|---|---|
+| Qualification | §1.3 (contribution 2) and §2.5 (p. 7): an evaluated Dublin Core extension with descriptors for completeness, validity and usage restrictions, following Silva et al. (2024), "to support public statistical credibility". The References list the paper as by "Hudson A. B. da Silva, Kelly Rosa Braghetto, and Pedro Henrique Dias Valle", SBBD 2024, "pp. 271–283". |
+| What holds | **Concretizes**, and corrects a citation. As D-013, which recorded the extension as not implemented. The extension is a Dublin Core application profile of three descriptors, each on an existing DCMI or W3C term, and published as a DCMI Tabular Application Profile. **Completeness** is a DQV measurement in `ldqd:completeness`, computed from lineage and the definition. **Validity** is `dct:valid`, the interval from a version's refresh to one update period later; a product's ends with its earliest-ending input's. **Usage restrictions** are `dct:accessRights` and the ODRL policy. The producer declares the update frequency (#133). The paper (SBBD 2024, short paper, pp. 876–882, doi:10.5753/sbbd.2024.243162) is by H. A. B. da Silva, J. V. dos Santos, J. E. M. Jochem, A. Fleck, R. dos S. Mello, C. F. Dorneles and R. Fileto (UFSC). It proposes 31 elements for the Céos project, which analyses public procurement to fight corruption, publishes them only as a figure, and leaves their evaluation open. |
+| Superseded in part by | [D-037](#d-037): what the descriptors are: a DCAT 3 profile, not a Dublin Core extension or application profile |
+| Impact | Correct the bibliography entry (authors, pages, DOI). §2.5: "validity" is currency against the update periodicity, as in the paper. §1.3: the evaluated extension is the three-descriptor profile; the paper's other 26 elements are out of scope, and six of them are already published as DCMI or DCAT terms. The "public statistical credibility" framing is the dissertation's, not the paper's. |
+| Logged | 2026-12-07, M2 decision: ADR 0004, PR #135 (#23; implementation #133, #134) |
+
+### D-028
+
+| | |
+|---|---|
+| Qualification | §1.2 and §4.8 (pp. 27–28): products are formalized as contracts through API catalogs (Swagger/OpenAPI). §4.6 (p. 24): the event carries the updated resource's id and the new version's timestamp. No statistical exchange standard and no event envelope are named. |
+| What holds | **Extends** D-013. The control-plane messages become CloudEvents 1.0.2 in the Kafka binding's structured mode, each with an id derived from the version's key and a thin payload (#24). Each product definition is published as a Bitol ODPS document whose ports reference ODCS contracts (#26). Each indicator is published as a W3C RDF Data Cube dataset with SDMX concepts (#27). SDMX-ML and SDMX-JSON messages, DDI and a runtime schema registry are not adopted (ADR 0004). |
+| Cited by later rows | [D-030](#d-030) |
+| Impact | §4.8: OpenAPI is the API contract, and ODPS with ODCS the data contract that maps dependencies between products. §4.6 names CloudEvents as the envelope. The Ch. 4 standards section can use ADR 0004's table of concerns. |
+| Logged | 2026-12-07, M2 decision: ADR 0004, PR #135 (#23; implementation #24, #26, #27) |
+
+### D-029
+
+| | |
+|---|---|
+| Qualification | §4.6 (p. 24): the event carries "the updated resource ID and the timestamp of the new version"; the producer does not know its dependents. |
+| What holds | **Concretizes**, and corrects the baseline. `base_data.updated` carried the value and the source system, and `data_product.recalculated` the value, the trigger and the whole composition lineage. Both now carry only the version's key (`id`, `reference_period`, `version`) and `occurred_at`. The ingestion API answers with that event. The orchestrator keeps what it computed (value, lineage, trigger) in process, for its log and its OpenLineage run, and never publishes it. The contract rejects an event with the old fields, so a deployment holding older events resets (`DEPLOYMENT.md`). |
+| Cited by later rows | [D-030](#d-030) |
+| Impact | §4.6 can state the payload exactly, a version's key and its timestamp, and the reason: the record is the single source, and the event says only that it exists. |
+| Logged | 2026-12-07, M2, PR #136 (#24, part 1 of 2) |
+
+### D-030
+
+| | |
+|---|---|
+| Qualification | §4.6 (pp. 24–26): an event on a broker carries the updated resource's id and the new version's timestamp. No envelope or event format is named. |
+| What holds | **Concretizes** D-028. Both messages are CloudEvents 1.0.2 in the Kafka binding's structured mode (`application/cloudevents+json`). The attributes: `id` is the event's URI derived from the version's key, the same URI PROV-O names as the trigger a recalculation `prov:wasStartedBy`; `source` is the writing service's agent URI; `type` is the domain type under the reverse-DNS prefix `org.w3id.edp`, from the `edp:` namespace; `subject` is the URI of the version announced, which the catalog serves; `time` is when it was written; `partitionkey` is the entity id, which is also the Kafka key; `data` is the version's key (D-029). The envelope lives in `adapters/standards/`, and `domain/` did not change for it. The orchestrator rejects any other message, an event from before the envelope included, so a deployment holding older events resets. |
+| Superseded in part by | [D-034](#d-034): the CloudEvents `type` prefix `org.w3id.edp` |
+| Impact | §4.6 can name the envelope and its attributes, and §4.4 (traceability across standards) can extend D-014: the event that started a run has one URI, in the message, in the provenance and in the catalog. |
+| Logged | 2026-12-08, M2, PR #137 (#24, part 2 of 2) |
+
+### D-031
+
+| | |
+|---|---|
+| Qualification | §4.6 (pp. 24–26): a broker (Kafka, RabbitMQ, SNS/SQS) carries the events; the producer does not know its dependents. Topics, partitions and replication are not discussed, and neither is how topics come to exist. |
+| What holds | **Concretizes** §4.6. The topology is declared in code, not left to the broker: `base_data.updated` and `data_product.recalculated`, 3 partitions each, replication factor 1 on the single development broker. The api and the orchestrator apply it at startup; the broker's auto-creation is off, and a topic unlike its declaration stops the process instead of being altered. An integration test proves per-entity ordering across the partitions through the real ingestion path. |
+| Impact | §4.6 can state the topology as part of the architecture: topics per event type, keyed by entity id, a partition count that bounds the control plane's parallelism, and a declared, not implicit, creation. |
+| Logged | 2026-12-09, M2, #142 |
+
+### D-032
+
+| | |
+|---|---|
+| Qualification | Listing 4.1 (pp. 20–21): the producer declares `update_frequency`, under governance (D-004 moved it to operational, as §2.4 defines freshness). |
+| What holds | **Refines** D-004. The producer declares the frequency in the ingestion payload, and the service copies it into the version's `operational.update_frequency`; before, nobody could, and every version was `on_demand`. The value is from a closed set: `on_demand`, `continuous`, `daily`, `weekly`, `monthly`, `quarterly`, `annual`, `irregular`. Each set member except `on_demand` is a concept of the EU Frequency authority table, which DCAT publishes as `dct:accrualPeriodicity`. A value outside the set is a `422` at ingestion, not a term minted on publication. The case study's three sources declare `monthly`. Products stay `on_demand`: they change when an input does. |
+| Superseded in part by | [D-036](#d-036): "each set member except `on_demand` is a concept of the EU Frequency authority table" |
+| Impact | Listing 4.1 can keep `update_frequency` as the producer's declaration, but under the operational dimension, with its values named as a closed set mapped onto the EU Frequency table. |
+| Logged | 2026-12-09, M2, #133 |
+
+### D-033
+
+| | |
+|---|---|
+| Qualification | §4.4.4 (p. 23): metadata is validated by JSON Schema against a central schema registry before it is persisted or published. The text says nothing about how a schema evolves, which reader a change breaks, or how a message names its schema. |
+| What holds | **Refines** D-026, and supersedes its "no forward compatibility". Two kinds of reader. A closed reader rejects any member its schema does not declare: the ingestion plane reading payloads, and every write the platform makes. An open reader is used wherever one plane reads what another wrote, or anything outside the image reads the platform's output: it ignores unknown members, validates known ones strictly, and refuses an unknown major version. Each schema is versioned on its own (SemVer), never changed once published, and identified by a resolvable `$id`. Every CloudEvent names the schema of its `data` in `dataschema`. The rules are in `SPEC.md`. |
+| Cited by later rows | [D-035](#d-035) |
+| Impact | §4.4.4 should state the asymmetry and why: which side changes first decides which changes break. It should also say that each event names the exact schema of its data, which the auditability argument can cite. |
+| Logged | 2026-12-09, M2 decision: ADR 0005 (#25) |
+
+### D-034
+
+| | |
+|---|---|
+| Qualification | §2.5 and §4.4: the model rests on DCAT 3 and its extensions; the text names no namespace for terms the platform defines, and no identifier for the artifact. |
+| What holds | **Concretizes** D-013 and **supersedes** D-030's type prefix. The terms the platform mints (`edp:`, D-013) live in `https://w3id.org/event-driven-data-product-architecture/vocab#`. That is a permanent identifier named after the dissertation and the repository, which the maintainer registers at w3id.org. It redirects to GitHub Pages deployed from this repository. The CloudEvents `type` prefix is derived from it, `org.w3id.event-driven-data-product-architecture.`, in place of D-030's `org.w3id.edp`. The two event schemas whose description names the type are republished at 1.0.1. All of it lands before the first release, so no release publishes the placeholder `https://w3id.org/edp#`. |
+| Impact | §2.5 and §4.4 (IN) can cite the namespace, and say that what it resolves to is checked against the code that mints it. The dissertation cites the namespace, not the placeholder. |
+| Logged | 2026-12-10, M2 decision: ADR 0006 (#155) |
+
+### D-035
+
+| | |
+|---|---|
+| Qualification | §4.4.4 (p. 23): metadata is validated against its schema before it is persisted or published. The text treats validation as a property of the write path. |
+| What holds | **Refines** §4.4.4 and D-033, as a finding: **validation at write time is insufficient if any read path bypasses the model.** Every write was validated by the closed models. Yet the catalog's native payloads and history rows served the stored JSON without reading it through any model, until #151. The SQL consumption views served to `bi_reader` read it by path, outside Python, so a member renamed in the model would read as `NULL` in a view that filters on it. The remedy is a check, not a one-off fix: Python reads stored metadata only through the open reader, and every path a view reads must be a member of the model stored in that table (`tests/unit/test_read_paths.py`). |
+| Cited by later rows | [D-038](#d-038) |
+| Impact | §4.4.4 should say that validation binds every read path to the model, not only the write path, and how the implementation checks it. The evaluation (#152, the architectural review against DQ and GV) reports this as a finding. |
+| Logged | 2026-12-10, M2, #156 (a finding of #151) |
+
+### D-036
+
+| | |
+|---|---|
+| Qualification | Listing 4.1 (pp. 20–21): the producer declares `update_frequency`. |
+| What holds | **Supersedes** D-032's "each set member except `on_demand` is a concept of the EU Frequency authority table". `on_demand` is the table's `AS_NEEDED` ("as needed": "Item is updated as deemed necessary"), so every frequency the platform publishes is an authority's concept, and `edp:onDemand` is gone from the code and from the vocabulary. D-032 had claimed the table had no equivalent, which was wrong: the review checked the table's concepts one by one. |
+| Impact | Listing 4.1's closed set maps entirely onto the EU Frequency table, with no value of the platform's own. |
+| Logged | 2026-12-10, M2, #134 (its review of ADR 0004, decision 6) |
+
+### D-037
+
+| | |
+|---|---|
+| Qualification | §1.3 (contribution 2) and §2.5 (p. 7): an evaluated "Dublin Core extension" with descriptors for completeness, validity and usage restrictions, following Silva et al. (2024). |
+| What holds | **Refines** D-027. The three descriptors are a **DCAT 3 profile**, which DCAT 3 §4 defines as "a specification for a data catalog that adds additional constraints to DCAT". They are not an extension: the profile mints no property and no class. Its one minted individual is the metric that the completeness measurement names (`edp:completenessMetric`, a `dqv:Metric` in `ldqd:completeness`), because DQV leaves metrics to their publishers. Every Dublin Core property is a DCMI Metadata Term (`http://purl.org/dc/terms/`), never one of the fifteen-element namespace. The profile does not claim to be a Dublin Core Application Profile in the Singapore Framework's sense, whose mandatory Description Set Profile rests on the DCMI Abstract Model. It is documented by that framework's five components, and its constraints are in DCTAP, a DCMI Community Specification since 2023. Two of D-027's details change. Validity keeps an interval with a missing end when the frequency has no period (`AS_NEEDED`, `CONT`, `IRREG`), as DCMI allows, so `dct:valid` is mandatory. The policy's declared name moves from `edp:accessControl` to `dct:identifier`. |
+| Impact | §1.3: contribution 2 is "a DCAT 3 profile of three descriptors on DCMI Metadata Terms, DQV and ODRL", not "a Dublin Core extension". The text should say why an extension would duplicate existing terms, and that DCAT 3 says its profiles are what the Dublin Core community calls application profiles. Where §1.3 and §2.5 say "Dublin Core", they mean DCMI Metadata Terms. |
+| Logged | 2026-12-10, M2 decision: ADR 0007 (#134) |
+
+### D-038
+
+| | |
+|---|---|
+| Qualification | §4.7 (p. 26–27) proposes hybrid versioning aimed at re-runability, "why did indicator X have value Y on date Z", and §4.4.2 (p. 22) treats immutable versions with composition lineage as what makes a product traceable. |
+| What holds | **Refines** §4.7 and §4.4.2, as a finding (F-001, [`FINDINGS.md`](FINDINGS.md)): **an append-only data model does not by itself produce an auditable one.** Four times a record's meaning depended on mutable state outside its version chain: the latest input whatever its period (D-010), read paths that bypassed the model (D-035), the product definition that completeness and the PROV plan read (ADR 0007, decision 6), and the raw-data pointer into the image (D-007). The first two are fixed, the third is guarded until #31, the fourth is open in #36. |
+| Impact | §4.7 states the condition beside the hybrid versioning proposal. §4.4.2 names what lineage must pin besides input versions: the rule version, the definition and the raw bytes. The results chapter presents F-001 with its instances; §5.3 and the architectural review (#152) report them. |
+| Logged | 2026-12-11, M2, PR #172 (#168) |
+
+## Superseded whole
+
+| Row | By |
+|---|---|
+| D-010 | [D-021](#d-021) |
+| D-018 | [D-022](#d-022) |
