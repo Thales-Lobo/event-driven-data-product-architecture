@@ -33,7 +33,8 @@ The working protocol is in [`CLAUDE.md`](CLAUDE.md), and the current state and b
   block changes, to name its successor. A typo, a dead link or a disclosure is appended to the
   ADR's final `## Amendments` section, dated and naming its PR. The record then shows what was
   believed, when it stopped holding, and every edit made to it. Departures from the qualification
-  text are logged in [`docs/DIVERGENCE_LOG.md`](docs/DIVERGENCE_LOG.md).
+  text are logged in [`docs/DIVERGENCE_LOG.md`](docs/DIVERGENCE_LOG.md), append-only. The `record`
+  CI job checks both, against the branch a PR merges into.
 - **The record changes only forward** (ADR 0008). A merged PR's title or body, a commit message,
   an accepted ADR and a divergence row are never rewritten so that something derived from them,
   such as the release notes, reads better. A factual error is corrected by a comment, an amendment
