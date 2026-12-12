@@ -20,11 +20,36 @@ it.
 
 | Schema | Describes | Written by | Read by | Reader |
 |---|---|---|---|---|
-| `IngestionPayload` | One reading, as a connector hands it to the ingestion plane | a source connector | `api` | closed |
+| `IngestionPayload` | One reading, as a connector hands it to the ingestion plane | a source connector in this repository (no producer outside it exists yet: D-039) | `api` | closed |
 | `BaseDataMetadata` | A Base Data version's metadata, as stored | `api` | `catalog` | open |
 | `DataProductMetadata` | A product version's metadata, as stored | `orchestrator` | `catalog` | open |
 | `BaseDataUpdated` | The `data` of an `org.w3id.event-driven-data-product-architecture.base_data.updated` CloudEvent | `api` | `orchestrator`, consumers outside the image | open |
 | `DataProductRecalculated` | The `data` of an `org.w3id.event-driven-data-product-architecture.data_product.recalculated` CloudEvent | `orchestrator` | consumers outside the image (the demo, the end-to-end tests) | open |
+
+A product definition, the metadata the control plane executes, is not published yet and is
+validated by no model (D-039). #176 gives it both.
+
+### What a schema does not express
+
+A schema is the published contract of its model, not the model. A document valid against one can
+be rejected by the other, in both directions (D-041). Until #178 decides what a schema promises
+against the validator, a schema's verdict is not the platform's.
+
+- **Rules across members.** `DataProductMetadata` requires every lineage entry to be of the
+  product's reference period (`require_aligned`, `domain/metadata.py`). JSON Schema 2020-12 has no
+  keyword that compares two members, so a schema validator accepts a product computed from another
+  period's input.
+- **Formats.** The schemas say `format: date-time`, which JSON Schema 2020-12 treats as an
+  annotation: a validator does not assert it unless configured to, and accepts `"yesterday"`.
+- **Coercion.** The models validate in Pydantic's lax mode, which accepts values the schema's types
+  reject: a Unix epoch number, or a date with no time, for a timestamp; a numeric string for a
+  number.
+- **Versions.** The `schemas` job classifies a version by its schema, so a change to a model's
+  validator that leaves its export unchanged needs no new version. #178 decides how such a change
+  is versioned.
+- **Timestamps are ISO 8601 by construction.** The platform's own code sets every timestamp, and
+  the writing model serializes it as ISO 8601 (`model_dump(mode="json")`). The qualification's ISO
+  formats hold for what the platform writes. On input, a timestamp is only parsed, as above.
 
 ### Readers
 
@@ -33,8 +58,9 @@ it.
   declare.
 - **A closed reader** must reject a document with a member its schema does not declare, at any
   depth. The ingestion plane reads payloads this way.
-- **An open reader** reads what another plane wrote, or reads from outside the image. It must apply
-  three steps, in this order:
+- **An open reader** reads what another plane wrote, or reads from outside the image. What it
+  discards is a lag, not a loss: the stored record keeps the member, and a reader publishes it once
+  it is upgraded. It must apply three steps, in this order:
   1. **Check the version.** If the document names its schema (an event's `dataschema`), that must
      be the schema the reader expects, at a major version the reader knows. Otherwise the reader
      refuses the document. An event without `dataschema` is at version 1-0-0.
@@ -53,6 +79,26 @@ it.
   a member of the model stored in that table. They publish only the members they name. A record
   schema's first major version must therefore update the views with it.
   `tests/unit/test_read_paths.py` checks both.
+- The views check paths, not values. A value was validated when its record was written, and a
+  record is never updated, so what can drift is the path, and a value changes shape only in a new
+  major version. Serving BI from a Python endpoint that validates was rejected: the views are the
+  consumption port's access control (D-012, D-024), so it would trade a boundary the database
+  enforces for one the application enforces.
+
+### What refusal does today
+
+A refusal does not yet look the same at every boundary. #179 makes each one a client error or a
+dead letter. Until then:
+
+| Boundary | Refused | What happens |
+|---|---|---|
+| Ingestion (`api`, closed) | a payload its model rejects | `422`, with the validation errors |
+| Ingestion (`api`, closed) | source content a connector cannot parse: an empty file, a non-numeric value, a malformed TXT line | `ValueError`, answered `500` |
+| Orchestrator (open) | an event of an unknown schema or major version (`UnknownSchemaError`), or one its model rejects | retried in place like any failure, so it blocks its partition until the dead-letter topic (#49, D-020) |
+| Catalog (open) | a stored record that `read_open` rejects | not handled: the request fails with `500`, and one such record fails a whole listing |
+
+A refusal that will fail every time is retried like a transient failure. D-020 accepts that
+head-of-line cost until #49.
 
 ### What breaks a reader
 
@@ -97,7 +143,9 @@ changes first, so their open readers may still run the previous version.
 - A schema file is self-contained: every definition it uses is bundled under its `$defs`.
 - The export of each model must equal, byte for byte, the file at the version the code declares
   for it. Its annotations are part of it: a changed description, even a nested model's, is a
-  PATCH version.
+  PATCH version. They are kept because they explain each member to the schema's readers. The cost
+  is that a cosmetic edit, or a Pydantic upgrade that changes how schemas are generated, needs a
+  PATCH version, which CI asks for.
 - To change a schema: change the model, declare the new version in
   `adapters/standards/json_schema.py`, and run `uv run python scripts/export_schemas.py`, which
   writes the new file and never rewrites a published one. The `schemas` CI job checks the rest.

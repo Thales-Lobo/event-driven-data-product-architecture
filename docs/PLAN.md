@@ -9,14 +9,13 @@ cold session resuming the work (`/resume`).
 - Active issue: #173 cold-start test of the record: the gap report is posted on #173, and each gap
   is routed to a fix in the record or to an issue
 - Active branch: none
-- Last merged PR: #185 docs(divergence): D-039 to D-041, the validation gaps a cold reading of the
-  record found
-- Next action: #173's SPEC fixes, on a new branch `docs/m2-cold-start-spec` recorded as active at
-  once: `SPEC.md` says what a schema does not express (G-03, G-11), what refusal does today at each
-  boundary (G-07), the readers' arguments now only in commits `9628fcf`, `4bbd22f` and `20f37a3`
-  (G-09), and that no producer outside the repository exists yet (G-08); `METADATA_STANDARDS.md`
-  cites ADR 0007 and restates the registry's costs (G-13). Then the ADR amendments (G-15 with its
-  route test, ADR 0003), then #27.
+- Last merged PR: #186 docs(spec): what a schema does not express, what refusal does today, and the
+  readers' arguments
+- Next action: #173's last fixes, on a new branch `test/m2-cold-start-amendments` recorded as active
+  at once: G-15, a test that the ingestion route rejects an unknown payload member, with an
+  amendment to ADR 0005 disclosing that its confirmation named that test before it existed; and an
+  amendment to ADR 0003 saying what its garbled "Scheduling" sentence meant. Then close #173 and
+  start #27.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -148,9 +147,10 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    the thesis map; #169 ✓ (#174 ✓) the divergence log in force, generated; #173 a cold-start test
    whose gap report is the deliverable: posted on #173, which routes each gap to a fix in the
    record or to #176 (before #31), #177 (R9), #178, #179 (M5), #180 or #181; G-04 fixed in
-   #183 ✓, G-01 to G-03, G-08, G-11 and G-12 recorded in #185 ✓ (D-039 to D-041). #182 ✓
-   (#184 ✓) an unclean stop is harmless: commit discipline, and an integrity check as `/resume`'s
-   first action (maintainer, 2026-12-12).
+   #183 ✓, G-01 to G-03, G-08, G-11 and G-12 recorded in #185 ✓ (D-039 to D-041),
+   G-03, G-07 to G-09, G-11 and G-13 stated in #186 ✓. #182 ✓ (#184 ✓) an unclean stop is
+   harmless: commit discipline, and an integrity check as `/resume`'s first action (maintainer,
+   2026-12-12).
    Then #27 RDF Data Cube with SDMX concepts; #26 ODPS and ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 

@@ -206,10 +206,17 @@ not: `variableMeasured` carries the value, `isAccessibleForFree` follows `sensit
 
 Each model that crosses a boundary (the ingestion payload, the stored metadata of both kinds of
 asset, and the `data` of both events) is published as a JSON Schema 2020-12 document in
-[`schemas/edp/`](schemas/edp/). The platform is the registry: no registry service runs (ADR
-0004, decision 3). Each schema is versioned on its own, never changed once published, and
-identified by its own URL. Which change needs which version, and which reader each schema has,
-is normative in [`SPEC.md`](SPEC.md) (ADR 0005).
+[`schemas/edp/`](schemas/edp/). The platform is the registry: no registry service runs
+([ADR 0007](adr/0007-metadata-standards-restated.md), decision 3). A registry service (Confluent
+Schema Registry, Apicurio) coordinates producers deployed independently. Here every producer is
+in this repository, so CI runs the compatibility check before merge, and a registry would cost
+two things for nothing in return: another container on the write path, whose outage would stop
+ingestion; and, in Confluent's wire format, a magic byte and a schema id before every value, so a
+value would no longer be a JSON document. The decision is revisited when a producer outside this
+repository publishes to the control plane, which no interface allows yet (D-039). Each schema is
+versioned on its own, never changed once published, and identified by its own URL. Which change
+needs which version, and which reader each schema has, is normative in [`SPEC.md`](SPEC.md)
+(ADR 0005), and what a schema does not express is listed there too (D-041).
 
 ## The standards, and how far each is trusted
 
