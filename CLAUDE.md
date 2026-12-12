@@ -161,7 +161,8 @@ between any two steps, so it must be true at every moment:
   Commits, Semantic Versioning, Keep a Changelog, MADR, OpenSSF, the relevant data standard),
   never by another repository (ADR 0002, decision 9).
 - Anything that extends, refines, contradicts or concretizes the qualification gets an entry in
-  `docs/DIVERGENCE_LOG.md` (append-only), cited in the PR body.
+  `docs/DIVERGENCE_LOG.md` (append-only), cited in the PR body. Its rationale says why in twenty
+  words of its own; the `record` job checks rows and accepted ADRs against the base (ADR 0008).
 - Every behavioral change ships with a test. Dependencies via `uv` only, each justified in the PR.
 - Escalate (issue labeled `needs:maintainer`, noted under `Blocked on`, do not proceed) only when a
   change would break an invariant above, a decision materially alters the dissertation's argument,

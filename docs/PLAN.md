@@ -6,14 +6,14 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #167 the record check, ADRs and the divergence log
+- Active issue: #168 findings in their own home, and the research-question map
 - Active branch: none
-- Last merged PR: #170 docs(adr): ADR 0008, the record changes only forward
-- Next action: #167, on `ci/m2-record-check`: `scripts/check_record.py` and a `record` job in
-  `ok.needs`, comparing with the branch the PR merges into (an accepted ADR changes only in its
-  status block and a final `## Amendments` section; divergence rows never change, IDs in
-  sequence; a new row cites the qualification, has a substantive rationale and names its impact),
-  with the amendments disclosing the in-place edits of ADRs 0002 and 0004.
+- Last merged PR: #171 ci(record): accepted ADRs and the divergence log change only forward
+- Next action: #168, on `docs/m2-findings-thesis-map`: `docs/FINDINGS.md` with its template and
+  F-001 (an append-only model is not by itself auditable: reference periods under latest-wins,
+  the read-path bypass, the product definition outside the version chain), D-038 citing it, and
+  `docs/THESIS_MAP.md` placing every RQ, divergence row, finding and ADR, with the coverage check
+  added to `scripts/check_record.py`.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -26,7 +26,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #167 · #168 · #169 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #168 · #169 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -139,9 +139,10 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    insert-only); #165 ✓ the profile as DCTAP, `PROFILE.md`, and its check. The maintainer's batch of
    2026-12-11, before #27: #166 ✓ (#170 ✓) ADR 0008, the record changes only forward (N3
    declined; release notes record the engineering; ADR amendments in the open; #104 ✓ closed);
-   #167 the record check in CI; #168 findings in their own home, with the finding that an
-   append-only model is not by itself auditable, and the research-question map; #169 the
-   divergence log in force, generated; then a cold-start test whose gap report is the deliverable.
+   #167 ✓ (#171 ✓) the record check in CI, with ADRs 0002 and 0004 disclosing their edits;
+   #168 findings in their own home, with the finding that an append-only model is not by itself
+   auditable, and the research-question map; #169 the divergence log in force, generated; then a
+   cold-start test whose gap report is the deliverable.
    Then #27 RDF Data Cube with SDMX concepts; #26 ODPS and ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 

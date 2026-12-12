@@ -217,6 +217,23 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: uv run python scripts/export_schemas.py --check --base "origin/${BASE_REF:-main}"
 
+  # The record changes only forward (ADR 0008): an accepted ADR changes only in its status block
+  # and a final `## Amendments` section, divergence rows never change, and a new row says why.
+  # Compared with the branch this one merges into, as the schemas job does.
+  record:
+    name: record (ADRs, divergence log)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the record is compared with the base branch's
+      - name: The record changes only forward
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 scripts/check_record.py --base "origin/${BASE_REF:-main}"
+
   plan:
     name: plan (PLAN.md vs GitHub)
     runs-on: ubuntu-latest
@@ -239,7 +256,7 @@ jobs:
   ok:
     name: ok
     if: always()
-    needs: [pr-title, hooks, lint, test, e2e, docs, schemas, plan]
+    needs: [pr-title, hooks, lint, test, e2e, docs, schemas, record, plan]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -11,15 +11,24 @@ input to the final dissertation, not bookkeeping.
 
 ## How to use
 
-- **Append-only.** Never edit or delete a row. When a later change supersedes an entry, add a new row
-  that starts with `Supersedes D-0NN`.
+- **Append-only.** Never edit, move or delete a row; IDs run in sequence. When a later change
+  supersedes an entry, the new row says so in "What was implemented", after its kind:
+  `**Supersedes D-0NN**` for the whole row, or `**Supersedes part of D-0NN**` followed by the part.
+  Rows up to D-037 say it in prose.
 - Add the row in the same PR that causes the divergence, and cite its ID in the PR body.
 - **ID** is the citation key. It is added to the columns the brief specifies so that PRs, ADRs and the
   dissertation can refer to rows.
+- "What the qualification states" cites where: a section, page, figure, listing, table or equation.
 - "What was implemented" starts with the kind in bold: **Extends** (adds something the text does not
   mention), **Refines** (makes it precise), **Contradicts**, **Concretizes** (picks an option the text
   left open), or **Gap** (not implemented yet).
-- "Impact on the dissertation text" says which section to rewrite and how.
+- "Rationale" says why, in at least twenty words of its own. A pointer to an issue or an ADR, or a
+  placeholder such as "prototype scope", is not a rationale.
+- "Impact on the dissertation text" says which section, chapter, figure, listing, table or equation
+  to rewrite, and how.
+- **Checked.** The `record` CI job (`scripts/check_record.py`) fails a PR that changes a row, or adds
+  one that breaks these rules ([ADR 0008](adr/0008-the-record-changes-only-forward.md)). The rules for
+  a new row apply from D-038; some earlier rows would not meet them, and stay as written.
 - Rows marked `M0 baseline` describe code that predates M0 (commit `301ebc6`), found by the audit in #3.
 - `§` and `p.` refer to the qualification's sections and printed pages.
 

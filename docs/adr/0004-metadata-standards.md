@@ -234,3 +234,11 @@ doi:10.5753/sbbd.2024.243162).
 - Decision 5: #27 adds the Data Cube and SDMX-RDF vocabularies to #123's term check.
 - Decision 6: #134's test reads the DCTAP profile and fails when a published document lacks a
   profiled property.
+
+## Amendments
+
+- 2026-12-11 (#171): **Disclosure** ([ADR 0008](0008-the-record-changes-only-forward.md),
+  decision 4). This ADR was accepted in #135 on 2026-12-07. #148 then edited decision 3 in place:
+  it marked the "No forward compatibility" bullet superseded by ADR 0005 and said why. The status
+  line records the supersession, not the edit to the body. #163 changed only the status lines.
+  `git log -p --follow` on this file shows both.
