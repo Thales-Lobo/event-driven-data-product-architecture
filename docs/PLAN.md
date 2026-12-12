@@ -6,16 +6,13 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #173 cold-start test of the record: the gap report is posted on #173, and each gap
-  is routed to a fix in the record or to an issue
+- Active issue: #27 statistical metadata projection: RDF Data Cube with SDMX concepts
 - Active branch: none
-- Last merged PR: #186 docs(spec): what a schema does not express, what refusal does today, and the
-  readers' arguments
-- Next action: #173's last fixes, on a new branch `test/m2-cold-start-amendments` recorded as active
-  at once: G-15, a test that the ingestion route rejects an unknown payload member, with an
-  amendment to ADR 0005 disclosing that its confirmation named that test before it existed; and an
-  amendment to ADR 0003 saying what its garbled "Scheduling" sentence meant. Then close #173 and
-  start #27.
+- Last merged PR: #187 test(api): the route rejects an unknown member, as ADR 0005 claimed; ADR 0003
+  and 0005 amended
+- Next action: #27, on a new branch `feat/m2-rdf-data-cube` recorded as active at once: read the
+  issue and ADR 0007 (decision 5), then project each product version as RDF Data Cube with the SDMX
+  content-oriented concepts, no SDMX messages and no DDI.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -28,7 +25,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 · #178 · #180 · #181 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -144,14 +141,16 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    #167 ✓ (#171 ✓) the record check in CI, with ADRs 0002 and 0004 disclosing their edits;
    #168 ✓ (#172 ✓) findings in their own home (F-001, an append-only model is not by itself
    auditable, with a fourth instance found in D-007; F-002, claims held once checked; D-038), and
-   the thesis map; #169 ✓ (#174 ✓) the divergence log in force, generated; #173 a cold-start test
-   whose gap report is the deliverable: posted on #173, which routes each gap to a fix in the
+   the thesis map; #169 ✓ (#174 ✓) the divergence log in force, generated; #173 ✓ a cold-start test
+   whose gap report is the deliverable: posted on #173 ✓, which routes each gap to a fix in the
    record or to #176 (before #31), #177 (R9), #178, #179 (M5), #180 or #181; G-04 fixed in
    #183 ✓, G-01 to G-03, G-08, G-11 and G-12 recorded in #185 ✓ (D-039 to D-041),
-   G-03, G-07 to G-09, G-11 and G-13 stated in #186 ✓. #182 ✓ (#184 ✓) an unclean stop is
-   harmless: commit discipline, and an integrity check as `/resume`'s first action (maintainer,
-   2026-12-12).
-   Then #27 RDF Data Cube with SDMX concepts; #26 ODPS and ODCS; #28 SPEC.
+   G-03, G-07 to G-09, G-11 and G-13 stated in #186 ✓, G-15 and ADR 0003 in #187 ✓. #182 ✓
+   (#184 ✓) an unclean stop is harmless: commit discipline, and an integrity check as
+   `/resume`'s first action (maintainer, 2026-12-12).
+   Then #27 RDF Data Cube with SDMX concepts; #26 ODPS and ODCS; #178 the ADR on what a schema
+   promises against the validator, before #28 SPEC, which follows it; #180 a `dct:conformsTo` that
+   resolves; #176 definitions validated, before #31; #181 the mutation score, last before #90.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer
@@ -169,7 +168,7 @@ Batched; work continues on everything that does not depend on them (approved by 
 | R6 | The qualification's entry for Silva et al. (2024) names other co-authors and pages than the paper (D-027); correct it in the dissertation. Review ADR 0004's decision 6, which makes contribution 2 concrete as a three-descriptor Dublin Core profile | #134 ✓ | review **decided** 2026-12-10 and done: ADR 0007 (#163 ✓) supersedes ADR 0004, and its decision 6 makes contribution 2 a DCAT 3 profile, not a Dublin Core extension (D-037). Open: the citation, in the dissertation |
 | R7 | Register the project's namespace with w3id.org: a pull request to `perma-id/w3id.org` from the maintainer's account (#155 ✓) | permanent identifiers | **decided** 2026-12-10: not `edp`, which is too generic to claim in a shared registry, but `https://w3id.org/event-driven-data-product-architecture/`; it redirects to GitHub Pages deployed from this repository, now enabled. The pull request is drafted in #155 ✓ (its last comment); opening it needs the maintainer's account. Checked 2026-12-11: every target resolves, and the draft needs nothing beyond the handle; one README bullet now names the profile (#155 ✓, its last comment) |
 | R8 | Enable Zenodo's GitHub integration for this repository (the maintainer's Zenodo account, signed in with GitHub), so every later release is archived with a DOI (#153) | the DOI the dissertation cites | **decided** 2026-12-11: enable now; 0.1.0 is not held for it, since the DOI that matters is the submitted version's. Steps in #153. Open: the toggle |
-| R9 | Decide what a compliance tag is, and whether validation rejects metadata without one (#177, G-02 of #173's gap report) | §4.4.4's rejection of missing compliance tags | open, not blocking: the other gaps proceed |
+| R9 | Decide what a compliance tag is, and whether validation rejects metadata without one (#177, G-02 of #173 ✓'s gap report) | §4.4.4's rejection of missing compliance tags | open, not blocking: the other gaps proceed |
 
 ## Pointers
 

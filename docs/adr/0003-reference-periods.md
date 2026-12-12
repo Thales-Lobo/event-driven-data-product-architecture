@@ -92,3 +92,10 @@ require that a retroactive correction be found through the lineage and trigger r
 - `CLAUDE.md`'s run-identifier rule ("a pure function of `(entity_id, version)`") is restated with
   the full key when #37 lands. What it protects, derived ids and idempotent re-emission, is
   unchanged.
+
+## Amendments
+
+- 2026-12-12 (#187): **Typo.** The second sentence of the "Scheduling" consequence is garbled. It
+  meant: had the per-period key waited until the start of M3, it would have been the first schema
+  change after M2 set the evolution rules, and already a breaking one. Scheduling it first in M2
+  avoids that. Found by the cold-start test of the record (#173).
