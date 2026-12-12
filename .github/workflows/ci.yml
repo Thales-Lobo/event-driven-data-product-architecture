@@ -218,8 +218,9 @@ jobs:
         run: uv run python scripts/export_schemas.py --check --base "origin/${BASE_REF:-main}"
 
   # The record changes only forward (ADR 0008): an accepted ADR changes only in its status block
-  # and a final `## Amendments` section, divergence rows never change, and a new row says why.
-  # Compared with the branch this one merges into, as the schemas job does.
+  # and a final `## Amendments` section, divergence rows never change, a new row says why, and
+  # every ADR, row and finding is placed in docs/THESIS_MAP.md. Compared with the branch this one
+  # merges into, as the schemas job does.
   record:
     name: record (ADRs, divergence log)
     runs-on: ubuntu-latest

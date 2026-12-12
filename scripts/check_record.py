@@ -14,6 +14,9 @@ PR merges into:
   placeholder, not a copy of another row's), names where the dissertation changes, and
   marks a supersession as ``**Supersedes D-0NN**`` or ``**Supersedes part of D-0NN**``,
   which the generated view of the log reads.
+- **The thesis map** (decision 7). Every ADR, divergence row and finding is placed in
+  ``docs/THESIS_MAP.md``, which names nothing that does not exist. Findings are numbered
+  in sequence.
 
 A heuristic cannot tell whether a rationale is right: it rejects the empty and the
 boilerplate, and review does the rest. Stdlib only, plus ``git``.
@@ -31,6 +34,10 @@ from pathlib import Path
 
 ADR_DIR = "docs/adr"
 LOG_PATH = "docs/DIVERGENCE_LOG.md"
+MAP_PATH = "docs/THESIS_MAP.md"
+FINDINGS_PATH = "docs/FINDINGS.md"
+FINDING = re.compile(r"^## (F-\d{3}):", re.MULTILINE)
+PLACED = re.compile(r"\b(?:D|F)-\d{3}\b|\bADR \d{4}\b")
 ADR_FILE = re.compile(r"^\d{4}-[a-z0-9-]+\.md$")
 AMENDMENTS = "## Amendments"
 AMENDMENT_ITEM = re.compile(r"^- \d{4}-\d{2}-\d{2} \(#\d+\): \S")
@@ -300,6 +307,34 @@ def log_problems(base: str | None, new: str) -> list[Problem]:
     return problems
 
 
+# --- The thesis map -------------------------------------------------------------------
+
+
+def map_problems(map_text: str, expected: set[str], findings: list[str]) -> list[Problem]:
+    """Every record is placed in the map, the map names no record that does not exist, and
+    findings run in sequence (ADR 0008, decisions 6 and 7)."""
+    problems = [
+        Problem(FINDINGS_PATH, 1, f"{found} is out of sequence: expected F-{index:03d}")
+        for index, found in enumerate(findings, start=1)
+        if found != f"F-{index:03d}"
+    ]
+    placed = set(PLACED.findall(map_text))
+    for missing in sorted(expected - placed):
+        problems.append(
+            Problem(MAP_PATH, 1, f"{missing} is not placed in the thesis map (ADR 0008)")
+        )
+    for dangling in sorted(placed - expected):
+        problems.append(Problem(MAP_PATH, 1, f"names {dangling}, which does not exist"))
+    return problems
+
+
+def records(log: str, findings: str, adr_names: set[str]) -> tuple[set[str], list[str]]:
+    """The identifiers the map must place, and the findings in the order they appear."""
+    finding_ids = FINDING.findall(findings)
+    adrs = {f"ADR {name[:4]}" for name in adr_names}
+    return {row.id for row in parse_rows(log)} | set(finding_ids) | adrs, finding_ids
+
+
 # --- git ------------------------------------------------------------------------------
 
 
@@ -335,7 +370,16 @@ def evaluate(root: Path, base_ref: str) -> list[Problem]:
     log = _read(root, LOG_PATH)
     if log is None:
         return [*problems, Problem(LOG_PATH, 1, "the divergence log is missing")]
-    return problems + log_problems(_show(root, commit, LOG_PATH), log)
+    problems += log_problems(_show(root, commit, LOG_PATH), log)
+    thesis_map, findings = _read(root, MAP_PATH), _read(root, FINDINGS_PATH)
+    if thesis_map is None or findings is None:
+        missing = MAP_PATH if thesis_map is None else FINDINGS_PATH
+        return [
+            *problems,
+            Problem(missing, 1, "is missing (ADR 0008, decisions 6 and 7)"),
+        ]
+    expected, finding_ids = records(log, findings, new_adrs)
+    return problems + map_problems(thesis_map, expected, finding_ids)
 
 
 def main(argv: list[str] | None = None) -> int:
