@@ -49,15 +49,18 @@ class Relation:
 
 
 # Rows up to D-037 state their relations in prose. Read once, from each later row's own
-# words, and reviewed in #169; those rows never change, so neither does this table.
+# words, and reviewed in #169; those rows never change, so this table changes only to
+# correct a misreading of them. #173 found three: D-026 concretizes D-008's open
+# question; D-033's "no forward compatibility" is ADR 0004's name for D-026's
+# compatibility sentence, a phrase D-026 never uses; and D-001 says "consumes only".
 LEGACY: tuple[Relation, ...] = (
     Relation(
         "D-001",
         "D-025",
         CORRECTS,
-        'the orchestrator does not "consume only": it publishes '
-        "`data_product.recalculated`",
+        '"consumes only": the orchestrator also publishes `data_product.recalculated`',
     ),
+    Relation("D-008", "D-026", PART, '"No exported JSON Schema and no registry yet"'),
     Relation("D-010", "D-021", WHOLE),
     Relation(
         "D-012",
@@ -85,7 +88,13 @@ LEGACY: tuple[Relation, ...] = (
         PART,
         "the interim product numbering, versions counted across periods",
     ),
-    Relation("D-026", "D-033", PART, '"no forward compatibility"'),
+    Relation(
+        "D-026",
+        "D-033",
+        PART,
+        '"Evolution is backward compatible within a major version (only optional '
+        'properties are added)", and the premise that one image runs every consumer',
+    ),
     Relation(
         "D-027",
         "D-037",

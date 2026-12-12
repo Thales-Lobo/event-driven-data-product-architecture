@@ -6,13 +6,14 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #173 cold-start test of the record, and its gap report
+- Active issue: #173 cold-start test of the record: the gap report is posted on #173, and each gap
+  is routed to a fix in the record or to an issue
 - Active branch: none
-- Last merged PR: #175 docs(plan): Zenodo now, without holding 0.1.0 (R8); the w3id draft checked (R7)
-- Next action: #173: a fresh agent, given only the repository at `main`, drafts one dissertation
-  section from `THESIS_MAP.md`, `DIVERGENCES_IN_FORCE.md`, `FINDINGS.md` and the ADRs, and reports
-  every gap where the reasoning is not recorded; post the gap report on #173, fix or file each gap,
-  then #27.
+- Last merged PR: #183 fix(record): the in-force view quotes what each earlier row wrote
+- Next action: #182 on a new branch `chore/m2-session-integrity`: commit discipline in `CLAUDE.md`,
+  `wip` in the commit-msg hook and a pre-push guard, and `scripts/check_session.py` as `/resume`'s
+  first action; then #173's other fixes in the record (G-07, G-09, G-12, G-13, G-15, ADR 0003's
+  amendment, D-039 to D-041, F-001 and F-002).
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -142,7 +143,10 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    #168 ✓ (#172 ✓) findings in their own home (F-001, an append-only model is not by itself
    auditable, with a fourth instance found in D-007; F-002, claims held once checked; D-038), and
    the thesis map; #169 ✓ (#174 ✓) the divergence log in force, generated; #173 a cold-start test
-   whose gap report is the deliverable.
+   whose gap report is the deliverable: posted on #173, which routes each gap to a fix in the
+   record or to #176 (before #31), #177 (R9), #178, #179 (M5), #180 or #181; G-04 fixed in #183 ✓. #182 an unclean stop
+   is harmless: commit discipline, and an integrity check as `/resume`'s first action (maintainer,
+   2026-12-12).
    Then #27 RDF Data Cube with SDMX concepts; #26 ODPS and ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
@@ -161,6 +165,7 @@ Batched; work continues on everything that does not depend on them (approved by 
 | R6 | The qualification's entry for Silva et al. (2024) names other co-authors and pages than the paper (D-027); correct it in the dissertation. Review ADR 0004's decision 6, which makes contribution 2 concrete as a three-descriptor Dublin Core profile | #134 ✓ | review **decided** 2026-12-10 and done: ADR 0007 (#163 ✓) supersedes ADR 0004, and its decision 6 makes contribution 2 a DCAT 3 profile, not a Dublin Core extension (D-037). Open: the citation, in the dissertation |
 | R7 | Register the project's namespace with w3id.org: a pull request to `perma-id/w3id.org` from the maintainer's account (#155 ✓) | permanent identifiers | **decided** 2026-12-10: not `edp`, which is too generic to claim in a shared registry, but `https://w3id.org/event-driven-data-product-architecture/`; it redirects to GitHub Pages deployed from this repository, now enabled. The pull request is drafted in #155 ✓ (its last comment); opening it needs the maintainer's account. Checked 2026-12-11: every target resolves, and the draft needs nothing beyond the handle; one README bullet now names the profile (#155 ✓, its last comment) |
 | R8 | Enable Zenodo's GitHub integration for this repository (the maintainer's Zenodo account, signed in with GitHub), so every later release is archived with a DOI (#153) | the DOI the dissertation cites | **decided** 2026-12-11: enable now; 0.1.0 is not held for it, since the DOI that matters is the submitted version's. Steps in #153. Open: the toggle |
+| R9 | Decide what a compliance tag is, and whether validation rejects metadata without one (#177, G-02 of #173's gap report) | §4.4.4's rejection of missing compliance tags | open, not blocking: the other gaps proceed |
 
 ## Pointers
 
