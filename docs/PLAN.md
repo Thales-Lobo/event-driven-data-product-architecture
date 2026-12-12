@@ -8,11 +8,12 @@ cold session resuming the work (`/resume`).
 - Active milestone: M2 Metadata standards
 - Active issue: #173 cold-start test of the record: the gap report is posted on #173, and each gap
   is routed to a fix in the record or to an issue
-- Active branch: `docs/m2-cold-start-gaps`
-- Last merged PR: #175 docs(plan): Zenodo now, without holding 0.1.0 (R8); the w3id draft checked (R7)
-- Next action: on `docs/m2-cold-start-gaps`, open the PR for #173's G-04 (the in-force view quotes
-  what each earlier row wrote, committed); then #182 on its own branch; then #173's other fixes in
-  the record (G-07, G-09, G-12, G-13, G-15, ADR 0003's amendment, D-039 to D-041, F-001 and F-002).
+- Active branch: none
+- Last merged PR: #183 fix(record): the in-force view quotes what each earlier row wrote
+- Next action: #182 on a new branch `chore/m2-session-integrity`: commit discipline in `CLAUDE.md`,
+  `wip` in the commit-msg hook and a pre-push guard, and `scripts/check_session.py` as `/resume`'s
+  first action; then #173's other fixes in the record (G-07, G-09, G-12, G-13, G-15, ADR 0003's
+  amendment, D-039 to D-041, F-001 and F-002).
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -143,7 +144,7 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    auditable, with a fourth instance found in D-007; F-002, claims held once checked; D-038), and
    the thesis map; #169 ✓ (#174 ✓) the divergence log in force, generated; #173 a cold-start test
    whose gap report is the deliverable: posted on #173, which routes each gap to a fix in the
-   record or to #176 (before #31), #177 (R9), #178, #179 (M5), #180 or #181. #182 an unclean stop
+   record or to #176 (before #31), #177 (R9), #178, #179 (M5), #180 or #181; G-04 fixed in #183 ✓. #182 an unclean stop
    is harmless: commit discipline, and an integrity check as `/resume`'s first action (maintainer,
    2026-12-12).
    Then #27 RDF Data Cube with SDMX concepts; #26 ODPS and ODCS; #28 SPEC.
