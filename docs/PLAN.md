@@ -8,7 +8,7 @@ cold session resuming the work (`/resume`).
 - Active milestone: M2 Metadata standards
 - Active issue: #173 cold-start test of the record: the gap report is posted on #173, and each gap
   is routed to a fix in the record or to an issue
-- Active branch: none
+- Active branch: `docs/m2-cold-start-record`
 - Last merged PR: #184 chore(repo): an unclean stop is harmless: commit discipline and an integrity
   check in /resume
 - Next action: #173's fixes in the record, on a new branch `docs/m2-cold-start-record` recorded as
