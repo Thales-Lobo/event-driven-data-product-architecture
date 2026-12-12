@@ -52,13 +52,14 @@ Where it lands, by section.
 ## F-001: An append-only data model does not by itself produce an auditable one
 
 - Status: established, 2026-12-11. Named by the maintainer from instances 1 to 3; instance 4 was
-  found while writing this entry.
+  found while writing this entry, and instance 5 by the cold-start test of the record (#173,
+  2026-12-12).
 - Research questions: RQ4 (TR), and RQ3 (GV) for instance 2. Divergence row: D-038.
 
 ### Claim
 
 Every Base Data and Data Product record here is immutable and versioned: rows are inserted and
-never updated (D-003). Yet four times a record could silently come to mean something other than
+never updated (D-003). Yet five times a record could silently come to mean something other than
 what it meant when it was written. Each time the cause was the same: the record depended on
 mutable state outside its version chain. Append-only storage makes rows immutable; it does not
 make what a row means immutable. A record is auditable only if everything its meaning depends on
@@ -133,6 +134,20 @@ meets one of two conditions:
 - **Open.** #36 stores an immutable copy of each payload as received (§4.5.1) and points the
   version at it.
 
+#### 5. The product definition, read through no model it was written with (D-039; open, #176)
+
+- **What was built.** A product definition's business and governance blocks are copied into every
+  version computed from it, and the catalog serves its dependencies. `api/seed.py` writes the
+  definition through a persistence class, not a closed domain model. The orchestrator reads its
+  blocks with closed models, and the catalog reads its dependencies through no model at all.
+- **What would go wrong.** What a definition means is decided by whichever code reads it today,
+  not by a model it was validated against when written: the mechanism of instance 2, on the input
+  the control plane executes.
+- **How it was found.** By reading, not by a check: the cold-start test (#173, G-01). The check
+  written for instance 2 scans only the `asset_metadata` column, so it could not see these reads.
+- **Open.** #176 gives definitions a model and a published schema, writes them closed, reads them
+  open, and extends `tests/unit/test_read_paths.py` to their columns, before #31.
+
 ### Mechanism
 
 What fails is not immutability; every row stayed as written. Each record took part of its meaning
@@ -144,6 +159,7 @@ from something it did not pin. Each kind of dependency differs:
 | 2 | an interpreter not bound to the record's model (view and serving code) |
 | 3 | configuration (a definition row) |
 | 4 | storage (a file path) |
+| 5 | an interpreter not bound to any model (the definition's readers) |
 
 What they share is the outcome. Nothing errors when the dependency changes: the record simply
 starts to mean something else. That is why the condition has to be designed in and checked rather
@@ -166,6 +182,7 @@ mutable files, and two were edited in place after acceptance (ADR 0008, decision
 | 2 | `tests/unit/test_read_paths.py` |
 | 3 | `tests/unit/test_definitions.py`, until #31 versions definitions |
 | 4 | nothing yet: #36 |
+| 5 | nothing yet: #176 extends `tests/unit/test_read_paths.py` to definitions |
 | Rule formulas | the registry, and one test per registered version, by convention (`CLAUDE.md`) |
 
 No check asks the general question: what does this record's meaning depend on that its version
@@ -175,7 +192,7 @@ chain does not pin? It is asked in review, and this entry is the reason to ask i
 
 - **One platform, one case study, one development process.** The instances are independent in
   cause and in how they were found (an audit, a test, design scoping, a gap of scope). They are
-  not a sample of anything.
+  not a sample of anything. Instance 5 adds a fifth way: a cold reading of the record.
 - **A necessary condition, not a sufficient one.** Pinning every dependency is shown to be
   needed, not shown to be enough.
 - **Not shown to be new.** The qualification already cites the provenance literature for
@@ -190,7 +207,7 @@ chain does not pin? It is asked in review, and this entry is the reason to ask i
 - **§4.4.4:** validation binds read paths (instance 2).
 - **The results and discussion:** a contribution in its own right.
 - **§5.3's evaluation** reports instance 1's test; the architectural review (#152) reports
-  instances 2 to 4 against TR, DQ and GV.
+  instances 2 to 5 against TR, DQ and GV.
 
 ## F-002: A claim about the artifact held only once a check enforced it
 
@@ -232,6 +249,23 @@ each of these claims and accepted it.
    - Divergence rows: their rationale was required by convention, and eleven rows give fewer
      than twenty words of it.
    - Both are checked since #171.
+5. **The record, read cold** (#173, 2026-12-12).
+   - The claims:
+     - `SPEC.md`: every write is closed, and every read between planes is open.
+     - ADR 0005's confirmation: the ingestion route's tests reject an unknown payload member.
+     - `cloudevents.parse`: it reads "in `docs/SPEC.md`'s order".
+     - #149's commit: a reader in any language validates against exactly what the platform
+       enforces.
+   - What was found:
+     - Product definitions are written through no closed model, and read closed across planes
+       (D-039, #176).
+     - The route's only test rejects an unknown value, not an unknown member.
+     - The parser validates the envelope before it checks the version (#179).
+     - The published schema accepts a product that the model rejects. This was confirmed by
+       running a schema validator (D-041, #178).
+   - How it was found: a fresh agent, given only the repository, drafted §4.4.4 from the record.
+     Unlike instances 1 to 4, these claims were found false by reading, not by a check. Each now
+     has an issue or a row that will give it one.
 
 ### Mechanism
 
@@ -251,6 +285,8 @@ is a description until it gets one.
   checked are not counted here, so this shows that unchecked claims failed, not how often.
 - **A partly circular discovery.** Some instances were found by checks written because an earlier
   instance had been found.
+- **Instance 5 is a reading, not a check.** It shows the same pattern of unenforced claims, but it
+  rests on one reader's attention. The checks that will enforce those claims are its follow-ups.
 
 ### In the dissertation
 
