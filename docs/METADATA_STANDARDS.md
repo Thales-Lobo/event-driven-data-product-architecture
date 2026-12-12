@@ -191,6 +191,27 @@ it does not know is refused, and so is anything that is not a CloudEvent as the 
 it, an event written before the envelope included. An event written before `dataschema` existed
 is at version 1.0.0.
 
+## Statistics: the RDF Data Cube
+
+`GET /data-products/{id}/cube` publishes each product as a W3C RDF Data Cube `qb:DataSet`, the
+view a statistical reader expects ([ADR 0009](adr/0009-statistical-description-current-revision.md),
+D-042). It is a `dcat:Distribution` of the product's DCAT series, with `dct:conformsTo` the
+Recommendation, so it never restates the series' periods as a second catalog entry. No SDMX
+message format is published and DDI is not adopted
+([ADR 0007](adr/0007-metadata-standards-restated.md), decision 5).
+
+| Element | Term | Note |
+|---|---|---|
+| The structure | `qb:DataStructureDefinition` | One dimension and one measure, both SDMX-RDF terms used directly: nothing is minted |
+| The period | `sdmx-dimension:refPeriod` | An `xsd:gYearMonth` literal, which the period key already is |
+| The value | `sdmx-measure:obsValue` | An `xsd:double` |
+| One observation per period | `qb:Observation` | Valued by the period's current revision, the one DCAT marks `dcat:hasCurrentVersion`. Earlier revisions are not observations: they stay at DCAT's revision level |
+| The revision behind each value | `prov:wasDerivedFrom` | The immutable version's URI, which resolves on the catalog. A cube downloaded today still names its sources after a revision lands |
+| The unit of measure | none yet | Published as `sdmx-attribute:unitMeasure` once a product definition can declare one (#176) |
+
+The cube is latest-wins, like a statistical agency's published series. That is safe only because
+each observation names the version it shows, and a test resolves every one of them.
+
 ## Web discovery: schema.org
 
 `/schema-org` publishes each asset as a schema.org `Dataset`, which web search indexes and DCAT is
@@ -230,6 +251,8 @@ needs which version, and which reader each schema has, is normative in [`SPEC.md
 | [CloudEvents](https://github.com/cloudevents/spec/tree/v1.0.2) | CNCF specification | The envelope of the control-plane messages |
 | [JSON Schema 2020-12](https://json-schema.org/specification) | JSON Schema project (OpenJS Foundation), published as IETF Internet-Drafts | The shape of every record, payload and event `data` |
 | [schema.org](https://schema.org/Dataset) | De facto | Web discovery |
+| [RDF Data Cube](https://www.w3.org/TR/vocab-data-cube/) | W3C Recommendation (2014) | Each product's series as statistics |
+| [SDMX-RDF content-oriented concepts](https://github.com/UKGovLD/publishing-statistical-data) | The SDMX guidelines' concepts, as RDF published with the Data Cube work | The period and the value of each observation |
 | [ODRL](https://www.w3.org/TR/odrl-model/) | W3C Recommendation | Access policy, as DCAT-AP uses it |
 | [ProvONE](https://github.com/DataONEorg/sem-prov-ontologies/tree/main/provenance/ProvONE) | DataONE, never standardized | Its prospective/retrospective model is adopted; its classes are an optional layer on PROV-O |
 | [DQV](https://www.w3.org/TR/vocab-dqv/) | W3C **Note** | The weakest link; used because DCAT-AP uses it |
@@ -245,6 +268,7 @@ needs which version, and which reader each schema has, is normative in [`SPEC.md
 | Every projection keeps a version inside its own period | `tests/unit/test_projections.py` |
 | Every predicate and class published is a term its vocabulary defines; no key is dropped by a JSON-LD processor; every statement is in the default graph | `tests/unit/test_projections.py`, offline, against the terms of each vocabulary's published RDF, pinned in `tests/unit/vocabularies/` by `scripts/pin_vocabularies.py` (with the source URL and its SHA-256), and `edp:` against `EDP_CLASSES` and `EDP_PROPERTIES` (#123). A term is checked as what it is: a property used as a class fails, as does a literal whose datatype XSD does not define |
 | Every IRI published as a value in a pinned vocabulary's namespace is a term that vocabulary describes (`ldqd:completeness`, `odrl:read`), and the completeness metric's dimension is one `ldqd` describes | `tests/unit/test_projections.py` and `tests/unit/test_vocabulary.py`, against the same pins |
+| Each product's cube is a well-formed RDF Data Cube, a revised period is one observation at its current revision, and each observation's source resolves to the revision whose value it carries | `tests/unit/test_datacube.py` runs the Recommendation's own integrity constraints (IC-1 to IC-19, as SPARQL ASK queries, after its normalization algorithm) with the SDMX-RDF vocabulary, both pinned in `tests/unit/data_cube/` by `scripts/pin_data_cube.py` (with each source's SHA-256). Negative controls show that each constraint relied on can fail. IC-0 is checked on each literal's lexical form, and IC-20 and IC-21 are templates for code lists the cube does not use. `tests/integration/test_catalog_routes.py` dereferences every observation's source (#27) |
 | A product version's completeness cannot change: product definitions are insert-only until #31 versions them | `tests/unit/test_definitions.py` |
 | Every version the catalog publishes conforms to the DCAT 3 profile of completeness, validity and usage restrictions ([`PROFILE.md`](PROFILE.md)), which mints no property | `tests/unit/test_profile.py`, against the profile's DCTAP table |
 | Every OpenLineage event is a valid `RunEvent`, and every facet is valid against its definition and sits where its kind belongs; a recalculation names its inputs at the exact versions used, its rule and its trigger | `tests/unit/test_openlineage.py`, offline, against the spec's schemas pinned in `tests/unit/openlineage_schemas/` by `scripts/pin_openlineage_schemas.py` (with each URL's SHA-256) and the platform's own (#124) |
@@ -261,5 +285,4 @@ which leave the data every endpoint it reads needs (#109). It also runs by hand 
 rejected are in it and in [ADR 0004](adr/0004-metadata-standards.md), which it supersedes. Each
 mapping lands in this document when it is built:
 
-- #27: each indicator as a W3C RDF Data Cube dataset with SDMX concepts. DDI is not adopted.
 - #26: each product as a Bitol ODPS document, its ports bound to ODCS contracts (D-028).

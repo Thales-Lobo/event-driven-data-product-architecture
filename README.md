@@ -34,7 +34,7 @@ opposite: **metadata as an active control plane**.
   depends on that source, for that reference period only. Each new product version records the
   exact input versions it was computed from (its *composition lineage*).
 - A read-only catalog publishes every version through established vocabularies: DCAT 3, PROV-O,
-  schema.org and OpenLineage. The domain model depends on none of them.
+  the RDF Data Cube, schema.org and OpenLineage. The domain model depends on none of them.
 
 The case study is a monthly GDP indicator, a weighted average of industrial production and
 services revenue, read from a CSV file, a TXT file and a mock REST API.
