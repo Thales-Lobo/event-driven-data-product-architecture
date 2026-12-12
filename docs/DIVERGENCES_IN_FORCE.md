@@ -62,7 +62,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | Fig. 4.1 (p. 29) draws Ingestion, Refinement, Governance Orchestrator, Transformation Engine, API Catalog and Web UI as separate containers; the text fixes no process topology. |
 | What holds | **Concretizes.** Three processes from one image, split by plane: `api` (ingestion and refinement; produces to Kafka, never consumes), `orchestrator` (governance orchestrator and transformation engine; consumes only, serves no API, exposes only a Prometheus port), `catalog` (API catalog and standards publication; no Kafka at all, never writes data). |
-| Corrected by | [D-025](#d-025): the orchestrator does not "consume only": it publishes `data_product.recalculated` |
+| Corrected by | [D-025](#d-025): "consumes only": the orchestrator also publishes `data_product.recalculated` |
 | Impact | Ch. 4 needs a deployment view mapping Fig. 4.1's containers onto the three planes, with the argument for splitting by plane rather than by entity. |
 | Logged | 2026-12-06, M0 baseline (#3) |
 
@@ -129,7 +129,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | §4.4.4: JSON Schema validation against a central schema registry (e.g. a Kafka Schema Registry) before persisting or publishing. |
 | What holds | **Concretizes (partially).** Pydantic v2 models (`extra="forbid"`, `composition_lineage` with `min_length=1`, bounded scores, enums) validate every record in-process before it is persisted and before its event is published. No exported JSON Schema and no registry yet. |
-| Cited by later rows | [D-026](#d-026) |
+| Superseded in part by | [D-026](#d-026): "No exported JSON Schema and no registry yet" |
 | Impact | §4.4.4 should describe code-first models exported as JSON Schema (after #25), with the registry decision from the M2 ADR. |
 | Logged | 2026-12-06, M0 baseline (#3) |
 
@@ -279,7 +279,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | §4.4.4 (p. 23): metadata is validated by JSON Schema against "a central schema registry (the orchestrator engine or e.g. a Kafka Schema Registry)" before it is persisted or published. |
 | What holds | **Concretizes** D-008's open question. No registry service runs. The Pydantic models remain the validators in the process that writes. They are exported as JSON Schema 2020-12 into `docs/schemas/`, one directory per version, immutable once published, each with a resolvable `$id`. Evolution is backward compatible within a major version (only optional properties are added), and CI checks the export (#25). A registry is warranted when a producer outside this repository publishes to the control plane. |
-| Superseded in part by | [D-033](#d-033): "no forward compatibility" |
+| Superseded in part by | [D-033](#d-033): "Evolution is backward compatible within a major version (only optional properties are added)", and the premise that one image runs every consumer |
 | Impact | §4.4.4 can name the qualification's first option, the platform as the registry, with the schemas versioned and checked in CI. It should state the condition under which a Kafka Schema Registry would be added. |
 | Logged | 2026-12-07, M2 decision: ADR 0004, PR #135 (#23; implementation #25) |
 

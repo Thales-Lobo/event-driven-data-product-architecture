@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import check_record as cr
@@ -94,6 +95,20 @@ def test_each_legacy_relation_is_in_the_later_rows_own_words() -> None:
         for match in cr.INFORMAL_SUPERSEDES.finditer(row.cells[4]):
             earlier = match.group(0)[-5:]
             assert (earlier, row.id) in pairs, (row.id, match.group(0))
+
+
+def test_a_legacy_quote_is_in_the_earlier_rows_own_words() -> None:
+    # The view shows the quote as the part of the earlier row that no longer holds. A
+    # phrase from the later row's paraphrase would point the author at words the earlier
+    # row never wrote, as D-026's "no forward compatibility" did until #173. A fragment
+    # quoted mid-sentence may change its first letter's case, as D-036 quotes D-032.
+    rows = {row.id: row for row in cr.parse_rows((ROOT / cr.LOG_PATH).read_text())}
+    quoted = [(r, q) for r in ed.LEGACY for q in re.findall(r'"([^"]+)"', r.what)]
+    assert len(quoted) >= 4
+    for relation, quote in quoted:
+        text = " ".join(rows[relation.earlier].cells)
+        forms = {quote, quote[0].swapcase() + quote[1:]}
+        assert any(form in text for form in forms), (relation.earlier, quote)
 
 
 def test_sections_are_read_once_each_with_listing_ranges_expanded() -> None:
