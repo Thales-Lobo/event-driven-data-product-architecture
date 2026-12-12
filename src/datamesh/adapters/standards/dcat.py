@@ -34,6 +34,7 @@ from typing import Any
 from datamesh.adapters.standards import identity
 from datamesh.adapters.standards.namespaces import (
     ACCESS_RIGHTS_MAP,
+    DATA_CUBE_RECOMMENDATION,
     FREQUENCY_MAP,
     METRIC_DIMENSIONS,
     PREFIXES,
@@ -50,6 +51,7 @@ from datamesh.domain.metadata import (
 #: bare string, so that "json" from two catalogs is provably the same thing.
 _MEDIA_TYPES: dict[str, str] = {
     "json": "https://www.iana.org/assignments/media-types/application/json",
+    "jsonld": "https://www.iana.org/assignments/media-types/application/ld+json",
     "csv": "https://www.iana.org/assignments/media-types/text/csv",
     "txt": "https://www.iana.org/assignments/media-types/text/plain",
     "parquet": "https://www.iana.org/assignments/media-types/application/vnd.apache.parquet",
@@ -83,7 +85,8 @@ def _theme(base: str, domain: str) -> dict[str, Any]:
     }
 
 
-def _publisher(base: str, owner_domain: str) -> dict[str, Any]:
+def publisher(base: str, owner_domain: str) -> dict[str, Any]:
+    """The owning domain as an agent: the publisher of what it owns."""
     return {
         "@id": identity.agent_uri(base, f"domain/{owner_domain}"),
         "@type": ["foaf:Agent", "prov:Organization"],
@@ -306,7 +309,7 @@ def _common_dataset_fields(
         },
         "dct:temporal": _temporal(reference_period),
         "dct:issued": _typed(created_at),
-        "dct:publisher": _publisher(base, governance.owner_domain),
+        "dct:publisher": publisher(base, governance.owner_domain),
         "dcat:theme": _theme(base, business.domain),
         "dcat:keyword": business.semantic_tags,
         "dct:accessRights": {
@@ -528,6 +531,14 @@ def dataset_series(
     if members:
         series["dcat:first"] = {"@id": members[0]}
         series["dcat:last"] = {"@id": members[-1]}
+    if is_product:
+        # The series as statistics is one way to retrieve it, so a distribution of the
+        # series, not a second catalog entry that would restate its periods (ADR 0009).
+        cube = identity.product_cube_uri(base, identifier)
+        series["dcat:distribution"] = {
+            **_distribution(cube, "jsonld", cube),
+            "dct:conformsTo": {"@id": DATA_CUBE_RECOMMENDATION},
+        }
     _span(versions, series)
     return _with_context(series) if embed_context else series
 

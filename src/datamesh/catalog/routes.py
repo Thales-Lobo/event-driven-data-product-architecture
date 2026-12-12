@@ -26,7 +26,7 @@ from fastapi.responses import JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from datamesh.adapters.standards import dcat, identity, openlineage, prov
+from datamesh.adapters.standards import datacube, dcat, identity, openlineage, prov
 from datamesh.adapters.standards.json_schema import read_open
 from datamesh.adapters.standards.namespaces import json_ld_context
 from datamesh.application.catalog_service import CatalogService
@@ -483,6 +483,26 @@ async def product_series(product_id: str, session: SessionDep) -> JSONResponse:
             is_product=True,
             description=metadata.business.description,
             versions=[_series_member(r) for r in records],
+        )
+    )
+
+
+@router.get("/data-products/{product_id}/cube", tags=["standards"])
+async def product_cube(product_id: str, session: SessionDep) -> JSONResponse:
+    """The product as a W3C RDF Data Cube (ADR 0009).
+
+    One observation per period, valued by its current revision and naming that revision.
+    """
+    records = await _service.list_product_versions(session, product_id)
+    if not records:
+        raise HTTPException(status_code=404, detail="Data product not yet computed.")
+    metadata = read_open(DataProductMetadata, records[-1].asset_metadata)
+    return _ld(
+        datacube.data_set(
+            base=_base(),
+            product_id=product_id,
+            owner_domain=metadata.governance.owner_domain,
+            versions=[{**_series_member(r), "value": r.value} for r in records],
         )
     )
 

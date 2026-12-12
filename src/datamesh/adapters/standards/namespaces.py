@@ -38,6 +38,13 @@ LDQD = "http://www.w3.org/2016/05/ldqd#"
 # platform, but the specification has seen little adoption outside the
 # scientific-workflow community and never became a W3C standard.
 PROVONE = "http://purl.dataone.org/provone/2015/01/15/ontology#"
+# The W3C RDF Data Cube vocabulary, and the SDMX content-oriented concepts in RDF that
+# give its statistical projection a period and a value (ADR 0009, decision 2).
+QB = "http://purl.org/linked-data/cube#"
+SDMX_DIMENSION = "http://purl.org/linked-data/sdmx/2009/dimension#"
+SDMX_MEASURE = "http://purl.org/linked-data/sdmx/2009/measure#"
+#: What a cube conforms to: the Recommendation, at its dated, immutable URI.
+DATA_CUBE_RECOMMENDATION = "https://www.w3.org/TR/2014/REC-vocab-data-cube-20140116/"
 
 # --- This platform's own namespace --------------------------------------------
 #: The platform's permanent identifier (ADR 0006): the dissertation's title and this
@@ -216,6 +223,9 @@ PREFIXES: dict[str, str] = {
     "xsd": XSD,
     "provone": PROVONE,
     "ldqd": LDQD,
+    "qb": QB,
+    "sdmx-dimension": SDMX_DIMENSION,
+    "sdmx-measure": SDMX_MEASURE,
     "edp": EDP,
 }
 

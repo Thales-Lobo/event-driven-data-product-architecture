@@ -77,6 +77,7 @@ accepts `?profile=jsonld`, which returns the identical payload plus `@context`, 
 | `/{kind}/{id}/dcat` | DCAT 3 `dcat:DatasetSeries`: one member per period |
 | `/{kind}/{id}/periods/{P}/dcat` | DCAT 3 `dcat:Dataset` for one period, its revisions as versions |
 | `/{kind}/{id}/periods/{P}/versions/{v}/dcat` | DCAT 3 `dcat:Dataset` for one revision |
+| `/data-products/{id}/cube` | W3C RDF Data Cube `qb:DataSet`, the series as statistics: one observation per period at its current revision, each naming that revision with `prov:wasDerivedFrom`. The DCAT series lists it as a distribution |
 | `/{kind}/{id}/schema-org` | schema.org `Dataset`, for web search |
 | `/context.jsonld` | The JSON-LD `@context` every document uses, dereferenceable |
 

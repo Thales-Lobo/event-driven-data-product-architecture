@@ -41,7 +41,7 @@ The questions are those of §3.1 (p. 11–12), with the requirements of §2.7 ea
 |---|---|---|---|---|---|---|
 | Introduction: objectives and contributions | §1.2, §1.3 | all | ADR 0007 | D-013, D-015, D-027, D-028, D-037 | F-001 | `PROFILE.md` |
 | Background: the metadata dimensions | §2.4 | RQ1, RQ4 | — | D-004, D-032, D-040 | — | `domain/metadata.py` |
-| Background: standards | §2.5 | RQ2 | ADR 0004 (superseded), ADR 0006, ADR 0007, ADR 0009 | D-013, D-027, D-034, D-036, D-037, D-042 | — | `METADATA_STANDARDS.md`, `PROFILE.md`, `vocab.ttl` |
+| Background: standards | §2.5 | RQ2 | ADR 0004 (superseded), ADR 0006, ADR 0007, ADR 0009 | D-013, D-027, D-034, D-036, D-037, D-042 | — | `METADATA_STANDARDS.md`, `PROFILE.md`, `vocab.ttl`, `tests/unit/test_datacube.py` |
 | Background: governance and the requirements | §2.6, §2.7 | RQ3 | — | D-017, D-024, D-043 | F-003 | — |
 | Proposal: layers and composability | §4.1–§4.3 | RQ1, RQ2 | ADR 0003 | D-006, D-009, D-012 | — | `ARCHITECTURE.md` |
 | Proposal: Base Data and product metadata (Listings 4.1, 4.2) | §4.4.1, §4.4.2 | RQ1, RQ4 | ADR 0003, ADR 0007 | D-003, D-004, D-005, D-010, D-011, D-018, D-019, D-021, D-022, D-032, D-036 | F-001 | `SPEC.md`, `schemas/`, `tests/unit/test_metadata.py` |

@@ -58,6 +58,11 @@ def product_series_uri(base: str, product_id: str) -> str:
     return f"{base.rstrip('/')}/data-products/{product_id}"
 
 
+def product_cube_uri(base: str, product_id: str) -> str:
+    """URI of a product's ``qb:DataSet``, its series as statistics (ADR 0009)."""
+    return f"{base.rstrip('/')}/data-products/{product_id}/cube"
+
+
 def product_period_uri(base: str, product_id: str, reference_period: str) -> str:
     """URI of one period of a product, the ``dcat:Dataset`` its revisions version."""
     return f"{base.rstrip('/')}/data-products/{product_id}/periods/{reference_period}"

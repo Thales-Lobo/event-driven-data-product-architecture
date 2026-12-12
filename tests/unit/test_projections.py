@@ -19,7 +19,7 @@ import pytest
 from rdflib import RDF, Graph, Literal, URIRef
 from rdflib.namespace import XSD
 
-from datamesh.adapters.standards import dcat, identity, openlineage, prov
+from datamesh.adapters.standards import datacube, dcat, identity, openlineage, prov
 from datamesh.adapters.standards.namespaces import (
     EDP,
     EDP_CLASSES,
@@ -431,6 +431,20 @@ def _linked_data(base: str) -> list[dict[str, Any]]:
             sensitivity_level="internal",
             reference_period="2026-01",
             derived_from=[identity.base_data_version_uri(base, I, "2026-01", 2)],
+        ),
+        # A product's series, which distributes its cube, and the cube (ADR 0009).
+        dcat.dataset_series(
+            base=base,
+            identifier="monthly_gdp",
+            is_product=True,
+            description="Monthly GDP.",
+            versions=VERSIONS,
+        ),
+        datacube.data_set(
+            base=base,
+            product_id="monthly_gdp",
+            owner_domain="economic_indicators",
+            versions=[{**v, "value": 249.0 + v["version"]} for v in VERSIONS],
         ),
         # ?profile=jsonld: the native payload, annotated.
         dcat.annotate(

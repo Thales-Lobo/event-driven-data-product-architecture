@@ -9,9 +9,10 @@ for it (a class, a property, or something else: an individual, say), the source 
 the SHA-256 of what was read, so a pin can be traced to the exact document.
 
 Rerun it to re-pin (a new DCAT or schema.org release, say) and review the diff: a term
-that disappears is one a projection may still publish.
+that disappears is one a projection may still publish. Name prefixes to pin only those,
+when a vocabulary is added.
 
-    uv run python scripts/pin_vocabularies.py
+    uv run python scripts/pin_vocabularies.py [prefix ...]
 """
 
 from __future__ import annotations
@@ -34,7 +35,10 @@ from datamesh.adapters.standards.namespaces import (
     ODRL,
     PROV,
     PROVONE,
+    QB,
     SCHEMA,
+    SDMX_DIMENSION,
+    SDMX_MEASURE,
     SKOS,
 )
 
@@ -80,6 +84,21 @@ VOCABULARIES = [
     Vocabulary("skos", SKOS, "https://www.w3.org/2009/08/skos-reference/skos.rdf", "xml"),
     Vocabulary(
         "provone", PROVONE, "https://purl.dataone.org/provone/2015/01/15/ontology", "xml"
+    ),
+    # The statistical projection (ADR 0009): the Data Cube vocabulary and the SDMX-RDF
+    # concepts, where their namespaces resolve.
+    Vocabulary("qb", QB, "http://purl.org/linked-data/cube", "turtle"),
+    Vocabulary(
+        "sdmx-dimension",
+        SDMX_DIMENSION,
+        "http://purl.org/linked-data/sdmx/2009/dimension",
+        "turtle",
+    ),
+    Vocabulary(
+        "sdmx-measure",
+        SDMX_MEASURE,
+        "http://purl.org/linked-data/sdmx/2009/measure",
+        "turtle",
     ),
     Vocabulary(
         "schema",
@@ -127,10 +146,13 @@ def terms(vocabulary: Vocabulary, body: bytes) -> list[str]:
     )
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    wanted = set(sys.argv[1:] if argv is None else argv)
     OUT.mkdir(parents=True, exist_ok=True)
     today = datetime.now(UTC).date().isoformat()
     for vocabulary in VOCABULARIES:
+        if wanted and vocabulary.prefix not in wanted:
+            continue
         body = _fetch(vocabulary.url)
         names = terms(vocabulary, body)
         header = [
