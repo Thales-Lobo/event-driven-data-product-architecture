@@ -6,13 +6,13 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #169 the divergence log in force, generated and checked
+- Active issue: #173 cold-start test of the record, and its gap report
 - Active branch: none
-- Last merged PR: #172 docs(findings): findings in their own home, F-001, and the thesis map
-- Next action: #169, on `docs/m2-divergences-in-force`: `scripts/export_divergences.py` writes
-  `docs/DIVERGENCES_IN_FORCE.md` from the log (rows in force, what each later row superseded or
-  corrected, wholly or in part, open gaps, an index by qualification section), reading the
-  supersessions of rows up to D-037 from one reviewed table; `--check` in the `record` job.
+- Last merged PR: #174 docs: the divergence log in force, generated from the log and checked
+- Next action: #173: a fresh agent, given only the repository at `main`, drafts one dissertation
+  section from `THESIS_MAP.md`, `DIVERGENCES_IN_FORCE.md`, `FINDINGS.md` and the ADRs, and reports
+  every gap where the reasoning is not recorded; post the gap report on #173, fix or file each gap,
+  then #27.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -25,7 +25,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #169 · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #173 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -141,8 +141,8 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    #167 ✓ (#171 ✓) the record check in CI, with ADRs 0002 and 0004 disclosing their edits;
    #168 ✓ (#172 ✓) findings in their own home (F-001, an append-only model is not by itself
    auditable, with a fourth instance found in D-007; F-002, claims held once checked; D-038), and
-   the thesis map; #169 the divergence log in force, generated; then a
-   cold-start test whose gap report is the deliverable.
+   the thesis map; #169 ✓ (#174 ✓) the divergence log in force, generated; #173 a cold-start test
+   whose gap report is the deliverable.
    Then #27 RDF Data Cube with SDMX concepts; #26 ODPS and ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
