@@ -40,6 +40,7 @@ ENDPOINTS: tuple[str, ...] = (
     "/data-products/monthly_gdp/periods/2026-01/versions/1/prov",
     "/data-products/monthly_gdp/prov",
     "/data-products/monthly_gdp/definition",
+    "/data-products/monthly_gdp/cube",
     "/data-products/monthly_gdp?profile=jsonld",
 )
 
