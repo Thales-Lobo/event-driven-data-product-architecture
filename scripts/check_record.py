@@ -49,6 +49,8 @@ LOCATION = re.compile(
     r"§\s?\d|\bpp?\. ?\d|\bFig\. ?\d|\bListing ?\d|\bTable ?\d|\bEq\. ?\d|\bCh\. ?\d"
 )
 SUPERSEDES = re.compile(r"\*\*Supersedes (?:part of )?(D-\d{3})\*\*")
+# The generated view quotes the part, so a partial supersession names it after a colon.
+UNNAMED_PART = re.compile(r"\*\*Supersedes part of D-\d{3}\*\*(?!:\s*[^\s.])")
 INFORMAL_SUPERSEDES = re.compile(r"(?i)supersed\w*\W+(?:[\w'\u2019]+\W+){0,4}?D-\d{3}")
 # A rationale's own words: what is left once pointers and placeholders are removed.
 CITATIONS = re.compile(
@@ -241,6 +243,12 @@ def row_problems(row: Row, earlier: list[Row]) -> list[Problem]:
     for target in SUPERSEDES.findall(implemented):
         if target not in ids:
             problems.append(problem(f"supersedes {target}, which is not an earlier row"))
+    if UNNAMED_PART.search(implemented):
+        problems.append(
+            problem(
+                "name the part after the marker: **Supersedes part of D-0NN**: the part"
+            )
+        )
     if INFORMAL_SUPERSEDES.search(SUPERSEDES.sub(" ", implemented)):
         problems.append(
             problem(

@@ -210,6 +210,17 @@ def test_a_supersession_is_marked_so_the_view_can_read_it() -> None:
         assert "mark a supersession as **Supersedes D-0NN**" in message, implemented
 
 
+def test_a_partial_supersession_names_its_part() -> None:
+    first = _row()
+    for implemented in (
+        "**Refines.** **Supersedes part of D-001**. Kafka 4.",
+        "**Refines.** **Supersedes part of D-001**: . Kafka 4.",
+    ):
+        second = _row("D-002", implemented=implemented, rationale=RATIONALE + " again")
+        (message,) = _messages(cr.log_problems(_log(first), _log(first, second)))
+        assert "name the part after the marker" in message, implemented
+
+
 def test_a_row_supersedes_only_an_earlier_row() -> None:
     row = _row(implemented="**Refines.** **Supersedes D-007**: a future row.")
     (message,) = _messages(cr.log_problems(None, _log(row)))
