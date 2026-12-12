@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #27 statistical metadata projection: RDF Data Cube with SDMX concepts
-- Active branch: none
+- Active branch: feat/m2-rdf-data-cube (#27)
 - Last merged PR: #192 ✓ chore(scripts): check_session deletes local branches whose PR merged
 - Next action: #27's implementation, on a new branch `feat/m2-rdf-data-cube` recorded as active at
   once, with the scope and the tests the M2 queue gives it (ADR 0009 and its amendment).
