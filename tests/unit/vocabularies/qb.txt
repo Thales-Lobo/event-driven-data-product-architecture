@@ -1,0 +1,40 @@
+# http://purl.org/linked-data/cube#
+# Source: http://purl.org/linked-data/cube
+# SHA-256: f2d67d3811762fa7796008d225c9b1f891e8a9af8fdeeb3736188fe1bcdb7235
+# Pinned: 2026-12-12 by scripts/pin_vocabularies.py; do not edit by hand.
+class Attachable
+class AttributeProperty
+class CodedProperty
+class ComponentProperty
+class ComponentSet
+class ComponentSpecification
+class DataSet
+class DataStructureDefinition
+class DimensionProperty
+class HierarchicalCodeList
+class MeasureProperty
+class Observation
+class ObservationGroup
+class Slice
+class SliceKey
+property attribute
+property codeList
+property component
+property componentAttachment
+property componentProperty
+property componentRequired
+property concept
+property dataSet
+property dimension
+property hierarchyRoot
+property measure
+property measureDimension
+property measureType
+property observation
+property observationGroup
+property order
+property parentChildProperty
+property slice
+property sliceKey
+property sliceStructure
+property structure

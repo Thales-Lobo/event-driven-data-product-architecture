@@ -1,0 +1,11 @@
+# http://purl.org/linked-data/sdmx/2009/measure#
+# Source: http://purl.org/linked-data/sdmx/2009/measure
+# SHA-256: 6a72a8c24326e531b89656307d5be80bda32122e40070681d5ab4018e85352aa
+# Pinned: 2026-12-12 by scripts/pin_vocabularies.py; do not edit by hand.
+property age
+property civilStatus
+property currency
+property educationLev
+property obsValue
+property occupation
+property sex

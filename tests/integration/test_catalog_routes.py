@@ -58,6 +58,7 @@ STANDARDS = [
     f"{P}/periods/{JAN}/versions/1/prov",
     f"{P}/schema-org",
     f"{P}/definition",
+    f"{P}/cube",
     f"{P}/openlineage",
     f"{P}?profile=jsonld",
     f"{P}/periods/{JAN}?profile=jsonld",
@@ -109,6 +110,7 @@ ABSENT = {
             "/prov",
             "/schema-org",
             "/openlineage",
+            "/cube",
             f"/periods/{JAN}",
             f"/periods/{JAN}/dcat",
             f"/periods/{JAN}/versions/1",
@@ -194,6 +196,26 @@ async def test_what_was_never_written_is_a_404(client: httpx.AsyncClient) -> Non
         response = await client.get(path)
         answered[path] = (response.status_code, response.json().get("detail"))
     assert answered == {path: (404, detail) for path, detail in ABSENT.items()}
+
+
+@pytest.mark.usefixtures("history")
+async def test_each_observation_of_the_cube_resolves_to_the_revision_it_shows(
+    client: httpx.AsyncClient,
+) -> None:
+    # ADR 0009's amendment: a downloaded cube names the version behind every value, and
+    # that version resolves here, so a citation of the cube survives a later revision.
+    cube = await _get(client, f"{P}/cube")
+    shown = {}
+    for node in cube["@graph"]:
+        if node.get("@type") != "qb:Observation":
+            continue
+        source = await _get(client, urlsplit(node["prov:wasDerivedFrom"]["@id"]).path)
+        period = node["sdmx-dimension:refPeriod"]["@value"]
+        assert source["reference_period"] == period
+        assert source["value"] == node["sdmx-measure:obsValue"]["@value"]
+        shown[period] = source["version"]
+    # January was corrected after February was computed: its one observation is v2.
+    assert shown == {JAN: 2, FEB: 1}
 
 
 @pytest.mark.usefixtures("history")

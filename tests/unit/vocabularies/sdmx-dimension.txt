@@ -1,0 +1,14 @@
+# http://purl.org/linked-data/sdmx/2009/dimension#
+# Source: http://purl.org/linked-data/sdmx/2009/dimension
+# SHA-256: f324184df965da902a960a57161fbb4cb5a742fa67362e1edf7e02a4b65520cc
+# Pinned: 2026-12-12 by scripts/pin_vocabularies.py; do not edit by hand.
+property age
+property civilStatus
+property currency
+property educationLev
+property freq
+property occupation
+property refArea
+property refPeriod
+property sex
+property timePeriod
