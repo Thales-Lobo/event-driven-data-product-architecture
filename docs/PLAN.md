@@ -8,7 +8,7 @@ cold session resuming the work (`/resume`).
 - Active milestone: M2 Metadata standards
 - Active issue: #173 cold-start test of the record: the gap report is posted on #173, and each gap
   is routed to a fix in the record or to an issue
-- Active branch: none
+- Active branch: `docs/m2-cold-start-spec`
 - Last merged PR: #185 docs(divergence): D-039 to D-041, the validation gaps a cold reading of the
   record found
 - Next action: #173's SPEC fixes, on a new branch `docs/m2-cold-start-spec` recorded as active at
