@@ -6,16 +6,13 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #173 cold-start test of the record: the gap report is posted on #173, and each gap
-  is routed to a fix in the record or to an issue
-- Active branch: `test/m2-cold-start-amendments`
-- Last merged PR: #186 docs(spec): what a schema does not express, what refusal does today, and the
-  readers' arguments
-- Next action: #173's last fixes, on a new branch `test/m2-cold-start-amendments` recorded as active
-  at once: G-15, a test that the ingestion route rejects an unknown payload member, with an
-  amendment to ADR 0005 disclosing that its confirmation named that test before it existed; and an
-  amendment to ADR 0003 saying what its garbled "Scheduling" sentence meant. Then close #173 and
-  start #27.
+- Active issue: #27 statistical metadata projection: RDF Data Cube with SDMX concepts
+- Active branch: none
+- Last merged PR: #187 test(api): the route rejects an unknown member, as ADR 0005 claimed; ADR 0003
+  and 0005 amended
+- Next action: #27, on a new branch `feat/m2-rdf-data-cube` recorded as active at once: read the
+  issue and ADR 0007 (decision 5), then project each product version as RDF Data Cube with the SDMX
+  content-oriented concepts, no SDMX messages and no DDI.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -144,14 +141,16 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    #167 ✓ (#171 ✓) the record check in CI, with ADRs 0002 and 0004 disclosing their edits;
    #168 ✓ (#172 ✓) findings in their own home (F-001, an append-only model is not by itself
    auditable, with a fourth instance found in D-007; F-002, claims held once checked; D-038), and
-   the thesis map; #169 ✓ (#174 ✓) the divergence log in force, generated; #173 a cold-start test
+   the thesis map; #169 ✓ (#174 ✓) the divergence log in force, generated; #173 ✓ a cold-start test
    whose gap report is the deliverable: posted on #173, which routes each gap to a fix in the
    record or to #176 (before #31), #177 (R9), #178, #179 (M5), #180 or #181; G-04 fixed in
    #183 ✓, G-01 to G-03, G-08, G-11 and G-12 recorded in #185 ✓ (D-039 to D-041),
-   G-03, G-07 to G-09, G-11 and G-13 stated in #186 ✓. #182 ✓ (#184 ✓) an unclean stop is
-   harmless: commit discipline, and an integrity check as `/resume`'s first action (maintainer,
-   2026-12-12).
-   Then #27 RDF Data Cube with SDMX concepts; #26 ODPS and ODCS; #28 SPEC.
+   G-03, G-07 to G-09, G-11 and G-13 stated in #186 ✓, G-15 and ADR 0003 in #187 ✓. #182 ✓
+   (#184 ✓) an unclean stop is harmless: commit discipline, and an integrity check as
+   `/resume`'s first action (maintainer, 2026-12-12).
+   Then #27 RDF Data Cube with SDMX concepts; #26 ODPS and ODCS; #178 the ADR on what a schema
+   promises against the validator, before #28 SPEC, which follows it; #180 a `dct:conformsTo` that
+   resolves; #176 definitions validated, before #31; #181 the mutation score, last before #90.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer
