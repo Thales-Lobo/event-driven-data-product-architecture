@@ -5,7 +5,7 @@ A session can be cut off between any two tool calls: the usage limit is enforced
 it, and no hook is known to fire when it is (#182). So the stop is not prevented; it is
 made recoverable, as the at-least-once consumer is. Work is committed locally as soon as
 it is coherent, ``wip:`` when it is not, and ``/resume`` runs this check first. It
-reports, and changes nothing:
+reports, and changes nothing unless asked to:
 
 - a dirty working tree, a detached HEAD, or a merge, rebase, cherry-pick or revert in
   progress;
@@ -16,11 +16,13 @@ reports, and changes nothing:
 - a branch with unmerged work whose own PLAN.md does not name it as the active branch;
 - an open PR that no PLAN.md records, neither ``main``'s nor its own branch's;
 - PLAN.md on ``origin/main`` disagreeing with GitHub (``check_plan_sync.py``), or naming
-  an active branch that exists nowhere.
+  an active branch that exists nowhere;
+- local branches whose PR merged and whose every commit is on GitHub (#190).
 
 Each finding names its reconciliation and whose it is: the agent's, or the maintainer's
 when the commits are on ``main`` or the branch is not one the working protocol creates
-(``<type>/m<N>-<slug>``). ``--pre-push`` is the pre-push hook: it refuses to push a
+(``<type>/m<N>-<slug>``). ``--delete-merged`` deletes the merged branches, which is the
+one change this check makes. ``--pre-push`` is the pre-push hook: it refuses to push a
 ``wip:`` commit.
 
 Stdlib only, plus git and the gh CLI.
@@ -73,6 +75,7 @@ class PullRequest:
 @dataclass(frozen=True)
 class Branch:
     name: str
+    tip: str
     own: tuple[Commit, ...]  # not on origin/main
     unpushed: tuple[Commit, ...]  # on no remote branch and in no PR
     plan: str | None  # PLAN.md at its tip
@@ -88,6 +91,7 @@ class GitState:
     remote_branches: frozenset[str]
     plan_main: str
     remote_plans: Mapping[str, str]  # PLAN.md at the tip of each remote branch read
+    checked_out: frozenset[str] = frozenset()  # in any worktree, the current one included
 
 
 @dataclass(frozen=True)
@@ -133,10 +137,40 @@ def _owner(branch: str) -> str:
     return "agent" if PROTOCOL_BRANCH.match(branch) else "maintainer"
 
 
+def _branches(number: int) -> str:
+    return f"{number} local branch" + ("" if number == 1 else "es")
+
+
+def merged(git: GitState, pulls: Sequence[PullRequest]) -> list[Branch]:
+    """The local branches that can go: their PR merged, and nothing on them is local only.
+
+    Squash-merging leaves a branch's tip outside ``main``'s history, so ``git branch -d``
+    refuses every one of them. What makes deleting one lose nothing is that each of its
+    commits is on GitHub: a merged PR's head stays at ``refs/pull/N/head`` after its
+    branch is deleted, and the squash commit on ``main`` holds its content. These stay:
+    a branch with an open PR, which is still in use; a branch the protocol did not
+    create, which is the maintainer's; and a checked-out branch, whose worktree would be
+    left on nothing.
+    """
+    found = []
+    for branch in git.branches:
+        prs = [p for p in pulls if p.head == branch.name]
+        if (
+            not branch.unpushed
+            and any(p.state == "MERGED" for p in prs)
+            and not any(p.state == "OPEN" for p in prs)
+            and _owner(branch.name) == "agent"
+            and branch.name != git.current
+            and branch.name not in git.checked_out
+        ):
+            found.append(branch)
+    return found
+
+
 def evaluate(
     git: GitState, pulls: Sequence[PullRequest], plan_sync: Sequence[str]
-) -> tuple[list[Finding], int]:
-    """Every finding, and how many local branches are merged and wholly on GitHub."""
+) -> list[Finding]:
+    """Every finding."""
     findings: list[Finding] = []
     if git.dirty:
         paths = [line[3:] for line in git.dirty]
@@ -174,13 +208,11 @@ def evaluate(
             )
         )
 
-    stale = 0
     for branch in git.branches:
         prs = sorted((p for p in pulls if p.head == branch.name), key=lambda p: -p.number)
         open_pr = next((p for p in prs if p.state == "OPEN"), None)
         if not branch.unpushed and prs and open_pr is None:
-            stale += 1  # its tip is a merged or closed PR's head: nothing is lost
-            continue
+            continue  # wholly in a merged or closed PR: merged() says whether it can go
         if not branch.own and not branch.unpushed:
             continue  # nothing of its own yet
         owner = _owner(branch.name)
@@ -261,15 +293,36 @@ def evaluate(
                 "trust GitHub and fix Current state",
             )
         )
-    return findings, stale
+    gone = [b.name for b in merged(git, pulls)]
+    if gone:
+        findings.append(
+            Finding(
+                "merged",
+                _branches(len(gone)),
+                f"their PR merged and every commit is on GitHub: {_listed(gone)}",
+                "python3 scripts/check_session.py --delete-merged "
+                "(a branch that moved since it was read is kept)",
+            )
+        )
+    return findings
 
 
-def report(findings: Sequence[Finding], stale: int) -> str:
-    merged = f"{stale} local branch is" if stale == 1 else f"{stale} local branches are"
-    tail = f"; {merged} merged and wholly on GitHub" if stale else ""
+def delete(root: Path, branch: Branch) -> bool:
+    """Delete ``branch`` only if its tip is still the one read: a compare-and-delete."""
+    result = subprocess.run(
+        ["git", "update-ref", "-d", f"refs/heads/{branch.name}", branch.tip],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return result.returncode == 0
+
+
+def report(findings: Sequence[Finding]) -> str:
     if not findings:
-        return f"check_session: clean{tail}"
-    lines = [f"check_session: {_count(len(findings), 'finding')}{tail}"]
+        return "check_session: clean"
+    lines = [f"check_session: {_count(len(findings), 'finding')}"]
     for finding in findings:
         lines.append(
             f"[{finding.kind}] {finding.subject}: {finding.message}\n"
@@ -303,7 +356,16 @@ def read_git(root: Path, pulls: Sequence[PullRequest]) -> GitState:
             if Path(root, _git(root, "rev-parse", "--git-path", marker).strip()).exists()
         )
     )
-    heads = _git(root, "for-each-ref", "--format=%(refname:short)", "refs/heads")
+    heads = _git(
+        root, "for-each-ref", "--format=%(refname:short) %(objectname)", "refs/heads"
+    )
+    tips = dict(line.split() for line in heads.splitlines())
+    worktrees = _git(root, "worktree", "list", "--porcelain")
+    checked_out = frozenset(
+        line.removeprefix("branch refs/heads/")
+        for line in worktrees.splitlines()
+        if line.startswith("branch refs/heads/")
+    )
     remotes = _git(
         root, "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin"
     )
@@ -324,12 +386,13 @@ def read_git(root: Path, pulls: Sequence[PullRequest]) -> GitState:
     }
     on_github = sorted(known)
     branches = []
-    for name in heads.split():
+    for name, tip in tips.items():
         if name == MAIN:
             continue
         branches.append(
             Branch(
                 name=name,
+                tip=tip,
                 own=_commits(root, f"{UPSTREAM}..{name}"),
                 unpushed=_commits(root, name, "--not", "--remotes", *on_github),
                 plan=_git(root, "show", f"{name}:{PLAN_PATH}", check=False) or None,
@@ -340,7 +403,7 @@ def read_git(root: Path, pulls: Sequence[PullRequest]) -> GitState:
         current=current,
         dirty=dirty,
         operations=operations,
-        main_ahead=_commits(root, f"{UPSTREAM}..{MAIN}") if MAIN in heads.split() else (),
+        main_ahead=_commits(root, f"{UPSTREAM}..{MAIN}") if MAIN in tips else (),
         branches=tuple(branches),
         remote_branches=remote_branches,
         plan_main=_git(root, "show", f"{UPSTREAM}:{PLAN_PATH}", check=False),
@@ -348,6 +411,7 @@ def read_git(root: Path, pulls: Sequence[PullRequest]) -> GitState:
             head: _git(root, "show", f"origin/{head}:{PLAN_PATH}", check=False)
             for head in open_heads
         },
+        checked_out=checked_out,
     )
 
 
@@ -402,6 +466,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--pre-push", action="store_true", help="refuse to push a wip commit"
     )
+    parser.add_argument(
+        "--delete-merged",
+        action="store_true",
+        help="delete the local branches whose PR merged and whose commits are on GitHub",
+    )
     args = parser.parse_args(argv)
     root = Path(_git(Path.cwd(), "rev-parse", "--show-toplevel").strip() or ".")
 
@@ -418,8 +487,13 @@ def main(argv: list[str] | None = None) -> int:
     subprocess.run(["git", "fetch", "--prune", "--quiet"], cwd=root, check=True)
     pulls = fetch_pulls(root)
     git = read_git(root, pulls)
-    findings, stale = evaluate(git, pulls, plan_sync_problems(root, git.plan_main))
-    print(report(findings, stale))
+    if args.delete_merged:
+        for branch in merged(git, pulls):
+            verb = "deleted" if delete(root, branch) else "kept, since it moved:"
+            print(f"{verb} {branch.name} (was {branch.tip[:9]})")
+        git = read_git(root, pulls)
+    findings = evaluate(git, pulls, plan_sync_problems(root, git.plan_main))
+    print(report(findings))
     return 1 if findings else 0
 
 

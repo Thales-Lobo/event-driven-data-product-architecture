@@ -16,13 +16,14 @@ again.
    ```
 
    It fetches, then reports a dirty tree or an operation in progress, a `wip:` commit, an unpushed
-   branch, an open PR that no PLAN.md records, and PLAN.md disagreeing with GitHub. Each finding
-   names its reconciliation and whose it is.
+   branch, an open PR that no PLAN.md records, PLAN.md disagreeing with GitHub, and local branches
+   whose PR merged. Each finding names its reconciliation and whose it is.
    - **The agent's:** reconcile it before step 1. A dirty tree: read the diff, tell the maintainer
      whether it is finished work, partial work or scratch, then commit it, finish it, or discard
      the scratch. A `wip:` commit is the unfinished unit: it becomes the work to resume, ahead of
      `Next action`. An unpushed branch with no `wip:` commit: push it. An untracked PR or a PLAN.md
-     mismatch: step 3.
+     mismatch: step 3. Merged branches: run `python3 scripts/check_session.py --delete-merged`
+     without asking. Every commit on them is on GitHub, and a branch that moved is kept (#190).
    - **The maintainer's:** commits on `main`, a branch the protocol did not create, and anything
      whose reconciliation would discard commits or rewrite pushed history. Report each in one line
      and touch nothing.

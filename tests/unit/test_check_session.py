@@ -28,6 +28,7 @@ def _commit(subject: str) -> cs.Commit:
 def _branch(**overrides: Any) -> cs.Branch:
     values: dict[str, Any] = {
         "name": OWN,
+        "tip": "c" * 40,
         "own": (_commit("docs: a step"),),
         "unpushed": (),
         "plan": _plan(),
@@ -58,8 +59,7 @@ def _pr(number: int, state: str = "OPEN", head: str = OWN) -> cs.PullRequest:
 def _kinds(
     git: cs.GitState, pulls: tuple[cs.PullRequest, ...] = (), sync: tuple[str, ...] = ()
 ) -> list[tuple[str, str, str]]:
-    findings, _ = cs.evaluate(git, pulls, sync)
-    return [(f.kind, f.subject, f.owner) for f in findings]
+    return [(f.kind, f.subject, f.owner) for f in cs.evaluate(git, pulls, sync)]
 
 
 # --- Rules ----------------------------------------------------------------------------
@@ -94,22 +94,50 @@ def test_an_interrupted_unit_is_reported_dirty_in_progress_and_wip() -> None:
         ("in-progress", OWN, "agent"),
         ("wip", OWN, "agent"),
     ]
-    findings, _ = cs.evaluate(git, (), ())
+    findings = cs.evaluate(git, (), ())
     assert findings[0].message == "2 uncommitted paths: scripts/a.py, notes.txt"
 
 
-def test_a_merged_branch_wholly_on_github_is_counted_not_reported() -> None:
+def test_a_merged_branch_wholly_on_github_is_the_agents_to_delete() -> None:
     # Its tip is the merged PR's head, so even its old wip commit is history.
-    git = _git_state(branches=(_branch(own=(_commit("wip: old"),), plan=PLAN_MAIN),))
-    findings, stale = cs.evaluate(git, (_pr(8, "MERGED"),), ())
-    assert (findings, stale) == ([], 1)
+    done = _branch(own=(_commit("wip: old"),), plan=PLAN_MAIN)
+    git = _git_state(current="main", branches=(done,))
+    [finding] = cs.evaluate(git, (_pr(8, "MERGED"),), ())
+    assert (finding.kind, finding.subject, finding.owner) == (
+        "merged",
+        "1 local branch",
+        "agent",
+    )
+    assert finding.message == f"their PR merged and every commit is on GitHub: {OWN}"
+    assert finding.action.startswith("python3 scripts/check_session.py --delete-merged")
+    assert cs.merged(git, (_pr(8, "MERGED"),)) == [done]
+
+
+def test_a_branch_in_use_or_not_the_agents_is_never_deleted() -> None:
+    done = _branch(plan=PLAN_MAIN)
+    merged = (_pr(8, "MERGED"),)
+    cases = {
+        "checked out here": _git_state(branches=(done,)),
+        "checked out in another worktree": _git_state(
+            current="main", branches=(done,), checked_out=frozenset({OWN})
+        ),
+        "not the protocol's": _git_state(
+            current="main", branches=(_branch(name="experiment", plan=PLAN_MAIN),)
+        ),
+    }
+    for case, git in cases.items():
+        assert cs.merged(git, (*merged, _pr(8, "MERGED", "experiment"))) == [], case
+    elsewhere = _git_state(current="main", branches=(done,))
+    assert cs.merged(elsewhere, (*merged, _pr(9))) == [], "a later PR is open"
+    assert cs.merged(elsewhere, (_pr(8, "CLOSED"),)) == [], "closed, never merged"
+    late = _branch(unpushed=(_commit("docs: a late fix"),), plan=PLAN_MAIN)
+    assert cs.merged(_git_state(current="main", branches=(late,)), merged) == []
 
 
 def test_commits_made_after_the_pr_merged_are_carried_forward() -> None:
     late = (_commit("docs: a late fix"),)
     git = _git_state(branches=(_branch(unpushed=late, plan=PLAN_MAIN),))
-    findings, stale = cs.evaluate(git, (_pr(8, "MERGED"),), ())
-    assert stale == 0
+    findings = cs.evaluate(git, (_pr(8, "MERGED"),), ())
     assert [(f.kind, f.message) for f in findings] == [
         ("unpushed", "1 commit on no remote branch and in no PR, made after #8 merged")
     ]
@@ -118,7 +146,7 @@ def test_commits_made_after_the_pr_merged_are_carried_forward() -> None:
 
 def test_an_unpushed_branch_is_pushed_once_coherent() -> None:
     git = _git_state(branches=(_branch(unpushed=(_commit("docs: a step"),)),))
-    findings, _ = cs.evaluate(git, (), ())
+    findings = cs.evaluate(git, (), ())
     assert [(f.kind, f.action) for f in findings] == [
         ("unpushed", "push once the unit is coherent; never push a wip commit")
     ]
@@ -161,22 +189,20 @@ def test_an_open_pr_must_be_recorded_in_a_plan() -> None:
 def test_main_plan_disagreeing_with_github_is_reported() -> None:
     gone = _git_state(plan_main=PLAN_MAIN.replace("none", "`fix/m2-gone`"))
     sync = ("-:2: Last merged PR is #10, expected #11",)
-    assert [(f.kind, f.message) for f in cs.evaluate(gone, (), sync)[0]] == [
+    assert [(f.kind, f.message) for f in cs.evaluate(gone, (), sync)] == [
         ("plan", sync[0]),
         ("plan", "the active branch fix/m2-gone exists nowhere"),
     ]
 
 
 def test_the_report_names_each_finding_and_its_owner() -> None:
-    findings, stale = cs.evaluate(_git_state(dirty=("?? a",)), (), ())
-    text = cs.report(findings, stale)
+    findings = cs.evaluate(_git_state(dirty=("?? a",)), (), ())
+    text = cs.report(findings)
     assert text.splitlines()[:2] == [
         "check_session: 1 finding",
         f"[dirty] {OWN}: 1 uncommitted path: a",
     ]
-    assert cs.report([], 2) == (
-        "check_session: clean; 2 local branches are merged and wholly on GitHub"
-    )
+    assert cs.report([]) == "check_session: clean"
 
 
 # --- Against git ----------------------------------------------------------------------
@@ -244,4 +270,27 @@ def test_a_merged_pr_head_counts_as_pushed_after_its_branch_is_deleted(
     merged = (cs.PullRequest(5, OWN, head, "MERGED"),)
     git = cs.read_git(clone, merged)
     assert git.branches[0].unpushed == ()
-    assert cs.evaluate(git, merged, ()) == ([], 1)
+    assert cs.evaluate(git, merged, ()) == []  # checked out, so not yet deletable
+
+
+def test_a_merged_branch_is_deleted_only_if_it_has_not_moved(clone: Path) -> None:
+    pulls: list[cs.PullRequest] = []
+    for name in (OWN, "docs/m2-other"):
+        _run(clone, "switch", "-q", "--no-track", "-c", name, "origin/main")
+        (clone / f"{name.rsplit('-', 1)[1]}.py").write_text("z = 1\n")
+        _run(clone, "add", ".")
+        _run(clone, "commit", "-q", "-m", f"feat: {name}")
+        _run(clone, "push", "-q", "origin", name)
+        head = _run(clone, "rev-parse", "HEAD")
+        _run(clone, "push", "-q", "origin", "--delete", name)
+        pulls.append(cs.PullRequest(len(pulls) + 5, name, head, "MERGED"))
+    _run(clone, "switch", "-q", "main")
+    _run(clone, "fetch", "-q", "--prune")
+
+    git = cs.read_git(clone, pulls)
+    assert git.checked_out == frozenset({"main"})
+    gone, moved = cs.merged(git, pulls)
+    # The second moves after it was read: the compare-and-delete must keep it.
+    _run(clone, "branch", "-f", moved.name, gone.tip)
+    assert (cs.delete(clone, gone), cs.delete(clone, moved)) == (True, False)
+    assert [b.name for b in cs.read_git(clone, pulls).branches] == [moved.name]
