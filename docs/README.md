@@ -33,6 +33,7 @@ section ([`DISSERTATION_CONTEXT.md`](DISSERTATION_CONTEXT.md)).
 | [`thesis/qualification.pdf`](thesis/qualification.pdf) | The approved qualification text itself (CC BY 4.0, see `NOTICE`) | — |
 | [`THESIS_MAP.md`](THESIS_MAP.md) | Which research question does each part of the work answer, and where does it go in the dissertation? | Every chapter: start a section here |
 | [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) | Where does the implementation depart from the qualification, and what must the text say instead? | Every chapter: each row names the section to rewrite |
+| [`DIVERGENCES_IN_FORCE.md`](DIVERGENCES_IN_FORCE.md) | What holds now, once later rows have superseded or corrected earlier ones? Generated from the log | Every chapter: read a section's rows in force here |
 | [`FINDINGS.md`](FINDINGS.md) | What did building the platform show that was not known, or chosen, beforehand? | The results and discussion |
 
 ## Developing
