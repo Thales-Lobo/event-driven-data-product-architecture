@@ -6,13 +6,14 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #27 statistical metadata projection (SDMX / DDI)
-- Active branch: none
+- Active issue: #166 ADR 0008, the record is revised only forward, and release notes record the engineering
+- Active branch: docs/m2-adr-0008-record
 - Last merged PR: #165 feat(standards): the DCAT 3 profile as DCTAP, documented and checked against every version
-- Next action: #27, on `feat/m2-data-cube`: first bring the issue up to ADR 0007 decision 5 (RDF
-  Data Cube with SDMX-RDF concepts; no SDMX messages, no DDI), then publish each product as a
-  `qb:DataSet` whose dimension is the reference period and whose measure is the value, with the Data
-  Cube and SDMX-RDF vocabularies pinned into the term check; #27 also decides how revisions appear.
+- Next action: on `docs/m2-adr-0008-record`, write ADR 0008 (no revision of merged history for
+  presentation; release notes show every type but style and `deps`; Dependabot titles `deps:`;
+  accepted ADRs change only in their status block and a final `## Amendments` section; findings,
+  the research-question map and the log's current-state view), then open the PR closing #166 and
+  #104; then #167, #168, #169, the cold-start gap report, and #27.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -25,7 +26,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #26 · #27 · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #166 · #167 · #168 · #169 · #26 · #27 · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -135,8 +136,13 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    value the platform owns, is declared in the vocabulary, before 0.1.0; #163 ✓ ADR 0007 supersedes
    ADR 0004 and makes the descriptors a DCAT 3 profile that mints no property (D-037); #164 ✓ the
    descriptors in the projection (completeness, `dct:valid`, the policy's `dct:identifier`, definitions
-   insert-only); #165 ✓ the profile as DCTAP, `PROFILE.md`, and its check; #27 RDF Data Cube with SDMX
-   concepts; #26 ODPS and ODCS; #28 SPEC.
+   insert-only); #165 ✓ the profile as DCTAP, `PROFILE.md`, and its check. The maintainer's batch of
+   2026-12-11, before #27: #166 ADR 0008, the record is revised only forward (N3 declined; release
+   notes record the engineering; ADR amendments in the open); #167 the record check in CI; #168
+   findings in their own home, with the finding that an append-only model is not by itself
+   auditable, and the research-question map; #169 the divergence log in force, generated; then a
+   cold-start test whose gap report is the deliverable. Then #27 RDF Data Cube with SDMX concepts;
+   #26 ODPS and ODCS; #28 SPEC.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer
