@@ -36,6 +36,7 @@ from datamesh.adapters.standards.namespaces import (
     ACCESS_RIGHTS_MAP,
     DATA_CUBE_RECOMMENDATION,
     FREQUENCY_MAP,
+    LAW_MAP,
     METRIC_DIMENSIONS,
     PREFIXES,
     json_ld_context,
@@ -329,7 +330,10 @@ def _common_dataset_fields(
         # The measured value itself has no DCAT equivalent (DCAT describes
         # datasets, not observations), so it stays in our own namespace.
         "edp:observationValue": value,
-        "edp:complianceTag": governance.compliance_tags,
+        # Which laws bind the version, never that they are met (ADR 0010).
+        "dpv:hasApplicableLaw": [
+            {"@id": LAW_MAP[law]} for law in governance.applicable_laws
+        ],
     }
     if operational.last_refresh is not None:
         fields["dct:modified"] = _typed(operational.last_refresh)

@@ -47,7 +47,9 @@ async def port(
     secret = gdp_definition()
     secret.product_id = SECRET
     secret.governance_metadata = GovernanceMetadata(
-        owner_domain="macroeconomics", sensitivity_level=SensitivityLevel.RESTRICTED
+        owner_domain="macroeconomics",
+        sensitivity_level=SensitivityLevel.RESTRICTED,
+        applicable_laws=["not_applicable"],
     ).model_dump(mode="json")
     async with session_factory() as session:
         session.add(secret)

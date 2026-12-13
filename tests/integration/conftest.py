@@ -239,7 +239,11 @@ def payload(
         update_frequency=update_frequency,
         technical=TechnicalMetadata(source_system="integration_test"),
         business=BusinessMetadata(domain="test", description="integration test reading"),
-        governance=GovernanceMetadata(owner_domain="test", sensitivity_level=sensitivity),
+        governance=GovernanceMetadata(
+            owner_domain="test",
+            sensitivity_level=sensitivity,
+            applicable_laws=["not_applicable"],
+        ),
     )
 
 

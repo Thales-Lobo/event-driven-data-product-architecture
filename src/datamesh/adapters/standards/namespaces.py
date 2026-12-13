@@ -14,9 +14,10 @@ use (DCAT-AP reuses dcterms/foaf/adms and mints its own terms the same way).
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
-from datamesh.domain.metadata import UpdateFrequency
+from datamesh.domain.metadata import ApplicableLaw, UpdateFrequency
 
 # --- Established vocabularies -------------------------------------------------
 DCAT = "http://www.w3.org/ns/dcat#"
@@ -43,6 +44,11 @@ PROVONE = "http://purl.dataone.org/provone/2015/01/15/ontology#"
 QB = "http://purl.org/linked-data/cube#"
 SDMX_DIMENSION = "http://purl.org/linked-data/sdmx/2009/dimension#"
 SDMX_MEASURE = "http://purl.org/linked-data/sdmx/2009/measure#"
+#: The W3C Data Privacy Vocabulary 2.3 (a Community Group report, not a W3C Standard) and
+#: its locations: the relation "this law applies", its "not applicable", and Brazil as a
+#: jurisdiction (ADR 0010).
+DPV = "https://w3id.org/dpv#"
+DPV_LOC = "https://w3id.org/dpv/loc#"
 #: What a cube conforms to: the Recommendation, at its dated, immutable URI.
 DATA_CUBE_RECOMMENDATION = "https://www.w3.org/TR/2014/REC-vocab-data-cube-20140116/"
 
@@ -69,7 +75,6 @@ EDP_PROPERTIES = frozenset(
         "dataQualityScore",
         "qualityStatus",
         "accessControl",
-        "complianceTag",
         "baseDataId",
         "ruleId",
         "ruleVersion",
@@ -117,8 +122,10 @@ EDP_DEFINITIONS: dict[str, str] = {
         "The name of the access-control policy that governs an asset. The catalog"
         " publishes the policy itself in ODRL (odrl:hasPolicy)."
     ),
-    "complianceTag": (
-        "A compliance regime that applies to an asset, such as a data-protection law."
+    "applicableLaws": (
+        "The laws a version of Base Data or of a Data Product can declare as applying to"
+        " it (dpv:hasApplicableLaw), and dpv:NotApplicable for none. It states which laws"
+        " bind the version, never that they are met."
     ),
     "baseDataId": (
         "The identifier of the Base Data series that an entry of a composition lineage"
@@ -209,6 +216,47 @@ FREQUENCY_MAP: dict[UpdateFrequency, str] = {
     "on_demand": f"{EU_FREQUENCY}AS_NEEDED",
 }
 
+#: The LGPD (Lei nº 13.709/2018), named by the URN LexML Brasil issues for it: DPV 2.3 has
+#: no Brazilian law, and an authority already identifies this one, so the platform coins
+#: no IRI for it (ADR 0010, decision 3).
+LGPD = "urn:lex:br:federal:lei:2018-08-14;13709"
+
+#: ``applicable_laws`` -> the IRI each code is published as, one entry per code the
+#: domain allows (``ApplicableLaw``). ``not_applicable`` is DPV's own "not applicable",
+#: the object of ``dpv:hasApplicableLaw`` as DPV's idiom puts it.
+LAW_MAP: dict[ApplicableLaw, str] = {
+    "lgpd": LGPD,
+    "not_applicable": f"{DPV}NotApplicable",
+}
+
+
+@dataclass(frozen=True)
+class Law:
+    """What the scheme states about a law no vocabulary describes (a ``dpv:Law``)."""
+
+    title: str  # in the law's own language
+    language: str
+    notation: str
+    jurisdiction: str
+    page: str
+
+
+#: The laws of ``LAW_MAP`` that the scheme describes itself, since DPV does not.
+LAWS: dict[str, Law] = {
+    LGPD: Law(
+        title="Lei Geral de Proteção de Dados Pessoais",
+        language="pt",
+        notation="Lei nº 13.709/2018",
+        jurisdiction=f"{DPV_LOC}BR",
+        page=f"https://www.lexml.gov.br/urn/{LGPD}",
+    ),
+}
+
+#: Concept schemes minted in ``edp:``, each with its top concepts: the codes a member
+#: allows, as the IRIs they are published as. The scheme is versioned by the record
+#: schemas that enumerate its codes (ADR 0010, decision 5).
+EDP_SCHEMES: dict[str, tuple[str, ...]] = {"applicableLaws": tuple(LAW_MAP.values())}
+
 #: Namespace prefixes emitted at the top of every JSON-LD document we publish.
 PREFIXES: dict[str, str] = {
     "dcat": DCAT,
@@ -226,6 +274,7 @@ PREFIXES: dict[str, str] = {
     "qb": QB,
     "sdmx-dimension": SDMX_DIMENSION,
     "sdmx-measure": SDMX_MEASURE,
+    "dpv": DPV,
     "edp": EDP,
 }
 
@@ -256,7 +305,13 @@ TERM_MAP: dict[str, Any] = {
     "owner_domain": {"@id": "dct:publisher"},
     "sensitivity_level": {"@id": "dct:accessRights", "@type": "@id"},
     "access_control": {"@id": f"{EDP}accessControl"},
-    "compliance_tags": {"@id": f"{EDP}complianceTag", "@container": "@set"},
+    # Each code is a term below, so a JSON-LD processor expands it to the law's IRI.
+    "applicable_laws": {
+        "@id": "dpv:hasApplicableLaw",
+        "@type": "@vocab",
+        "@container": "@set",
+    },
+    **{str(code): iri for code, iri in LAW_MAP.items()},
     # provenance
     "extraction_timestamp": {"@id": "prov:generatedAtTime", "@type": "xsd:dateTime"},
     "reference_period": {"@id": "dct:temporal"},

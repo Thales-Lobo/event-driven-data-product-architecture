@@ -126,7 +126,9 @@ def test_the_message_and_the_provenance_name_one_trigger() -> None:
         technical=TechnicalMetadata(source_system="internal_orchestrator"),
         operational=OperationalMetadata(),
         business=BusinessMetadata(domain="macro", description="GDP"),
-        governance=GovernanceMetadata(owner_domain="macro"),
+        governance=GovernanceMetadata(
+            owner_domain="macro", applicable_laws=["not_applicable"]
+        ),
         reference_period="2026-01",
         composition_lineage=[
             CompositionLineageEntry(

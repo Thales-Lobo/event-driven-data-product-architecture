@@ -9,7 +9,7 @@ current state without reading a chain.
 
 [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) is the record, and it is append-only; this is
 a view of it ([ADR 0008](adr/0008-the-record-changes-only-forward.md), decision 8).
-Of its 44 rows, 42 are in force and 2 are superseded whole. A row in
+Of its 45 rows, 42 are in force and 3 are superseded whole. A row in
 force may still have a part superseded or corrected by a later row, or its gap closed,
 and its entry says which. Each row's research question and dissertation section are
 in [`THESIS_MAP.md`](THESIS_MAP.md).
@@ -28,7 +28,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | §4.4 | [D-034](#d-034) |
 | §4.4.2 | [D-011](#d-011), [D-019](#d-019), [D-021](#d-021), [D-023](#d-023), [D-038](#d-038) |
 | §4.4.3 | [D-012](#d-012), [D-024](#d-024) |
-| §4.4.4 | [D-008](#d-008), [D-026](#d-026), [D-033](#d-033), [D-035](#d-035), [D-039](#d-039), [D-040](#d-040), [D-041](#d-041), [D-043](#d-043), [D-044](#d-044) |
+| §4.4.4 | [D-008](#d-008), [D-026](#d-026), [D-033](#d-033), [D-035](#d-035), [D-039](#d-039), [D-041](#d-041), [D-043](#d-043), [D-044](#d-044), [D-045](#d-045) |
 | §4.5 | [D-011](#d-011) |
 | §4.5.1 | [D-007](#d-007) |
 | §4.5.2 | [D-007](#d-007) |
@@ -42,7 +42,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | §5.3 | [D-021](#d-021), [D-023](#d-023), [D-042](#d-042) |
 | Fig. 4.1 | [D-001](#d-001), [D-007](#d-007), [D-017](#d-017), [D-025](#d-025) |
 | Listing 4.1 | [D-003](#d-003), [D-004](#d-004), [D-006](#d-006), [D-021](#d-021), [D-032](#d-032), [D-036](#d-036) |
-| Listing 4.2 | [D-003](#d-003), [D-004](#d-004), [D-019](#d-019), [D-021](#d-021), [D-022](#d-022), [D-044](#d-044) |
+| Listing 4.2 | [D-003](#d-003), [D-004](#d-004), [D-019](#d-019), [D-021](#d-021), [D-022](#d-022), [D-044](#d-044), [D-045](#d-045) |
 | Phase 2 | [D-002](#d-002) |
 | none cited | [D-014](#d-014) |
 
@@ -54,7 +54,6 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | [D-009](#d-009) | Gap / Refines | #38 |
 | [D-011](#d-011) | Gap | #35 |
 | [D-039](#d-039) | Gap | #176, #31 |
-| [D-040](#d-040) | Gap | #177 |
 
 ## Rows in force
 
@@ -412,16 +411,6 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | Impact | §4.4.4 must extend validation to product definitions (after #176) and say that no registration interface exists yet: the rejection it describes is enforced on the platform's own writers. §4.5 should say which inputs a domain supplies and which the case study writes in code. |
 | Logged | 2026-12-12, M2, #173 (its gap report: G-01, G-08) |
 
-### D-040
-
-| | |
-|---|---|
-| Qualification | §4.4.4 (p. 23): "if a domain attempts to register or update a data product with malformed metadata or missing compliance tags, the request is immediately rejected by the control plane". |
-| What holds | **Gap.** No record is rejected for missing compliance tags. `GovernanceMetadata.compliance_tags` defaults to an empty list, only the TXT connector sets a tag (`LGPD_compliant`), so most Base Data versions are untagged and accepted, and the published schema accepts an empty list. No row, ADR or document had mentioned the requirement: it was overlooked, not deferred, and `DISSERTATION_CONTEXT.md` had distilled it as "untagged". What a compliance tag is (a free string, a term of a vocabulary, a reference to a policy) and whether its absence is rejected are the maintainer's decision (#177). |
-| Cited by later rows | [D-043](#d-043), [D-044](#d-044) |
-| Impact | §4.4.4 must not claim that missing compliance tags are rejected until #177 decides what a tag is; it then states the rule and where it is enforced. §2.4's governance dimension names the vocabulary the tags are drawn from. |
-| Logged | 2026-12-12, M2, #173 (its gap report: G-02) |
-
 ### D-041
 
 | | |
@@ -456,8 +445,18 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | §4.4.4 (p. 23): metadata with "missing compliance tags" is rejected. Listing 4.2 (p. 22): `"compliance_tags": ["LGPD_compliant"]`. §2.7 (p. 10), SE: "strict adherence to privacy laws (e.g., the Brazilian LGPD)", sharing "consolidated indicators without exposing the sensitive raw data that fueled them". |
 | What holds | **Concretizes** what a compliance tag is, which the text leaves open, and **refines** Listing 4.2's example. A tag declares which law applies to a version, never that the law is met, so `LGPD_compliant` is retired. The member becomes `governance.applicable_laws`: a required, non-empty set of codes from a closed set. `lgpd` is published as `dpv:hasApplicableLaw` with the LGPD's LexML URN (`urn:lex:br:federal:lei:2018-08-14;13709`), and `not_applicable` as `dpv:hasApplicableLaw dpv:NotApplicable`, excluding any other code. The W3C Data Privacy Vocabulary 2.3, a Community Group report, supplies the relation and the "none" term but has no Brazilian law, so the platform coins only the scheme, `edp:applicableLaws`. Base Data declares its laws through its connector, a product through its definition; the platform does not check a product's laws against its inputs'. The record schemas go to 2.0.0 and records name their schema. D-040's gap stays open until #177 implements this. |
+| Cited by later rows | [D-045](#d-045) |
 | Impact | §4.4.4 states the rule: every version declares the laws that apply, from a published scheme, with "none" declared explicitly, and the write is rejected otherwise. Listing 4.2's example becomes `"applicable_laws": ["lgpd"]`. §2.4's governance dimension names DPV and LexML. §2.7's SE scenario says that GDP declares no applicable law while its services input declares the LGPD, by the definition's declaration, not by a check. |
 | Logged | 2026-12-13, M2 decision: ADR 0010 (#177), under the maintainer's R9 and steer |
+
+### D-045
+
+| | |
+|---|---|
+| Qualification | §4.4.4 (p. 23): "if a domain attempts to register or update a data product with malformed metadata or missing compliance tags, the request is immediately rejected by the control plane". Listing 4.2 (p. 22): `governance.compliance_tags`. |
+| What holds | **Concretizes** §4.4.4, as D-044 decided. **Supersedes D-040**: its gap is closed. Every Base Data and product version now carries `governance.applicable_laws`, required and non-empty, from a closed set (`lgpd`, `not_applicable`), each law once, `not_applicable` alone. A write without it, with an unknown law, or with `not_applicable` beside a law is rejected by the model, and a JSON Schema validator rejects the same documents against the published `IngestionPayload`, `BaseDataMetadata` and `DataProductMetadata` 2.0.0, since each rule is one JSON Schema can state. The catalog publishes each code as `dpv:hasApplicableLaw` with the LGPD's LexML URN or `dpv:NotApplicable`, in DCAT and in the annotated record. `docs/vocab.ttl` publishes the scheme `edp:applicableLaws`, generated from the same map, and `edp:complianceTag` is gone. DPV 2.3 and its locations are pinned for the term check. The services connector declares `lgpd`, the other connectors and the GDP definition `not_applicable`. |
+| Impact | §4.4.4 can now state the rejection as implemented, naming the member, the scheme and where each is enforced: the model at every write, and the published schema for readers outside the image. Listing 4.2's example becomes `"applicable_laws": ["lgpd"]`. |
+| Logged | 2026-12-13, M2, #177 (ADR 0010, implemented) |
 
 ## Superseded whole
 
@@ -465,3 +464,4 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | D-010 | [D-021](#d-021) |
 | D-018 | [D-022](#d-022) |
+| D-040 | [D-045](#d-045) |

@@ -27,12 +27,14 @@ from datamesh.adapters.standards.namespaces import (
     EDP_PROPERTIES,
     EU_FREQUENCY,
     FREQUENCY_MAP,
+    LAW_MAP,
     PREFIXES,
     PROV,
     SCHEMA,
     json_ld_context,
 )
 from datamesh.domain.metadata import (
+    ApplicableLaw,
     BaseDataMetadata,
     BusinessMetadata,
     CompositionLineageEntry,
@@ -58,7 +60,9 @@ def _base_data(period: str) -> BaseDataMetadata:
         business=BusinessMetadata(
             domain="industry", description="Industrial production."
         ),
-        governance=GovernanceMetadata(owner_domain="economic_indicators"),
+        governance=GovernanceMetadata(
+            owner_domain="economic_indicators", applicable_laws=["not_applicable"]
+        ),
         provenance=Provenance(
             extraction_timestamp=AT,
             reference_period=period,
@@ -72,7 +76,9 @@ def _product(period: str) -> DataProductMetadata:
         technical=TechnicalMetadata(source_system="internal_orchestrator"),
         operational=OperationalMetadata(),
         business=BusinessMetadata(domain="macro", description="Monthly GDP."),
-        governance=GovernanceMetadata(owner_domain="economic_indicators"),
+        governance=GovernanceMetadata(
+            owner_domain="economic_indicators", applicable_laws=["not_applicable"]
+        ),
         reference_period=period,
         composition_lineage=[
             CompositionLineageEntry(
@@ -337,7 +343,7 @@ def _linked_data(base: str) -> list[dict[str, Any]]:
     """One JSON-LD document of each kind the catalog publishes, as its routes do."""
     product = _product("2026-01")
     # Every optional list and score filled in, so each term that carries one is published:
-    # dcat:keyword, edp:complianceTag and the DQV measurement.
+    # dcat:keyword, dpv:hasApplicableLaw and the DQV measurement.
     measured = product.model_copy(
         update={
             "operational": OperationalMetadata(data_quality_score=98.5, last_refresh=AT),
@@ -345,7 +351,7 @@ def _linked_data(base: str) -> list[dict[str, Any]]:
                 domain="macro", description="Monthly GDP.", semantic_tags=["gdp"]
             ),
             "governance": GovernanceMetadata(
-                owner_domain="economic_indicators", compliance_tags=["LGPD"]
+                owner_domain="economic_indicators", applicable_laws=["lgpd"]
             ),
         }
     )
@@ -654,7 +660,9 @@ def test_a_dataset_states_its_sensitivity_as_an_eu_access_right(
     metadata = _base_data("2026-01").model_copy(
         update={
             "governance": GovernanceMetadata(
-                owner_domain="economic_indicators", sensitivity_level=level
+                owner_domain="economic_indicators",
+                sensitivity_level=level,
+                applicable_laws=["not_applicable"],
             )
         }
     )
@@ -813,6 +821,44 @@ def test_a_plan_is_the_versioned_rule_with_a_port_per_input_and_one_for_its_prod
     assert [port["@id"] for port in document["provone:hasOutPort"]] == [
         f"{plan}/ports/monthly_gdp"
     ]
+
+
+@pytest.mark.parametrize(
+    ("laws", "published"),
+    [
+        (["lgpd"], ["urn:lex:br:federal:lei:2018-08-14;13709"]),
+        (["not_applicable"], ["https://w3id.org/dpv#NotApplicable"]),
+    ],
+)
+def test_a_dataset_states_the_laws_that_apply_to_it_in_dpv(
+    laws: list[ApplicableLaw], published: list[str]
+) -> None:
+    # ADR 0010: which laws bind the version, never a claim that they are met; the LGPD
+    # by its LexML URN, and "none" as DPV's own NotApplicable.
+    metadata = _base_data("2026-01").model_copy(
+        update={
+            "governance": GovernanceMetadata(
+                owner_domain="economic_indicators", applicable_laws=laws
+            )
+        }
+    )
+    dataset = dcat.base_data_dataset(
+        base=BASE,
+        base_data_id=I,
+        version=1,
+        value=112.5,
+        reference_period="2026-01",
+        created_at=AT,
+        metadata=metadata,
+    )
+    assert dataset["dpv:hasApplicableLaw"] == [{"@id": iri} for iri in published]
+
+
+def test_every_applicable_law_the_domain_allows_has_one_published_iri() -> None:
+    # One source (ADR 0010, decision 5): a code added to the domain and not the map
+    # would be published as nothing, or the reverse as a law no version can declare.
+    assert set(get_args(ApplicableLaw)) == set(LAW_MAP)
+    assert len(set(LAW_MAP.values())) == len(LAW_MAP)
 
 
 def test_every_update_frequency_the_domain_allows_has_one_published_concept() -> None:
@@ -996,7 +1042,12 @@ def test_a_products_completeness_is_the_share_of_its_dependencies_its_lineage_co
 
 def test_the_policy_is_named_by_a_dcmi_term_not_by_the_platforms_own() -> None:
     policy = _reading(OperationalMetadata())["odrl:hasPolicy"]
-    assert policy["dct:identifier"] == GovernanceMetadata(owner_domain="x").access_control
+    assert (
+        policy["dct:identifier"]
+        == GovernanceMetadata(
+            owner_domain="x", applicable_laws=["not_applicable"]
+        ).access_control
+    )
     assert not [key for key in policy if key.startswith("edp:")]
 
 

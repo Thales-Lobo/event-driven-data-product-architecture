@@ -333,7 +333,7 @@ went looking for it.
 - **How it was found.** The cold-start test (#173, G-01).
 - **Open.** #176 gives definitions a model and a published schema, before #31.
 
-#### 2. Compliance tags, required by nothing (D-040; decided, #177)
+#### 2. Compliance tags, required by nothing (D-040; fixed, #177)
 
 - **The claim.** §4.4.4 rejects metadata with "missing compliance tags", and Listing 4.2 has
   `governance.compliance_tags`.
@@ -345,6 +345,10 @@ went looking for it.
   concept scheme, and an unknown term is rejected. The member becomes required, and one explicit
   term declares that no obligation applies, so "nobody considered it" and "none applies" no longer
   read the same. #177 implements it.
+- **Fixed** in #199 (ADR 0010, D-045). The tag now declares which law applies, never that it is met,
+  since an attestation the platform cannot verify would have been a new instance of this finding.
+  The member is `applicable_laws`, required, and its rules hold in the model and in the published
+  schema alike.
 
 #### 3. A confirmation that named a test which did not exist (#187; fixed)
 
@@ -424,7 +428,7 @@ question to answer rule by rule.
 | Instance | Check |
 |---|---|
 | 1 | nothing yet: #176 |
-| 2 | nothing yet: #177 |
+| 2 | `tests/unit/test_metadata.py` and `tests/unit/test_json_schema.py`: the model and the published schema reject the same undeclared laws; `tests/unit/test_vocabulary.py`: the scheme is the model's set |
 | 3 | `tests/unit/test_ingestion_route.py`, for this claim only. No check ties an ADR's confirmation to the tests it names: #189 |
 | 4 | the `schemas` job checks that each file is the model's export. Nothing checks what the export drops: #178 |
 | The general question | #189: every governance claim that is written apart from its enforcement is converged with it, or checked against it |

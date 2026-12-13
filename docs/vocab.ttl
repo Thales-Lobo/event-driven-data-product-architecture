@@ -1,10 +1,14 @@
 @prefix dct: <http://purl.org/dc/terms/> .
+@prefix dpv: <https://w3id.org/dpv#> .
 @prefix dqv: <http://www.w3.org/ns/dqv#> .
 @prefix edp: <https://w3id.org/event-driven-data-product-architecture/vocab#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
 @prefix ldqd: <http://www.w3.org/2016/05/ldqd#> .
+@prefix loc: <https://w3id.org/dpv/loc#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 
 <https://w3id.org/event-driven-data-product-architecture/vocab> a owl:Ontology ;
     dct:title "Event-Driven Data Product Architecture vocabulary"@en ;
@@ -34,11 +38,6 @@ edp:baseDataId a rdf:Property ;
 edp:business a rdf:Property ;
     rdfs:label "business"@en ;
     rdfs:comment "The business dimension of a version's metadata: its domain, description and tags."@en ;
-    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
-
-edp:complianceTag a rdf:Property ;
-    rdfs:label "compliance tag"@en ;
-    rdfs:comment "A compliance regime that applies to an asset, such as a data-protection law."@en ;
     rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
 
 edp:compression a rdf:Property ;
@@ -126,3 +125,16 @@ edp:dataQualityScoreMetric a dqv:Metric ;
     rdfs:label "data quality score metric"@en ;
     rdfs:comment "The metric of the data quality score that a version's operational metadata records, from 0 to 100."@en ;
     rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:applicableLaws a skos:ConceptScheme ;
+    skos:hasTopConcept <urn:lex:br:federal:lei:2018-08-14;13709>, dpv:NotApplicable ;
+    rdfs:label "applicable laws"@en ;
+    rdfs:comment "The laws a version of Base Data or of a Data Product can declare as applying to it (dpv:hasApplicableLaw), and dpv:NotApplicable for none. It states which laws bind the version, never that they are met."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+<urn:lex:br:federal:lei:2018-08-14;13709> a dpv:Law, skos:Concept ;
+    skos:prefLabel "Lei Geral de Proteção de Dados Pessoais"@pt ;
+    skos:notation "Lei nº 13.709/2018" ;
+    dpv:hasJurisdiction loc:BR ;
+    foaf:page <https://www.lexml.gov.br/urn/urn:lex:br:federal:lei:2018-08-14;13709> ;
+    skos:topConceptOf edp:applicableLaws .
