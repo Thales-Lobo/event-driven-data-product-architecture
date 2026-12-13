@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from datetime import datetime
 from enum import StrEnum
-from typing import Annotated, Literal, Self
+from typing import Annotated, Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
@@ -39,6 +39,21 @@ UpdateFrequency = Literal[
     "annual",
     "irregular",
 ]
+
+
+#: The laws a version can declare as applying to it (ADR 0010). A closed set, so an
+#: unknown law is rejected here instead of published as a term nobody defined; the
+#: standards projection maps each to the law's identifier. ``not_applicable`` declares
+#: that none applies: absence is stated, never inferred from an empty list.
+ApplicableLaw = Literal["lgpd", "not_applicable"]
+
+#: ``not_applicable`` excludes any law, in the published schema too: JSON Schema can say
+#: it, so the contract states the same rule the validator runs (F-003).
+_NONE_EXCLUDES_LAWS: dict[str, Any] = {
+    "uniqueItems": True,
+    "if": {"contains": {"const": "not_applicable"}},
+    "then": {"maxItems": 1},
+}
 
 
 class SensitivityLevel(StrEnum):
@@ -98,14 +113,37 @@ class BusinessMetadata(BaseModel):
 
 
 class GovernanceMetadata(BaseModel):
-    """Access-control, ownership and compliance markers."""
+    """Access control, ownership, and the laws that apply.
+
+    ``applicable_laws`` is the qualification's ``compliance_tags`` (Listing 4.2), renamed
+    for what it asserts: which laws bind the version, never that they are met (ADR 0010).
+    The platform can validate and act on applicability; it could not verify compliance.
+    """
 
     model_config = ConfigDict(extra="forbid")
 
     owner_domain: str
     sensitivity_level: SensitivityLevel = SensitivityLevel.INTERNAL
     access_control: str = "restricted_internal"
-    compliance_tags: list[str] = Field(default_factory=list)
+    applicable_laws: list[ApplicableLaw] = Field(
+        min_length=1,
+        description=(
+            "The laws that apply to the version, never a claim that they are met."
+            " not_applicable declares that none does."
+        ),
+        json_schema_extra=_NONE_EXCLUDES_LAWS,
+    )
+
+    @model_validator(mode="after")
+    def _laws_are_declared_once(self) -> Self:
+        laws = self.applicable_laws
+        if len(set(laws)) != len(laws):
+            msg = f"applicable_laws repeats a law: {laws}"
+            raise ValueError(msg)
+        if "not_applicable" in laws and len(laws) > 1:
+            msg = f"not_applicable excludes every law: {laws}"
+            raise ValueError(msg)
+        return self
 
 
 class Provenance(BaseModel):

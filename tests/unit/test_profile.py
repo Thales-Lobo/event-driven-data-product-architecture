@@ -198,7 +198,9 @@ def _reading() -> dict[str, Any]:
             technical=TechnicalMetadata(source_system="FIESP_Inbound_API"),
             operational=OperationalMetadata(update_frequency="monthly", last_refresh=AT),
             business=BusinessMetadata(domain="industry", description="Industrial."),
-            governance=GovernanceMetadata(owner_domain="economic_indicators"),
+            governance=GovernanceMetadata(
+                owner_domain="economic_indicators", applicable_laws=["not_applicable"]
+            ),
             provenance=Provenance(
                 extraction_timestamp=AT,
                 reference_period="2026-01",
@@ -220,7 +222,9 @@ def _product() -> dict[str, Any]:
             technical=TechnicalMetadata(source_system="internal_orchestrator"),
             operational=OperationalMetadata(last_refresh=AT, data_quality_score=98.5),
             business=BusinessMetadata(domain="macro", description="Monthly GDP."),
-            governance=GovernanceMetadata(owner_domain="economic_indicators"),
+            governance=GovernanceMetadata(
+                owner_domain="economic_indicators", applicable_laws=["not_applicable"]
+            ),
             reference_period="2026-01",
             composition_lineage=[
                 CompositionLineageEntry(

@@ -41,7 +41,10 @@ def gdp_definition() -> DataProductDefinition:
             owner_domain="macroeconomics",
             sensitivity_level=SensitivityLevel.INTERNAL,
             access_control="restricted_internal",
-            compliance_tags=["LGPD_compliant"],
+            # The consolidated indicator of §2.7's SE scenario: shared without exposing
+            # the input under the LGPD. Declared by the definition, not checked against
+            # its inputs (ADR 0010, decision 4).
+            applicable_laws=["not_applicable"],
         ).model_dump(mode="json"),
     )
 

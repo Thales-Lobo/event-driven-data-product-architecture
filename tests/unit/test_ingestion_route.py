@@ -42,7 +42,10 @@ class _Source:
                 "update_frequency": self._update_frequency,
                 "technical": {"source_system": "test"},
                 "business": {"domain": "test", "description": "a reading"},
-                "governance": {"owner_domain": "test"},
+                "governance": {
+                    "owner_domain": "test",
+                    "applicable_laws": ["not_applicable"],
+                },
             }
             | self._members
         )

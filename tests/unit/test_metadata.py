@@ -42,7 +42,11 @@ def business() -> dict[str, Any]:
 
 
 def governance() -> dict[str, Any]:
-    return {"owner_domain": "economic_indicators", "sensitivity_level": "public"}
+    return {
+        "owner_domain": "economic_indicators",
+        "sensitivity_level": "public",
+        "applicable_laws": ["not_applicable"],
+    }
 
 
 def provenance() -> dict[str, Any]:
@@ -238,7 +242,9 @@ def test_an_unknown_sensitivity_level_is_rejected() -> None:
 def test_defaults_are_conservative() -> None:
     # Undeclared sensitivity is internal (never public) and unchecked quality is pending.
     assert (
-        GovernanceMetadata(owner_domain="x").sensitivity_level
+        GovernanceMetadata(
+            owner_domain="x", applicable_laws=["not_applicable"]
+        ).sensitivity_level
         is SensitivityLevel.INTERNAL
     )
     assert OperationalMetadata().quality_status is QualityStatus.PENDING
@@ -312,3 +318,38 @@ def test_a_product_cannot_be_computed_from_another_periods_input() -> None:
         DataProductMetadata.model_validate(payload)
     assert _error_types(exc) == {"value_error"}
     assert "2026-02 v1 does not refer to the product's period 2026-01" in str(exc.value)
+
+
+@pytest.mark.parametrize(
+    ("laws", "error"),
+    [
+        pytest.param(["LGPD_compliant"], "literal_error", id="unknown"),
+        pytest.param([], "too_short", id="empty"),
+        pytest.param(["not_applicable", "lgpd"], "value_error", id="none-with-a-law"),
+        pytest.param(["lgpd", "lgpd"], "value_error", id="repeated"),
+    ],
+)
+def test_the_laws_a_version_declares_come_from_the_scheme_once_each(
+    laws: list[str], error: str
+) -> None:
+    # ADR 0010: a tag names a law that applies, from a closed set, and "none" excludes
+    # every law; the listing's LGPD_compliant, an attestation, is not a code.
+    with pytest.raises(ValidationError) as exc:
+        GovernanceMetadata.model_validate({**governance(), "applicable_laws": laws})
+    assert _error_types(exc) == {error}
+
+
+def test_a_version_that_declares_no_laws_at_all_is_rejected() -> None:
+    # Absence is declared (not_applicable), never inferred from a missing member (R9).
+    undeclared = {k: v for k, v in governance().items() if k != "applicable_laws"}
+    with pytest.raises(ValidationError) as exc:
+        GovernanceMetadata.model_validate(undeclared)
+    assert _error_types(exc) == {"missing"}
+
+
+@pytest.mark.parametrize("laws", [["lgpd"], ["not_applicable"]])
+def test_a_law_or_the_declaration_that_none_applies_is_accepted(laws: list[str]) -> None:
+    declared = GovernanceMetadata.model_validate(
+        {**governance(), "applicable_laws": laws}
+    )
+    assert declared.applicable_laws == laws

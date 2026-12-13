@@ -27,6 +27,7 @@ from datamesh.adapters.standards.namespaces import (
     json_ld_context,
 )
 from datamesh.domain.metadata import (
+    ApplicableLaw,
     BaseDataMetadata,
     BusinessMetadata,
     CompositionLineageEntry,
@@ -80,12 +81,42 @@ def test_the_context_declares_every_key_of_the_metadata_and_the_payloads() -> No
 # A plain Graph, as a harvester would use: statements outside the default graph would be
 # invisible to it. rdflib's JSON-LD parser warns about its own internals when it does.
 @pytest.mark.filterwarnings("ignore:ConjunctiveGraph is deprecated:DeprecationWarning")
+@pytest.mark.parametrize(
+    ("law", "iri"),
+    [
+        ("lgpd", "urn:lex:br:federal:lei:2018-08-14;13709"),
+        ("not_applicable", "https://w3id.org/dpv#NotApplicable"),
+    ],
+)
+def test_an_annotated_record_states_each_law_as_the_iri_dcat_publishes(
+    law: ApplicableLaw, iri: str
+) -> None:
+    # Each code is a term of the context, so it expands to the law, not to an IRI
+    # relative to the document (as a code under "@type": "@id" would: #198).
+    governance = GovernanceMetadata(owner_domain="economy", applicable_laws=[law])
+    document = annotate(
+        {"metadata": {"governance": governance.model_dump(mode="json")}},
+        resource_uri="http://catalog.test/base-data/x/periods/2026-01/versions/1",
+        types=["dcat:Dataset"],
+    )
+    graph = Graph().parse(data=json.dumps(document), format="json-ld")
+    stated = {
+        str(value)
+        for _, predicate, value in graph
+        if str(predicate) == "https://w3id.org/dpv#hasApplicableLaw"
+    }
+    assert stated == {iri}
+
+
+@pytest.mark.filterwarnings("ignore:ConjunctiveGraph is deprecated:DeprecationWarning")
 def test_an_annotated_product_keeps_its_trigger_as_rdf() -> None:
     metadata = DataProductMetadata(
         technical=TechnicalMetadata(source_system="internal_orchestrator"),
         operational=OperationalMetadata(),
         business=BusinessMetadata(domain="macro", description="Monthly GDP."),
-        governance=GovernanceMetadata(owner_domain="economic_indicators"),
+        governance=GovernanceMetadata(
+            owner_domain="economic_indicators", applicable_laws=["not_applicable"]
+        ),
         reference_period="2026-01",
         composition_lineage=[
             CompositionLineageEntry(

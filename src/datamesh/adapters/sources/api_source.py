@@ -71,5 +71,6 @@ class ApiIndustrialProductionSource:
                 owner_domain="economic_indicators",
                 sensitivity_level=SensitivityLevel.PUBLIC,
                 access_control="public_read",
+                applicable_laws=["not_applicable"],
             ),
         )

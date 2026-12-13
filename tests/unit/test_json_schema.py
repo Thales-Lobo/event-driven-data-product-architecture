@@ -24,10 +24,12 @@ from datamesh.adapters.standards.json_schema import (
 )
 from datamesh.domain.events import BaseDataUpdatedEvent, DataProductRecalculatedEvent
 from datamesh.domain.metadata import (
+    BaseDataMetadata,
     BusinessMetadata,
     DataProductMetadata,
     GovernanceMetadata,
     OperationalMetadata,
+    Provenance,
     TechnicalMetadata,
 )
 
@@ -217,7 +219,9 @@ def test_the_records_the_catalog_reads_lose_only_what_their_model_does_not_know(
         technical=TechnicalMetadata(source_system="orchestrator"),
         operational=OperationalMetadata(last_refresh=NOW),
         business=BusinessMetadata(domain="economy", description="GDP"),
-        governance=GovernanceMetadata(owner_domain="economy"),
+        governance=GovernanceMetadata(
+            owner_domain="economy", applicable_laws=["not_applicable"]
+        ),
         reference_period="2026-01",
         composition_lineage=[lineage],
         rule_id="gdp",
@@ -262,7 +266,9 @@ def _stored_product() -> dict[str, Any]:
         technical=TechnicalMetadata(source_system="orchestrator"),
         operational=OperationalMetadata(last_refresh=NOW),
         business=BusinessMetadata(domain="economy", description="GDP"),
-        governance=GovernanceMetadata(owner_domain="economy"),
+        governance=GovernanceMetadata(
+            owner_domain="economy", applicable_laws=["not_applicable"]
+        ),
         reference_period="2026-01",
         composition_lineage=[
             {
@@ -304,3 +310,53 @@ def test_a_stored_record_of_a_schema_the_reader_does_not_read_is_refused(
     # knows may mean something else there. The metadata itself is valid here.
     with pytest.raises(json_schema.UnknownSchemaError, match="this reader knows major"):
         json_schema.read_record(DataProductMetadata, _Stored(named, _stored_product()))
+
+
+def _stored_base_data(laws: list[str] | None) -> dict[str, Any]:
+    """A Base Data record's metadata, valid but for its laws; None leaves them out."""
+    document = BaseDataMetadata(
+        technical=TechnicalMetadata(source_system="csv"),
+        operational=OperationalMetadata(last_refresh=NOW),
+        business=BusinessMetadata(domain="industry", description="Production."),
+        governance=GovernanceMetadata(owner_domain="economy", applicable_laws=["lgpd"]),
+        provenance=Provenance(
+            extraction_timestamp=NOW, reference_period="2026-01", raw_data_pointer="f"
+        ),
+    ).model_dump(mode="json")
+    governance = {
+        k: v for k, v in document["governance"].items() if k != "applicable_laws"
+    }
+    if laws is not None:
+        governance["applicable_laws"] = laws
+    return {**document, "governance": governance}
+
+
+@pytest.mark.parametrize(
+    "laws",
+    [
+        pytest.param(["LGPD_compliant"], id="unknown"),
+        pytest.param([], id="empty"),
+        pytest.param(None, id="missing"),
+        pytest.param(["not_applicable", "lgpd"], id="none-with-a-law"),
+        pytest.param(["lgpd", "lgpd"], id="repeated"),
+    ],
+)
+def test_the_published_schema_rejects_every_undeclared_law_the_model_rejects(
+    laws: list[str] | None,
+) -> None:
+    # ADR 0010, decision 5: each rule about laws is one JSON Schema can state, so the
+    # contract a reader in another language validates against rejects exactly these
+    # too; none of them is a loss for #178.
+    document = _stored_base_data(laws)
+    assert not Draft202012Validator(_committed("BaseDataMetadata")).is_valid(document)
+    with pytest.raises(ValidationError):
+        BaseDataMetadata.model_validate(document)
+
+
+@pytest.mark.parametrize("laws", [["lgpd"], ["not_applicable"]])
+def test_the_published_schema_accepts_a_law_or_its_declared_absence(
+    laws: list[str],
+) -> None:
+    document = _stored_base_data(laws)
+    Draft202012Validator(_committed("BaseDataMetadata")).validate(document)
+    assert BaseDataMetadata.model_validate(document).governance.applicable_laws == laws

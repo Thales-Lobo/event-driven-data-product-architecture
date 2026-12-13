@@ -20,14 +20,20 @@ from pathlib import Path
 
 from datamesh.adapters.standards.namespaces import (
     DCT,
+    DPV,
+    DPV_LOC,
     DQV,
     EDP,
     EDP_CLASSES,
     EDP_DEFINITIONS,
     EDP_INDIVIDUALS,
     EDP_PROPERTIES,
+    EDP_SCHEMES,
+    FOAF,
+    LAWS,
     LDQD,
     METRIC_DIMENSIONS,
+    SKOS,
 )
 
 PATH = "docs/vocab.ttl"
@@ -38,18 +44,22 @@ TITLE = "Event-Driven Data Product Architecture vocabulary"
 
 _PREFIXES = {
     "dct": DCT,
+    "dpv": DPV,
     "dqv": DQV,
     "edp": EDP,
+    "foaf": FOAF,
     "ldqd": LDQD,
+    "loc": DPV_LOC,
     "owl": "http://www.w3.org/2002/07/owl#",
     "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
     "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "skos": SKOS,
 }
 
 
-def _literal(text: str) -> str:
+def _literal(text: str, language: str | None = "en") -> str:
     escaped = text.replace("\\", "\\\\").replace('"', '\\"')
-    return f'"{escaped}"@en'
+    return f'"{escaped}"' + (f"@{language}" if language else "")
 
 
 def _compact(iri: str) -> str:
@@ -67,9 +77,11 @@ def label(term: str) -> str:
 
 def _term(term: str, kind: str) -> str:
     dimension = METRIC_DIMENSIONS.get(term)
+    concepts = ", ".join(_compact(iri) for iri in EDP_SCHEMES.get(term, ()))
     return (
         f"edp:{term} a {kind} ;\n"
         + (f"    dqv:inDimension {_compact(dimension)} ;\n" if dimension else "")
+        + (f"    skos:hasTopConcept {concepts} ;\n" if concepts else "")
         + f"    rdfs:label {_literal(label(term))} ;\n"
         f"    rdfs:comment {_literal(EDP_DEFINITIONS[term])} ;\n"
         f"    rdfs:isDefinedBy <{ONTOLOGY}> .\n"
@@ -82,6 +94,7 @@ def render() -> str:
         *((term, "rdfs:Class") for term in sorted(EDP_CLASSES)),
         *((term, "rdf:Property") for term in sorted(EDP_PROPERTIES)),
         *((term, _compact(EDP_INDIVIDUALS[term])) for term in sorted(EDP_INDIVIDUALS)),
+        *((term, "skos:ConceptScheme") for term in sorted(EDP_SCHEMES)),
     ]
     prefixes = "".join(f"@prefix {name}: <{iri}> .\n" for name, iri in _PREFIXES.items())
     ontology = (
@@ -96,7 +109,28 @@ def render() -> str:
         + " ;\n"
         f"    rdfs:seeAlso <{REPOSITORY}/blob/main/docs/METADATA_STANDARDS.md> .\n"
     )
-    return "\n".join([prefixes, ontology, *(_term(term, kind) for term, kind in kinds)])
+    return "\n".join(
+        [
+            prefixes,
+            ontology,
+            *(_term(term, kind) for term, kind in kinds),
+            *(_law(iri) for iri in sorted(LAWS)),
+        ]
+    )
+
+
+def _law(iri: str) -> str:
+    """A law the scheme names that no vocabulary describes: DPV has no Brazilian law."""
+    law = LAWS[iri]
+    [scheme] = [name for name, concepts in EDP_SCHEMES.items() if iri in concepts]
+    return (
+        f"<{iri}> a dpv:Law, skos:Concept ;\n"
+        f"    skos:prefLabel {_literal(law.title, law.language)} ;\n"
+        f"    skos:notation {_literal(law.notation, None)} ;\n"
+        f"    dpv:hasJurisdiction {_compact(law.jurisdiction)} ;\n"
+        f"    foaf:page <{law.page}> ;\n"
+        f"    skos:topConceptOf edp:{scheme} .\n"
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

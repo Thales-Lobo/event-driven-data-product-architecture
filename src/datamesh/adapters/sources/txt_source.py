@@ -51,6 +51,8 @@ class TxtServicesRevenueSource:
                 owner_domain="fiscal_domain",
                 sensitivity_level=SensitivityLevel.RESTRICTED,
                 access_control="restricted_internal",
-                compliance_tags=["LGPD_compliant"],
+                # ADR 0010: the qualification's scenario (§2.7, SE) puts this input under
+                # the LGPD; a declaration of applicability, not of compliance.
+                applicable_laws=["lgpd"],
             ),
         )

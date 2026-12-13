@@ -29,6 +29,8 @@ from rdflib import OWL, RDF, RDFS, Graph, URIRef
 from datamesh.adapters.standards.namespaces import (
     DCAT,
     DCT,
+    DPV,
+    DPV_LOC,
     DQV,
     FOAF,
     LDQD,
@@ -98,6 +100,20 @@ VOCABULARIES = [
         "sdmx-measure",
         SDMX_MEASURE,
         "http://purl.org/linked-data/sdmx/2009/measure",
+        "turtle",
+    ),
+    # Applicable laws (ADR 0010): DPV 2.3's core and its locations, at the release tag,
+    # since w3id.org/dpv serves the HTML specification, not the Turtle.
+    Vocabulary(
+        "dpv",
+        DPV,
+        "https://raw.githubusercontent.com/w3c-cg/dpv/dpv-2.3/2.3/dpv/dpv.ttl",
+        "turtle",
+    ),
+    Vocabulary(
+        "loc",
+        DPV_LOC,
+        "https://raw.githubusercontent.com/w3c-cg/dpv/dpv-2.3/2.3/loc/loc.ttl",
         "turtle",
     ),
     Vocabulary(

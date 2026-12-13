@@ -187,7 +187,7 @@ SCHEMAS: dict[str, Schema] = {
     for schema in (
         Schema(
             "IngestionPayload",
-            "1.0.0",
+            "2.0.0",
             "closed",
             IngestionPayload,
             "One Base Data reading, as a source connector hands it to the ingestion"
@@ -195,14 +195,14 @@ SCHEMAS: dict[str, Schema] = {
         ),
         Schema(
             "BaseDataMetadata",
-            "1.0.0",
+            "2.0.0",
             "open",
             BaseDataMetadata,
             "The metadata of one Base Data version, as the ingestion plane stores it.",
         ),
         Schema(
             "DataProductMetadata",
-            "1.0.0",
+            "2.0.0",
             "open",
             DataProductMetadata,
             "The metadata of one Data Product version, as the control plane stores it.",
