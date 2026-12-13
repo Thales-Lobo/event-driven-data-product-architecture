@@ -7,15 +7,13 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #177 compliance tags: terms of a published concept scheme, and their absence declared
-- Active branch: `docs/m2-adr-compliance-tags` (#177: ADR 0010, what a compliance tag asserts, in
-  whose terms)
-- Last merged PR: #195 ✓ docs(findings): F-003's lossy projection as a structural limit, and
-  conformance checks proven able to fail
-- Next action: #177 on a new branch `docs/m2-adr-compliance-tags` recorded as active at once: ADR
-  0010, settling first that a tag asserts which law applies, never compliance, then the terms from
-  the W3C Data Privacy Vocabulary 2.3 (`dpv:hasApplicableLaw`, `dpv:NotApplicable` for none), with
-  the LGPD coined under `edp:` as a `dpv:Law`, since DPV has no Brazilian law; then its
-  implementation.
+- Active branch: none
+- Last merged PR: #196 ✓ docs(adr): ADR 0010, a compliance tag declares which law applies, never
+  that it is met
+- Next action: #177's first implementation PR on a new branch `feat/m2-records-name-schema`
+  recorded as active at once: each stored Base Data and product record names its metadata schema
+  in a column the api and the orchestrator write, and the catalog refuses a record of a major it
+  does not read (ADR 0005, decision 5; ADR 0010, decision 6), shown to fail before it passes.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
