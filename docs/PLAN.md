@@ -12,7 +12,7 @@ cold session resuming the work (`/resume`).
   a major it does not read
 - Next action: #177's second implementation PR on a new branch `feat/m2-applicable-laws` recorded
   as active at once: `governance.applicable_laws` as ADR 0010 decides (the domain's closed set,
-  DPV 2.3 pinned for #123's term check, the scheme `edp:applicableLaws` in `vocab.ttl`, the three
+  DPV 2.3 pinned for #123 ✓'s term check, the scheme `edp:applicableLaws` in `vocab.ttl`, the three
   record schemas at 2.0.0, the connectors and the GDP definition), with a row superseding D-040.
 - Blocked on: nothing.
 
