@@ -5,7 +5,8 @@ catalog served stored metadata without reading it through any model. Validation 
 time is insufficient if any read path bypasses the model. These checks make the remedy
 structural, for the two kinds of read path the platform has:
 
-- Python reads stored metadata only through ``read_open`` (ADR 0005);
+- Python reads stored metadata only through ``read_record``, which checks the schema the
+  record names before reading it openly (ADR 0005);
 - the SQL consumption views read it by path, outside Python, so each path they read must
   be a member of the model stored in that table. A member renamed or removed in the model
   then fails here, instead of reading as ``NULL`` in a view that filters on it.
@@ -48,14 +49,17 @@ _TABLE = re.compile(
 )
 
 
-def _reads_outside_read_open(tree: ast.Module) -> Iterator[int]:
-    """The line of each ``x.asset_metadata`` read that ``read_open`` does not take."""
+def _reads_outside_read_record(tree: ast.Module) -> Iterator[int]:
+    """The line of each ``x.asset_metadata`` read outside ``read_record``'s own body.
+
+    A route that called ``read_open`` on a record's metadata would still discard unknown
+    members, but would skip the check of the schema the record names, so only the one
+    function that does both may read the column.
+    """
     allowed: set[int] = set()
     for node in ast.walk(tree):
-        if isinstance(node, ast.Call):
-            name = getattr(node.func, "id", None) or getattr(node.func, "attr", None)
-            if name == "read_open":
-                allowed.update(id(arg) for arg in node.args)
+        if isinstance(node, ast.FunctionDef) and node.name == "read_record":
+            allowed.update(id(inner) for inner in ast.walk(node))
     for node in ast.walk(tree):
         if (
             isinstance(node, ast.Attribute)
@@ -70,17 +74,20 @@ def test_python_reads_stored_metadata_only_through_the_open_reader() -> None:
     bypasses = [
         f"{path.relative_to(ROOT)}:{line}"
         for path in sorted(PACKAGE.rglob("*.py"))
-        for line in _reads_outside_read_open(ast.parse(path.read_text()))
+        for line in _reads_outside_read_record(ast.parse(path.read_text()))
     ]
     assert bypasses == []
 
 
 def test_the_python_check_sees_a_bypass() -> None:
     tree = ast.parse(
-        "a = read_open(Model, record.asset_metadata)\nb = record.asset_metadata\n"
+        "def read_record(model, record):\n"
+        "    return read_open(model, record.asset_metadata)\n"
+        "a = read_open(Model, record.asset_metadata)\n"
+        "b = record.asset_metadata\n"
         "Row(asset_metadata=metadata.model_dump())\n"
     )
-    assert list(_reads_outside_read_open(tree)) == [2]
+    assert sorted(_reads_outside_read_record(tree)) == [3, 4]
 
 
 def _plain(annotation: Any) -> Any:
