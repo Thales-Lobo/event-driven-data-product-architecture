@@ -6,14 +6,14 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #177 compliance tags: terms of a published concept scheme, and their absence declared
+- Active issue: #194 every RDF Data Cube integrity constraint shown to fail when broken
 - Active branch: none
-- Last merged PR: #197 ✓ feat(standards): stored records name their schema, and the catalog refuses
-  a major it does not read
-- Next action: #177's second implementation PR on a new branch `feat/m2-applicable-laws` recorded
-  as active at once: `governance.applicable_laws` as ADR 0010 decides (the domain's closed set,
-  DPV 2.3 pinned for #123 ✓'s term check, the scheme `edp:applicableLaws` in `vocab.ttl`, the three
-  record schemas at 2.0.0, the connectors and the GDP definition), with a row superseding D-040.
+- Last merged PR: #199 ✓ feat(domain): every version declares the laws that apply to it, never that
+  they are met
+- Next action: #194 on a new branch `test/m2-cube-negative-controls` recorded as active at once: one
+  negative control per pinned Data Cube constraint query (the fifteen unproven ones, adding a
+  broken slice, measure dimension or code list where the cube uses none), and a test that every
+  pinned query has its control (`TESTING.md`, the rule of 2026-12-13).
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -26,7 +26,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 · #178 · #180 · #181 · #194 · #26 · #27 ✓ · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 · #180 · #181 · #194 · #198 · #26 · #27 ✓ · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #47 · #48 · #49 · #50 · #51 |
@@ -144,14 +144,14 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    auditable, with a fourth instance found in D-007; F-002, claims held once checked; D-038), and
    the thesis map; #169 ✓ (#174 ✓) the divergence log in force, generated; #173 ✓ a cold-start test
    whose gap report is the deliverable: posted on #173 ✓, which routes each gap to a fix in the
-   record or to #176 (before #31), #177 (R9), #178, #179 (M5), #180 or #181; G-04 fixed in
+   record or to #176 (before #31), #177 ✓ (R9), #178, #179 (M5), #180 or #181; G-04 fixed in
    #183 ✓, G-01 to G-03, G-08, G-11 and G-12 recorded in #185 ✓ (D-039 to D-041),
    G-03, G-07 to G-09, G-11 and G-13 stated in #186 ✓, G-15 and ADR 0003 in #187 ✓. #182 ✓
    (#184 ✓) an unclean stop is harmless: commit discipline, and an integrity check as
    `/resume`'s first action (maintainer, 2026-12-12). The maintainer's batch of 2026-12-12, in
    #191 ✓: F-003, governance made computational still drifted from the governance it claimed, in
    both directions (D-043); ADR 0009 approved, with a confirmation that each observation's source
-   resolves; R9 decided on #177; #189 and #190 ✓ filed.
+   resolves; R9 decided on #177 ✓; #189 and #190 ✓ filed.
    #190 ✓ (#192 ✓) merged local branches deleted routinely: `git branch -d` refuses every
    squash-merged branch, so `check_session.py --delete-merged` compares and deletes; 35 deleted.
    #27 ✓ (#193 ✓) RDF Data Cube with SDMX concepts (ADR
@@ -163,15 +163,18 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    contracts in a standard language, scoped to period alignment (the format and the coercion are
    contingent), and #178 framed so in its last comment; a standards conformance check proves that
    each of its constraints can fail (`TESTING.md`), and #194 proves the cube's fourteen unproven
-   constraints; #177's ADR settles first that a tag asserts that an obligation applies, never that it
-   is met, and evaluates the W3C Data Privacy Vocabulary before coining. #177's ADR 0010 in #196 ✓
+   constraints; #177 ✓'s ADR settles first that a tag asserts that an obligation applies, never that it
+   is met, and evaluates the W3C Data Privacy Vocabulary before coining. #177 ✓'s ADR 0010 in #196 ✓
    (D-044): a tag declares which law applies, never that it is met; DPV 2.3 has the relation
    (`dpv:hasApplicableLaw`) and the "none" term (`dpv:NotApplicable`) but no Brazilian law, so the
    LGPD is named by its LexML URN and the platform coins only the scheme, `edp:applicableLaws`; the
-   member becomes `applicable_laws`, required, at 2.0.0. Then #177's implementation, in two PRs:
+   member becomes `applicable_laws`, required, at 2.0.0. Then #177 ✓'s implementation, in two PRs:
    #197 ✓ stored records name their schema (`metadata_schema`), and every reader refuses another
    schema or major before reading a member (ADR 0005, decision 5), with the read-path check
-   narrowed to `read_record`; then the member; #194;
+   narrowed to `read_record`; #199 ✓ the member, `applicable_laws`, required and closed in the
+   model and in the published 2.0.0 schemas alike, DPV 2.3 pinned, the scheme in `vocab.ttl`
+   (D-045, closing D-040). Found while scoping it: #198, the JSON-LD profile states code values
+   as IRIs relative to the document. Then #194; #198;
    #26 ODPS and ODCS; #178 the ADR on what a schema promises against the validator, before #28 SPEC, which
    follows it; #189 each governance claim converged with its enforcement, after #178; #180 a
    `dct:conformsTo` that resolves; #176 definitions validated, before #31; #181 the mutation score,
@@ -193,7 +196,7 @@ Batched; work continues on everything that does not depend on them (approved by 
 | R6 | The qualification's entry for Silva et al. (2024) names other co-authors and pages than the paper (D-027); correct it in the dissertation. Review ADR 0004's decision 6, which makes contribution 2 concrete as a three-descriptor Dublin Core profile | #134 ✓ | review **decided** 2026-12-10 and done: ADR 0007 (#163 ✓) supersedes ADR 0004, and its decision 6 makes contribution 2 a DCAT 3 profile, not a Dublin Core extension (D-037). Open: the citation, in the dissertation |
 | R7 | Register the project's namespace with w3id.org: a pull request to `perma-id/w3id.org` from the maintainer's account (#155 ✓) | permanent identifiers | **decided** 2026-12-10: not `edp`, which is too generic to claim in a shared registry, but `https://w3id.org/event-driven-data-product-architecture/`; it redirects to GitHub Pages deployed from this repository, now enabled. The pull request is drafted in #155 ✓ (its last comment); opening it needs the maintainer's account. Checked 2026-12-11: every target resolves, and the draft needs nothing beyond the handle; one README bullet now names the profile (#155 ✓, its last comment) |
 | R8 | Enable Zenodo's GitHub integration for this repository (the maintainer's Zenodo account, signed in with GitHub), so every later release is archived with a DOI (#153) | the DOI the dissertation cites | **decided** 2026-12-11: enable now; 0.1.0 is not held for it, since the DOI that matters is the submitted version's. Steps in #153. Open: the toggle |
-| R9 | Decide what a compliance tag is, and whether validation rejects metadata without one (#177, G-02 of #173 ✓'s gap report) | §4.4.4's rejection of missing compliance tags | **decided** 2026-12-12: a tag is a term of a published, versioned concept scheme, reusing an authority's terms and coining only where none exists, and an unknown term is rejected; the member is required, with an explicit term declaring that no obligation applies, so absence is a declaration, not an oversight (#177, after #27 ✓). Refined 2026-12-13: a tag asserts that an obligation applies, never that it is met; an attestation, if one is ever needed, carries who attested and when; the W3C Data Privacy Vocabulary is evaluated first, and `edp:` coins only its gaps |
+| R9 | Decide what a compliance tag is, and whether validation rejects metadata without one (#177 ✓, G-02 of #173 ✓'s gap report) | §4.4.4's rejection of missing compliance tags | **decided** 2026-12-12: a tag is a term of a published, versioned concept scheme, reusing an authority's terms and coining only where none exists, and an unknown term is rejected; the member is required, with an explicit term declaring that no obligation applies, so absence is a declaration, not an oversight (#177 ✓, after #27 ✓). Refined 2026-12-13: a tag asserts that an obligation applies, never that it is met; an attestation, if one is ever needed, carries who attested and when; the W3C Data Privacy Vocabulary is evaluated first, and `edp:` coins only its gaps |
 
 ## Pointers
 
