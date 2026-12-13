@@ -297,7 +297,9 @@ is a description until it gets one.
 ## F-003: Governance made computational still drifted from the governance it claimed, in both directions
 
 - Status: established, 2026-12-12. Named by the maintainer from four instances that the cold-start
-  test of the record found (#173).
+  test of the record found (#173). Refined on 2026-12-13 (maintainer): the lossy projection is
+  presented as a structural limit, the stronger of the two shapes, and scoped to the loss that is
+  structural.
 - Research questions: RQ3 (GV). Divergence row: D-043.
 
 ### Claim
@@ -382,9 +384,40 @@ The drift took two shapes:
   dropped what its target language cannot say, and the published schema did not state what it had
   dropped.
 
+The two shapes differ in kind, and the second is the stronger result:
+
+- **Authored apart is a lapse of discipline.** Two documents written by different hands drift, and
+  more discipline, or a check between them, fixes it.
+- **Projected with losses is a limit of the target language.** It survives the textbook fix,
+  generating the contract from the validator, because a projection loses whatever its target
+  cannot say, however carefully it is generated.
+
+Instance 4 lost three things, and only one of them is structural:
+
+- **Structural: period alignment.** The rule relates two values of one document: every lineage
+  entry's period equals the product's. JSON Schema 2020-12 has no keyword that refers to another
+  value of the instance, since `const` and `enum` take literals.
+  - The months form a finite set, so the rule could be enumerated as one `if`/`then` per month,
+    about 120,000 of them. That is a schema no reader would audit, not an expression of the rule.
+  - So the loss belongs to the pair of rule and target language, not to this generator. Any
+    platform that enforces a relation between two values in code and publishes JSON Schema as its
+    contract publishes a contract weaker than its enforcement. Avro and Protocol Buffers, which
+    constrain types only, lose more.
+- **Contingent: the timestamp's format.** It is an annotation by default in 2020-12. A generated
+  `pattern`, or the format-assertion vocabulary, would assert it, so the language can say it and
+  the generator did not.
+- **Contingent: lax coercion.** The source accepts more than its own declared types, so the contract
+  is stricter than the enforcement. Strict mode removes it at the source.
+
+Issue #178 removes the two contingent losses. The structural one can only be stated: named in the
+published contract, by generation from the same source.
+
 So computation made governance checkable, not checked. Converging claim and enforcement takes one
 source for both. Where the projection from that source loses something, it also takes a statement
-of the loss, generated from the source, or a check of the projection against the source.
+of the loss, generated from the source, or a check of the projection against the source. Generation
+alone cannot make a published contract complete. A contract in a standard language is complete only
+for the rules that language can express, and whether a platform's rules all fall inside it is a
+question to answer rule by rule.
 
 ### What fails if it recurs
 
@@ -404,8 +437,14 @@ of the loss, generated from the source, or a check of the projection against the
   claim about the method: an unchecked claim was found false. F-003 is a claim about the thesis:
   governance made computational still drifted from the governance it claimed. The same evidence
   supports both, so it does not count twice as independent support.
-- **One direction rests on one instance.** Only instance 4 shows the contract weaker than the
-  enforcement, and instance 4 also runs the other way (lax coercion).
+- **The structural shape rests on one rule and an argument.** Only instance 4 shows the contract
+  weaker than the enforcement, and only its alignment rule is structural.
+  - That JSON Schema cannot relate two values is a property of the language, read from its
+    specification, not something observed here. This platform supplies one rule that needs it.
+  - The generalization is therefore an argument from the language, not a count of instances. It
+    holds wherever a platform's rules include a relation the contract language cannot state.
+- **Not every loss in instance 4 is structural.** The format and the coercion are contingent (see
+  the mechanism). Presenting them as limits of the language would be wrong, since #178 removes them.
 - **Selection.** The reading looked for gaps in this surface, so it shows that drift happened, not
   how often.
 
@@ -415,5 +454,9 @@ of the loss, generated from the source, or a check of the projection against the
   its published contract separately, with what each covers.
 - **§2.6 (federated governance):** the condition, either one source for claim and enforcement or a
   check between them.
-- **The results and discussion:** a contribution, beside F-001.
+- **The results and discussion:** a contribution, beside F-001. Its lossy-projection shape is a
+  limit of publishing machine-readable contracts in a standard language, not a defect this
+  platform happened to have, so the discussion presents it as reaching past the platform. The
+  condition it sets is a published statement of each rule the contract cannot express, generated
+  from the validator.
 - **The evaluation:** the architectural review (#152) reports GV against the four instances.
