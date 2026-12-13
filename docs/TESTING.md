@@ -85,6 +85,24 @@ These checks prove the claim a PR is about, including at the integration and end
 where no tool can run the stack. [Mutation score](#mutation-score) measures the unit suite as a
 whole.
 
+### A conformance check proves that each of its constraints can fail
+
+A standard's own conformance check (the RDF Data Cube's integrity constraints, a DCTAP profile, a
+specification's JSON Schema) is evidence only if it can see a violation. A constraint stated as a
+query passes silently when the query matches nothing. A wrong prefix, a skipped normalization step
+or a feature the document does not use all leave it green, so nineteen green checks can be nineteen
+checks that never looked at anything (maintainer, 2026-12-13). This is the mutation check above,
+applied to a query language:
+
+- **One negative control per constraint.** Each constraint the check runs has a minimal document
+  that breaks exactly that constraint, and the check reports exactly that one. A constraint about a
+  feature the document does not use is proven by adding the feature, broken.
+- **The controls are complete.** The test fails when a pinned constraint has no control, so one
+  added by a re-pin cannot pass unproven.
+- **A claim says what was proven.** Until every constraint has its control, the claim names the
+  ones that do. `tests/unit/test_datacube.py` proves 5 of its 20 queries, the ones the claims rely
+  on; #194 proves the rest.
+
 ## Coverage
 
 Coverage is gated **per architectural layer**, not as one total (#102). A single number cannot see
