@@ -27,6 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlmodel import col
 
 from datamesh.adapters.standards import cloudevents, openlineage
+from datamesh.adapters.standards.json_schema import RECORD_SCHEMAS
 from datamesh.config import Settings
 from datamesh.domain.events import BaseDataUpdatedEvent
 from datamesh.domain.ingestion import IngestionPayload
@@ -97,6 +98,7 @@ class IngestionService:
                 value=payload.value,
                 reference_period=payload.reference_period,
                 asset_metadata=metadata.model_dump(mode="json"),
+                metadata_schema=RECORD_SCHEMAS[BaseDataMetadata].id,
                 created_at=now,
             )
             session.add(record)

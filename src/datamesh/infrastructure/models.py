@@ -19,7 +19,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import Column, DateTime, UniqueConstraint
+from sqlalchemy import Column, DateTime, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Field, SQLModel
 
@@ -54,6 +54,10 @@ class BaseDataRecord(SQLModel, table=True):
     value: float
     # 4-dimensional BaseDataMetadata serialized as JSONB.
     asset_metadata: dict[str, Any] = Field(sa_column=Column(JSONB, nullable=False))
+    # The $id of the JSON Schema the metadata was written at (ADR 0005, decision 5). A
+    # reader refuses a schema or a major version it does not read before reading a member,
+    # since a member it knows may mean something else there.
+    metadata_schema: str = Field(sa_column=Column(Text, nullable=False))
     created_at: datetime = Field(
         sa_column=Column(DateTime(timezone=True), nullable=False, default=_utcnow)
     )
@@ -102,6 +106,10 @@ class DataProductRecord(SQLModel, table=True):
     value: float
     # Full DataProductMetadata (including composition_lineage) as JSONB.
     asset_metadata: dict[str, Any] = Field(sa_column=Column(JSONB, nullable=False))
+    # The $id of the JSON Schema the metadata was written at (ADR 0005, decision 5). A
+    # reader refuses a schema or a major version it does not read before reading a member,
+    # since a member it knows may mean something else there.
+    metadata_schema: str = Field(sa_column=Column(Text, nullable=False))
     created_at: datetime = Field(
         sa_column=Column(DateTime(timezone=True), nullable=False, default=_utcnow)
     )

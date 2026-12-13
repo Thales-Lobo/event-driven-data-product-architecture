@@ -14,6 +14,7 @@ from sqlalchemy import select
 from sqlmodel import col
 
 from datamesh.adapters.standards import cloudevents, identity
+from datamesh.adapters.standards.json_schema import SCHEMAS
 from datamesh.api.seed import seed_definitions
 from datamesh.application.ingestion_service import IngestionService
 from datamesh.application.product_service import ProductRecalculationService
@@ -92,6 +93,30 @@ async def test_the_producers_declared_update_frequency_is_what_the_version_recor
 
     # Declared by the producer, never assumed by the platform (Listing 4.1, #133).
     assert row["asset_metadata"]["operational"]["update_frequency"] == "weekly"
+
+
+async def test_every_stored_record_names_the_schema_its_metadata_was_written_at(
+    session_factory: SessionFactory,
+    producer: CommitCheckingProducer,
+    settings: Settings,
+) -> None:
+    # ADR 0005, decision 5: a reader checks the named major before it reads a member.
+    await seed_definitions(session_factory)
+    ingestion = IngestionService(session_factory, producer, settings)
+    recalculation = ProductRecalculationService(session_factory, producer, settings)
+
+    await ingestion.ingest(payload(I, 112.5))
+    await recalculation.recalculate_for_event(await ingestion.ingest(payload(S, 250.0)))
+
+    stored = [
+        *(await _base_rows(session_factory, I)),
+        *(await _base_rows(session_factory, S)),
+    ]
+    assert [row["metadata_schema"] for row in stored] == [
+        SCHEMAS["BaseDataMetadata"].id
+    ] * 2
+    [product] = await _product_rows(session_factory)
+    assert product["metadata_schema"] == SCHEMAS["DataProductMetadata"].id
 
 
 async def test_ingestion_publishes_a_keyed_event_only_after_the_commit(

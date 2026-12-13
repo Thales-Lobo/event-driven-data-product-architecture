@@ -29,7 +29,11 @@ from jsonschema import Draft7Validator, Draft202012Validator
 from pydantic import ValidationError
 
 from datamesh.adapters.standards import cloudevents, identity, prov
-from datamesh.adapters.standards.json_schema import REPOSITORY_URL, SCHEMAS
+from datamesh.adapters.standards.json_schema import (
+    REPOSITORY_URL,
+    SCHEMAS,
+    UnknownSchemaError,
+)
 from datamesh.domain.events import BaseDataUpdatedEvent, DataProductRecalculatedEvent
 from datamesh.domain.metadata import (
     BusinessMetadata,
@@ -250,7 +254,7 @@ def test_what_a_reader_does_not_know_is_discarded_not_rejected(message: bytes) -
         # An event written before #24: the domain event alone, with no envelope.
         (UPDATED.model_dump_json().encode(), ValidationError),
         # A product event read as a Base Data one: its data has another schema.
-        (_wire(RECALCULATED), cloudevents.UnknownSchemaError),
+        (_wire(RECALCULATED), UnknownSchemaError),
         # The right event type outside the platform's prefix.
         (_tampered(type="base_data.updated"), ValidationError),
         (_tampered(specversion="0.3"), ValidationError),
@@ -259,10 +263,10 @@ def test_what_a_reader_does_not_know_is_discarded_not_rejected(message: bytes) -
         (_with_data(version="two"), ValidationError),
         (_with_data(reference_period="2026-13"), ValidationError),
         # A major version the reader does not know, or a schema that is not this one.
-        (_tampered(dataschema=_schema_version("2-0-0")), cloudevents.UnknownSchemaError),
+        (_tampered(dataschema=_schema_version("2-0-0")), UnknownSchemaError),
         (
             _tampered(dataschema="https://example.org/1-0-0/BaseDataUpdated.json"),
-            cloudevents.UnknownSchemaError,
+            UnknownSchemaError,
         ),
     ],
     ids=[
