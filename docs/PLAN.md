@@ -7,14 +7,14 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #177 compliance tags: terms of a published concept scheme, and their absence declared
-- Active branch: `docs/m2-f003-structural-limit` (the maintainer's steer of 2026-12-13: F-003's
-  lossy projection as a structural limit, and every conformance check proven able to fail)
-- Last merged PR: #193 ✓ feat(standards): each product's series as a W3C RDF Data Cube, checked by
-  the Recommendation's constraints
-- Next action: #177 on a new branch `docs/m2-adr-compliance-tags` recorded as active at once: an
-  ADR choosing the concept scheme compliance tags are drawn from (an authority's terms first,
-  `edp:` only where none exists) and the explicit term for "no obligation applies", with the
-  member required, per R9; then its implementation.
+- Active branch: none
+- Last merged PR: #195 ✓ docs(findings): F-003's lossy projection as a structural limit, and
+  conformance checks proven able to fail
+- Next action: #177 on a new branch `docs/m2-adr-compliance-tags` recorded as active at once: ADR
+  0010, settling first that a tag asserts which law applies, never compliance, then the terms from
+  the W3C Data Privacy Vocabulary 2.3 (`dpv:hasApplicableLaw`, `dpv:NotApplicable` for none), with
+  the LGPD coined under `edp:` as a `dpv:Law`, since DPV has no Brazilian law; then its
+  implementation.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -164,7 +164,7 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    contracts in a standard language, scoped to period alignment (the format and the coercion are
    contingent), and #178 framed so in its last comment; a standards conformance check proves that
    each of its constraints can fail (`TESTING.md`), and #194 proves the cube's fourteen unproven
-   queries; #177's ADR settles first that a tag asserts that an obligation applies, never that it
+   constraints; #177's ADR settles first that a tag asserts that an obligation applies, never that it
    is met, and evaluates the W3C Data Privacy Vocabulary before coining. Then #177 compliance tags
    as terms of a published concept scheme, required, with an explicit term for none (R9); #194;
    #26 ODPS and ODCS; #178 the ADR on what a schema promises against the validator, before #28 SPEC, which
