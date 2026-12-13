@@ -61,9 +61,10 @@ against the validator, a schema's verdict is not the platform's.
 - **An open reader** reads what another plane wrote, or reads from outside the image. What it
   discards is a lag, not a loss: the stored record keeps the member, and a reader publishes it once
   it is upgraded. It must apply three steps, in this order:
-  1. **Check the version.** If the document names its schema (an event's `dataschema`), that must
-     be the schema the reader expects, at a major version the reader knows. Otherwise the reader
-     refuses the document. An event without `dataschema` is at version 1-0-0.
+  1. **Check the version.** If the document names its schema (an event's `dataschema`, a stored
+     record's `metadata_schema`), that must be the schema the reader expects, at a major version
+     the reader knows. Otherwise the reader refuses the document before reading a member. An event
+     without `dataschema` is at version 1-0-0. Every stored record names its schema.
   2. **Discard unknown members.** The reader discards every member its schema does not declare, at
      any depth. An event's unknown context attributes, such as CloudEvents extensions, are
      discarded too.
@@ -75,8 +76,9 @@ against the validator, a schema's verdict is not the platform's.
 - The catalog publishes a record's metadata as its model reads it: a member it does not know is
   not published, and what it publishes has been validated.
 - **No read path bypasses the model.** In Python, stored metadata is read only through the open
-  reader. The SQL consumption views read it by path, outside Python, so every path they read must be
-  a member of the model stored in that table. They publish only the members they name. A record
+  reader for records, `read_record`, which checks the named schema first. The SQL consumption
+  views read it by path, outside Python, so every path they read must be a member of the model
+  stored in that table. They publish only the members they name. A record
   schema's first major version must therefore update the views with it.
   `tests/unit/test_read_paths.py` checks both.
 - The views check paths, not values. A value was validated when its record was written, and a
@@ -95,7 +97,7 @@ dead letter. Until then:
 | Ingestion (`api`, closed) | a payload its model rejects | `422`, with the validation errors |
 | Ingestion (`api`, closed) | source content a connector cannot parse: an empty file, a non-numeric value, a malformed TXT line | `ValueError`, answered `500` |
 | Orchestrator (open) | an event of an unknown schema or major version (`UnknownSchemaError`), or one its model rejects | retried in place like any failure, so it blocks its partition until the dead-letter topic (#49, D-020) |
-| Catalog (open) | a stored record that `read_open` rejects | not handled: the request fails with `500`, and one such record fails a whole listing |
+| Catalog (open) | a stored record of another schema or major version (`UnknownSchemaError`), or one its model rejects | not handled: the request fails with `500`, and one such record fails a whole listing |
 
 A refusal that will fail every time is retried like a transient failure. D-020 accepts that
 head-of-line cost until #49.
@@ -155,6 +157,7 @@ changes first, so their open readers may still run the previous version.
 - Every CloudEvent the platform publishes must carry `dataschema`. Its value is the `$id` of the
   schema of its `data`, at the version the writer declares.
 - The `data` of every published event must be valid against the schema its `dataschema` names.
-- Stored records do not name their schema yet. They are all at major version 1, and the first
-  major change to `BaseDataMetadata` or `DataProductMetadata` must make records name their schema
-  (ADR 0005, decision 5).
+- Every stored Base Data and product record must name its schema: beside its metadata, it
+  stores the `$id` of the schema its writer exported (`metadata_schema`, ADR 0005, decision 5).
+  Records name it from #177 on, before the first major change to `BaseDataMetadata` or
+  `DataProductMetadata` (ADR 0010), so that a reader can refuse that major.

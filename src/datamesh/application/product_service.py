@@ -38,6 +38,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlmodel import col
 
 from datamesh.adapters.standards import cloudevents, openlineage
+from datamesh.adapters.standards.json_schema import RECORD_SCHEMAS
 from datamesh.application.business_rules import get_rule
 from datamesh.config import Settings
 from datamesh.domain.events import BaseDataUpdatedEvent, DataProductRecalculatedEvent
@@ -190,6 +191,7 @@ class ProductRecalculationService:
                     version=next_version,
                     value=value,
                     asset_metadata=metadata.model_dump(mode="json"),
+                    metadata_schema=RECORD_SCHEMAS[DataProductMetadata].id,
                     created_at=now,
                 )
                 session.add(record)

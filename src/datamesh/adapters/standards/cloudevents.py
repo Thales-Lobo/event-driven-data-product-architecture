@@ -42,6 +42,7 @@ from datamesh.adapters.standards.json_schema import (
     EVENT_ATTRIBUTES,
     SCHEMAS,
     Schema,
+    UnknownSchemaError,
     named_schema,
     read_open,
 )
@@ -67,11 +68,6 @@ _DATA_SCHEMAS: dict[str, Schema] = {
 }
 
 type ControlPlaneEvent = BaseDataUpdatedEvent | DataProductRecalculatedEvent
-
-
-class UnknownSchemaError(ValueError):
-    """An event whose ``dataschema`` this reader cannot read: another schema, or another
-    major version, in which a member it knows may have changed meaning."""
 
 
 class _Envelope(BaseModel):

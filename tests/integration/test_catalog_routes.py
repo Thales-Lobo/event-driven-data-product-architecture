@@ -26,6 +26,11 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import col
 
+from datamesh.adapters.standards.json_schema import (
+    SCHEMAS,
+    UnknownSchemaError,
+    schema_id,
+)
 from datamesh.catalog.main import app
 from datamesh.infrastructure.database import get_session
 from datamesh.infrastructure.models import BaseDataRecord
@@ -319,6 +324,7 @@ async def test_a_record_from_a_newer_writer_is_read_openly(
                 version=1,
                 value=original.value,
                 asset_metadata=metadata,
+                metadata_schema=original.metadata_schema,
                 created_at=original.created_at,
             )
         )
@@ -331,6 +337,42 @@ async def test_a_record_from_a_newer_writer_is_read_openly(
     assert "lineage_hint" not in served["metadata"]
     assert "checksum" not in served["metadata"]["technical"]
     assert (await client.get(f"{path}/dcat")).status_code == 200
+
+
+@pytest.mark.usefixtures("history")
+async def test_a_record_of_a_major_the_catalog_does_not_read_is_refused(
+    client: httpx.AsyncClient, session_factory: SessionFactory
+) -> None:
+    # ADR 0005, decision 5: the record names its schema, and the catalog refuses another
+    # major before reading a member, even one whose metadata it could still parse.
+    # Unhandled, as docs/SPEC.md's refusal table says, until #179.
+    later = SCHEMAS["BaseDataMetadata"].major + 1
+    newer = "base_from_a_later_major"
+    async with session_factory() as session:
+        [original] = (
+            await session.execute(
+                select(BaseDataRecord).where(
+                    col(BaseDataRecord.base_data_id) == I,
+                    col(BaseDataRecord.reference_period) == JAN,
+                    col(BaseDataRecord.version) == 1,
+                )
+            )
+        ).scalars()
+        session.add(
+            BaseDataRecord(
+                base_data_id=newer,
+                reference_period=JAN,
+                version=1,
+                value=original.value,
+                asset_metadata=original.asset_metadata,
+                metadata_schema=schema_id("BaseDataMetadata", f"{later}.0.0"),
+                created_at=original.created_at,
+            )
+        )
+        await session.commit()
+
+    with pytest.raises(UnknownSchemaError, match="this reader knows major"):
+        await client.get(f"/base-data/{newer}/periods/{JAN}/versions/1")
 
 
 @pytest.mark.usefixtures("history")

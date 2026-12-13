@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import types
 from dataclasses import dataclass
-from typing import Annotated, Any, Literal, Union, get_args, get_origin
+from typing import Annotated, Any, Literal, Protocol, Union, get_args, get_origin
 
 from pydantic import BaseModel
 
@@ -98,6 +98,42 @@ def _known(annotation: Any, value: Any) -> Any:
 def read_open[M: BaseModel](model: type[M], document: Any) -> M:
     """``document`` as an open reader reads it: unknown members discarded, rest strict."""
     return model.model_validate(known_members(model, document))
+
+
+class UnknownSchemaError(ValueError):
+    """A document whose named schema this reader cannot read: another schema, or another
+    major version, in which a member it knows may have changed meaning."""
+
+
+class StoredRecord(Protocol):
+    """A stored Base Data or product version, as far as reading its metadata goes.
+
+    Structural, so this package reads a record without importing the infrastructure
+    that persists it.
+    """
+
+    @property
+    def metadata_schema(self) -> str: ...
+
+    @property
+    def asset_metadata(self) -> dict[str, Any]: ...
+
+
+def read_record[M: BaseModel](model: type[M], record: StoredRecord) -> M:
+    """A stored record's metadata, read as an open reader reads it (``docs/SPEC.md``).
+
+    The record names the schema its writer exported (ADR 0005, decision 5). Another
+    schema, or another major version of this one, is refused before a member is read,
+    since a member this reader knows may mean something else there.
+    """
+    expected = RECORD_SCHEMAS[model]
+    if named_schema(record.metadata_schema) != (expected.name, expected.major):
+        msg = (
+            f"{record.metadata_schema}: this reader knows major version {expected.major}"
+            f" of {expected.name} only"
+        )
+        raise UnknownSchemaError(msg)
+    return read_open(model, record.asset_metadata)
 
 
 @dataclass(frozen=True)
@@ -190,4 +226,11 @@ SCHEMAS: dict[str, Schema] = {
             event_data=True,
         ),
     )
+}
+
+#: The schema each kind of stored record's metadata is written at, by the model that
+#: writes it. A record stores the schema's ``$id``, and ``read_record`` checks it.
+RECORD_SCHEMAS: dict[type[BaseModel], Schema] = {
+    BaseDataMetadata: SCHEMAS["BaseDataMetadata"],
+    DataProductMetadata: SCHEMAS["DataProductMetadata"],
 }

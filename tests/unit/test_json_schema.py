@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterator
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any
@@ -248,3 +249,58 @@ def test_a_schema_id_names_its_schema_and_major_version(
     uri: str, named: tuple[str, int] | None
 ) -> None:
     assert json_schema.named_schema(uri) == named
+
+
+@dataclass(frozen=True)
+class _Stored:
+    metadata_schema: str
+    asset_metadata: dict[str, Any]
+
+
+def _stored_product() -> dict[str, Any]:
+    return DataProductMetadata(
+        technical=TechnicalMetadata(source_system="orchestrator"),
+        operational=OperationalMetadata(last_refresh=NOW),
+        business=BusinessMetadata(domain="economy", description="GDP"),
+        governance=GovernanceMetadata(owner_domain="economy"),
+        reference_period="2026-01",
+        composition_lineage=[
+            {
+                "base_data_id": "base_industrial_production",
+                "reference_period": "2026-01",
+                "version": 1,
+                "timestamp_used": "2026-02-01T00:00:00Z",
+            }
+        ],
+        rule_id="gdp",
+    ).model_dump(mode="json")
+
+
+def test_a_stored_record_is_read_openly_at_the_schema_it_names() -> None:
+    newer = {**_stored_product(), "note": "a newer writer's member"}
+    stored = _Stored(SCHEMAS["DataProductMetadata"].id, newer)
+    read = json_schema.read_record(DataProductMetadata, stored)
+    assert read.model_dump(mode="json") == _stored_product()
+
+
+#: The next major version of the products' schema, whatever the current one is.
+_NEXT_MAJOR = f"{SCHEMAS['DataProductMetadata'].major + 1}.0.0"
+
+
+@pytest.mark.parametrize(
+    "named",
+    [
+        pytest.param(
+            json_schema.schema_id("DataProductMetadata", _NEXT_MAJOR), id="another-major"
+        ),
+        pytest.param(SCHEMAS["BaseDataMetadata"].id, id="another-schema"),
+        pytest.param("https://example.org/DataProductMetadata.json", id="not-ours"),
+    ],
+)
+def test_a_stored_record_of_a_schema_the_reader_does_not_read_is_refused(
+    named: str,
+) -> None:
+    # ADR 0005, decision 5: refused before any member is read, since a member this reader
+    # knows may mean something else there. The metadata itself is valid here.
+    with pytest.raises(json_schema.UnknownSchemaError, match="this reader knows major"):
+        json_schema.read_record(DataProductMetadata, _Stored(named, _stored_product()))

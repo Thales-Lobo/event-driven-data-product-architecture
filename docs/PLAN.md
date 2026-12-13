@@ -8,12 +8,12 @@ cold session resuming the work (`/resume`).
 - Active milestone: M2 Metadata standards
 - Active issue: #177 compliance tags: terms of a published concept scheme, and their absence declared
 - Active branch: none
-- Last merged PR: #196 ✓ docs(adr): ADR 0010, a compliance tag declares which law applies, never
-  that it is met
-- Next action: #177's first implementation PR on a new branch `feat/m2-records-name-schema`
-  recorded as active at once: each stored Base Data and product record names its metadata schema
-  in a column the api and the orchestrator write, and the catalog refuses a record of a major it
-  does not read (ADR 0005, decision 5; ADR 0010, decision 6), shown to fail before it passes.
+- Last merged PR: #197 ✓ feat(standards): stored records name their schema, and the catalog refuses
+  a major it does not read
+- Next action: #177's second implementation PR on a new branch `feat/m2-applicable-laws` recorded
+  as active at once: `governance.applicable_laws` as ADR 0010 decides (the domain's closed set,
+  DPV 2.3 pinned for #123 ✓'s term check, the scheme `edp:applicableLaws` in `vocab.ttl`, the three
+  record schemas at 2.0.0, the connectors and the GDP definition), with a row superseding D-040.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -169,7 +169,9 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    (`dpv:hasApplicableLaw`) and the "none" term (`dpv:NotApplicable`) but no Brazilian law, so the
    LGPD is named by its LexML URN and the platform coins only the scheme, `edp:applicableLaws`; the
    member becomes `applicable_laws`, required, at 2.0.0. Then #177's implementation, in two PRs:
-   stored records name their schema (ADR 0005, decision 5), then the member; #194;
+   #197 ✓ stored records name their schema (`metadata_schema`), and every reader refuses another
+   schema or major before reading a member (ADR 0005, decision 5), with the read-path check
+   narrowed to `read_record`; then the member; #194;
    #26 ODPS and ODCS; #178 the ADR on what a schema promises against the validator, before #28 SPEC, which
    follows it; #189 each governance claim converged with its enforcement, after #178; #180 a
    `dct:conformsTo` that resolves; #176 definitions validated, before #31; #181 the mutation score,
