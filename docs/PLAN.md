@@ -7,7 +7,8 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #177 compliance tags: terms of a published concept scheme, and their absence declared
-- Active branch: none
+- Active branch: `docs/m2-adr-compliance-tags` (#177: ADR 0010, what a compliance tag asserts, in
+  whose terms)
 - Last merged PR: #195 ✓ docs(findings): F-003's lossy projection as a structural limit, and
   conformance checks proven able to fail
 - Next action: #177 on a new branch `docs/m2-adr-compliance-tags` recorded as active at once: ADR
@@ -165,8 +166,12 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    contingent), and #178 framed so in its last comment; a standards conformance check proves that
    each of its constraints can fail (`TESTING.md`), and #194 proves the cube's fourteen unproven
    constraints; #177's ADR settles first that a tag asserts that an obligation applies, never that it
-   is met, and evaluates the W3C Data Privacy Vocabulary before coining. Then #177 compliance tags
-   as terms of a published concept scheme, required, with an explicit term for none (R9); #194;
+   is met, and evaluates the W3C Data Privacy Vocabulary before coining. #177's ADR 0010 in #196 ✓
+   (D-044): a tag declares which law applies, never that it is met; DPV 2.3 has the relation
+   (`dpv:hasApplicableLaw`) and the "none" term (`dpv:NotApplicable`) but no Brazilian law, so the
+   LGPD is named by its LexML URN and the platform coins only the scheme, `edp:applicableLaws`; the
+   member becomes `applicable_laws`, required, at 2.0.0. Then #177's implementation, in two PRs:
+   stored records name their schema (ADR 0005, decision 5), then the member; #194;
    #26 ODPS and ODCS; #178 the ADR on what a schema promises against the validator, before #28 SPEC, which
    follows it; #189 each governance claim converged with its enforcement, after #178; #180 a
    `dct:conformsTo` that resolves; #176 definitions validated, before #31; #181 the mutation score,
@@ -198,4 +203,6 @@ Batched; work continues on everything that does not depend on them (approved by 
 - Architecture: [`ARCHITECTURE.md`](ARCHITECTURE.md). Decisions: [`adr/`](adr/) — 0001 baseline
   architecture (proposed) · 0002 repository automation · 0003 reference periods · 0004 metadata
   standards (superseded by 0007) · 0005 schema compatibility and identity · 0006 the project's
-  permanent identifier · 0007 metadata standards, restated, with the DCAT 3 profile.
+  permanent identifier · 0007 metadata standards, restated, with the DCAT 3 profile · 0008 the
+  record changes only forward · 0009 the statistical description at each period's current
+  revision · 0010 compliance tags declare the law that applies (proposed).
