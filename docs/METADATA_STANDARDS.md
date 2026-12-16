@@ -79,6 +79,14 @@ maintainer registers it at w3id.org (#155), to [`vocab.ttl`](vocab.ttl) on GitHu
 with its kind and definition, generated from those constants (`scripts/export_vocabulary.py`) and
 checked by the unit suite, so the document cannot drift from the code that mints the IRIs.
 
+**The rule at work: naming the LGPD.** A term is coined only where no authority has one (ADR 0007,
+decision 6). The catalog needs an identifier for the Lei Geral de Proteção de Dados, and the Data
+Privacy Vocabulary, which names the laws of other jurisdictions, has no Brazilian one. The easy step
+was `edp:LGPD`. The rule asks first who names Brazilian laws, and LexML Brasil does: it issues
+`urn:lex:br:federal:lei:2018-08-14;13709`, which resolves to the law's page. The gap was in one
+vocabulary, not in the world. The platform uses the URN, describes it as a `dpv:Law` in Brazil, and
+coins only the scheme that lists the laws it accepts (ADR 0010).
+
 ## Identity
 
 A standard can only describe what has a URI. Every catalog, asset, period, version, run, plan,
