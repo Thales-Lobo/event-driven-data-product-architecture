@@ -16,6 +16,7 @@ whole graph.
 from __future__ import annotations
 
 import ast
+import re
 import sys
 from collections.abc import Iterable, Iterator
 from functools import cache
@@ -151,8 +152,8 @@ def test_a_layer_imports_only_the_layers_it_may(layer: str) -> None:
 
 
 def test_the_domain_imports_only_pydantic_and_the_standard_library() -> None:
-    # What makes "adopting the standards changed nothing in domain/" checkable: the domain
-    # cannot import a standard's library, a driver or a framework in the first place.
+    # What makes "no standard is part of the domain" checkable: it cannot import a
+    # standard's library, a driver or a framework in the first place.
     allowed = {"datamesh", "pydantic", "__future__", *sys.stdlib_module_names}
     foreign = [
         f"{module} imports {name}"
@@ -160,6 +161,73 @@ def test_the_domain_imports_only_pydantic_and_the_standard_library() -> None:
         if name.split(".")[0] not in allowed
     ]
     assert foreign == []
+
+
+#: Words that belong to one country, one sector or the case study (D-051). A list finds
+#: only what it names: that the period is always a month is a specificity with no word.
+SPECIFIC = frozenset(
+    {
+        *("brazil", "brazilian", "brasil", "paulo", "europa", "eu", "lgpd", "gdpr"),
+        *("government", "governmental", "agency", "ministry", "citizen"),
+        *("seade", "ibge", "gdp", "pib"),
+    }
+)
+
+
+def _specific_terms(source: str) -> set[str]:
+    """The words of ``SPECIFIC`` in the code: in its names, in its strings, and in the
+    docstrings of its classes, which the published schemas carry. A function's docstring
+    and a comment may give an example."""
+    tree = ast.parse(source)
+    examples = {
+        id(node.body[0].value)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Module | ast.FunctionDef | ast.AsyncFunctionDef)
+        and ast.get_docstring(node) is not None
+        and isinstance(node.body[0], ast.Expr)
+    }
+    texts = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant):
+            if isinstance(node.value, str) and id(node) not in examples:
+                texts.append(node.value)
+        else:
+            names = (
+                getattr(node, field, None) for field in ("id", "name", "attr", "arg")
+            )
+            texts += [name for name in names if isinstance(name, str)]
+    words = re.findall(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])", " ".join(texts))
+    return {word.lower() for word in words} & SPECIFIC
+
+
+def test_the_domain_names_no_country_sector_or_case() -> None:
+    # The architecture is general, and a public institution is where it is validated
+    # (D-051). What is specific belongs to the boundary, where a deployment replaces it.
+    found = {
+        module: terms
+        for module in _in_layer("domain")
+        if (terms := _specific_terms(_modules()[module].read_text(encoding="utf-8")))
+    }
+    # The one known exception: the set of laws holds the code of a Brazilian law (#214).
+    assert found == {"datamesh.domain.metadata": {"lgpd"}}
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        'Law = Literal["gdpr"]',
+        "class SeadeRecord: ...",
+        "def f(gdp_value: float) -> None: ...",
+        "record.ibge_table",
+        'class Record:\n    """A reading from a ministry."""',
+    ],
+)
+def test_a_specific_term_is_found_wherever_the_code_can_carry_it(source: str) -> None:
+    assert len(_specific_terms(source)) == 1
+
+
+def test_an_example_in_prose_is_not_a_specific_term() -> None:
+    assert _specific_terms('def f() -> None:\n    """As GDP."""  # the LGPD') == set()
 
 
 def test_the_catalog_reaches_no_kafka_code() -> None:

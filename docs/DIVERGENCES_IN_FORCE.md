@@ -9,7 +9,7 @@ current state without reading a chain.
 
 [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) is the record, and it is append-only; this is
 a view of it ([ADR 0008](adr/0008-the-record-changes-only-forward.md), decision 8).
-Of its 50 rows, 47 are in force and 3 are superseded whole. A row in
+Of its 51 rows, 48 are in force and 3 are superseded whole. A row in
 force may still have a part superseded or corrected by a later row, or its gap closed,
 and its entry says which. Each row's research question and dissertation section are
 in [`THESIS_MAP.md`](THESIS_MAP.md).
@@ -18,14 +18,15 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 
 | Section | Rows in force |
 |---|---|
-| §1.2 | [D-013](#d-013), [D-028](#d-028), [D-047](#d-047) |
-| §1.3 | [D-015](#d-015), [D-027](#d-027), [D-037](#d-037), [D-047](#d-047), [D-050](#d-050) |
+| §1.1 | [D-051](#d-051) |
+| §1.2 | [D-013](#d-013), [D-028](#d-028), [D-047](#d-047), [D-051](#d-051) |
+| §1.3 | [D-015](#d-015), [D-027](#d-027), [D-037](#d-037), [D-047](#d-047), [D-050](#d-050), [D-051](#d-051) |
 | §2.4 | [D-032](#d-032) |
 | §2.5 | [D-013](#d-013), [D-027](#d-027), [D-034](#d-034), [D-037](#d-037) |
 | §2.6 | [D-017](#d-017), [D-043](#d-043) |
 | §2.7 | [D-024](#d-024), [D-044](#d-044), [D-048](#d-048) |
 | §3.3.3 | [D-048](#d-048) |
-| §3.5 | [D-048](#d-048) |
+| §3.5 | [D-048](#d-048), [D-051](#d-051) |
 | §4.3 | [D-009](#d-009), [D-012](#d-012), [D-049](#d-049) |
 | §4.4 | [D-034](#d-034) |
 | §4.4.2 | [D-011](#d-011), [D-019](#d-019), [D-021](#d-021), [D-023](#d-023), [D-038](#d-038) |
@@ -509,6 +510,15 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | What holds | **Refines** §1.3. **Supersedes part of D-047**: the standing of the arithmetic about schedules, which becomes a claim of the dissertation. The promised reduction in latency is replaced by an **analytical claim**, marked as such wherever it appears: a job that runs every T leaves a product stale for up to T after its input changes, however fast the job is, and a recalculation triggered by the change has no such term ([`evaluation/`](evaluation/README.md#the-analytical-claim-about-schedules)). Nothing is measured against a batch process, as D-047 decided. The claim covers one step, from a stored input version to the product. It says nothing of how the source is read, which may itself run on a schedule. |
 | Impact | §1.3's third contribution says that event-driven recalculation removes the wait a schedule imposes, as an argument, and that this system's own latency is characterized, as a measurement. The two are never in the same table. §4.6 carries the argument, with Cho and Garcia-Molina (2000) for the age of a copy under periodic synchronization. §4.10.1 carries the measurement. |
 | Logged | 2026-12-16, M2, the maintainer's steer of 2026-12-16 (#206) |
+
+### D-051
+
+| | |
+|---|---|
+| Qualification | The scope is stated in two ways. General: the Abstract proposes "a reference architecture" for "complex and highly heterogeneous digital ecosystems", with SEADE as "a partner validation environment", and §1.2 (p. 2) calls SEADE "an excellent testbed" and the GDP "a strict stress test". For the public sector: §1.1 (p. 1), "data products in public environments"; §1.2 (p. 1–2), the main objective, "across large-scale public environments", and goals "tailored for government data"; §1.3 (p. 2), "in the public sector"; §3.5 (p. 16–17), "tailored for complex public sector environments". |
+| What holds | **Refines** the scope. **The architecture is general, and a public institution is where it is validated.** Every document states it so. An audit listed what is specific to a sector, a country or the case ([`ARCHITECTURE.md`](ARCHITECTURE.md#scope-what-is-general-and-what-is-specific)). It is outside the domain model, with two exceptions: the code of one Brazilian law (#214), and a period that is always a month (ADR 0003). A test keeps other such terms out. |
+| Impact | §1.1, §1.2's main objective and goals, §1.3 and §3.5 are rewritten to the general scope, and say why a public institution is a demanding validation. Ch. 4 presents what is specific as replaceable parts of the publication boundary, and names the two exceptions. §5.3 and the threats to validity say that generality is argued from the design, and that one deployment does not demonstrate it. |
+| Logged | 2026-12-16, M2, the maintainer's decision of 2026-12-16 (#213) |
 
 ## Superseded whole
 

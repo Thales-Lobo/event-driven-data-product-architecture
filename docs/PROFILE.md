@@ -9,6 +9,11 @@ restrictions, following Silva et al. (2024) (§1.3, §2.5). They are a **DCAT 3 
 defines one as "a specification for a data catalog that adds additional constraints to DCAT", so
 every version that conforms to this profile also conforms to DCAT.
 
+The three descriptors are general: nothing in them is about the public sector. Silva et al. proposed
+theirs for government data, and the platform is validated in a public institution (D-051). Two of the
+values a version states are specific. Its access rights and frequency come from the EU's authority
+tables, and its law is the Brazilian LGPD. Both are mapped in `adapters/standards/`.
+
 - **It mints nothing.** The profile adds no property and no class.
 - **Its documentation.** It is documented by the five components of DCMI's Singapore Framework
   (2008).

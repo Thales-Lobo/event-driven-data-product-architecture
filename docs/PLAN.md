@@ -6,13 +6,12 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #213 the scope: a general architecture, validated in a public institution
+- Active issue: #198 the codes of an annotated record expand to the concepts DCAT publishes
 - Active branch: none
-- Last merged PR: #219 ✓ docs(evaluation): real public series, and an analytical claim about schedules
-- Next action: #213 on a new branch `docs/m2-scope` recorded as active at once: state the scope in
-  `DISSERTATION_CONTEXT.md` with the qualification's ambiguity, record it as a divergence row, make the
-  other documents agree, and guard the domain against the terms of one sector or country with a test and
-  a row in `docs/evaluation/CLAIMS.md`. Then #198.
+- Last merged PR: #220 ✓ docs(adr): the architecture is general, and a public institution validates it
+- Next action: #198 on the branch `fix/m2-annotated-codes`, recorded as active at once: each code and the
+  business domain expand to the IRI of the DCAT projection, checked with a second JSON-LD processor
+  (PyLD), since rdflib accepts a context that the JSON-LD 1.1 algorithm reads differently. Then #26.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -25,7 +24,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 · #180 · #181 · #194 ✓ · #198 · #200 ✓ · #201 ✓ · #202 ✓ · #211 ✓ · #212 ✓ · #213 · #214 · #26 · #27 ✓ · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 · #180 · #181 · #194 ✓ · #198 · #200 ✓ · #201 ✓ · #202 ✓ · #211 ✓ · #212 ✓ · #213 ✓ · #214 · #26 · #27 ✓ · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #203 · #47 · #48 · #49 · #50 · #51 |
@@ -188,7 +187,7 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    maintainer's batch of 2026-12-16: #211 ✓ (#217 ✓, D-049) the rule of ADR 0011 stated once for every
    restriction, with #203 as its application; #212 ✓ (#218 ✓) the claims register, which #216 (M6)
    audits cold;
-   #213 the scope, a general architecture validated in a public institution; #215 (M6) SEADE's experts,
+   #213 ✓ (#220 ✓, D-051) the scope, a general architecture validated in a public institution; #215 (M6) SEADE's experts,
    split from #206, which keeps the real data and needs no access (#219 ✓, D-050: the analytical claim
    about schedules);
    #198; #26 ODPS and ODCS; #178 the ADR on what a schema promises against the validator, before #28

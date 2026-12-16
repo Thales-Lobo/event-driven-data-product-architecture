@@ -17,6 +17,25 @@ Where the implementation departs from the text, see [`DIVERGENCE_LOG.md`](DIVERG
 - **Case study:** the Gross Domestic Product (GDP) of the State of São Paulo, with real
   socio-economic data (Abstract; §1.2, p. 2).
 
+## Scope: read this before writing about it
+
+**The qualification is ambiguous about its scope, and the project adopts one reading** (maintainer,
+2026-12-16; D-051):
+
+> The architecture is general. A public institution is where it is validated, because public data is a
+> demanding test: independent departments, constant revision, and openness in tension with privacy.
+
+| Reading | What the text says |
+|---|---|
+| **General** (adopted) | Abstract: "a reference architecture" for "complex and highly heterogeneous digital ecosystems", with SEADE as "a partner validation environment". §1.2 (p. 2): SEADE is "an excellent testbed", and the GDP "a strict stress test" |
+| **For the public sector** | §1.1 (p. 1): "data products in public environments". §1.2 (p. 1–2), the main objective: "across large-scale public environments"; the goals: "public sector data", "tailored for government data". §1.3 (p. 2): "decentralized data management in the public sector". §3.5 (p. 16–17): "tailored for complex public sector environments" |
+
+- The second reading is in more places than one phrase, the main objective among them. The dissertation
+  rewrites all of them, not only §1.2.
+- The sections below distil the qualification as it is, so they keep its public-sector wording.
+- What in the implementation is specific to a sector, a country or the case, and where it lives, is in
+  [`ARCHITECTURE.md`](ARCHITECTURE.md#scope-what-is-general-and-what-is-specific).
+
 ## Problem and gap
 
 - Public institutions hold heterogeneous, siloed data with uneven sensitivity levels, poor
