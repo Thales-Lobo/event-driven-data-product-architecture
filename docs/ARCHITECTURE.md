@@ -22,6 +22,27 @@ defined (a qualification section, or the decision that introduced it).
 | **Control plane** | The orchestrator: it consumes `base_data.updated` and recomputes each dependent product, with no human step | §2.6, §4.6 |
 | **Plane** | One process with one responsibility (ingestion, control, publication), from one shared image | ADR 0001, D-001 |
 
+## Scope: what is general, and what is specific
+
+The architecture is general. A public institution is where it is validated (D-051). Whatever belongs to
+one sector, one country or the case study should therefore sit outside `domain/`, where another
+deployment can replace it. Two things do not yet:
+
+| Specific to | What | Where | Outside the domain? |
+|---|---|---|---|
+| One country | The LGPD's identifier, title and jurisdiction | `adapters/standards/namespaces.py` | yes |
+| One country | The code `lgpd`, the only value of `Law`, and so the published schemas | `domain/metadata.py` | **no**: #214 |
+| Open government data | The EU authority tables for access rights and frequency | `adapters/standards/namespaces.py` | yes |
+| Statistical agencies | The RDF Data Cube and SDMX's concepts | `adapters/standards/datacube.py` | yes |
+| The case study | The period is a month, `YYYY-MM`, and every record has one | `domain/metadata.py`, `ReferencePeriod` | **no**: ADR 0003, decision 6 |
+| The case study | The GDP's rule, definition and sources | `application/business_rules.py`, `api/seed.py`, `adapters/sources/` | yes, though in code until #30 and #31 |
+
+The second exception is not about the public sector, but it limits generality more than the first. A
+product with a daily or a quarterly period does not fit, and neither does one with no period.
+
+`tests/unit/test_architecture.py` fails when a term of a country, a sector or the case appears in the
+domain's code, with `lgpd` as its one known exception.
+
 ## Three planes, one image
 
 The application is one Docker image run as three processes. The split is by **plane**, not by entity
@@ -187,7 +208,7 @@ sequenceDiagram
 ## Identity and standards
 
 Standards are projections computed at the publication boundary (`adapters/standards/`), never part
-of the domain: adopting them changed nothing in `domain/` (D-013). Every resource has a URI, and a
+of the domain, which imports none of them and names none (D-013). Every resource has a URI, and a
 run's identity is derived from the key of the version it produced, so PROV-O and OpenLineage name
 one execution alike (D-014). How each dimension maps onto which standard, and where none fits, is
 [`METADATA_STANDARDS.md`](METADATA_STANDARDS.md).

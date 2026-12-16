@@ -70,7 +70,7 @@ Does it hold beyond this case?
 | ID | Threat | What it puts in doubt | What answers it | State |
 |---|---|---|---|---|
 | E1 | One case study, with one indicator computed from two inputs | That the architecture fits other products | #38 composes products from products. The rest is argued | accepted |
-| E2 | One institution, in one country | That another agency has the same requirements | They are taken from the literature (§2.7), not from the institution | accepted |
+| E2 | One institution, in one country | That another agency has the same requirements | They are taken from the literature (§2.7), not from the institution. What is specific to this one is listed, and kept out of the domain with two exceptions ([`ARCHITECTURE.md`](../ARCHITECTURE.md#scope-what-is-general-and-what-is-specific)). That the architecture is general stays argued: one deployment does not show it | accepted |
 | E3 | The inputs are sample data, one value per period, not published series (D-006) | "Real data pipeline" (§5.3), and anything about volume or variety (DS) | #206, and the M3 connectors. The series are public and identified, with revisions that really happened ([`README.md`](README.md#the-case-studys-real-data)) | open |
 | E4 | No domain expert has reviewed the products | That the Base Data and product separation meets an institution's needs (§4.10.2) | #215, which depends on the experts' time | open |
 | E5 | One broker with replication factor 1, one orchestrator process, three partitions | Behaviour at scale and under failover | The topology is reported. No claim is made beyond it | accepted |

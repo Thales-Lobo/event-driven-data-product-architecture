@@ -14,7 +14,17 @@ immutable versions, lineage pinned to exact upstream versions. No standard cover
 storing RDF instead would give up JSONB queries and the strict validation that is the contribution.
 So the model is never reshaped for a standard. Standards are **projections**, computed at the
 publication boundary (`src/datamesh/adapters/standards/`) from the same persisted record, so two
-projections of one version cannot disagree. Adopting them changed nothing in `domain/` (D-013).
+projections of one version cannot disagree.
+
+- **What stayed out of `domain/`.** It imports no standard and names none. The first projections changed
+  nothing in it (D-013).
+- **What did not.** Two closed sets of codes were added to it later with an external list in view: the
+  update frequencies (D-032) and the laws (D-045). Their mappings to the list stay at the boundary.
+- **What is specific to a sector or a country** is in these projections, so another deployment replaces it
+  here. The EU authority tables and the LGPD's identifier are examples. The architecture is general
+  ([`ARCHITECTURE.md`](ARCHITECTURE.md#scope-what-is-general-and-what-is-specific)).
+- **DCAT-AP is followed in places, not adopted.** It is the European profile for public-sector catalogs.
+  The catalog takes some of its choices, and claims no conformance to it.
 
 There are two kinds of projection, for two kinds of consumer:
 

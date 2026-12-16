@@ -56,8 +56,10 @@ point of the dissertation's structural argument:
   composition roots: they may wire any inner layer, and never import one another.
 - `adapters/standards/` holds the outbound projections onto external vocabularies
   (DCAT/PROV/schema.org/OpenLineage). It may import `domain`, never
-  `infrastructure`. **Standards live at the boundary, never in the domain** —
-  adopting them required zero changes to `domain/`, and that must stay true.
+  `infrastructure`. **Standards live at the boundary, never in the domain**: `domain/`
+  imports none and names none, and that must stay true.
+- The architecture is general, and a public institution is where it is validated (D-051). A term of one
+  country, one sector or the case study never enters `domain/`; `Law` is the one exception (#214).
 
 **Three processes, one image, three planes:**
 

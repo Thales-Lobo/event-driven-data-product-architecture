@@ -23,8 +23,8 @@ it triggers them.**
 
 ## 🚀 What it is, and why
 
-Public agencies publish indicators computed from many heterogeneous, unevenly sensitive sources,
-and they recompute them on batch schedules. Their lineage is a record of what already happened.
+Organizations publish indicators computed from many heterogeneous, unevenly sensitive sources, and
+often recompute them on batch schedules. Their lineage is a record of what already happened.
 This repository is the reference implementation of a Master's dissertation that proposes the
 opposite: **metadata as an active control plane**.
 
@@ -36,6 +36,8 @@ opposite: **metadata as an active control plane**.
 - A read-only catalog publishes every version through established vocabularies: DCAT 3, PROV-O,
   the RDF Data Cube, schema.org and OpenLineage. The domain model depends on none of them.
 
+The architecture is general, and it is validated on public statistics, a demanding case: sources in
+independent departments, constant retroactive revision, and openness in tension with privacy.
 The case study is a monthly GDP indicator, a weighted average of industrial production and
 services revenue, read from a CSV file, a TXT file and a mock REST API.
 
