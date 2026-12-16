@@ -116,7 +116,7 @@ async def context() -> JSONResponse:
     Published standalone so consumers resolve our term definitions instead of
     hard-coding them -- the same practice DCAT-AP follows for its own profile.
     """
-    return _ld({"@context": json_ld_context()})
+    return _ld({"@context": json_ld_context(_base())})
 
 
 # --- Discovery ----------------------------------------------------------------
@@ -194,6 +194,7 @@ def _base_data_representation(record: BaseDataRecord, profile: Profile) -> Any:
     return _ld(
         dcat.annotate(
             payload,
+            base=_base(),
             resource_uri=identity.base_data_version_uri(
                 _base(), record.base_data_id, record.reference_period, record.version
             ),
@@ -399,6 +400,7 @@ def _product_representation(record: DataProductRecord, profile: Profile) -> Any:
     return _ld(
         dcat.annotate(
             payload,
+            base=_base(),
             resource_uri=identity.product_version_uri(
                 _base(), record.product_id, record.reference_period, record.version
             ),
@@ -611,7 +613,7 @@ async def product_definition(product_id: str, session: SessionDep) -> JSONRespon
         raise HTTPException(status_code=404, detail="Product definition not found.")
     return _ld(
         {
-            "@context": {**json_ld_context()},
+            "@context": json_ld_context(_base()),
             **prov.plan(
                 base=_base(),
                 rule_id=definition.rule_id,

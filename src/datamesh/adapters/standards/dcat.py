@@ -40,6 +40,7 @@ from datamesh.adapters.standards.namespaces import (
     METRIC_DIMENSIONS,
     PREFIXES,
     json_ld_context,
+    theme_uri,
 )
 from datamesh.domain.metadata import (
     BaseDataMetadata,
@@ -81,7 +82,7 @@ def _theme(base: str, domain: str) -> dict[str, Any]:
     same theme. A concept with a URI can be aligned later without reprocessing.
     """
     return {
-        "@id": f"{base.rstrip('/')}/themes/{domain}",
+        "@id": theme_uri(base, domain),
         "@type": "skos:Concept",
         "skos:prefLabel": domain,
     }
@@ -231,7 +232,7 @@ def _distribution(
 
 
 def annotate(
-    payload: dict[str, Any], *, resource_uri: str, types: list[str]
+    payload: dict[str, Any], *, base: str, resource_uri: str, types: list[str]
 ) -> dict[str, Any]:
     """Return ``payload`` unchanged, plus the JSON-LD keys that give it meaning.
 
@@ -240,7 +241,12 @@ def annotate(
     mean. This is the cheapest possible path to interoperability and the one the
     dissertation argues for.
     """
-    return {"@context": json_ld_context(), "@id": resource_uri, "@type": types, **payload}
+    return {
+        "@context": json_ld_context(base),
+        "@id": resource_uri,
+        "@type": types,
+        **payload,
+    }
 
 
 # --- 2. Idiomatic DCAT 3 projection -------------------------------------------

@@ -59,6 +59,7 @@ Installed by `uv sync`, never in the image.
 | `ruff` | Formatting and linting (CI `lint` job and the pre-commit hook, both from `uv.lock`) |
 | `mypy` | Strict type checking of `src`, `scripts` and `tests` |
 | `rdflib` | `scripts/validate_standards.py` and the unit tests' vocabulary check (#123): the published JSON-LD documents parse as RDF, in the standards' vocabularies |
+| `pyld` | A second JSON-LD processor for the annotated records (#198). It follows the JSON-LD 1.1 algorithms, and rdflib accepted a context that they read differently: the business domain came out as text. It brings `lxml`, `cachetools` and `frozendict`; none has a known advisory (OSV, 2026-12-16) |
 | `pytest` | Test runner for the three layers (`docs/TESTING.md`) |
 | `pytest-asyncio` | Async tests (the write path, the consumer loop) |
 | `pytest-cov` | Coverage of the unit and integration runs, written as `coverage json` for the per-layer gate |

@@ -29,6 +29,7 @@ dev = [
     "mutmut>=3.10.0",
     "jsonschema>=4.26.0",
     "types-jsonschema>=4.26.0.20261006",
+    "pyld>=3.0",
 ]
 
 [build-system]
@@ -129,5 +130,5 @@ mypy_path = "scripts"
 
 # aiokafka ships no py.typed marker; the rest of the codebase stays strict.
 [[tool.mypy.overrides]]
-module = ["aiokafka.*"]
+module = ["aiokafka.*", "pyld.*"]
 ignore_missing_imports = true
