@@ -6,14 +6,14 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #194 every RDF Data Cube integrity constraint shown to fail when broken
-- Active branch: test/m2-cube-conformance
-- Last merged PR: #208 ✓ feat(domain): a product inherits its inputs' laws, and dropping one carries
-  its reason
-- Next action: #194 on a new branch `test/m2-cube-conformance` recorded as active at once: each pinned
-  Data Cube constraint is either verified by a negative control or vacuously satisfied, with a test
-  that the feature it is about is absent; no feature is added to the cube or to a control
-  (`TESTING.md` and `METADATA_STANDARDS.md` then report the two counts). Then #202.
+- Active issue: #202 an append-only ledger of the measures at each milestone's close
+- Active branch: none
+- Last merged PR: #209 ✓ test(standards): the cube's constraints are verified by a control or
+  reported as vacuous
+- Next action: #202 on a new branch `feat/m2-metrics-ledger` recorded as active at once:
+  `docs/evaluation/metrics.csv`, one row per measurement; a script that appends a milestone's rows
+  and renders the tables; a check that rows are only appended; the back-fill of what was recorded or
+  can be measured again; and the milestone-close step in `CLAUDE.md`. Then #198.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -26,7 +26,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 · #180 · #181 · #194 · #198 · #200 ✓ · #201 ✓ · #202 · #26 · #27 ✓ · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 · #180 · #181 · #194 ✓ · #198 · #200 ✓ · #201 ✓ · #202 · #26 · #27 ✓ · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #203 · #47 · #48 · #49 · #50 · #51 |
@@ -162,8 +162,9 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    2026-12-13, in #195 ✓: F-003's lossy projection presented as a structural limit of publishing
    contracts in a standard language, scoped to period alignment (the format and the coercion are
    contingent), and #178 framed so in its last comment; a standards conformance check proves that
-   each of its constraints can fail (`TESTING.md`), and #194 proves the cube's fourteen unproven
-   constraints; #177 ✓'s ADR settles first that a tag asserts that an obligation applies, never that it
+   each of its constraints can fail (`TESTING.md`), and #194 ✓ was to prove the cube's fourteen
+   unproven constraints, a method withdrawn on 2026-12-15;
+   #177 ✓'s ADR settles first that a tag asserts that an obligation applies, never that it
    is met, and evaluates the W3C Data Privacy Vocabulary before coining. #177 ✓'s ADR 0010 in #196 ✓
    (D-044): a tag declares which law applies, never that it is met; DPV 2.3 has the relation
    (`dpv:hasApplicableLaw`) and the "none" term (`dpv:NotApplicable`) but no Brazilian law, so the
@@ -183,8 +184,8 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    before M2 closes; #204 (M6, first) one command regenerates the evaluation. Found by #201 ✓: no issue
    covered §4.10.2's real data and domain experts, now #206 (R10). Conformance is
    reported in two categories, verified by a negative control or vacuously satisfied, and no cube
-   feature is added to make a constraint bite (#194). Order: #200 ✓'s ADR (#205 ✓); #201 ✓ (#207 ✓);
-   #200 ✓'s implementation (#208 ✓, D-048); #194; #202; #198;
+   feature is added to make a constraint bite (#194 ✓). Order: #200 ✓'s ADR (#205 ✓); #201 ✓ (#207 ✓);
+   #200 ✓'s implementation (#208 ✓, D-048); #194 ✓ (#209 ✓); #202; #198;
    #26 ODPS and ODCS; #178 the ADR on what a schema promises against the validator, before #28 SPEC, which
    follows it; #189 each governance claim converged with its enforcement, after #178; #180 a
    `dct:conformsTo` that resolves; #176 definitions validated, before #31; #181 the mutation score,
