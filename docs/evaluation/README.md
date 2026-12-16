@@ -58,8 +58,8 @@ needs no baseline, and it is never written in a results table.
   partition, and for the computation. A partition blocked by a failing event waits with no bound (#49).
   Those delays are what #52 measures.
 - **It covers one step: from a stored input version to the product.** If the source itself is read on a
-  schedule, the same term comes back there. IBGE publishes monthly and notifies nobody, so some reader
-  has to look. What the event removes is the second schedule, between the input and the product.
+  schedule, the same term comes back there, as it will for IBGE's monthly releases if the platform polls
+  them. What the event removes is the second schedule, between the input and the product.
 - **The idea is not new.** Cho and Garcia-Molina ([2000](https://doi.org/10.1145/342009.335391)) define the
   *age* of a copy as the time since its source changed, and derive its average under periodic
   synchronization.
@@ -76,7 +76,7 @@ needs no baseline, and it is never written in a results table.
 | `services_revenue` | PMS, services, 2022 = 100, not seasonally adjusted | [5906](https://sidra.ibge.gov.br/tabela/5906), 7167, 56726 (volume) or 56725 (nominal revenue) | monthly, from 2011-01 |
 
 **The retroactive corrections are real.** [`series_revisions.csv`](series_revisions.csv) holds the values
-of 2026 as they were published at three dates. Every month that appears in more than one publication was
+of 2026 as they were published at up to three dates. Every month that appears in more than one publication was
 revised: eight of eight, in both series. Industrial production for May 2026 went from 103.29 to 104.40
 and back to 103.23. The publishers overwrite the earlier values, so this file keeps them, and #64 can
 replay them.
