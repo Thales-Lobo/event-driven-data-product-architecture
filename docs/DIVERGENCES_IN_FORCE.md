@@ -9,7 +9,7 @@ current state without reading a chain.
 
 [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) is the record, and it is append-only; this is
 a view of it ([ADR 0008](adr/0008-the-record-changes-only-forward.md), decision 8).
-Of its 46 rows, 43 are in force and 3 are superseded whole. A row in
+Of its 47 rows, 44 are in force and 3 are superseded whole. A row in
 force may still have a part superseded or corrected by a later row, or its gap closed,
 and its entry says which. Each row's research question and dissertation section are
 in [`THESIS_MAP.md`](THESIS_MAP.md).
@@ -18,8 +18,8 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 
 | Section | Rows in force |
 |---|---|
-| §1.2 | [D-013](#d-013), [D-028](#d-028) |
-| §1.3 | [D-015](#d-015), [D-027](#d-027), [D-037](#d-037) |
+| §1.2 | [D-013](#d-013), [D-028](#d-028), [D-047](#d-047) |
+| §1.3 | [D-015](#d-015), [D-027](#d-027), [D-037](#d-037), [D-047](#d-047) |
 | §2.4 | [D-032](#d-032) |
 | §2.5 | [D-013](#d-013), [D-027](#d-027), [D-034](#d-034), [D-037](#d-037) |
 | §2.6 | [D-017](#d-017), [D-043](#d-043) |
@@ -38,7 +38,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | §4.7.1 | [D-003](#d-003), [D-022](#d-022) |
 | §4.7.2 | [D-006](#d-006) |
 | §4.8 | [D-013](#d-013), [D-015](#d-015), [D-028](#d-028) |
-| §4.10.1 | [D-015](#d-015) |
+| §4.10.1 | [D-015](#d-015), [D-047](#d-047) |
 | §5.3 | [D-021](#d-021), [D-023](#d-023), [D-042](#d-042) |
 | Fig. 4.1 | [D-001](#d-001), [D-007](#d-007), [D-017](#d-017), [D-025](#d-025) |
 | Listing 4.1 | [D-003](#d-003), [D-004](#d-004), [D-006](#d-006), [D-021](#d-021), [D-032](#d-032), [D-036](#d-036) |
@@ -468,6 +468,15 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | What holds | **Contradicts** Listing 4.2: **the implementation corrected the paper.** **Supersedes part of D-044**: that the change "refines Listing 4.2's example". The listing specifies a claim that no component of the architecture could check or ground: that a product complies with the LGPD. Implementing §4.4.4's rejection exposed it, because a validator has to know what a tag means before it can reject one, and "complies" has no test the platform could run. The member is therefore `applicable_laws`, which states that a law applies (ADR 0010, D-045), and no compliance is asserted anywhere. |
 | Impact | Listing 4.2 shows `"applicable_laws"`, and its text says why the qualification's version was wrong rather than replacing it silently. The results chapter presents it as a contribution, beside D-018, where the same listing gave a product no reference period and so left §4.4.2's retroactive correction ill-defined: in both, implementing a requirement exposed an error in the design that was meant to meet it. |
 | Logged | 2026-12-16, M2, the maintainer's review of ADR 0010 (#200) |
+
+### D-047
+
+| | |
+|---|---|
+| Qualification | §1.3 (p. 2), third contribution: "A practical assessment of replacing static batch workflows with active metadata-driven orchestrators to reduce latency and maintain consistency". §1.2 (p. 2): "Evaluate the shift from traditional batch pipelines to event-driven orchestration". §4.10.1 (p. 29) measures the event-to-product time and the breaking point, and names nothing to compare them with. |
+| What holds | **Refines** §1.2 and §1.3: the performance experiments **characterize this system and compare it with nothing** ([`evaluation/`](evaluation/README.md)). No reduction in latency is claimed as a result. What is claimed is measured: how the system behaves at a stated load on a stated host, that a correction reaches the product with no schedule and nobody intervening (#64), and that no update is lost (#51). That a schedule of period T adds a wait of T/2 on average is given as arithmetic about schedules, apart from the results. |
+| Impact | §1.3's third contribution drops "to reduce latency": it becomes a characterization of event-driven recalculation, and of the consistency it keeps. §1.2's goal says "characterize" in place of "evaluate the shift from". §4.10.1 stands, and adds that nothing is compared. The evaluation chapter takes its threats from `evaluation/THREATS.md`. |
+| Logged | 2026-12-16, M2, the maintainer's steer of 2026-12-15 (#201) |
 
 ## Superseded whole
 

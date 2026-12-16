@@ -38,8 +38,9 @@ Base Data version to the moment the orchestrator *starts* recomputing the produc
 ingestion's commit and publish, the broker and the consumer. It does not cover the recalculation's
 own compute and commit, which `datamesh_recalculation_duration_seconds` measures separately. The
 help text says "until the product is persisted", which overstates it; #114 fixes the definition
-before the evaluation (#52) measures it. Under load, its value is M6's to establish. A single run
-on a laptop proves nothing about it.
+before the evaluation (#52) measures it. Under load, its value is M6's to establish, as a
+characterization of this system and not a comparison with another
+([`evaluation/`](evaluation/README.md)). A single run on a laptop proves nothing about it.
 
 The same interval is available as data, per product version, without Prometheus:
 

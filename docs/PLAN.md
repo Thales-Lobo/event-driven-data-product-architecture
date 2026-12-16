@@ -7,13 +7,11 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #201 threats to validity, and what the performance experiments can claim
-- Active branch: none
+- Active branch: docs/m2-evaluation-validity
 - Last merged PR: #205 ✓ docs(adr): ADR 0011, a product inherits its inputs' laws, and dropping one
   carries its reason
-- Next action: #201 on a new branch `docs/m2-evaluation-validity` recorded as active at once:
-  `docs/evaluation/THREATS.md` (construct, internal, external) and the decision that #52
-  characterizes this system and compares it with nothing, with its divergence row on §1.3's third
-  contribution. Then #200's implementation.
+- Next action: open the PR for #201 from this branch (the evaluation's design and its threats to
+  validity, D-047), then implement #200 (ADR 0011).
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -30,7 +28,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #203 · #47 · #48 · #49 · #50 · #51 |
-| M6 Evaluation | planned | #204 · #52 · #53 · #54 · #64 · #152 · #153 · #55 |
+| M6 Evaluation | planned | #204 · #52 · #53 · #54 · #64 · #206 · #152 · #153 · #55 |
 
 Issues are the durable backlog (one per planned task, each in its GitHub milestone); this file is the
 working state.
@@ -180,7 +178,8 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    and #203 (M5) asks the same of `sensitivity_level`; a claim that generalizes names the open
    issues checked against it (`FINDINGS.md`, the template). Four gaps for the final report: #201
    threats to validity, and what the performance experiments can claim; #202 the ledger of measures,
-   before M2 closes; #204 (M6, first) one command regenerates the evaluation. Conformance is
+   before M2 closes; #204 (M6, first) one command regenerates the evaluation. Found by #201: no issue
+   covered §4.10.2's real data and domain experts, now #206 (R10). Conformance is
    reported in two categories, verified by a negative control or vacuously satisfied, and no cube
    feature is added to make a constraint bite (#194). Order: #200's ADR (#205 ✓); #201;
    #200's implementation; #194; #202; #198;
@@ -206,6 +205,7 @@ Batched; work continues on everything that does not depend on them (approved by 
 | R7 | Register the project's namespace with w3id.org: a pull request to `perma-id/w3id.org` from the maintainer's account (#155 ✓) | permanent identifiers | **decided** 2026-12-10: not `edp`, which is too generic to claim in a shared registry, but `https://w3id.org/event-driven-data-product-architecture/`; it redirects to GitHub Pages deployed from this repository, now enabled. The pull request is drafted in #155 ✓ (its last comment); opening it needs the maintainer's account. Checked 2026-12-11: every target resolves, and the draft needs nothing beyond the handle; one README bullet now names the profile (#155 ✓, its last comment) |
 | R8 | Enable Zenodo's GitHub integration for this repository (the maintainer's Zenodo account, signed in with GitHub), so every later release is archived with a DOI (#153) | the DOI the dissertation cites | **decided** 2026-12-11: enable now; 0.1.0 is not held for it, since the DOI that matters is the submitted version's. Steps in #153. Open: the toggle |
 | R9 | Decide what a compliance tag is, and whether validation rejects metadata without one (#177 ✓, G-02 of #173 ✓'s gap report) | §4.4.4's rejection of missing compliance tags | **decided** 2026-12-12: a tag is a term of a published, versioned concept scheme, reusing an authority's terms and coining only where none exists, and an unknown term is rejected; the member is required, with an explicit term declaring that no obligation applies, so absence is a declaration, not an oversight (#177 ✓, after #27 ✓). Refined 2026-12-13: a tag asserts that an obligation applies, never that it is met; an attestation, if one is ever needed, carries who attested and when; the W3C Data Privacy Vocabulary is evaluated first, and `edp:` coins only its gaps |
+| R10 | Access to SEADE for the case study (#206): the two input series or their published equivalents; a short structured review by its domain experts; and how the GDP is recomputed today (schedule, duration, manual steps), as context and not as a measured baseline (D-047). Without it, the dissertation says that the case study runs on sample data, and §4.10.2 and §5.3 change | #206 (M6) | open, not blocking |
 
 ## Pointers
 
@@ -217,4 +217,5 @@ Batched; work continues on everything that does not depend on them (approved by 
   standards (superseded by 0007) · 0005 schema compatibility and identity · 0006 the project's
   permanent identifier · 0007 metadata standards, restated, with the DCAT 3 profile · 0008 the
   record changes only forward · 0009 the statistical description at each period's current
-  revision · 0010 compliance tags declare the law that applies (proposed).
+  revision · 0010 compliance tags declare the law that applies · 0011 a product inherits its inputs'
+  laws, and dropping one carries its reason (proposed).

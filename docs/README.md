@@ -35,6 +35,8 @@ section ([`DISSERTATION_CONTEXT.md`](DISSERTATION_CONTEXT.md)).
 | [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) | Where does the implementation depart from the qualification, and what must the text say instead? | Every chapter: each row names the section to rewrite |
 | [`DIVERGENCES_IN_FORCE.md`](DIVERGENCES_IN_FORCE.md) | What holds now, once later rows have superseded or corrected earlier ones? Generated from the log | Every chapter: read a section's rows in force here |
 | [`FINDINGS.md`](FINDINGS.md) | What did building the platform show that was not known, or chosen, beforehand? | The results and discussion |
+| [`evaluation/`](evaluation/README.md) | What does each part of the evaluation measure, and what may its result claim? | The evaluation (§4.10, §5.3) |
+| [`evaluation/THREATS.md`](evaluation/THREATS.md) | What could make the evaluation's conclusions wrong, or narrower than they look? | The evaluation's threats to validity |
 
 ## Developing
 
@@ -56,7 +58,7 @@ Each arrives with the milestone that needs it.
 | `SPEC.md`, the model | The metadata model field by field, in [`SPEC.md`](SPEC.md) | The metadata model (§4.4) | #28 (M2) |
 | `DESIGN.md` | How is the catalog and lineage explorer designed? | Discovery and the web UI (§4.8) | #43 (M4) |
 | `SECURITY_MODEL.md` | What are the threats, and what mitigates each? | Access control (§4.4.3), requirement SE | #44 (M5) |
-| `evaluation/` | What did the experiments measure, and how can they be rerun? | The evaluation (§4.10, §5.3) | #52–#54, #64 (M6) |
+| `evaluation/`, the results | What did the experiments find? Generated, with one command, from raw results | The evaluation (§4.10, §5.3) | #204, then #52–#54, #64, #152, #206 (M6) |
 
 Markdown here is the only source of truth for documentation, and English is canonical. Rendered
 HTML or PDF is never committed (`.gitignore`); the qualification PDF is the one exception, because
