@@ -85,23 +85,45 @@ These checks prove the claim a PR is about, including at the integration and end
 where no tool can run the stack. [Mutation score](#mutation-score) measures the unit suite as a
 whole.
 
-### A conformance check proves that each of its constraints can fail
+### Conformance is reported in two categories
 
 A standard's own conformance check (the RDF Data Cube's integrity constraints, a DCTAP profile, a
-specification's JSON Schema) is evidence only if it can see a violation. A constraint stated as a
-query passes silently when the query matches nothing. A wrong prefix, a skipped normalization step
-or a feature the document does not use all leave it green, so nineteen green checks can be nineteen
-checks that never looked at anything (maintainer, 2026-12-13). This is the mutation check above,
-applied to a query language:
+specification's JSON Schema) is evidence only where it can see a violation. A constraint stated as a
+query passes silently when the query matches nothing, so nineteen green checks can be nineteen
+checks that never looked at anything. Every constraint that holds is therefore one of two things,
+and the two are never added up (maintainer, 2026-12-15):
 
-- **One negative control per constraint.** Each constraint the check runs has a minimal document
-  that breaks exactly that constraint, and the check reports exactly that one. A constraint about a
-  feature the document does not use is proven by adding the feature, broken.
-- **The controls are complete.** The test fails when a pinned constraint has no control, so one
-  added by a re-pin cannot pass unproven.
-- **A claim says what was proven.** Until every constraint has its control, the claim names the
-  ones that do. `tests/unit/test_datacube.py` proves 5 of its 20 queries, the ones the claims rely
-  on; #194 proves the rest.
+- **Verified by a negative control.** The document has what the constraint is about, and a minimal
+  change that breaks exactly that constraint is reported as exactly that one. This is the mutation
+  check above, applied to a query language.
+- **Vacuously satisfied.** The document has nothing the constraint is about, so the constraint
+  holds whatever the document says. That is true, and it is evidence of nothing.
+
+Three rules keep the split honest:
+
+- **No feature is added to make a constraint bite**, neither to the document nor to a control. A cube
+  that gains slices only so that a constraint has something to check is the test dictating the
+  artifact. Documented vacuity is honest, and manufactured coverage is not.
+- **The category comes from the constraint, not from a list.** A query without its conditions asks
+  whether the document has anything the constraint is about. If it finds nothing, the constraint is
+  vacuous.
+- **The categories cover every constraint.** A document that gains a feature, or a re-pin that adds a
+  constraint, fails the test until a control exists.
+
+**The RDF Data Cube** (`tests/unit/test_datacube.py`, #194): of the Recommendation's nineteen
+constraints, **seven are verified and twelve are vacuous**.
+
+| Category | Constraints | Why |
+|---|---|---|
+| Verified, by nine controls | IC-1, IC-2, IC-3, IC-4, IC-11, IC-12, IC-14 | The cube has data sets, a structure, a dimension, a measure and observations. IC-1 and IC-2 can be broken in two ways, by none or by more than one, so each has two controls |
+| Vacuous | IC-7, IC-8, IC-9, IC-10, IC-18 | No slices |
+| Vacuous | IC-15, IC-16, IC-17 | No measure dimension: the structure has one measure |
+| Vacuous | IC-5, IC-19 | No coded dimension, so no code list. The period is a date |
+| Vacuous | IC-6, IC-13 | No component is marked required or optional |
+
+"Vacuous" is a claim too, since a query that could match nothing looks the same as an absent feature.
+One test shows that the classification sees each feature when a graph has it. It uses a graph that is
+no cube of the platform, and it proves nothing about conformance.
 
 ## Coverage
 

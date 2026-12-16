@@ -10,8 +10,17 @@ when a cube breaks it. They run here as the Recommendation writes them:
 
 The queries and the vocabulary are pinned in ``tests/unit/data_cube/`` by
 ``scripts/pin_data_cube.py``. Conformance is then a check an outside authority wrote,
-not a claim of this project (F-002). Negative controls show that each check used can
-fail, so a pass is not a query that matches nothing.
+not a claim of this project (F-002).
+
+A constraint that holds is one of two things, and they are never added up (#194):
+
+- **verified**: the cube has what the constraint is about, and a negative control shows
+  that breaking it is noticed;
+- **vacuous**: the cube has nothing the constraint is about, so it holds whatever the cube
+  says. No feature is added to the cube, or to a control, to make such a constraint bite.
+
+Which one it is comes from the constraint's own query (``_premise``), not from a list
+someone wrote.
 """
 
 from __future__ import annotations
@@ -106,6 +115,44 @@ def violated(graph: Graph) -> list[str]:
     ]
 
 
+#: What ends a premise: the conditions a query tests on what it has matched.
+_CONDITION = re.compile(r"(FILTER\s+NOT\s+EXISTS|FILTER|HAVING)\s*(?=[({])")
+_CLOSING = {"(": ")", "{": "}"}
+#: A subquery's aggregation, around the pattern it counts over. It has a group exactly
+#: where the pattern has a match; rdflib also returns one for no match, so it goes too.
+_AGGREGATION = re.compile(r"SELECT[^{}]*WHERE|GROUP\s+BY[^{}]*")
+
+
+def _premise(query: str) -> str:
+    """The query without its conditions: what a graph must have for it to apply at all.
+
+    Each constraint reads "for every X, Y holds", as the query "is there an X without Y?".
+    Without its conditions the query asks "is there an X?". If there is none, the
+    constraint holds for nothing.
+    """
+    while found := _CONDITION.search(query):
+        opening = query[found.end()]
+        depth = 0
+        for end in range(found.end(), len(query)):
+            depth += (query[end] == opening) - (query[end] == _CLOSING[opening])
+            if depth == 0:
+                break
+        query = query[: found.start()] + query[end + 1 :]
+    return _AGGREGATION.sub("", query)
+
+
+def vacuous(graph: Graph) -> list[str]:
+    """The constraints that find nothing in the graph to be about, by their queries."""
+    prefixes = _pinned()["prefixes"]
+    return [
+        name
+        for name, queries in _pinned()["constraints"].items()
+        if not any(
+            graph.query(f"{prefixes}\n{_premise(query)}").askAnswer for query in queries
+        )
+    ]
+
+
 def _observations(document: dict[str, Any]) -> list[dict[str, Any]]:
     return [n for n in document["@graph"] if n.get("@type") == "qb:Observation"]
 
@@ -135,32 +182,143 @@ def _with_revision_as_observation(document: dict[str, Any]) -> dict[str, Any]:
     return {**document, "@graph": [*document["@graph"], superseded]}
 
 
-def _without(member: str) -> Any:
-    def drop(document: dict[str, Any]) -> dict[str, Any]:
-        first, *rest = _observations(document)
-        kept = [n for n in document["@graph"] if n.get("@type") != "qb:Observation"]
-        reduced = {k: v for k, v in first.items() if k != member}
-        return {**document, "@graph": [*kept, reduced, *rest]}
+def _changed(kind: str, change: Any) -> Any:
+    """A change to the first node of one type; the rest of the document stays."""
 
-    return drop
+    def apply(document: dict[str, Any]) -> dict[str, Any]:
+        nodes = list(document["@graph"])
+        at = next(i for i, node in enumerate(nodes) if node.get("@type") == kind)
+        nodes[at : at + 1] = change(nodes[at])
+        return {**document, "@graph": nodes}
+
+    return apply
+
+
+def _without(kind: str, member: str) -> Any:
+    return _changed(kind, lambda n: [{k: v for k, v in n.items() if k != member}])
+
+
+def _in_two_data_sets(observation: dict[str, Any]) -> list[dict[str, Any]]:
+    other = {
+        "@id": f"{BASE}/another-cube",
+        "@type": "qb:DataSet",
+        "qb:structure": {"@id": f"{CUBE}#structure"},
+    }
+    both = [observation["qb:dataSet"], {"@id": other["@id"]}]
+    return [other, {**observation, "qb:dataSet": both}]
+
+
+def _with_two_structures(data_set: dict[str, Any]) -> list[dict[str, Any]]:
+    other = {
+        "@id": f"{CUBE}#another-structure",
+        "@type": "qb:DataStructureDefinition",
+        "qb:component": [{"@id": f"{CUBE}#refPeriod"}, {"@id": f"{CUBE}#obsValue"}],
+    }
+    both = [data_set["qb:structure"], {"@id": other["@id"]}]
+    return [other, {**data_set, "qb:structure": both}]
+
+
+def _without_its_measure(structure: dict[str, Any]) -> list[dict[str, Any]]:
+    kept = [c for c in structure["qb:component"] if "qb:measure" not in c]
+    return [{**structure, "qb:component": kept}]
+
+
+#: One control per way a constraint can be broken in this cube: ``(change, whether the
+#: SDMX-RDF vocabulary is loaded)``. IC-1 and IC-2 can be broken in two ways each, by
+#: having none of what they ask for or more than one.
+CONTROLS: dict[str, dict[str, tuple[Any, bool]]] = {
+    "IC-1": {
+        "no data set": (_without("qb:Observation", "qb:dataSet"), True),
+        "two data sets": (_changed("qb:Observation", _in_two_data_sets), True),
+    },
+    "IC-2": {
+        "no structure": (_without("qb:DataSet", "qb:structure"), True),
+        "two structures": (_changed("qb:DataSet", _with_two_structures), True),
+    },
+    "IC-3": {
+        "no measure in the structure": (
+            _changed("qb:DataStructureDefinition", _without_its_measure),
+            True,
+        )
+    },
+    # Without SDMX-RDF, the dimension has no declared range.
+    "IC-4": {"a dimension with no range": (lambda document: document, False)},
+    "IC-11": {
+        "no period": (_without("qb:Observation", "sdmx-dimension:refPeriod"), True)
+    },
+    # A revision kept as a second observation is the option ADR 0009 rejected.
+    "IC-12": {"two revisions of one period": (_with_revision_as_observation, True)},
+    "IC-14": {"no value": (_without("qb:Observation", "sdmx-measure:obsValue"), True)},
+}
 
 
 @pytest.mark.parametrize(
-    ("change", "vocabulary", "broken"),
+    ("broken", "change", "vocabulary"),
     [
-        pytest.param(_with_revision_as_observation, True, "IC-12", id="vintage"),
-        pytest.param(_without("qb:dataSet"), True, "IC-1", id="no-data-set"),
-        pytest.param(_without("sdmx-dimension:refPeriod"), True, "IC-11", id="no-period"),
-        pytest.param(_without("sdmx-measure:obsValue"), True, "IC-14", id="no-value"),
-        pytest.param(lambda d: d, False, "IC-4", id="no-vocabulary"),
+        pytest.param(name, change, vocabulary, id=f"{name}: {what}")
+        for name, ways in CONTROLS.items()
+        for what, (change, vocabulary) in ways.items()
     ],
 )
-def test_each_check_relied_on_fails_when_its_constraint_is_broken(
-    change: Any, vocabulary: bool, broken: str
+def test_breaking_a_constraint_the_cube_is_subject_to_is_noticed(
+    broken: str, change: Any, vocabulary: bool
 ) -> None:
-    # A revision kept as a second observation is the option ADR 0009 rejected: IC-12.
-    # Without SDMX-RDF, the dimension has no declared range: IC-4.
     assert violated(_graph(change(_cube()), vocabulary=vocabulary)) == [broken]
+
+
+def test_every_constraint_is_verified_by_a_control_or_is_vacuous() -> None:
+    # The two categories a conformance claim reports. A cube that gains a slice, a code
+    # list or a measure dimension makes a constraint apply, which fails here until it has
+    # a control; so does a constraint that a new pin adds.
+    nothing_to_check = vacuous(_graph(_cube()))
+    applicable = [
+        name for name in _pinned()["constraints"] if name not in nothing_to_check
+    ]
+    assert applicable == list(CONTROLS)
+    assert nothing_to_check == [
+        "IC-5",  # no dimension whose values are concepts, so none needs a code list
+        "IC-6",  # no component declared optional
+        "IC-7",  # no slice key (nor for IC-8)
+        "IC-8",
+        "IC-9",  # no slice (nor for IC-10)
+        "IC-10",
+        "IC-13",  # no component declared required
+        "IC-15",  # no measure dimension (nor for IC-16 and IC-17)
+        "IC-16",
+        "IC-17",
+        "IC-18",  # no slice
+        "IC-19",  # no code list
+    ]
+
+
+#: Not a cube of this platform: a graph with each feature that its cubes lack.
+_EVERY_FEATURE = """
+@prefix qb: <http://purl.org/linked-data/cube#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix : <http://example.org/> .
+:set a qb:DataSet ; qb:structure :dsd ; qb:slice :slice .
+:dsd a qb:DataStructureDefinition ; qb:sliceKey :key ; qb:component
+    [ qb:componentProperty :dimension ; qb:componentRequired true ] ,
+    [ qb:componentProperty :measure ; qb:componentRequired false ] ,
+    [ qb:componentProperty qb:measureType ] .
+:dimension a qb:DimensionProperty ; rdfs:range skos:Concept ; qb:codeList :scheme .
+:scheme a skos:ConceptScheme .
+:measure a qb:MeasureProperty .
+qb:measureType a qb:DimensionProperty .
+:key a qb:SliceKey ; qb:componentProperty :dimension .
+:slice a qb:Slice ; qb:sliceStructure :key ; qb:observation :observation .
+:observation a qb:Observation ; qb:dataSet :set ; :dimension :code ;
+    qb:measureType :measure ; :measure 1 .
+"""
+
+
+def test_a_constraint_is_called_vacuous_only_when_its_feature_is_absent() -> None:
+    # "Vacuous" is a claim too: a premise that could match nothing would look the same as
+    # a feature the cube lacks. This proves the classification, and no conformance.
+    features = Graph().parse(data=_EVERY_FEATURE, format="turtle")
+    cube = _graph(_cube())
+    assert vacuous(features + cube) == []
 
 
 def test_each_observation_is_its_periods_current_revision() -> None:
