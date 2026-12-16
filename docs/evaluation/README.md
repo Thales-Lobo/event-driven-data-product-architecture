@@ -47,6 +47,41 @@ between a correction and the indicator (#64), and that no update is lost (#51).
 - A latency is a distribution: median, p95, p99 and maximum, not only a mean.
 - "Faster", "lower" and "reduces" appear only next to the measurement they are compared with.
 
+## Measures over time
+
+[`metrics.csv`](metrics.csv) holds how the platform's own measures moved: coverage per layer, tests per
+layer, mutation score per module, and conformance constraints, the verified and the vacuous apart.
+Latencies join it once #114 and #52 define them. CI prints most of these in job summaries that expire.
+
+- **One row per measurement**, with its commit, its unit, how it was produced, and its basis:
+  - `measured`, when the state existed;
+  - `remeasured`, later, from the same commit;
+  - `recorded`, copied from what a document said at the time.
+- **Rows are only added.** A wrong one is corrected by a later row for the same point, and the table
+  shows the last.
+- **No milestone closes without its rows.** The `record` job fails when `PLAN.md` calls a milestone done
+  and the file has no measures at its close.
+- **What the back-fill covers.** M1's close was measured again from its commit, with today's map of
+  layers. The four mutation scores of M2 were recorded at the time. M0 had no tests to measure, and
+  M1 closed before mutation testing existed.
+
+```bash
+python3 scripts/metrics_ledger.py table coverage        # or mutation_score, tests, ...
+```
+
+**Closing a milestone.** On a branch that has changed no code since `main`, with the stack up for the
+end-to-end tests:
+
+```bash
+uv run pytest -m "unit or integration" --cov --cov-report=json:coverage.json --junitxml=junit.xml
+uv run pytest -m unit --cov --cov-report=json:coverage-unit.json
+uv run pytest -m e2e --junitxml=junit-e2e.xml
+uv run mutmut run && uv run mutmut results --all true > mutants/results.txt
+python3 scripts/metrics_ledger.py append --milestone M2 --commit origin/main \
+  --coverage coverage.json --coverage-unit coverage-unit.json \
+  --mutation mutants/results.txt --junit junit.xml --junit junit-e2e.xml
+```
+
 ## Rerunning it
 
 Every figure and table of the chapter is generated from raw results committed here, by one command

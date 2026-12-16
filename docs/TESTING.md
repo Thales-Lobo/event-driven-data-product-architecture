@@ -283,6 +283,9 @@ facet against the definition its `_schemaURL` points to, offline
 under the name its schema gives it. It found three defects: a facet version that does not exist, a
 job facet on datasets, and custom facets whose schemas were never published.
 
+Later scores are in [`evaluation/metrics.csv`](evaluation/README.md#measures-over-time), not here: it
+holds these four and one more at each milestone's close.
+
 What survives, by kind:
 
 | Kind | After #125 | After #123 | After #124 | Followed by |

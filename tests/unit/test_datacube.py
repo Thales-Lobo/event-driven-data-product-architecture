@@ -28,6 +28,7 @@ from __future__ import annotations
 import json
 import random
 import re
+from collections.abc import Callable
 from datetime import UTC, datetime
 from functools import cache
 from pathlib import Path
@@ -266,7 +267,9 @@ def test_breaking_a_constraint_the_cube_is_subject_to_is_noticed(
     assert violated(_graph(change(_cube()), vocabulary=vocabulary)) == [broken]
 
 
-def test_every_constraint_is_verified_by_a_control_or_is_vacuous() -> None:
+def test_every_constraint_is_verified_by_a_control_or_is_vacuous(
+    record_testsuite_property: Callable[[str, object], None],
+) -> None:
     # The two categories a conformance claim reports. A cube that gains a slice, a code
     # list or a measure dimension makes a constraint apply, which fails here until it has
     # a control; so does a constraint that a new pin adds.
@@ -289,6 +292,9 @@ def test_every_constraint_is_verified_by_a_control_or_is_vacuous() -> None:
         "IC-18",  # no slice
         "IC-19",  # no code list
     ]
+    # For the ledger of measures, which reports the two apart (scripts/metrics_ledger.py).
+    record_testsuite_property("conformance_verified:RDF Data Cube", len(applicable))
+    record_testsuite_property("conformance_vacuous:RDF Data Cube", len(nothing_to_check))
 
 
 #: Not a cube of this platform: a graph with each feature that its cubes lack.

@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #202 an append-only ledger of the measures at each milestone's close
-- Active branch: none
+- Active branch: feat/m2-metrics-ledger
 - Last merged PR: #209 ✓ test(standards): the cube's constraints are verified by a control or
   reported as vacuous
 - Next action: #202 on a new branch `feat/m2-metrics-ledger` recorded as active at once:
