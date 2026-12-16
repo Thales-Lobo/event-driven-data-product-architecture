@@ -190,7 +190,7 @@ Each claim below was checked against the open backlog, for a planned change that
 
 ## Amendments
 
-- 2026-12-16 (#PRNUM): **Disclosure: what a version says about where its laws came from.** The maintainer
+- 2026-12-16 (#217): **Disclosure: what a version says about where its laws came from.** The maintainer
   asked, on approving this ADR, whether a version tells the laws that were declared from those that were
   inherited.
   - **It tells where each law that applies came from.** A law in some lineage entry's `applicable_laws`
@@ -205,7 +205,7 @@ Each claim below was checked against the open backlog, for a planned change that
     (`tests/unit/test_definitions.py`), so today it is still the one each version was computed under. That
     ends when #31 makes definitions editable. ADR 0007, decision 6, already requires each version to name
     its definition's version before then, and this is a second reason for it.
-- 2026-12-16 (#PRNUM): **Prior art missed.** "What this ADR adds is narrower" was written without two works
+- 2026-12-16 (#217): **Prior art missed.** "What this ADR adds is narrower" was written without two works
   on propagating policies along a data flow: Daga et al. (2015) and Zhao et al. (2021). Nor does it
   mention that Microsoft Purview keeps a justification for a lowered label. ADR 0012 cites them and
   restates what remains.

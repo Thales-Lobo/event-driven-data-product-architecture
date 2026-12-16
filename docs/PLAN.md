@@ -6,13 +6,13 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #211 a derived product is at least as restricted as its inputs (ADR 0012)
-- Active branch: docs/m2-restrictions-inherited
-- Last merged PR: #210 ✓ feat(evaluation): an append-only ledger of the measures at each milestone's
-  close
-- Next action: finish ADR 0012 on this branch and merge it. Then the rest of the maintainer's batch of
-  2026-12-16, in this order: #212 the claims register, the analytical claim about schedules with #206
-  and #215 split, #213 the scope, and #198.
+- Active issue: #212 a register of the dissertation's claims
+- Active branch: none
+- Last merged PR: #217 ✓ docs(adr): ADR 0012, a derived product is at least as restricted as its inputs
+- Next action: #212 on a new branch `feat/m2-claims-register` recorded as active at once:
+  `docs/evaluation/CLAIMS.md`, its check in the `record` job, and a first row for every claim already
+  made. Then the rest of the maintainer's batch of 2026-12-16: the analytical claim about schedules with
+  #206 and #215 split, #213 the scope, and #198.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -185,9 +185,10 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    reported in two categories, verified by a negative control or vacuously satisfied, and no cube
    feature is added to make a constraint bite (#194 ✓). Order: #200 ✓'s ADR (#205 ✓); #201 ✓ (#207 ✓);
    #200 ✓'s implementation (#208 ✓, D-048); #194 ✓ (#209 ✓); #202 ✓ (#210 ✓); the
-   maintainer's batch of 2026-12-16: #211 the rule of ADR 0011 stated once for every restriction, with
-   #203 as its application; #212 the claims register, which #216 (M6) audits cold; #213 the scope, a
-   general architecture validated in a public institution; #215 (M6) SEADE's experts, split from #206;
+   maintainer's batch of 2026-12-16: #211 ✓ (#217 ✓, D-049) the rule of ADR 0011 stated once for every
+   restriction, with #203 as its application; #212 the claims register, which #216 (M6) audits cold;
+   #213 the scope, a general architecture validated in a public institution; #215 (M6) SEADE's experts,
+   split from #206;
    #198; #26 ODPS and ODCS; #178 the ADR on what a schema promises against the validator, before #28
    SPEC, which follows it; #214 the laws leave the domain model, after #178 and before #28; #189 each
    governance claim converged with its enforcement, after #178; #180 a `dct:conformsTo` that resolves;
