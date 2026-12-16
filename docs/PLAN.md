@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #213 the scope: a general architecture, validated in a public institution
-- Active branch: none
+- Active branch: docs/m2-scope
 - Last merged PR: #219 ✓ docs(evaluation): real public series, and an analytical claim about schedules
 - Next action: #213 on a new branch `docs/m2-scope` recorded as active at once: state the scope in
   `DISSERTATION_CONTEXT.md` with the qualification's ambiguity, record it as a divergence row, make the
