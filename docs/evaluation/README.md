@@ -3,7 +3,8 @@
 **Question:** what does each part of the evaluation measure, what may its result claim, and how is it
 rerun? **Reader:** the author running an experiment or writing it up, and the committee weighing the
 result. It feeds the evaluation chapter (§4.10, §5.3). What could make a result wrong, or narrower
-than it looks, is in [`THREATS.md`](THREATS.md).
+than it looks, is in [`THREATS.md`](THREATS.md). What the dissertation claims, and what supports each
+claim, is in [`CLAIMS.md`](CLAIMS.md).
 
 The experiments are M6's. This page is written first, so that each one is built to support the claim
 it will be used for.

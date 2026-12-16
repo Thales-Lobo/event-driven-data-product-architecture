@@ -13,6 +13,9 @@ dissertation from a technical report. Three records, three questions
   qualification;
 - a finding records what building it **showed**.
 
+Whether the dissertation may assert one, and what would refute it, is a row of
+[`evaluation/CLAIMS.md`](evaluation/CLAIMS.md).
+
 A finding has one entry, however many instances support it. One that changes what the
 qualification claims also gets a divergence row that cites it. [`THESIS_MAP.md`](THESIS_MAP.md)
 places each finding in the dissertation.
@@ -210,10 +213,12 @@ chain does not pin? It is asked in review, and this entry is the reason to ask i
 - **§5.3's evaluation** reports instance 1's test; the architectural review (#152) reports
   instances 2 to 5 against TR, DQ and GV.
 
-## F-002: A claim about the artifact held only once a check enforced it
+## F-002: In every area where a claim stated only in prose was first checked, at least one was false
 
 - Status: established, 2026-12-11. The agent's proposal, from the record of M1 and M2; the
-  maintainer may reject it.
+  maintainer may reject it. Renamed on 2026-12-16: the title said that a claim "held only once a check
+  enforced it", which the limits below do not support (CL-009 in
+  [`evaluation/CLAIMS.md`](evaluation/CLAIMS.md)).
 - Research questions: all four, through the evaluation's validity. Divergence row: none. It
   changes no claim of the qualification; it bears on how the evaluation is argued.
 

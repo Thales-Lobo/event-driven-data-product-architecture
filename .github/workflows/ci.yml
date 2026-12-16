@@ -240,6 +240,10 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: python3 scripts/metrics_ledger.py check --base "origin/${BASE_REF:-main}"
+      - name: The register of claims is complete and keeps its history
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 scripts/check_claims.py --base "origin/${BASE_REF:-main}"
 
   plan:
     name: plan (PLAN.md vs GitHub)

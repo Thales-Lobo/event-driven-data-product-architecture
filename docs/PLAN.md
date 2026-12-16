@@ -6,13 +6,13 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #212 a register of the dissertation's claims
+- Active issue: #206 the case study's real data, and the analytical claim about schedules
 - Active branch: none
-- Last merged PR: #217 ✓ docs(adr): ADR 0012, a derived product is at least as restricted as its inputs
-- Next action: #212 on a new branch `feat/m2-claims-register` recorded as active at once:
-  `docs/evaluation/CLAIMS.md`, its check in the `record` job, and a first row for every claim already
-  made. Then the rest of the maintainer's batch of 2026-12-16: the analytical claim about schedules with
-  #206 and #215 split, #213 the scope, and #198.
+- Last merged PR: #218 ✓ feat(evaluation): a register of the dissertation's claims, checked against its history
+- Next action: #206 on a new branch `docs/m6-real-data-and-schedules` recorded as active at once: split it
+  from #215 (real series against experts), name the exact IBGE and SEADE series and keep their revisions
+  as a file, replace the comparison of D-047 with an analytical claim about schedules (a divergence row
+  and a row in `docs/evaluation/CLAIMS.md`), and rewrite threat I2. Then #213 the scope, and #198.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -25,11 +25,11 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 · #180 · #181 · #194 ✓ · #198 · #200 ✓ · #201 ✓ · #202 ✓ · #26 · #27 ✓ · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 · #180 · #181 · #194 ✓ · #198 · #200 ✓ · #201 ✓ · #202 ✓ · #211 ✓ · #212 ✓ · #213 · #214 · #26 · #27 ✓ · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #203 · #47 · #48 · #49 · #50 · #51 |
-| M6 Evaluation | planned | #204 · #52 · #53 · #54 · #64 · #206 · #152 · #153 · #55 |
+| M6 Evaluation | planned | #204 · #52 · #53 · #54 · #64 · #206 · #215 · #152 · #216 · #153 · #55 |
 
 Issues are the durable backlog (one per planned task, each in its GitHub milestone); this file is the
 working state.
@@ -186,7 +186,8 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    feature is added to make a constraint bite (#194 ✓). Order: #200 ✓'s ADR (#205 ✓); #201 ✓ (#207 ✓);
    #200 ✓'s implementation (#208 ✓, D-048); #194 ✓ (#209 ✓); #202 ✓ (#210 ✓); the
    maintainer's batch of 2026-12-16: #211 ✓ (#217 ✓, D-049) the rule of ADR 0011 stated once for every
-   restriction, with #203 as its application; #212 the claims register, which #216 (M6) audits cold;
+   restriction, with #203 as its application; #212 ✓ (#218 ✓) the claims register, which #216 (M6)
+   audits cold;
    #213 the scope, a general architecture validated in a public institution; #215 (M6) SEADE's experts,
    split from #206;
    #198; #26 ODPS and ODCS; #178 the ADR on what a schema promises against the validator, before #28

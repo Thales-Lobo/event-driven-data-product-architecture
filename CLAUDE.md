@@ -184,6 +184,9 @@ between any two steps, so it must be true at every moment:
 - An empirical result of building the platform (not a choice) is a finding in `docs/FINDINGS.md`,
   one entry per finding. Every ADR, divergence row and finding is placed in `docs/THESIS_MAP.md`
   under its research question and dissertation section; the `record` job fails otherwise.
+- A claim the dissertation will make (contribution, novelty, limitation, conformance) is a row in
+  `docs/evaluation/CLAIMS.md`, in the PR that first makes it. A changed claim or status needs a line
+  under its `Changes`, and a row is never removed (`scripts/check_claims.py`, in the `record` job).
 - Every behavioral change ships with a test. Dependencies via `uv` only, each justified in the PR.
 - Escalate (issue labeled `needs:maintainer`, noted under `Blocked on`, do not proceed) only when a
   change would break an invariant above, a decision materially alters the dissertation's argument,

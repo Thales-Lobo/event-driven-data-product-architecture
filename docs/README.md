@@ -37,6 +37,7 @@ section ([`DISSERTATION_CONTEXT.md`](DISSERTATION_CONTEXT.md)).
 | [`FINDINGS.md`](FINDINGS.md) | What did building the platform show that was not known, or chosen, beforehand? | The results and discussion |
 | [`evaluation/`](evaluation/README.md) | What does each part of the evaluation measure, and what may its result claim? | The evaluation (§4.10, §5.3) |
 | [`evaluation/metrics.csv`](evaluation/README.md#measures-over-time) | How did coverage, mutation score and conformance move, milestone by milestone? | The evaluation's test adequacy |
+| [`evaluation/CLAIMS.md`](evaluation/CLAIMS.md) | What does the dissertation claim, what supports each claim, and what would refute it? | Every chapter: a sentence that asserts something has a row here |
 | [`evaluation/THREATS.md`](evaluation/THREATS.md) | What could make the evaluation's conclusions wrong, or narrower than they look? | The evaluation's threats to validity |
 
 ## Developing

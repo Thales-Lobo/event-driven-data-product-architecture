@@ -39,6 +39,10 @@ The working protocol is in [`CLAUDE.md`](CLAUDE.md), and the current state and b
   an accepted ADR and a divergence row are never rewritten so that something derived from them,
   such as the release notes, reads better. A factual error is corrected by a comment, an amendment
   or a new row.
+- What the dissertation will claim is a row in
+  [`docs/evaluation/CLAIMS.md`](docs/evaluation/CLAIMS.md), with its evidence and what would refute it.
+  A claim that turns out to say too much changes its status there, with a line that says why. The
+  `record` job checks it.
 - The architecture invariants in `CLAUDE.md` are non-negotiable. They encode the dissertation's
   claims.
 
