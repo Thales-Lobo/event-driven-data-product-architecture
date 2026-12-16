@@ -10,7 +10,8 @@ show.
 - **Never delete one.** When it is answered, its state changes and names what answered it. A threat that
   was met is part of the argument.
 - A limit of one finding stays in [`FINDINGS.md`](../FINDINGS.md), under that finding. This page holds
-  what threatens the evaluation as a whole.
+  what threatens the evaluation as a whole. What would refute one claim is in its row of
+  [`CLAIMS.md`](CLAIMS.md).
 - **State:** *open* (nothing answers it yet), *reduced* (something limits it), or *accepted* (it stays,
   and the dissertation says so).
 
