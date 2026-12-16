@@ -6,14 +6,13 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #198 the JSON-LD profile publishes code values as IRIs relative to the document
-- Active branch: none
+- Active issue: #211 a derived product is at least as restricted as its inputs (ADR 0012)
+- Active branch: docs/m2-restrictions-inherited
 - Last merged PR: #210 ✓ feat(evaluation): an append-only ledger of the measures at each milestone's
   close
-- Next action: #198 on a new branch `fix/m2-jsonld-code-iris` recorded as active at once: every code in
-  the annotated record expands to the IRI its DCAT projection publishes (as `applicable_laws` already
-  does through `"@type": "@vocab"`), with a test that no IRI in it is relative to the document. Then
-  #26.
+- Next action: finish ADR 0012 on this branch and merge it. Then the rest of the maintainer's batch of
+  2026-12-16, in this order: #212 the claims register, the analytical claim about schedules with #206
+  and #215 split, #213 the scope, and #198.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -185,11 +184,14 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    covered §4.10.2's real data and domain experts, now #206 (R10). Conformance is
    reported in two categories, verified by a negative control or vacuously satisfied, and no cube
    feature is added to make a constraint bite (#194 ✓). Order: #200 ✓'s ADR (#205 ✓); #201 ✓ (#207 ✓);
-   #200 ✓'s implementation (#208 ✓, D-048); #194 ✓ (#209 ✓); #202 ✓ (#210 ✓); #198;
-   #26 ODPS and ODCS; #178 the ADR on what a schema promises against the validator, before #28 SPEC, which
-   follows it; #189 each governance claim converged with its enforcement, after #178; #180 a
-   `dct:conformsTo` that resolves; #176 definitions validated, before #31; #181 the mutation score,
-   last before #90.
+   #200 ✓'s implementation (#208 ✓, D-048); #194 ✓ (#209 ✓); #202 ✓ (#210 ✓); the
+   maintainer's batch of 2026-12-16: #211 the rule of ADR 0011 stated once for every restriction, with
+   #203 as its application; #212 the claims register, which #216 (M6) audits cold; #213 the scope, a
+   general architecture validated in a public institution; #215 (M6) SEADE's experts, split from #206;
+   #198; #26 ODPS and ODCS; #178 the ADR on what a schema promises against the validator, before #28
+   SPEC, which follows it; #214 the laws leave the domain model, after #178 and before #28; #189 each
+   governance claim converged with its enforcement, after #178; #180 a `dct:conformsTo` that resolves;
+   #176 definitions validated, before #31; #181 the mutation score, last before #90.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer
