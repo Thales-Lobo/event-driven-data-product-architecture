@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #194 every RDF Data Cube integrity constraint shown to fail when broken
-- Active branch: none
+- Active branch: test/m2-cube-conformance
 - Last merged PR: #208 ✓ feat(domain): a product inherits its inputs' laws, and dropping one carries
   its reason
 - Next action: #194 on a new branch `test/m2-cube-conformance` recorded as active at once: each pinned
