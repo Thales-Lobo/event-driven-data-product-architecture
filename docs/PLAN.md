@@ -6,12 +6,14 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #200 a product inherits its inputs' laws, and dropping one carries its reason
-- Active branch: docs/m2-obligation-composition
-- Last merged PR: #199 ✓ feat(domain): every version declares the laws that apply to it, never that
-  they are met
-- Next action: open the PR for ADR 0011 (#200) from this branch, then #201 (threats to validity, and
-  what the performance experiments can claim), then #200's implementation, then #194.
+- Active issue: #201 threats to validity, and what the performance experiments can claim
+- Active branch: none
+- Last merged PR: #205 ✓ docs(adr): ADR 0011, a product inherits its inputs' laws, and dropping one
+  carries its reason
+- Next action: #201 on a new branch `docs/m2-evaluation-validity` recorded as active at once:
+  `docs/evaluation/THREATS.md` (construct, internal, external) and the decision that #52
+  characterizes this system and compares it with nothing, with its divergence row on §1.3's third
+  contribution. Then #200's implementation.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -180,8 +182,8 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    threats to validity, and what the performance experiments can claim; #202 the ledger of measures,
    before M2 closes; #204 (M6, first) one command regenerates the evaluation. Conformance is
    reported in two categories, verified by a negative control or vacuously satisfied, and no cube
-   feature is added to make a constraint bite (#194). Order: #200's ADR; #201; #200's
-   implementation; #194; #202; #198;
+   feature is added to make a constraint bite (#194). Order: #200's ADR (#205 ✓); #201;
+   #200's implementation; #194; #202; #198;
    #26 ODPS and ODCS; #178 the ADR on what a schema promises against the validator, before #28 SPEC, which
    follows it; #189 each governance claim converged with its enforcement, after #178; #180 a
    `dct:conformsTo` that resolves; #176 definitions validated, before #31; #181 the mutation score,
