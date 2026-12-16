@@ -9,7 +9,7 @@ current state without reading a chain.
 
 [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) is the record, and it is append-only; this is
 a view of it ([ADR 0008](adr/0008-the-record-changes-only-forward.md), decision 8).
-Of its 48 rows, 45 are in force and 3 are superseded whole. A row in
+Of its 49 rows, 46 are in force and 3 are superseded whole. A row in
 force may still have a part superseded or corrected by a later row, or its gap closed,
 and its entry says which. Each row's research question and dissertation section are
 in [`THESIS_MAP.md`](THESIS_MAP.md).
@@ -26,10 +26,10 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | §2.7 | [D-024](#d-024), [D-044](#d-044), [D-048](#d-048) |
 | §3.3.3 | [D-048](#d-048) |
 | §3.5 | [D-048](#d-048) |
-| §4.3 | [D-009](#d-009), [D-012](#d-012) |
+| §4.3 | [D-009](#d-009), [D-012](#d-012), [D-049](#d-049) |
 | §4.4 | [D-034](#d-034) |
 | §4.4.2 | [D-011](#d-011), [D-019](#d-019), [D-021](#d-021), [D-023](#d-023), [D-038](#d-038) |
-| §4.4.3 | [D-012](#d-012), [D-024](#d-024) |
+| §4.4.3 | [D-012](#d-012), [D-024](#d-024), [D-049](#d-049) |
 | §4.4.4 | [D-008](#d-008), [D-026](#d-026), [D-033](#d-033), [D-035](#d-035), [D-039](#d-039), [D-041](#d-041), [D-043](#d-043), [D-044](#d-044), [D-045](#d-045), [D-046](#d-046) |
 | §4.5 | [D-011](#d-011) |
 | §4.5.1 | [D-007](#d-007) |
@@ -487,8 +487,18 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | §3.5 (p. 16), the literature's answer to RQ3: mechanisms "automatically propagate global rules, including sensitive data tagging". §3.3.3 (p. 14): tags propagate "through downstream products" (Wider et al., 2023). §2.7 (p. 10), SE: sharing "consolidated indicators without exposing the sensitive raw data that fueled them". Listing 4.2 (p. 22) has no relation between a product's tags and its inputs'. |
 | What holds | **Extends** Listing 4.2. **Supersedes part of D-044**: that "the platform does not check a product's laws against its inputs'". A product version is under every law its input versions are under. Its definition can add a law, or stop an inherited one by naming it and giving a reason. Each `composition_lineage` entry carries its input's `applicable_laws`, and the required member `laws_not_inherited` holds each law that stops and why. One rule relates them, in the model and in the published `DataProductMetadata` 3.0.0: the laws the inputs carry and the product does not are exactly those it gives a reason for. The orchestrator derives both members at each recalculation, so a change in an input's laws reaches its products through the event of the input's new version. GDP stops the LGPD of its services input, and the catalog publishes that with DPV's `dpv:hasApplicability` and `dpv:hasJustification`. |
+| Cited by later rows | [D-049](#d-049) |
 | Impact | §4.4.2 says that obligations follow the lineage, and Listing 4.2 gains both members. §2.7's SE scenario shows GDP stopping the LGPD with its reason. Propagation with a local override is credited to Wider et al. (2023), whose overrides need central approval; the dissertation claims only the recorded reason in an immutable version, its check in the published contract, and propagation by the control plane's own events. It says that composition over several levels is argued until #38. |
 | Logged | 2026-12-16, M2, #200 (ADR 0011, implemented) |
+
+### D-049
+
+| | |
+|---|---|
+| Qualification | §4.3 (p. 20): composability "ensures that governance policies and metadata standards are inherited throughout the data lifecycle". §4.4.3 (pp. 22–23): the consolidated indicator is readable without permission on its sensitive inputs. Neither says what happens when the two meet: an inherited restriction that the indicator must not keep. |
+| What holds | **Refines** §4.3. Inheritance is one rule for every restriction whose values have an order: a derived product is at least as restricted as its inputs imply, and weakening it requires a reason recorded inside the version. The laws follow it already (D-048), `sensitivity_level` will (#203), and `access_control` cannot while it is free text. Retention, if it is ever added, is two restrictions with opposite orders, not one. A test fails when a governance member is added without saying where it stands. |
+| Impact | §4.3 states the rule with its exception, and §4.4.3 presents the readable indicator as a recorded weakening, not as an independent declaration. Both cite the declassification literature, Daga et al. (2015), Zhao et al. (2021) and Wider et al. (2023). What may be claimed is narrow: the weakening and its reason are inside the product's immutable version, and the published contract rejects a version that hides one. §4.4.3 also says that a recorded reason does not stop inference: with a published rule and a public input, GDP gives its restricted input away (#47). |
+| Logged | 2026-12-16, M2 decision: ADR 0012 (#211) |
 
 ## Superseded whole
 
