@@ -120,13 +120,13 @@ uv run python scripts/coverage_by_layer.py --all coverage.json --unit coverage-u
 | Layer | Measured by | Gate | Why this measure |
 |---|---|---:|---|
 | `domain` | unit only | 100% | No I/O: its claims must be proven by tests that cannot pass by accident through a database |
-| `adapters/standards` | unit only | 97% | No I/O, as `domain` |
+| `adapters/standards` | unit only | 99% | No I/O, as `domain` |
 | `adapters/sources` | unit + integration | 85% | |
-| `application` | unit + integration | 92% | The use cases are exercised against real Postgres and Kafka |
-| `infrastructure` | unit + integration | 77% | |
+| `application` | unit + integration | 93% | The use cases are exercised against real Postgres and Kafka |
+| `infrastructure` | unit + integration | 80% | |
 | `config` | unit + integration | 100% | |
 | `catalog` | unit + integration | 98% | Its routes are called in-process, over httpx's ASGI transport, against the integration Postgres (#119): media types, 404s, and which version each path resolves to |
-| `api`, `orchestrator` | unit + integration | 22%, 0% | They run inside containers, so only the end-to-end tests reach them, and those are not measured. The gates record this gap rather than hide it in a total |
+| `api`, `orchestrator` | unit + integration | 59%, 0% | They run inside containers. The api's route models and its seed are also tested in-process; the rest is reached only by the end-to-end tests, which are not measured. The gates record this gap rather than hide it in a total |
 
 - **A ratchet per layer.** Each gate is the layer's measured coverage, rounded down. The PR that
   improves a layer raises its gate, and the report says when one can be raised ("raise the gate to
