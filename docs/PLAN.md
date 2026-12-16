@@ -6,12 +6,11 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #198 the codes of an annotated record expand to the concepts DCAT publishes
-- Active branch: fix/m2-annotated-codes
-- Last merged PR: #220 ✓ docs(adr): the architecture is general, and a public institution validates it
-- Next action: #198 on the branch `fix/m2-annotated-codes`, recorded as active at once: each code and the
-  business domain expand to the IRI of the DCAT projection, checked with a second JSON-LD processor
-  (PyLD), since rdflib accepts a context that the JSON-LD 1.1 algorithm reads differently. Then #26.
+- Active issue: #26 the ODPS and ODCS contracts of a data product
+- Active branch: none
+- Last merged PR: #222 ✓ fix(standards): an annotated record's codes are the concepts DCAT publishes
+- Next action: #26 on a new branch `feat/m2-odps-odcs` recorded as active at once: publish each data
+  product's descriptor and its data contract (ODPS and ODCS), as ADR 0007 decides. Then #178.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -24,7 +23,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 · #180 · #181 · #194 ✓ · #198 · #200 ✓ · #201 ✓ · #202 ✓ · #211 ✓ · #212 ✓ · #213 ✓ · #214 · #221 · #26 · #27 ✓ · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 · #180 · #181 · #194 ✓ · #198 ✓ · #200 ✓ · #201 ✓ · #202 ✓ · #211 ✓ · #212 ✓ · #213 ✓ · #214 · #221 · #26 · #27 ✓ · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #203 · #47 · #48 · #49 · #50 · #51 |
@@ -172,7 +171,7 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    schema or major before reading a member (ADR 0005, decision 5), with the read-path check
    narrowed to `read_record`; #199 ✓ the member, `applicable_laws`, required and closed in the
    model and in the published 2.0.0 schemas alike, DPV 2.3 pinned, the scheme in `vocab.ttl`
-   (D-045, closing D-040). Found while scoping it: #198, the JSON-LD profile states code values
+   (D-045, closing D-040). Found while scoping it: #198 ✓, the JSON-LD profile states code values
    as IRIs relative to the document. The maintainer's steer of 2026-12-15: ADR 0010 approved except its
    decision 4; the rename is recorded as the implementation correcting Listing 4.2 (D-046); ADR
    0011 makes a product inherit its inputs' laws unless it declares a break with a reason (#200 ✓),
@@ -190,7 +189,8 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    #213 ✓ (#220 ✓, D-051) the scope, a general architecture validated in a public institution; #215 (M6) SEADE's experts,
    split from #206, which keeps the real data and needs no access (#219 ✓, D-050: the analytical claim
    about schedules);
-   #198; #26 ODPS and ODCS; #178 the ADR on what a schema promises against the validator, before #28
+   #198 ✓ (#222 ✓), which left #221, five members that state text; #26 ODPS and ODCS;
+   #178 the ADR on what a schema promises against the validator, before #28
    SPEC, which follows it; #214 the laws leave the domain model, after #178 and before #28; #189 each
    governance claim converged with its enforcement, after #178; #180 a `dct:conformsTo` that resolves;
    #176 definitions validated, before #31; #181 the mutation score, last before #90.
