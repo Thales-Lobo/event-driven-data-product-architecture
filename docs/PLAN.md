@@ -6,13 +6,13 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #206 the case study's real data, and the analytical claim about schedules
+- Active issue: #213 the scope: a general architecture, validated in a public institution
 - Active branch: none
-- Last merged PR: #218 ✓ feat(evaluation): a register of the dissertation's claims, checked against its history
-- Next action: #206 on a new branch `docs/m6-real-data-and-schedules` recorded as active at once: split it
-  from #215 (real series against experts), name the exact IBGE and SEADE series and keep their revisions
-  as a file, replace the comparison of D-047 with an analytical claim about schedules (a divergence row
-  and a row in `docs/evaluation/CLAIMS.md`), and rewrite threat I2. Then #213 the scope, and #198.
+- Last merged PR: #219 ✓ docs(evaluation): real public series, and an analytical claim about schedules
+- Next action: #213 on a new branch `docs/m2-scope` recorded as active at once: state the scope in
+  `DISSERTATION_CONTEXT.md` with the qualification's ambiguity, record it as a divergence row, make the
+  other documents agree, and guard the domain against the terms of one sector or country with a test and
+  a row in `docs/evaluation/CLAIMS.md`. Then #198.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -189,7 +189,8 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    restriction, with #203 as its application; #212 ✓ (#218 ✓) the claims register, which #216 (M6)
    audits cold;
    #213 the scope, a general architecture validated in a public institution; #215 (M6) SEADE's experts,
-   split from #206;
+   split from #206, which keeps the real data and needs no access (#219 ✓, D-050: the analytical claim
+   about schedules);
    #198; #26 ODPS and ODCS; #178 the ADR on what a schema promises against the validator, before #28
    SPEC, which follows it; #214 the laws leave the domain model, after #178 and before #28; #189 each
    governance claim converged with its enforcement, after #178; #180 a `dct:conformsTo` that resolves;
@@ -212,7 +213,9 @@ Batched; work continues on everything that does not depend on them (approved by 
 | R7 | Register the project's namespace with w3id.org: a pull request to `perma-id/w3id.org` from the maintainer's account (#155 ✓) | permanent identifiers | **decided** 2026-12-10: not `edp`, which is too generic to claim in a shared registry, but `https://w3id.org/event-driven-data-product-architecture/`; it redirects to GitHub Pages deployed from this repository, now enabled. The pull request is drafted in #155 ✓ (its last comment); opening it needs the maintainer's account. Checked 2026-12-11: every target resolves, and the draft needs nothing beyond the handle; one README bullet now names the profile (#155 ✓, its last comment) |
 | R8 | Enable Zenodo's GitHub integration for this repository (the maintainer's Zenodo account, signed in with GitHub), so every later release is archived with a DOI (#153) | the DOI the dissertation cites | **decided** 2026-12-11: enable now; 0.1.0 is not held for it, since the DOI that matters is the submitted version's. Steps in #153. Open: the toggle |
 | R9 | Decide what a compliance tag is, and whether validation rejects metadata without one (#177 ✓, G-02 of #173 ✓'s gap report) | §4.4.4's rejection of missing compliance tags | **decided** 2026-12-12: a tag is a term of a published, versioned concept scheme, reusing an authority's terms and coining only where none exists, and an unknown term is rejected; the member is required, with an explicit term declaring that no obligation applies, so absence is a declaration, not an oversight (#177 ✓, after #27 ✓). Refined 2026-12-13: a tag asserts that an obligation applies, never that it is met; an attestation, if one is ever needed, carries who attested and when; the W3C Data Privacy Vocabulary is evaluated first, and `edp:` coins only its gaps |
-| R10 | Access to SEADE for the case study (#206): the two input series or their published equivalents; a short structured review by its domain experts; and how the GDP is recomputed today (schedule, duration, manual steps), as context and not as a measured baseline (D-047). Without it, the dissertation says that the case study runs on sample data, and §4.10.2 and §5.3 change | #206 (M6) | open, not blocking |
+| R10 | Access to SEADE for the case study's two input series (#206) | #206 (M6) | **not needed** (2026-12-16): both are public IBGE series that SEADE republishes, identified in [`evaluation/`](evaluation/README.md#the-case-studys-real-data), with revisions that really happened. The experts are R11 |
+| R11 | **Deadline: the request leaves the week of 2026-12-16.** The review by SEADE's domain experts (#215), through the advisor. Scheduling takes months, so it is on the critical path of M6. The statement to take to the advisor is ready (#215, its first comment). To bring back: two or three names, a window of dates, whether the interviews need an ethics review (CEP), and SEADE's terms for reusing its files. If it cannot happen, the dissertation says so, §4.10.2 changes and threat E4 stays open | #215 (M6) | open, **due this week**; blocks nothing before M6 |
+| R12 | Ask the graduate committee of IME-USP, in writing, which declaration of AI assistance a dissertation must carry when an AI agent wrote code, tests and documentation, and whether CNPq's Portaria 2.664 applies. No rule of IME-USP was found on 2026-12-16. Some USP units have their own (FFCLRP, EESC, FAU), so one may exist that is not published. The qualification's statement (p. 35) covers translation and fluency only | the dissertation's AI statement; threat I2 | open, not blocking |
 
 ## Pointers
 

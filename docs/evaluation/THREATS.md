@@ -37,9 +37,31 @@ Is the observed effect caused by what the evaluation says causes it?
 | ID | Threat | What it puts in doubt | What answers it | State |
 |---|---|---|---|---|
 | I1 | One person wrote the platform, its tests, the experiments and their interpretation | The independence of every confirmation | Checks written by outside authorities, negative controls, and mutation checks, which fail whoever wrote the code | reduced |
-| I2 | An AI coding agent wrote much of the code, the tests and this record, under the maintainer's review. A test and the code it checks can share one misunderstanding | That passing tests confirm the requirement, and not only the agent's reading of it | As I1. Also the cold-start reading of the record against the qualification (#173), which found requirements that tests and review had both missed | reduced |
+| I2 | The same AI agent wrote the implementation and the tests that check it. A misconception shared by both is invisible to the suite: the tests pass because they expect the same mistake | That passing tests confirm the requirement, and not only the agent's reading of it | Only in part; see [below](#i2-what-limits-it-and-how-far) | reduced |
 | I3 | The planes, the broker, the database and the load generator share one host | Latency and throughput: they compete for the same CPU and disk, and no network separates them | The host and the load are reported with each figure. One clock times both ends, so there is no clock skew | accepted |
-| I4 | The scenarios were chosen by someone who knew how the system behaves | That the system handles what it was not designed for | Faults injected while it works (#51), and a revision that really happened, if SEADE's series has one (#206) | open |
+| I4 | The scenarios were chosen by someone who knew how the system behaves | That the system handles what it was not designed for | Faults injected while it works (#51), and the revisions that really happened in the case study's series (#206, #64) | open |
+
+### I2: what limits it, and how far
+
+The maintainer directs and reviews the work. These limit the threat further, and each one is partial:
+
+| What limits it | What it adds | What it leaves |
+|---|---|---|
+| Checks specified by others: the Data Cube integrity constraints, the OpenLineage and CloudEvents schemas, the published vocabularies | The expected answer does not come from the agent. This is the strongest of the four | The agent chose them, pinned them and wired them to the code. They cover conformance to standards, not the business behaviour |
+| Negative controls | A constraint is shown to fail on a document that breaks it | The agent wrote the broken document too |
+| Mutation testing | The tests notice when the code changes | Not that the code was right. A test that expects the wrong result also kills its mutants |
+| A cold reading of the record against the qualification (#173, and #216 at the end) | It found requirements that the tests and the review had both missed | The reader is the same kind of agent, and can share its blind spots |
+
+None of them replaces a person who knows the domain, which is what #215 adds.
+
+**Disclosure.** The qualification's statement on the use of AI (p. 35) covers translation and fluency in
+the text. It does not cover code, tests or documentation, so the dissertation needs a wider one. No rule
+of IME-USP on the subject was found (2026-12-16), and its wording waits for one (R12 in
+[`PLAN.md`](../PLAN.md)). The nearest national rule is CNPq's integrity policy
+([Portaria 2.664 of 2026-03-06](https://abmes.org.br/arquivos/legislacoes/Portaria-cnpq-2664-2026-03-06.pdf)).
+In research that CNPq supports, the text names each generative AI tool used, in any phase, and its
+purpose (Art. 9, I, c). The policy as a whole covers users of the Lattes platform (Art. 4, II). Whether it
+binds this dissertation is part of the question.
 
 ## External validity
 
@@ -49,7 +71,9 @@ Does it hold beyond this case?
 |---|---|---|---|---|
 | E1 | One case study, with one indicator computed from two inputs | That the architecture fits other products | #38 composes products from products. The rest is argued | accepted |
 | E2 | One institution, in one country | That another agency has the same requirements | They are taken from the literature (§2.7), not from the institution | accepted |
-| E3 | The inputs are sample data, one value per period, not SEADE's series (D-006) | "Real data pipeline" (§5.3), and anything about volume or variety (DS) | #206, and the M3 connectors | open |
-| E4 | No domain expert has reviewed the products | That the Base Data and product separation meets an institution's needs (§4.10.2) | #206 | open |
+| E3 | The inputs are sample data, one value per period, not published series (D-006) | "Real data pipeline" (§5.3), and anything about volume or variety (DS) | #206, and the M3 connectors. The series are public and identified, with revisions that really happened ([`README.md`](README.md#the-case-studys-real-data)) | open |
+| E4 | No domain expert has reviewed the products | That the Base Data and product separation meets an institution's needs (§4.10.2) | #215, which depends on the experts' time | open |
 | E5 | One broker with replication factor 1, one orchestrator process, three partitions | Behaviour at scale and under failover | The topology is reported. No claim is made beyond it | accepted |
 | E6 | One law in one jurisdiction: the LGPD | That the composition of laws (ADR 0011) holds for laws that differ in how an obligation ends | The set is closed and extensible. Only the LGPD is exercised | accepted |
+| E7 | The public series of the case study are not restricted, so real data never exercises a sensitive input | That a public indicator can be computed from a restricted input (§4.4.3) outside a constructed example | The scenario runs on sample data that declares the restriction, and the dissertation says so | accepted |
+| E8 | The indicator's formula is the qualification's example (Eq. 4.1), not the method of the agency that publishes the GDP | That the platform can hold an institution's real rule, which follows about 300 variables | #215 asks the experts what their rule needs that the platform cannot hold | open |

@@ -18,7 +18,8 @@ it will be used for.
 | Lineage completeness (RQ4) | #53 | Functional verification | Which share of past values can be rebuilt from their lineage alone |
 | Onboarding a source (OS) | #54 | Characterization | What adding one source took, counted in files and lines. Its time is the author's time |
 | Architectural review (§4.10) | #152 | Review | Which requirement is met, by which named evidence, and which is not |
-| The case study with SEADE (§4.10.2) | #206 | Case study | What real series and domain experts confirmed or contradicted |
+| The case study on real series (§4.10.2) | #206 | Case study | What happened when the platform ran on public series, through revisions that were really published |
+| The review by SEADE's experts (§4.10.2) | #215 | Expert review | What people who do this work confirmed or contradicted, by role, disagreements included |
 
 ## Characterization, not comparison
 
@@ -33,11 +34,6 @@ A latency or a throughput means little alone. There were two honest ways to repo
 2. **Characterize** (chosen). State what the system does, under which conditions, and where it
    breaks. This is what §4.10.1 asks for. Only §1.2 and §1.3 promise a comparison.
 
-**What can still be said about batch, without measuring.** If a job runs every *T*, a change that
-arrives at a random moment waits *T*/2 on average, and up to *T*, before the job starts. No job is fast
-enough to remove that wait, and reacting to the change has no such term. This is arithmetic about
-schedules, so it is written as an argument and never in a results table.
-
 **What the argument is not.** The indicator is monthly. Nobody needs its correction within seconds, so
 a small latency is not the benefit. The benefits to examine are that no schedule and no person stand
 between a correction and the indicator (#64), and that no update is lost (#51).
@@ -47,6 +43,64 @@ between a correction and the indicator (#64), and that no update is lost (#51).
 - It names the commit, the host, the load and the number of observations.
 - A latency is a distribution: median, p95, p99 and maximum, not only a mean.
 - "Faster", "lower" and "reduces" appear only next to the measurement they are compared with.
+
+## The analytical claim about schedules
+
+**Analytical, not measured** (maintainer, 2026-12-16; D-050). It follows from what a schedule is. It
+needs no baseline, and it is never written in a results table.
+
+> A job that runs every *T* leaves a product stale for up to *T* after its input changes, however fast
+> the job is. A recalculation triggered by the change has no such term.
+
+- **Up to, not always.** *T* is the worst case. A change that is equally likely at any moment waits *T*/2
+  on average, and one that arrives just before the job waits almost nothing.
+- **No such term is not no delay.** An event still waits for the broker, for the events ahead of it in its
+  partition, and for the computation. A partition blocked by a failing event waits with no bound (#49).
+  Those delays are what #52 measures.
+- **It covers one step: from a stored input version to the product.** If the source itself is read on a
+  schedule, the same term comes back there, as it will for IBGE's monthly releases if the platform polls
+  them. What the event removes is the second schedule, between the input and the product.
+- **The idea is not new.** Cho and Garcia-Molina ([2000](https://doi.org/10.1145/342009.335391)) define the
+  *age* of a copy as the time since its source changed, and derive its average under periodic
+  synchronization.
+
+## The case study's real data
+
+**Public data satisfies §4.10.2's "real socio-economic data".** No access to the institution is needed
+(#206). Both inputs are IBGE indices for the state of São Paulo, which SEADE republishes in its
+[open data repository](https://repositorio.seade.gov.br/dataset/seade-setorial):
+
+| Input | Series | SIDRA table, variable, category | Available |
+|---|---|---|---|
+| `industrial_production` | PIM-PF, physical production, general industry, 2022 = 100, not seasonally adjusted | [8888](https://sidra.ibge.gov.br/tabela/8888), 12606, 129314 | monthly, from 2002-01 |
+| `services_revenue` | PMS, services, 2022 = 100, not seasonally adjusted | [5906](https://sidra.ibge.gov.br/tabela/5906), 7167, 56726 (volume) or 56725 (nominal revenue) | monthly, from 2011-01 |
+
+**The retroactive corrections are real.** [`series_revisions.csv`](series_revisions.csv) holds the values
+of 2026 as they were published at up to three dates. Every month that appears in more than one publication was
+revised: eight of eight, in both series. Industrial production for May 2026 went from 103.29 to 104.40
+and back to 103.23. The publishers overwrite the earlier values, so this file keeps them, and #64 can
+replay them.
+
+- `published` is the date of the file in SEADE's repository, or of the query to IBGE. It is not IBGE's
+  release date.
+- `sha256` is the first twelve characters of the hash of the file or response the value was read from.
+- SEADE's file of 2026-09-28 is the one its repository labels as a dictionary. Its columns and its
+  separator differ from the next month's, which a connector has to survive (#30).
+
+**Four limits to state with any result:**
+
+- **Eq. 4.1 is not SEADE's method.** The weights 0.4 and 0.6 are the qualification's. SEADE estimates the
+  monthly GDP from about 300 variables
+  ([methodology](https://repositorio.seade.gov.br/dataset/pib-mensal), April 2024, section 2.3). The
+  output is an illustrative indicator, never "the GDP of São Paulo".
+- **Volume or revenue.** The qualification says *services revenue*, which is the nominal index.
+  Averaging it with an index of physical production mixes prices with quantities. The volume index
+  does not, and it is the one SEADE republishes. #206 uses volume and records it as a divergence, and
+  #215 asks the experts.
+- **Nothing here is restricted.** Both series are public, so real data does not exercise the sensitive
+  input of §4.4.3. That scenario stays on sample data (threat E7).
+- **The terms of reuse are not stated.** SEADE's dataset has an empty licence field. They are confirmed
+  before the whole series is stored here.
 
 ## Measures over time
 

@@ -28,7 +28,7 @@ have been a change of status on a row here.
 | Status | Means | May be asserted |
 |---|---|---|
 | proposed | Nothing verifies it yet | No |
-| verified against the literature | Sources read at their origin support it | Yes |
+| verified against the literature | Sources read at their origin support it: papers, specifications, or the data a claim is about | Yes |
 | verified by test | A named test or check fails when it stops holding | Yes |
 | verified by record | A dated instance in this repository's history shows it. Only for what building the platform showed ([`FINDINGS.md`](../FINDINGS.md)) | Yes, as far as its instances reach |
 | narrowed | The first wording claimed too much. The evidence supports the wording the row has now | Yes, as worded |
@@ -68,6 +68,8 @@ Changes.
 | CL-024 | contribution | Lifecycle events, such as schema evolution and access patterns, are kept as first-class metadata | §1.3 (contribution 5) | D-015 | Access patterns are not recorded (#47) | proposed (2026-12-16) |
 | CL-025 | contribution | A new source needs one connector class and its registration, and nothing else | §2.7 (OS) | Nothing yet: #54 counts what one took | A source that delivers many rows, since a reading holds one value (#32) | proposed (2026-12-16) |
 | CL-026 | contribution | Building the design exposed two errors in its own Listing 4.2: a product with no reference period, and a tag that claims compliance nobody can check | §4.4.2, results | D-018, D-046 | A reading of the listing under which a correction, or a rejected tag, was already well defined | verified by record (2026-12-16) |
+| CL-027 | contribution | **Analytical, not measured.** A job that runs every T leaves a product stale for up to T after its input changes, however fast the job is. A recalculation triggered by the change has no such term | §1.3 (contribution 3), §4.6; `docs/evaluation/README.md` | D-050; the argument from what a schedule is, with the age of a copy under periodic synchronization in [Cho and Garcia-Molina (2000)](https://doi.org/10.1145/342009.335391) | Reading it as more than it says. An event has delays of its own (#52), with no bound while its partition is blocked (#49), and a source that is read on a schedule brings the same term back one step earlier | narrowed (2026-12-16) |
+| CL-028 | contribution | The case study's two inputs exist as public monthly series, and their past values are really revised after publication | §4.10.2, §5.3; `docs/evaluation/README.md` | `docs/evaluation/series_revisions.csv`, from IBGE's tables [8888](https://sidra.ibge.gov.br/tabela/8888) and [5906](https://sidra.ibge.gov.br/tabela/5906) and SEADE's files. All eight months published more than once were revised, in both series | A difference between two files that is a change of base or of adjustment, and not a revision. All are 2022 = 100 without seasonal adjustment. The platform has not yet run on them (#206) | verified against the literature (2026-12-16) |
 
 ## Changes
 
@@ -86,6 +88,7 @@ A line per change of a claim's text or status, the newest last. Lines are only a
 | 2026-12-16 | CL-009 | verified by record | narrowed | It said that a claim held only once a check enforced it. The claims that held when first checked were never counted |
 | 2026-12-16 | CL-013 | proposed | narrowed | It said that an indicator does not expose its restricted inputs. Its rule can be inverted (#47) |
 | 2026-12-16 | CL-020 | proposed | narrowed | It said that adopting the standards changed nothing in the domain. That held for the projections of D-013, not for every one since |
+| 2026-12-16 | CL-027 | proposed | narrowed | It said that a schedule puts a floor on staleness equal to its period. T is the worst case and not the floor, and the claim covers only the step after the input is stored |
 
 ## The cold-start audit
 
