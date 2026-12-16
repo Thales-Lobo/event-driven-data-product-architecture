@@ -50,6 +50,10 @@ Expected contributions (§1.3, p. 2):
 5. Operational observability: lifecycle events (schema evolution, access patterns) treated as
    first-class metadata for auditability.
 
+Two of them no longer say this. Contribution 2 is a DCAT 3 profile (D-037). Contribution 3 is a
+characterization of this system plus an analytical claim about schedules, with no measured reduction in
+latency (D-047, D-050).
+
 ## Research questions (§3.1, p. 11–12)
 
 | RQ | Question | Requirements |
@@ -158,9 +162,10 @@ explicit end-to-end lineage links.
 
 - **Load:** push the broker and PostgreSQL with concurrent ingestion to find the breaking point.
 - **Latency:** "event-to-product" time, from Base Data update to finished product recalculation.
-- **GDP case study with real data:** functional verification (triggers fire, lineage history kept);
-  stakeholder alignment with SEADE domain experts (business rules, Base vs Product separation, data
-  sovereignty, transparency).
+- **GDP case study with real data** (which series:
+  [`evaluation/`](evaluation/README.md#the-case-studys-real-data)): functional verification (triggers
+  fire, lineage history kept); stakeholder alignment with SEADE domain experts (business rules, Base vs
+  Product separation, data sovereignty, transparency).
 - **System validation:** behaviour under a **retroactive correction** of a Base Data source: does GDP
   react, recalculate and update its governance metadata without human intervention? Also schema
   changes and lineage audits (Phase 4).

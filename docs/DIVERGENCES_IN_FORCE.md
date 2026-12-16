@@ -9,7 +9,7 @@ current state without reading a chain.
 
 [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) is the record, and it is append-only; this is
 a view of it ([ADR 0008](adr/0008-the-record-changes-only-forward.md), decision 8).
-Of its 49 rows, 46 are in force and 3 are superseded whole. A row in
+Of its 50 rows, 47 are in force and 3 are superseded whole. A row in
 force may still have a part superseded or corrected by a later row, or its gap closed,
 and its entry says which. Each row's research question and dissertation section are
 in [`THESIS_MAP.md`](THESIS_MAP.md).
@@ -19,7 +19,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | Section | Rows in force |
 |---|---|
 | §1.2 | [D-013](#d-013), [D-028](#d-028), [D-047](#d-047) |
-| §1.3 | [D-015](#d-015), [D-027](#d-027), [D-037](#d-037), [D-047](#d-047) |
+| §1.3 | [D-015](#d-015), [D-027](#d-027), [D-037](#d-037), [D-047](#d-047), [D-050](#d-050) |
 | §2.4 | [D-032](#d-032) |
 | §2.5 | [D-013](#d-013), [D-027](#d-027), [D-034](#d-034), [D-037](#d-037) |
 | §2.6 | [D-017](#d-017), [D-043](#d-043) |
@@ -478,6 +478,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | §1.3 (p. 2), third contribution: "A practical assessment of replacing static batch workflows with active metadata-driven orchestrators to reduce latency and maintain consistency". §1.2 (p. 2): "Evaluate the shift from traditional batch pipelines to event-driven orchestration". §4.10.1 (p. 29) measures the event-to-product time and the breaking point, and names nothing to compare them with. |
 | What holds | **Refines** §1.2 and §1.3: the performance experiments **characterize this system and compare it with nothing** ([`evaluation/`](evaluation/README.md)). No reduction in latency is claimed as a result. What is claimed is measured: how the system behaves at a stated load on a stated host, that a correction reaches the product with no schedule and nobody intervening (#64), and that no update is lost (#51). That a schedule of period T adds a wait of T/2 on average is given as arithmetic about schedules, apart from the results. |
+| Superseded in part by | [D-050](#d-050): the standing of the arithmetic about schedules, which becomes a claim of the dissertation |
 | Impact | §1.3's third contribution drops "to reduce latency": it becomes a characterization of event-driven recalculation, and of the consistency it keeps. §1.2's goal says "characterize" in place of "evaluate the shift from". §4.10.1 stands, and adds that nothing is compared. The evaluation chapter takes its threats from `evaluation/THREATS.md`. |
 | Logged | 2026-12-16, M2, the maintainer's steer of 2026-12-15 (#201) |
 
@@ -499,6 +500,15 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | What holds | **Refines** §4.3. Inheritance is one rule for every restriction whose values have an order: a derived product is at least as restricted as its inputs imply, and weakening it requires a reason recorded inside the version. The laws follow it already (D-048), `sensitivity_level` will (#203), and `access_control` cannot while it is free text. Retention, if it is ever added, is two restrictions with opposite orders, not one. A test fails when a governance member is added without saying where it stands. |
 | Impact | §4.3 states the rule with its exception, and §4.4.3 presents the readable indicator as a recorded weakening, not as an independent declaration. Both cite the declassification literature, Daga et al. (2015), Zhao et al. (2021) and Wider et al. (2023). What may be claimed is narrow: the weakening and its reason are inside the product's immutable version, and the published contract rejects a version that hides one. §4.4.3 also says that a recorded reason does not stop inference: with a published rule and a public input, GDP gives its restricted input away (#47). |
 | Logged | 2026-12-16, M2 decision: ADR 0012 (#211) |
+
+### D-050
+
+| | |
+|---|---|
+| Qualification | §1.3 (p. 2), third contribution: "A practical assessment of replacing static batch workflows with active metadata-driven orchestrators to reduce latency and maintain consistency". |
+| What holds | **Refines** §1.3. **Supersedes part of D-047**: the standing of the arithmetic about schedules, which becomes a claim of the dissertation. The promised reduction in latency is replaced by an **analytical claim**, marked as such wherever it appears: a job that runs every T leaves a product stale for up to T after its input changes, however fast the job is, and a recalculation triggered by the change has no such term ([`evaluation/`](evaluation/README.md#the-analytical-claim-about-schedules)). Nothing is measured against a batch process, as D-047 decided. The claim covers one step, from a stored input version to the product. It says nothing of how the source is read, which may itself run on a schedule. |
+| Impact | §1.3's third contribution says that event-driven recalculation removes the wait a schedule imposes, as an argument, and that this system's own latency is characterized, as a measurement. The two are never in the same table. §4.6 carries the argument, with Cho and Garcia-Molina (2000) for the age of a copy under periodic synchronization. §4.10.1 carries the measurement. |
+| Logged | 2026-12-16, M2, the maintainer's steer of 2026-12-16 (#206) |
 
 ## Superseded whole
 
