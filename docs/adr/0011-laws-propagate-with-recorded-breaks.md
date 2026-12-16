@@ -1,8 +1,10 @@
 # ADR 0011: A product inherits its inputs' laws, and dropping one carries its reason
 
 - Date: 2026-12-16
-- Status: proposed. Decision 1 is the maintainer's proposal of 2026-12-15, adopted here after
-  weighing it against the alternatives. The other decisions are the agent's.
+- Status: accepted. Decision 1 is the maintainer's proposal of 2026-12-15, adopted here after
+  weighing it against the alternatives. The other decisions are the agent's. Approved by the maintainer
+  on 2026-12-16, deriving instead of rejecting included.
+  [ADR 0012](0012-restrictions-are-inherited.md) states the same rule for every restriction.
 - Supersedes decision 4 of [ADR 0010](0010-compliance-tags-declare-applicable-law.md), for products.
   Its rule for Base Data stands and is restated in decision 2. The rest of ADR 0010 stays in force.
 - Implementation: #200.
@@ -185,3 +187,25 @@ Each claim below was checked against the open backlog, for a planned change that
   carries the laws its inputs were stored with, and a product with no break inherits the LGPD.
 - **The projection** (`tests/unit/test_projections.py`): the break is published with terms that DPV 2.3
   describes.
+
+## Amendments
+
+- 2026-12-16 (#217): **Disclosure: what a version says about where its laws came from.** The maintainer
+  asked, on approving this ADR, whether a version tells the laws that were declared from those that were
+  inherited.
+  - **It tells where each law that applies came from.** A law in some lineage entry's `applicable_laws`
+    was inherited, from that input. One that no entry carries was added by the product's definition. Each
+    inherited law that stopped is in `laws_not_inherited`. The model checks all three together, so the
+    effective set never differs from the inputs' without the version saying how.
+  - **It does not hold everything the definition declared.** Two declarations leave no trace: adding a law
+    that an input already carries, which reads as inherited, and a break for a law that no input carries.
+    Neither changes which laws apply to that version. They matter when an input changes later: a law can
+    then read as added where the definition never moved.
+  - **The definition has both**, and it is inserted once and never updated
+    (`tests/unit/test_definitions.py`), so today it is still the one each version was computed under. That
+    ends when #31 makes definitions editable. ADR 0007, decision 6, already requires each version to name
+    its definition's version before then, and this is a second reason for it.
+- 2026-12-16 (#217): **Prior art missed.** "What this ADR adds is narrower" was written without two works
+  on propagating policies along a data flow: Daga et al. (2015) and Zhao et al. (2021). Nor does it
+  mention that Microsoft Purview keeps a justification for a lowered label. ADR 0012 cites them and
+  restates what remains.
