@@ -1,8 +1,12 @@
 # ADR 0010: A compliance tag declares which law applies, never that it is met
 
 - Date: 2026-12-13
-- Status: proposed. The agent's recommendation under the maintainer's decision R9 (2026-12-12) and
-  steer (2026-12-13). The steer settles decision 1. The rest is the agent's.
+- Status: accepted. The agent's recommendation under the maintainer's decision R9 (2026-12-12) and
+  steer (2026-12-13), which settles decision 1. Approved by the maintainer on 2026-12-15, except
+  decision 4: for products it is superseded by
+  [ADR 0011](0011-laws-propagate-with-recorded-breaks.md) (2026-12-16), under which a product inherits
+  its inputs' laws unless it declares a break with a reason. The second bad consequence below, a
+  product's laws not checked against its inputs', goes with it.
 - Implementation: #177, in two PRs: records name their schema, then the member.
 
 ## Context and problem statement

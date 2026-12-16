@@ -43,7 +43,8 @@ Why the instances share a cause, so the claim reaches past them.
 The checks that now stand where each instance was, and what has none.
 
 ### Limits
-What it does not show; threats to validity.
+What it does not show; threats to validity. A claim that reaches past the instances, such as
+"a limit of the approach", names the open issues that were checked for a change that would refute it.
 
 ### In the dissertation
 Where it lands, by section.
@@ -404,9 +405,12 @@ Instance 4 lost three things, and only one of them is structural:
   - The months form a finite set, so the rule could be enumerated as one `if`/`then` per month,
     about 120,000 of them. That is a schema no reader would audit, not an expression of the rule.
   - So the loss belongs to the pair of rule and target language, not to this generator. Any
-    platform that enforces a relation between two values in code and publishes JSON Schema as its
-    contract publishes a contract weaker than its enforcement. Avro and Protocol Buffers, which
-    constrain types only, lose more.
+    platform that enforces in code a relation between two values, over a domain too large or too
+    open to enumerate, and publishes JSON Schema as its contract, publishes a contract weaker than
+    its enforcement. Avro and Protocol Buffers, which constrain types only, lose more.
+  - The domain's size is part of the claim. ADR 0011's rule also relates two values, the laws a
+    product's inputs carry and the laws it declares. It can be published whole, one clause per law,
+    because the set of laws is small and closed (#200).
 - **Contingent: the timestamp's format.** It is an annotation by default in 2020-12. A generated
   `pattern`, or the format-assertion vocabulary, would assert it, so the language can say it and
   the generator did not.
@@ -447,6 +451,10 @@ question to answer rule by rule.
     specification, not something observed here. This platform supplies one rule that needs it.
   - The generalization is therefore an argument from the language, not a count of instances. It
     holds wherever a platform's rules include a relation the contract language cannot state.
+  - **Checked against the open backlog** (2026-12-16). #178 removes the two contingent losses, which
+    is why they are not part of the claim. #200 publishes a relation between two values, which
+    refuted the first wording ("a relation between two values") and added the condition on the
+    domain. No other open issue changes what the contract can state.
 - **Not every loss in instance 4 is structural.** The format and the coercion are contingent (see
   the mechanism). Presenting them as limits of the language would be wrong, since #178 removes them.
 - **Selection.** The reading looked for gaps in this surface, so it shows that drift happened, not
