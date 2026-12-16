@@ -6,13 +6,13 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #206 the case study's real data, and the analytical claim about schedules
-- Active branch: docs/m6-real-data-and-schedules
-- Last merged PR: #218 ✓ feat(evaluation): a register of the dissertation's claims, checked against its history
-- Next action: #206 on a new branch `docs/m6-real-data-and-schedules` recorded as active at once: split it
-  from #215 (real series against experts), name the exact IBGE and SEADE series and keep their revisions
-  as a file, replace the comparison of D-047 with an analytical claim about schedules (a divergence row
-  and a row in `docs/evaluation/CLAIMS.md`), and rewrite threat I2. Then #213 the scope, and #198.
+- Active issue: #213 the scope: a general architecture, validated in a public institution
+- Active branch: none
+- Last merged PR: #219 ✓ docs(evaluation): real public series, and an analytical claim about schedules
+- Next action: #213 on a new branch `docs/m2-scope` recorded as active at once: state the scope in
+  `DISSERTATION_CONTEXT.md` with the qualification's ambiguity, record it as a divergence row, make the
+  other documents agree, and guard the domain against the terms of one sector or country with a test and
+  a row in `docs/evaluation/CLAIMS.md`. Then #198.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -189,7 +189,8 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    restriction, with #203 as its application; #212 ✓ (#218 ✓) the claims register, which #216 (M6)
    audits cold;
    #213 the scope, a general architecture validated in a public institution; #215 (M6) SEADE's experts,
-   split from #206;
+   split from #206, which keeps the real data and needs no access (#219 ✓, D-050: the analytical claim
+   about schedules);
    #198; #26 ODPS and ODCS; #178 the ADR on what a schema promises against the validator, before #28
    SPEC, which follows it; #214 the laws leave the domain model, after #178 and before #28; #189 each
    governance claim converged with its enforcement, after #178; #180 a `dct:conformsTo` that resolves;
