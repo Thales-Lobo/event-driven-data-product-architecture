@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #198 the codes of an annotated record expand to the concepts DCAT publishes
-- Active branch: none
+- Active branch: fix/m2-annotated-codes
 - Last merged PR: #220 ✓ docs(adr): the architecture is general, and a public institution validates it
 - Next action: #198 on the branch `fix/m2-annotated-codes`, recorded as active at once: each code and the
   business domain expand to the IRI of the DCAT projection, checked with a second JSON-LD processor
