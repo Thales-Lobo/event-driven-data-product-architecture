@@ -53,6 +53,6 @@ The questions are those of §3.1 (p. 11–12), with the requirements of §2.7 ea
 | Proposal: persistence and re-runability | §4.7 | RQ4 | ADR 0003, ADR 0009 | D-003, D-006, D-018, D-022, D-038, D-042 | F-001 | `tests/unit/test_definitions.py` |
 | Proposal: discovery | §4.8 | RQ1, RQ2 | ADR 0007 | D-013, D-015, D-028 | — | `API.md`, `tests/integration/test_catalog_routes.py` |
 | Proposal: the deployment view (Fig. 4.1) | Ch. 4 | RQ2 | ADR 0001 | D-001, D-007, D-017, D-025 | — | `ARCHITECTURE.md`, `tests/unit/test_architecture.py` |
-| Evaluation | §4.10, §5.3 | all | — | D-010, D-015, D-018, D-020, D-023, D-047 | F-001, F-002, F-003 | `evaluation/`, its threats to validity included; #52, #53, #54, #64, #152, #206; `tests/e2e/test_gdp_propagation.py`, `WALKTHROUGH.md` |
+| Evaluation | §4.10, §5.3 | all | — | D-010, D-015, D-018, D-020, D-023, D-047 | F-001, F-002, F-003 | `evaluation/`, with its threats to validity and its ledger of measures; #52, #53, #54, #64, #152, #206; `tests/e2e/test_gdp_propagation.py`, `WALKTHROUGH.md` |
 | Method: how the artifact was built and recorded | — (added by the dissertation) | — | ADR 0002, ADR 0008 | — | F-002 | `CONTRIBUTING.md`, `TESTING.md`, `scripts/check_record.py`, `scripts/check_plan_sync.py` |
 | Results and discussion | — (added by the dissertation) | all | — | D-018, D-035, D-038, D-043, D-046 | F-001, F-002, F-003 | `FINDINGS.md` |

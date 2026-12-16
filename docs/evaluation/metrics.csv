@@ -1,0 +1,69 @@
+date,milestone,at,commit,metric,scope,value,unit,basis,source
+2026-12-07,M1,close,5316a7a2f7b3,coverage,domain,100.00,percent,remeasured,scripts/coverage_by_layer.py (unit)
+2026-12-07,M1,close,5316a7a2f7b3,coverage,adapters/standards,16.88,percent,remeasured,scripts/coverage_by_layer.py (unit)
+2026-12-07,M1,close,5316a7a2f7b3,coverage,adapters/sources,85.94,percent,remeasured,scripts/coverage_by_layer.py (unit + integration)
+2026-12-07,M1,close,5316a7a2f7b3,coverage,application,68.33,percent,remeasured,scripts/coverage_by_layer.py (unit + integration)
+2026-12-07,M1,close,5316a7a2f7b3,coverage,infrastructure,58.58,percent,remeasured,scripts/coverage_by_layer.py (unit + integration)
+2026-12-07,M1,close,5316a7a2f7b3,coverage,config,93.55,percent,remeasured,scripts/coverage_by_layer.py (unit + integration)
+2026-12-07,M1,close,5316a7a2f7b3,coverage,api,22.62,percent,remeasured,scripts/coverage_by_layer.py (unit + integration)
+2026-12-07,M1,close,5316a7a2f7b3,coverage,orchestrator,0.00,percent,remeasured,scripts/coverage_by_layer.py (unit + integration)
+2026-12-07,M1,close,5316a7a2f7b3,coverage,catalog,0.00,percent,remeasured,scripts/coverage_by_layer.py (unit + integration)
+2026-12-07,M1,close,5316a7a2f7b3,coverage,total,43.15,percent,remeasured,coverage.py (unit + integration)
+2026-12-07,M1,close,5316a7a2f7b3,tests,integration,7,count,remeasured,pytest --junitxml
+2026-12-07,M1,close,5316a7a2f7b3,tests,unit,82,count,remeasured,pytest --junitxml
+2026-12-07,M2,#103,f00e12c86da5,mutation_score,domain.metadata,100.0,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,f00e12c86da5,mutants_scored,domain.metadata,3,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,f00e12c86da5,mutation_score,application.business_rules,80.0,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,f00e12c86da5,mutants_scored,application.business_rules,10,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,f00e12c86da5,mutation_score,adapters.standards.dcat,16.2,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,f00e12c86da5,mutants_scored,adapters.standards.dcat,569,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,f00e12c86da5,mutation_score,adapters.standards.prov,16.3,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,f00e12c86da5,mutants_scored,adapters.standards.prov,416,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,f00e12c86da5,mutation_score,adapters.standards.openlineage,10.5,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,f00e12c86da5,mutants_scored,adapters.standards.openlineage,323,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,f00e12c86da5,mutation_score,adapters.standards.identity,8.8,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,f00e12c86da5,mutants_scored,adapters.standards.identity,34,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,f00e12c86da5,mutation_score,total,15.4,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,f00e12c86da5,mutants_scored,total,1355,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,4818dcc01482,mutation_score,domain.metadata,100.0,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,4818dcc01482,mutants_scored,domain.metadata,3,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,4818dcc01482,mutation_score,application.business_rules,80.0,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,4818dcc01482,mutants_scored,application.business_rules,10,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,4818dcc01482,mutation_score,adapters.standards.dcat,72.2,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,4818dcc01482,mutants_scored,adapters.standards.dcat,553,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,4818dcc01482,mutation_score,adapters.standards.identity,67.6,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,4818dcc01482,mutants_scored,adapters.standards.identity,34,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,4818dcc01482,mutation_score,adapters.standards.prov,45.0,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,4818dcc01482,mutants_scored,adapters.standards.prov,416,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,4818dcc01482,mutation_score,adapters.standards.openlineage,10.5,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,4818dcc01482,mutants_scored,adapters.standards.openlineage,323,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,4818dcc01482,mutation_score,total,48.8,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#103,4818dcc01482,mutants_scored,total,1339,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#123,6af38447daa7,mutation_score,domain.metadata,100.0,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#123,6af38447daa7,mutants_scored,domain.metadata,3,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#123,6af38447daa7,mutation_score,application.business_rules,80.0,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#123,6af38447daa7,mutants_scored,application.business_rules,10,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#123,6af38447daa7,mutation_score,adapters.standards.dcat,98.2,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#123,6af38447daa7,mutants_scored,adapters.standards.dcat,553,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#123,6af38447daa7,mutation_score,adapters.standards.prov,95.5,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#123,6af38447daa7,mutants_scored,adapters.standards.prov,418,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#123,6af38447daa7,mutation_score,adapters.standards.identity,67.6,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#123,6af38447daa7,mutants_scored,adapters.standards.identity,34,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#123,6af38447daa7,mutation_score,adapters.standards.openlineage,10.5,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#123,6af38447daa7,mutants_scored,adapters.standards.openlineage,323,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#123,6af38447daa7,mutation_score,total,75.3,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#123,6af38447daa7,mutants_scored,total,1341,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#124,b49dd1b36589,mutation_score,domain.metadata,100.0,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#124,b49dd1b36589,mutants_scored,domain.metadata,3,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#124,b49dd1b36589,mutation_score,application.business_rules,80.0,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#124,b49dd1b36589,mutants_scored,application.business_rules,10,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#124,b49dd1b36589,mutation_score,adapters.standards.dcat,98.2,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#124,b49dd1b36589,mutants_scored,adapters.standards.dcat,553,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#124,b49dd1b36589,mutation_score,adapters.standards.openlineage,97.0,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#124,b49dd1b36589,mutants_scored,adapters.standards.openlineage,402,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#124,b49dd1b36589,mutation_score,adapters.standards.prov,95.5,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#124,b49dd1b36589,mutants_scored,adapters.standards.prov,418,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#124,b49dd1b36589,mutation_score,adapters.standards.identity,67.6,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#124,b49dd1b36589,mutants_scored,adapters.standards.identity,34,count,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#124,b49dd1b36589,mutation_score,total,96.2,percent,recorded,"docs/TESTING.md, Mutation score"
+2026-12-07,M2,#124,b49dd1b36589,mutants_scored,total,1420,count,recorded,"docs/TESTING.md, Mutation score"

@@ -236,6 +236,10 @@ jobs:
         run: python3 scripts/check_record.py --base "origin/${BASE_REF:-main}"
       - name: The divergence log in force is current
         run: python3 scripts/export_divergences.py --check
+      - name: The ledger of measures only grows, and no milestone closes without its rows
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 scripts/metrics_ledger.py check --base "origin/${BASE_REF:-main}"
 
   plan:
     name: plan (PLAN.md vs GitHub)

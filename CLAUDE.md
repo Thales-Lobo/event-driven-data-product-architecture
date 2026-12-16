@@ -27,6 +27,7 @@ uv run ruff format --check . && uv run ruff check . && uv run mypy src scripts t
 uv run pytest -m unit                                    # fast, no Docker
 uv run pytest -m "unit or integration" --cov            # CI test job + gate (Docker)
 uv run pytest -m e2e                                     # against the running stack
+python3 scripts/metrics_ledger.py table coverage          # a measure over time (docs/evaluation/metrics.csv)
 ```
 
 ## Critical: rebuild after changes
@@ -141,6 +142,10 @@ between any two steps, so it must be true at every moment:
   be after the merge: `Last merged PR` is this PR, the issues it closes are ticked, `Active branch`
   is none, `Next action` is the next task. Then `gh pr merge --auto --squash`: GitHub merges once
   `ok` is green on that commit, and work moves to the next unit without waiting.
+- **Closing a milestone.** The PR that marks it done in PLAN.md appends its measures to
+  `docs/evaluation/metrics.csv` (the commands are in `docs/evaluation/README.md`); the `record` job
+  fails otherwise. Rows are only added. A threat to validity goes into `docs/evaluation/THREATS.md` in
+  the PR that raises it.
 - **Never poll.** No sleep loops on `gh pr view`, an endpoint or a table: block on the event, with
   a bound, and only when the next task needs the result (`CONTRIBUTING.md`, Waiting).
 - **Changes outside your own PRs** (merging a Dependabot PR, closing an issue by hand, a maintainer
