@@ -38,7 +38,8 @@ curl http://localhost:8001/data-products/monthly_gdp/periods/2026-01
 
 The catalog serves GDP for 2026-01 **v1 = 0.4 × 112.5 + 0.6 × 340.8 = 249.48**. Its
 `composition_lineage` pins the exact inputs, `2026-01 v1` of both, each with the moment it was
-read.
+read and the laws it is under. Services revenue is under the LGPD and GDP is not, so GDP's
+`laws_not_inherited` names the law and says why it stops there (ADR 0011).
 
 Each ingestion committed a version, then published `base_data.updated`. The orchestrator consumed
 the event, found that `monthly_gdp` depends on that input, read each input's latest version *for the

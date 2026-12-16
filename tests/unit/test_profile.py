@@ -232,9 +232,11 @@ def _product() -> dict[str, Any]:
                     reference_period="2026-01",
                     version=1,
                     timestamp_used=AT,
+                    applicable_laws=["not_applicable"],
                 )
                 for dependency in (I, S)
             ],
+            laws_not_inherited=[],
             rule_id="calc_gdp_weighted_avg",
             rule_version="v2.1",
         ),

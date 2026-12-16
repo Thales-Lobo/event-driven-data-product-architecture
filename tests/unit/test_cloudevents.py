@@ -136,8 +136,10 @@ def test_the_message_and_the_provenance_name_one_trigger() -> None:
                 reference_period="2026-01",
                 version=2,
                 timestamp_used=AT,
+                applicable_laws=["not_applicable"],
             )
         ],
+        laws_not_inherited=[],
         rule_id="calc_gdp_weighted_avg",
         triggered_by=UPDATED.base_data_id,
         triggered_by_version=UPDATED.version,

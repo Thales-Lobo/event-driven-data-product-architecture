@@ -103,7 +103,12 @@ api loads reaches a Kafka consumer, and nothing the orchestrator loads reaches a
 - **Four dimensions + provenance** in JSONB, validated by Pydantic models with `extra="forbid"`
   before persistence (D-004, D-008). `technical`, `operational`, `business` and `governance` blocks;
   Base Data adds `provenance`. Products add `composition_lineage` (`min_length=1`: exact upstream
-  id, reference period, version and timestamp), `rule_id`, `rule_version` and `triggered_by[_version]` (D-005).
+  id, reference period, version, timestamp and laws), `rule_id`, `rule_version` and
+  `triggered_by[_version]` (D-005).
+- **Laws follow the lineage** (ADR 0011). A product version is under every law its input versions are
+  under. Its definition can add a law, or stop an inherited one with a reason, which the version then
+  records in `laws_not_inherited`. The orchestrator derives both at each recalculation, so a change in
+  an input's laws reaches its products as any other change does: through the event of a new version.
 - **Reference periods** (ADR 0003, D-021, D-022). `reference_period` is a `YYYY-MM` month. Base
   Data and products are identified by `(id, reference_period, version)`, so a retroactive
   correction is a new version of the old period. An event for period P recomputes P only, from

@@ -33,23 +33,27 @@ import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
+from pydantic import TypeAdapter
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlmodel import col
 
 from datamesh.adapters.standards import cloudevents, openlineage
-from datamesh.adapters.standards.json_schema import RECORD_SCHEMAS
+from datamesh.adapters.standards.json_schema import RECORD_SCHEMAS, read_record
 from datamesh.application.business_rules import get_rule
 from datamesh.config import Settings
 from datamesh.domain.events import BaseDataUpdatedEvent, DataProductRecalculatedEvent
 from datamesh.domain.metadata import (
+    BaseDataMetadata,
     BusinessMetadata,
     CompositionLineageEntry,
     DataProductMetadata,
     GovernanceMetadata,
+    LawNotInherited,
     OperationalMetadata,
     QualityStatus,
     TechnicalMetadata,
+    compose_laws,
 )
 from datamesh.infrastructure import metrics
 from datamesh.infrastructure.kafka_producer import EventProducer
@@ -59,6 +63,9 @@ from datamesh.infrastructure.models import (
     DataProductDefinition,
     DataProductRecord,
 )
+
+#: A definition's breaks, as its JSONB column stores them.
+_BREAKS = TypeAdapter(list[LawNotInherited])
 
 
 @dataclass(frozen=True)
@@ -139,12 +146,14 @@ class ProductRecalculationService:
                         complete = False
                         break
                     inputs[dependency_id] = latest.value
+                    declared = read_record(BaseDataMetadata, latest).governance
                     lineage.append(
                         CompositionLineageEntry(
                             base_data_id=latest.base_data_id,
                             reference_period=latest.reference_period,
                             version=latest.version,
                             timestamp_used=latest.created_at,
+                            applicable_laws=declared.applicable_laws,
                         )
                     )
 
@@ -161,6 +170,18 @@ class ProductRecalculationService:
                     session, definition.product_id, period
                 )
 
+                # An input under a law brings it here unless the definition says why not
+                # (ADR 0011). A change in an input's laws needs no mechanism of its own:
+                # it is a new version, whose event is what started this recalculation.
+                governance = GovernanceMetadata.model_validate(
+                    definition.governance_metadata
+                )
+                laws, not_inherited = compose_laws(
+                    added=governance.applicable_laws,
+                    lineage=lineage,
+                    breaks=_BREAKS.validate_python(definition.laws_not_inherited),
+                )
+
                 metadata = DataProductMetadata(
                     technical=TechnicalMetadata(
                         source_system="internal_orchestrator",
@@ -175,10 +196,11 @@ class ProductRecalculationService:
                         definition.business_metadata
                     ),
                     governance=GovernanceMetadata.model_validate(
-                        definition.governance_metadata
+                        {**governance.model_dump(), "applicable_laws": laws}
                     ),
                     reference_period=period,
                     composition_lineage=lineage,
+                    laws_not_inherited=not_inherited,
                     rule_id=definition.rule_id,
                     rule_version=definition.rule_version,
                     triggered_by=base_data_id,

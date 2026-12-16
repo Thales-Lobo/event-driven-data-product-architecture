@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import json
 import uuid
-from collections.abc import AsyncIterator, Iterator, Mapping
+from collections.abc import AsyncIterator, Iterator, Mapping, Sequence
 from typing import Any, Self
 
 import pytest
@@ -30,6 +30,7 @@ from datamesh.config import Settings
 from datamesh.domain.events import BaseDataUpdatedEvent, DataProductRecalculatedEvent
 from datamesh.domain.ingestion import IngestionPayload
 from datamesh.domain.metadata import (
+    ApplicableLaw,
     BusinessMetadata,
     GovernanceMetadata,
     SensitivityLevel,
@@ -230,6 +231,7 @@ def payload(
     period: str = "2026-01",
     sensitivity: SensitivityLevel = SensitivityLevel.INTERNAL,
     update_frequency: UpdateFrequency = "monthly",
+    laws: Sequence[ApplicableLaw] = ("not_applicable",),
 ) -> IngestionPayload:
     return IngestionPayload(
         base_data_id=base_data_id,
@@ -242,7 +244,7 @@ def payload(
         governance=GovernanceMetadata(
             owner_domain="test",
             sensitivity_level=sensitivity,
-            applicable_laws=["not_applicable"],
+            applicable_laws=list(laws),
         ),
     )
 

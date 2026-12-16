@@ -202,7 +202,7 @@ SCHEMAS: dict[str, Schema] = {
         ),
         Schema(
             "DataProductMetadata",
-            "2.0.0",
+            "3.0.0",
             "open",
             DataProductMetadata,
             "The metadata of one Data Product version, as the control plane stores it.",

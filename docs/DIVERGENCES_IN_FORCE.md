@@ -9,7 +9,7 @@ current state without reading a chain.
 
 [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) is the record, and it is append-only; this is
 a view of it ([ADR 0008](adr/0008-the-record-changes-only-forward.md), decision 8).
-Of its 47 rows, 44 are in force and 3 are superseded whole. A row in
+Of its 48 rows, 45 are in force and 3 are superseded whole. A row in
 force may still have a part superseded or corrected by a later row, or its gap closed,
 and its entry says which. Each row's research question and dissertation section are
 in [`THESIS_MAP.md`](THESIS_MAP.md).
@@ -23,7 +23,9 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | §2.4 | [D-032](#d-032) |
 | §2.5 | [D-013](#d-013), [D-027](#d-027), [D-034](#d-034), [D-037](#d-037) |
 | §2.6 | [D-017](#d-017), [D-043](#d-043) |
-| §2.7 | [D-024](#d-024), [D-044](#d-044) |
+| §2.7 | [D-024](#d-024), [D-044](#d-044), [D-048](#d-048) |
+| §3.3.3 | [D-048](#d-048) |
+| §3.5 | [D-048](#d-048) |
 | §4.3 | [D-009](#d-009), [D-012](#d-012) |
 | §4.4 | [D-034](#d-034) |
 | §4.4.2 | [D-011](#d-011), [D-019](#d-019), [D-021](#d-021), [D-023](#d-023), [D-038](#d-038) |
@@ -42,7 +44,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | §5.3 | [D-021](#d-021), [D-023](#d-023), [D-042](#d-042) |
 | Fig. 4.1 | [D-001](#d-001), [D-007](#d-007), [D-017](#d-017), [D-025](#d-025) |
 | Listing 4.1 | [D-003](#d-003), [D-004](#d-004), [D-006](#d-006), [D-021](#d-021), [D-032](#d-032), [D-036](#d-036) |
-| Listing 4.2 | [D-003](#d-003), [D-004](#d-004), [D-019](#d-019), [D-021](#d-021), [D-022](#d-022), [D-044](#d-044), [D-045](#d-045), [D-046](#d-046) |
+| Listing 4.2 | [D-003](#d-003), [D-004](#d-004), [D-019](#d-019), [D-021](#d-021), [D-022](#d-022), [D-044](#d-044), [D-045](#d-045), [D-046](#d-046), [D-048](#d-048) |
 | Phase 2 | [D-002](#d-002) |
 | none cited | [D-014](#d-014) |
 
@@ -446,6 +448,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | Qualification | §4.4.4 (p. 23): metadata with "missing compliance tags" is rejected. Listing 4.2 (p. 22): `"compliance_tags": ["LGPD_compliant"]`. §2.7 (p. 10), SE: "strict adherence to privacy laws (e.g., the Brazilian LGPD)", sharing "consolidated indicators without exposing the sensitive raw data that fueled them". |
 | What holds | **Concretizes** what a compliance tag is, which the text leaves open, and **refines** Listing 4.2's example. A tag declares which law applies to a version, never that the law is met, so `LGPD_compliant` is retired. The member becomes `governance.applicable_laws`: a required, non-empty set of codes from a closed set. `lgpd` is published as `dpv:hasApplicableLaw` with the LGPD's LexML URN (`urn:lex:br:federal:lei:2018-08-14;13709`), and `not_applicable` as `dpv:hasApplicableLaw dpv:NotApplicable`, excluding any other code. The W3C Data Privacy Vocabulary 2.3, a Community Group report, supplies the relation and the "none" term but has no Brazilian law, so the platform coins only the scheme, `edp:applicableLaws`. Base Data declares its laws through its connector, a product through its definition; the platform does not check a product's laws against its inputs'. The record schemas go to 2.0.0 and records name their schema. D-040's gap stays open until #177 implements this. |
 | Superseded in part by | [D-046](#d-046): that the change "refines Listing 4 |
+| Superseded in part by | [D-048](#d-048): that "the platform does not check a product's laws against its inputs'" |
 | Cited by later rows | [D-045](#d-045) |
 | Impact | §4.4.4 states the rule: every version declares the laws that apply, from a published scheme, with "none" declared explicitly, and the write is rejected otherwise. Listing 4.2's example becomes `"applicable_laws": ["lgpd"]`. §2.4's governance dimension names DPV and LexML. §2.7's SE scenario says that GDP declares no applicable law while its services input declares the LGPD, by the definition's declaration, not by a check. |
 | Logged | 2026-12-13, M2 decision: ADR 0010 (#177), under the maintainer's R9 and steer |
@@ -477,6 +480,15 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | What holds | **Refines** §1.2 and §1.3: the performance experiments **characterize this system and compare it with nothing** ([`evaluation/`](evaluation/README.md)). No reduction in latency is claimed as a result. What is claimed is measured: how the system behaves at a stated load on a stated host, that a correction reaches the product with no schedule and nobody intervening (#64), and that no update is lost (#51). That a schedule of period T adds a wait of T/2 on average is given as arithmetic about schedules, apart from the results. |
 | Impact | §1.3's third contribution drops "to reduce latency": it becomes a characterization of event-driven recalculation, and of the consistency it keeps. §1.2's goal says "characterize" in place of "evaluate the shift from". §4.10.1 stands, and adds that nothing is compared. The evaluation chapter takes its threats from `evaluation/THREATS.md`. |
 | Logged | 2026-12-16, M2, the maintainer's steer of 2026-12-15 (#201) |
+
+### D-048
+
+| | |
+|---|---|
+| Qualification | §3.5 (p. 16), the literature's answer to RQ3: mechanisms "automatically propagate global rules, including sensitive data tagging". §3.3.3 (p. 14): tags propagate "through downstream products" (Wider et al., 2023). §2.7 (p. 10), SE: sharing "consolidated indicators without exposing the sensitive raw data that fueled them". Listing 4.2 (p. 22) has no relation between a product's tags and its inputs'. |
+| What holds | **Extends** Listing 4.2. **Supersedes part of D-044**: that "the platform does not check a product's laws against its inputs'". A product version is under every law its input versions are under. Its definition can add a law, or stop an inherited one by naming it and giving a reason. Each `composition_lineage` entry carries its input's `applicable_laws`, and the required member `laws_not_inherited` holds each law that stops and why. One rule relates them, in the model and in the published `DataProductMetadata` 3.0.0: the laws the inputs carry and the product does not are exactly those it gives a reason for. The orchestrator derives both members at each recalculation, so a change in an input's laws reaches its products through the event of the input's new version. GDP stops the LGPD of its services input, and the catalog publishes that with DPV's `dpv:hasApplicability` and `dpv:hasJustification`. |
+| Impact | §4.4.2 says that obligations follow the lineage, and Listing 4.2 gains both members. §2.7's SE scenario shows GDP stopping the LGPD with its reason. Propagation with a local override is credited to Wider et al. (2023), whose overrides need central approval; the dissertation claims only the recorded reason in an immutable version, its check in the published contract, and propagation by the control plane's own events. It says that composition over several levels is argued until #38. |
+| Logged | 2026-12-16, M2, #200 (ADR 0011, implemented) |
 
 ## Superseded whole
 

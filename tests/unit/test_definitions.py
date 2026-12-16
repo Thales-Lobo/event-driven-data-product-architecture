@@ -19,7 +19,7 @@ DEFINITION = "DataProductDefinition"
 #: The definition's columns, which an assignment to a loaded row would change.
 COLUMNS = frozenset(
     {"product_id", "rule_id", "rule_version", "dependencies", "business_metadata"}
-    | {"governance_metadata"}
+    | {"governance_metadata", "laws_not_inherited"}
 )
 
 

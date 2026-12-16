@@ -13,9 +13,16 @@ from __future__ import annotations
 from collections.abc import Sequence
 from datetime import datetime
 from enum import StrEnum
-from typing import Annotated, Any, Literal, Self
+from typing import Annotated, Any, Literal, Self, get_args
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 
 #: The period an observation refers to (ADR 0003, decision 6): a month, ``YYYY-MM``.
 #: It is the case study's frequency, ISO 8601, and a valid SDMX ``TIME_PERIOD``.
@@ -41,11 +48,14 @@ UpdateFrequency = Literal[
 ]
 
 
-#: The laws a version can declare as applying to it (ADR 0010). A closed set, so an
-#: unknown law is rejected here instead of published as a term nobody defined; the
-#: standards projection maps each to the law's identifier. ``not_applicable`` declares
-#: that none applies: absence is stated, never inferred from an empty list.
-ApplicableLaw = Literal["lgpd", "not_applicable"]
+#: The laws the platform knows (ADR 0010). A closed set, so an unknown law is rejected
+#: here instead of published as a term nobody defined; the standards projection maps each
+#: to the law's identifier.
+Law = Literal["lgpd"]
+
+#: What a version can declare: the laws that apply to it, or ``not_applicable``, that none
+#: does. Absence is stated, never inferred from an empty list.
+ApplicableLaw = Literal[Law, "not_applicable"]
 
 #: ``not_applicable`` excludes any law, in the published schema too: JSON Schema can say
 #: it, so the contract states the same rule the validator runs (F-003).
@@ -54,6 +64,25 @@ _NONE_EXCLUDES_LAWS: dict[str, Any] = {
     "if": {"contains": {"const": "not_applicable"}},
     "then": {"maxItems": 1},
 }
+
+
+def _declared_once(laws: list[ApplicableLaw]) -> list[ApplicableLaw]:
+    if len(set(laws)) != len(laws):
+        msg = f"applicable_laws repeats a law: {laws}"
+        raise ValueError(msg)
+    if "not_applicable" in laws and len(laws) > 1:
+        msg = f"not_applicable excludes every law: {laws}"
+        raise ValueError(msg)
+    return laws
+
+
+#: The laws of one version, as that version declares them and as a product's lineage
+#: repeats them: at least one code, each once, ``not_applicable`` alone.
+ApplicableLaws = Annotated[
+    list[ApplicableLaw],
+    AfterValidator(_declared_once),
+    Field(min_length=1, json_schema_extra=_NONE_EXCLUDES_LAWS),
+]
 
 
 class SensitivityLevel(StrEnum):
@@ -125,25 +154,12 @@ class GovernanceMetadata(BaseModel):
     owner_domain: str
     sensitivity_level: SensitivityLevel = SensitivityLevel.INTERNAL
     access_control: str = "restricted_internal"
-    applicable_laws: list[ApplicableLaw] = Field(
-        min_length=1,
+    applicable_laws: ApplicableLaws = Field(
         description=(
             "The laws that apply to the version, never a claim that they are met."
             " not_applicable declares that none does."
         ),
-        json_schema_extra=_NONE_EXCLUDES_LAWS,
     )
-
-    @model_validator(mode="after")
-    def _laws_are_declared_once(self) -> Self:
-        laws = self.applicable_laws
-        if len(set(laws)) != len(laws):
-            msg = f"applicable_laws repeats a law: {laws}"
-            raise ValueError(msg)
-        if "not_applicable" in laws and len(laws) > 1:
-            msg = f"not_applicable excludes every law: {laws}"
-            raise ValueError(msg)
-        return self
 
 
 class Provenance(BaseModel):
@@ -165,6 +181,10 @@ class CompositionLineageEntry(BaseModel):
     ``(reference_period, version)`` pair that identifies it (ADR 0003) -- and
     ``timestamp_used``. This is what enables re-runability: an auditor can prove
     why an indicator held value X at moment Y even after sources were revised.
+
+    ``applicable_laws`` repeats what the pinned version declared. That version never
+    changes, so the copy cannot go stale, and it lets one document show which input
+    brought a law to the product (ADR 0011).
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -173,6 +193,24 @@ class CompositionLineageEntry(BaseModel):
     reference_period: ReferencePeriod
     version: int
     timestamp_used: datetime
+    applicable_laws: ApplicableLaws = Field(
+        description="The laws that the pinned input version declares."
+    )
+
+
+class LawNotInherited(BaseModel):
+    """A law that an input carries and the product does not, and why (ADR 0011).
+
+    The reason is the domain's claim about the output, for instance that no person can be
+    identified from it. The platform checks that it is given, never that it is true. Who
+    makes it is the version's ``owner_domain``.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    law: Law
+    # A pattern rather than stripping, because the published schema can state a pattern.
+    reason: str = Field(pattern=r"\S", description="Why the law stops at this product.")
 
 
 def require_aligned(
@@ -192,6 +230,104 @@ def require_aligned(
                 f"product's period {reference_period}"
             )
             raise ValueError(msg)
+
+
+def laws_carried(lineage: Sequence[CompositionLineageEntry]) -> set[ApplicableLaw]:
+    """Every law that at least one of the inputs is under."""
+    carried = {law for entry in lineage for law in entry.applicable_laws}
+    return carried - {"not_applicable"}
+
+
+def require_explained(
+    applicable: Sequence[ApplicableLaw],
+    lineage: Sequence[CompositionLineageEntry],
+    not_inherited: Sequence[LawNotInherited],
+) -> None:
+    """Reject laws that do not follow from the inputs' (ADR 0011, decision 5).
+
+    The laws the inputs carry and the version does not are exactly those it gives a reason
+    for. So a law cannot be lost by leaving it out, and a reason cannot be given for a law
+    that was never there or that still applies.
+    """
+    dropped = laws_carried(lineage) - set(applicable)
+    explained = [item.law for item in not_inherited]
+    if unexplained := dropped - set(explained):
+        msg = (
+            f"the inputs are under {sorted(unexplained)}, and the product neither"
+            " declares it nor says in laws_not_inherited why it does not apply"
+        )
+        raise ValueError(msg)
+    if unneeded := set(explained) - dropped:
+        msg = (
+            f"laws_not_inherited explains {sorted(unneeded)}, which no input carries or"
+            " the product still declares"
+        )
+        raise ValueError(msg)
+    if len(explained) != len(dropped):
+        msg = f"laws_not_inherited explains a law more than once: {explained}"
+        raise ValueError(msg)
+
+
+def compose_laws(
+    added: Sequence[ApplicableLaw],
+    lineage: Sequence[CompositionLineageEntry],
+    breaks: Sequence[LawNotInherited],
+) -> tuple[list[ApplicableLaw], list[LawNotInherited]]:
+    """A product version's laws, and the inherited ones it drops (ADR 0011, decision 7).
+
+    It is under every law an input carries and every law its definition adds, except those
+    its definition breaks. Derived rather than declared: a definition that forgets a law
+    inherits it, instead of being refused at an event that would then block its partition.
+    A break for a law that no input carries took no effect and is not recorded.
+    """
+    carried = laws_carried(lineage)
+    applying = (carried - {item.law for item in breaks}) | set(added)
+    laws: list[ApplicableLaw] = [law for law in get_args(Law) if law in applying]
+    return laws or ["not_applicable"], [item for item in breaks if item.law in carried]
+
+
+def require_breakable(
+    added: Sequence[ApplicableLaw], breaks: Sequence[LawNotInherited]
+) -> None:
+    """Reject a definition that adds and breaks one law, or breaks it twice.
+
+    Checked when the definition is registered: whether a break is needed depends on the
+    inputs' versions, but these contradictions do not.
+    """
+    laws = [item.law for item in breaks]
+    if contradicted := set(laws) & set(added):
+        msg = f"the definition both adds and breaks {sorted(contradicted)}"
+        raise ValueError(msg)
+    if len(set(laws)) != len(laws):
+        msg = f"the definition breaks a law more than once: {laws}"
+        raise ValueError(msg)
+
+
+def _inherited_or_explained(law: str) -> dict[str, Any]:
+    """``require_explained`` for one law, in JSON Schema.
+
+    JSON Schema cannot relate two values of a document in general (F-003). It can here,
+    because the laws are few and known: one clause per law, written by this function.
+    """
+
+    def laws_contain(code: str) -> dict[str, Any]:
+        return {"properties": {"applicable_laws": {"contains": {"const": code}}}}
+
+    explained = {"properties": {"law": {"const": law}}}
+    return {
+        "if": {
+            "properties": {
+                "composition_lineage": {"contains": laws_contain(law)},
+                "governance": {"not": laws_contain(law)},
+            }
+        },
+        "then": {
+            "properties": {
+                "laws_not_inherited": {"contains": explained, "maxContains": 1}
+            }
+        },
+        "else": {"properties": {"laws_not_inherited": {"not": {"contains": explained}}}},
+    }
 
 
 class BaseDataMetadata(BaseModel):
@@ -217,9 +353,17 @@ class DataProductMetadata(BaseModel):
     be persisted without declaring at least one upstream dependency, making the
     lineage a hard structural invariant rather than optional documentation.
     Every entry must refer to the product's own ``reference_period``.
+
+    A law that an input carries applies to the product too, unless ``laws_not_inherited``
+    says why it does not (ADR 0011).
     """
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "allOf": [_inherited_or_explained(law) for law in get_args(Law)]
+        },
+    )
 
     technical: TechnicalMetadata
     operational: OperationalMetadata
@@ -229,6 +373,11 @@ class DataProductMetadata(BaseModel):
     # value is an observation of one period, exactly like the inputs it is computed from.
     reference_period: ReferencePeriod
     composition_lineage: list[CompositionLineageEntry] = Field(min_length=1)
+    # Required even when empty, as "no law applies" is: a product that drops nothing says
+    # so, and a reader never has to guess whether the question was asked.
+    laws_not_inherited: list[LawNotInherited] = Field(
+        description="The laws that an input carries and this version does not, and why."
+    )
     rule_id: str
     rule_version: str = "v1.0"
     # *Why* this version exists: the control-plane event that started the run.
@@ -247,4 +396,13 @@ class DataProductMetadata(BaseModel):
     @model_validator(mode="after")
     def _lineage_is_aligned(self) -> Self:
         require_aligned(self.reference_period, self.composition_lineage)
+        return self
+
+    @model_validator(mode="after")
+    def _laws_follow_from_the_inputs(self) -> Self:
+        require_explained(
+            self.governance.applicable_laws,
+            self.composition_lineage,
+            self.laws_not_inherited,
+        )
         return self

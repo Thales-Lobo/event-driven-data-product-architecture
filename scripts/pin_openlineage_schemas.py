@@ -39,7 +39,11 @@ def _events() -> list[dict[str, Any]]:
     at = datetime(2026, 1, 1, tzinfo=UTC)
     lineage = [
         CompositionLineageEntry(
-            base_data_id="x", reference_period="2026-01", version=1, timestamp_used=at
+            base_data_id="x",
+            reference_period="2026-01",
+            version=1,
+            timestamp_used=at,
+            applicable_laws=["not_applicable"],
         )
     ]
     events = []

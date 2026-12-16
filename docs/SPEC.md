@@ -21,7 +21,7 @@ it.
 | Schema | Describes | Written by | Read by | Reader |
 |---|---|---|---|---|
 | `IngestionPayload` | One reading, as a connector hands it to the ingestion plane | a source connector in this repository (no producer outside it exists yet: D-039) | `api` | closed |
-| `BaseDataMetadata` | A Base Data version's metadata, as stored | `api` | `catalog` | open |
+| `BaseDataMetadata` | A Base Data version's metadata, as stored | `api` | `catalog`; `orchestrator`, for the laws a product inherits | open |
 | `DataProductMetadata` | A product version's metadata, as stored | `orchestrator` | `catalog` | open |
 | `BaseDataUpdated` | The `data` of an `org.w3id.event-driven-data-product-architecture.base_data.updated` CloudEvent | `api` | `orchestrator`, consumers outside the image | open |
 | `DataProductRecalculated` | The `data` of an `org.w3id.event-driven-data-product-architecture.data_product.recalculated` CloudEvent | `orchestrator` | consumers outside the image (the demo, the end-to-end tests) | open |
@@ -38,7 +38,8 @@ against the validator, a schema's verdict is not the platform's.
 - **Rules across members.** `DataProductMetadata` requires every lineage entry to be of the
   product's reference period (`require_aligned`, `domain/metadata.py`). JSON Schema 2020-12 has no
   keyword that compares two members, so a schema validator accepts a product computed from another
-  period's input.
+  period's input. The rule on inherited laws also compares two members, and it *is* in the schema:
+  the laws are a small closed set, so the schema has one clause per law (ADR 0011; F-003).
 - **Formats.** The schemas say `format: date-time`, which JSON Schema 2020-12 treats as an
   annotation: a validator does not assert it unless configured to, and accepts `"yesterday"`.
 - **Coercion.** The models validate in Pydantic's lax mode, which accepts values the schema's types
@@ -96,7 +97,7 @@ dead letter. Until then:
 |---|---|---|
 | Ingestion (`api`, closed) | a payload its model rejects | `422`, with the validation errors |
 | Ingestion (`api`, closed) | source content a connector cannot parse: an empty file, a non-numeric value, a malformed TXT line | `ValueError`, answered `500` |
-| Orchestrator (open) | an event of an unknown schema or major version (`UnknownSchemaError`), or one its model rejects | retried in place like any failure, so it blocks its partition until the dead-letter topic (#49, D-020) |
+| Orchestrator (open) | an event, or an input's stored record, of an unknown schema or major version (`UnknownSchemaError`), or one its model rejects | retried in place like any failure, so it blocks its partition until the dead-letter topic (#49, D-020) |
 | Catalog (open) | a stored record of another schema or major version (`UnknownSchemaError`), or one its model rejects | not handled: the request fails with `500`, and one such record fails a whole listing |
 
 A refusal that will fail every time is retried like a transient failure. D-020 accepts that

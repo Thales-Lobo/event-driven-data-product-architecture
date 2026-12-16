@@ -16,7 +16,9 @@ from datamesh.application.business_rules import get_rule
 from datamesh.domain.metadata import (
     BusinessMetadata,
     GovernanceMetadata,
+    LawNotInherited,
     SensitivityLevel,
+    require_breakable,
 )
 from datamesh.infrastructure.models import DataProductDefinition
 
@@ -41,11 +43,20 @@ def gdp_definition() -> DataProductDefinition:
             owner_domain="macroeconomics",
             sensitivity_level=SensitivityLevel.INTERNAL,
             access_control="restricted_internal",
-            # The consolidated indicator of §2.7's SE scenario: shared without exposing
-            # the input under the LGPD. Declared by the definition, not checked against
-            # its inputs (ADR 0010, decision 4).
+            # It adds no law to those of its inputs.
             applicable_laws=["not_applicable"],
         ).model_dump(mode="json"),
+        # The consolidated indicator of §2.7's SE scenario: shared without exposing the
+        # services input, which is under the LGPD (ADR 0011).
+        laws_not_inherited=[
+            LawNotInherited(
+                law="lgpd",
+                reason=(
+                    "One weighted figure per month for the whole economy, from which no"
+                    " person can be identified (LGPD, art. 12)."
+                ),
+            ).model_dump(mode="json")
+        ],
     )
 
 
@@ -54,6 +65,10 @@ async def seed_definitions(session_factory: async_sessionmaker[AsyncSession]) ->
     definition = gdp_definition()
     # Fail at startup, not at the first event: the definition must name executable code.
     get_rule(definition.rule_id, definition.rule_version)
+    require_breakable(
+        GovernanceMetadata.model_validate(definition.governance_metadata).applicable_laws,
+        [LawNotInherited.model_validate(b) for b in definition.laws_not_inherited],
+    )
     async with session_factory() as session:
         existing = await session.scalar(
             select(DataProductDefinition).where(
