@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #206 the case study's real data, and the analytical claim about schedules
-- Active branch: none
+- Active branch: docs/m6-real-data-and-schedules
 - Last merged PR: #218 ✓ feat(evaluation): a register of the dissertation's claims, checked against its history
 - Next action: #206 on a new branch `docs/m6-real-data-and-schedules` recorded as active at once: split it
   from #215 (real series against experts), name the exact IBGE and SEADE series and keep their revisions
