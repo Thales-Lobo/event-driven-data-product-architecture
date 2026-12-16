@@ -429,7 +429,7 @@ def _linked_data(base: str) -> list[dict[str, Any]]:
         ),
         # The route wraps the plan in the full context (/data-products/{id}/definition).
         {
-            "@context": json_ld_context(),
+            "@context": json_ld_context(base),
             **prov.plan(
                 base=base,
                 rule_id="calc_gdp_weighted_avg",
@@ -479,6 +479,7 @@ def _linked_data(base: str) -> list[dict[str, Any]]:
                 ],
                 "created_at": AT.isoformat(),
             },
+            base=base,
             resource_uri=identity.product_version_uri(base, "monthly_gdp", "2026-01", 2),
             types=["dcat:Dataset", "prov:Entity"],
         ),
@@ -1281,7 +1282,7 @@ def _published_terms(documents: list[dict[str, Any]]) -> set[tuple[str, str]]:
 
 def _context_terms() -> dict[str, str]:
     """Each key the JSON-LD context declares -> the IRI it expands to."""
-    context = json_ld_context()
+    context = json_ld_context(BASE)
     expanded = {}
     for key, definition in context.items():
         if isinstance(definition, dict):

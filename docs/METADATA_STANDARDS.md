@@ -33,9 +33,20 @@ There are two kinds of projection, for two kinds of consumer:
 | **Annotation** (`?profile=jsonld` on any native endpoint) | The native JSON, unchanged, plus `@context`, `@id` and `@type` | Showing that the existing document already *is* RDF once its keys are declared |
 | **Idiomatic documents** (`/dcat`, `/prov`, `/schema-org`, `/openlineage`, `/definition`) | Each standard's own shapes | Tools that expect them: data portals, PROV reasoners, search engines, lineage servers |
 
-The annotation is lossless: the context (`GET /context.jsonld`) declares every key a native payload
-can carry, and `tests/unit/test_jsonld_context.py` walks the metadata models to keep it that way. A
-key the context did not declare would be dropped silently by any JSON-LD processor (#107).
+The annotation drops no key and invents no IRI:
+
+- **Every key is declared.** The context (`GET /context.jsonld`) declares every key a native payload can
+  carry. A key it did not declare would be dropped silently by any JSON-LD processor (#107).
+- **Every code is the concept DCAT publishes.** The update frequency, the sensitivity level, the laws and
+  the business domain expand to the same IRIs as in `/dcat` (#198). A domain is free text, so it expands
+  under this catalog's `themes/`, whatever it is called.
+- **Two codes share a concept.** `internal` and `restricted` are both `NON_PUBLIC` (see the table below),
+  so RDF does not tell them apart. The JSON still does.
+- **Five members still state text** where `/dcat` states a resource or another type: `owner_domain`,
+  `storage_format`, `schema_version`, `reference_period` and `version` (#221).
+
+`tests/unit/test_jsonld_context.py` checks all four, with two processors: rdflib and PyLD, which follows
+the JSON-LD 1.1 algorithms.
 
 ```bash
 curl -s 'http://localhost:8001/data-products/monthly_gdp?profile=jsonld' | jq 'keys'
@@ -284,7 +295,7 @@ needs which version, and which reader each schema has, is normative in [`SPEC.md
 | Claim | Evidence |
 |---|---|
 | Every published document is valid RDF, and the auditor's question has an answer | `uv run python scripts/validate_standards.py`, with the stack up: an independent parser (rdflib) reads every kind of document, then a SPARQL query over a product's PROV document answers which input versions were read, when, under which rule, and started by which event |
-| The annotation is lossless | `tests/unit/test_jsonld_context.py` |
+| The annotation drops no key, and its codes are the concepts `/dcat` publishes | `tests/unit/test_jsonld_context.py`, read by rdflib and by PyLD |
 | Identifiers are derived and period-qualified | `tests/unit/test_identity.py` |
 | Every projection keeps a version inside its own period | `tests/unit/test_projections.py` |
 | Every predicate and class published is a term its vocabulary defines; no key is dropped by a JSON-LD processor; every statement is in the default graph | `tests/unit/test_projections.py`, offline, against the terms of each vocabulary's published RDF, pinned in `tests/unit/vocabularies/` by `scripts/pin_vocabularies.py` (with the source URL and its SHA-256), and `edp:` against `EDP_CLASSES` and `EDP_PROPERTIES` (#123). A term is checked as what it is: a property used as a class fails, as does a literal whose datatype XSD does not define |

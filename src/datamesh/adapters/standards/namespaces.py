@@ -293,19 +293,22 @@ TERM_MAP: dict[str, Any] = {
     "compression": {"@id": f"{EDP}compression"},
     "schema_version": {"@id": "dct:conformsTo"},
     # operational
-    "update_frequency": {"@id": "dct:accrualPeriodicity", "@type": "@id"},
+    # A code (a closed set) is a term below, mapped to the authority's concept the DCAT
+    # projection publishes. Declared as "@id" it would be an IRI relative to the
+    # document, which nobody defines (#198).
+    "update_frequency": {"@id": "dct:accrualPeriodicity", "@type": "@vocab"},
+    **{str(code): iri for code, iri in FREQUENCY_MAP.items()},
     "last_refresh": {"@id": "dct:modified", "@type": "xsd:dateTime"},
     "data_quality_score": {"@id": f"{EDP}dataQualityScore"},
     "quality_status": {"@id": f"{EDP}qualityStatus"},
-    # business
-    "domain": {"@id": "dcat:theme", "@type": "@id"},
+    # business ("domain" is not here: it depends on the catalog, see json_ld_context)
     "description": {"@id": "dct:description"},
     "semantic_tags": {"@id": "dcat:keyword", "@container": "@set"},
     # governance
     "owner_domain": {"@id": "dct:publisher"},
-    "sensitivity_level": {"@id": "dct:accessRights", "@type": "@id"},
+    "sensitivity_level": {"@id": "dct:accessRights", "@type": "@vocab"},
+    **ACCESS_RIGHTS_MAP,
     "access_control": {"@id": f"{EDP}accessControl"},
-    # Each code is a term below, so a JSON-LD processor expands it to the law's IRI.
     "applicable_laws": {
         "@id": "dpv:hasApplicableLaw",
         "@type": "@vocab",
@@ -348,10 +351,23 @@ TERM_MAP: dict[str, Any] = {
 }
 
 
-def json_ld_context() -> dict[str, Any]:
+def theme_uri(base: str, domain: str) -> str:
+    """The concept a business domain is published as, in this catalog."""
+    return f"{base.rstrip('/')}/themes/{domain}"
+
+
+def json_ld_context(base: str) -> dict[str, Any]:
     """Return the full ``@context`` served at ``GET /context.jsonld``.
 
     Published as a standalone, dereferenceable document so consumers can resolve
     our terms without hard-coding them -- the same way DCAT-AP publishes its own.
+
+    A domain is a free string, so it cannot be a term. Its definition carries a context
+    of its own, in which any value is a concept under this catalog's themes. That context
+    starts from ``null``: otherwise a domain named like a key or a code, "business" or
+    "public", would expand to that term. It declares ``domain`` again because a JSON-LD
+    1.1 processor reads the value's type from it.
     """
-    return {**PREFIXES, **TERM_MAP}
+    theme = {"@id": f"{DCAT}theme", "@type": "@vocab"}
+    scoped = [None, {"@vocab": theme_uri(base, ""), "domain": theme}]
+    return {**PREFIXES, **TERM_MAP, "domain": {**theme, "@context": scoped}}
