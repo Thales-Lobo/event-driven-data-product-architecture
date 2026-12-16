@@ -47,10 +47,18 @@ GDP = "monthly_gdp"
 #: January's corrected GDP: the industrial correction (v2) and the services reading (v1).
 LINEAGE = [
     CompositionLineageEntry(
-        base_data_id=I, reference_period="2026-01", version=2, timestamp_used=READ
+        base_data_id=I,
+        reference_period="2026-01",
+        version=2,
+        timestamp_used=READ,
+        applicable_laws=["not_applicable"],
     ),
     CompositionLineageEntry(
-        base_data_id=S, reference_period="2026-01", version=1, timestamp_used=READ
+        base_data_id=S,
+        reference_period="2026-01",
+        version=1,
+        timestamp_used=READ,
+        applicable_laws=["not_applicable"],
     ),
 ]
 

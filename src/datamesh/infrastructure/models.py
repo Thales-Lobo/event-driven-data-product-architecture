@@ -77,7 +77,15 @@ class DataProductDefinition(SQLModel, table=True):
     rule_version: str = Field(default="v1.0")
     dependencies: list[str] = Field(sa_column=Column(JSONB, nullable=False))
     business_metadata: dict[str, Any] = Field(sa_column=Column(JSONB, nullable=False))
+    # Its ``applicable_laws`` are the laws the product adds to those of its inputs, which
+    # it inherits (ADR 0011).
     governance_metadata: dict[str, Any] = Field(sa_column=Column(JSONB, nullable=False))
+    # The inherited laws that stop at this product, each with its reason. They belong to
+    # the definition because it fixes both the inputs and the rule version, and whether an
+    # output is still under a law depends on the two together.
+    laws_not_inherited: list[dict[str, Any]] = Field(
+        sa_column=Column(JSONB, nullable=False)
+    )
 
 
 class DataProductRecord(SQLModel, table=True):

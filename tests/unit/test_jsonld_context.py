@@ -16,7 +16,7 @@ from typing import Any, Union, get_args, get_origin
 
 import pytest
 from pydantic import BaseModel
-from rdflib import Graph
+from rdflib import Graph, URIRef
 
 from datamesh.adapters.standards.dcat import annotate
 from datamesh.adapters.standards.namespaces import (
@@ -33,6 +33,7 @@ from datamesh.domain.metadata import (
     CompositionLineageEntry,
     DataProductMetadata,
     GovernanceMetadata,
+    LawNotInherited,
     OperationalMetadata,
     TechnicalMetadata,
 )
@@ -109,7 +110,7 @@ def test_an_annotated_record_states_each_law_as_the_iri_dcat_publishes(
 
 
 @pytest.mark.filterwarnings("ignore:ConjunctiveGraph is deprecated:DeprecationWarning")
-def test_an_annotated_product_keeps_its_trigger_as_rdf() -> None:
+def test_an_annotated_product_keeps_its_trigger_and_the_law_it_drops_as_rdf() -> None:
     metadata = DataProductMetadata(
         technical=TechnicalMetadata(source_system="internal_orchestrator"),
         operational=OperationalMetadata(),
@@ -120,9 +121,14 @@ def test_an_annotated_product_keeps_its_trigger_as_rdf() -> None:
         reference_period="2026-01",
         composition_lineage=[
             CompositionLineageEntry(
-                base_data_id=I, reference_period="2026-01", version=2, timestamp_used=AT
+                base_data_id=I,
+                reference_period="2026-01",
+                version=2,
+                timestamp_used=AT,
+                applicable_laws=["lgpd"],
             )
         ],
+        laws_not_inherited=[LawNotInherited(law="lgpd", reason="An aggregate.")],
         rule_id="calc_gdp_weighted_avg",
         rule_version="v2.1",
         triggered_by=I,
@@ -140,6 +146,11 @@ def test_an_annotated_product_keeps_its_trigger_as_rdf() -> None:
         if str(predicate).startswith(f"{EDP}triggeredBy")
     }
     assert triggers == {(f"{EDP}triggeredBy", I), (f"{EDP}triggeredByVersion", "2")}
+    (stop,) = graph.objects(None, URIRef("https://w3id.org/dpv#hasApplicability"))
+    assert {(str(p), str(o)) for p, o in graph.predicate_objects(stop)} == {
+        ("http://purl.org/dc/terms/subject", "urn:lex:br:federal:lei:2018-08-14;13709"),
+        ("http://purl.org/dc/terms/description", "An aggregate."),
+    }
 
 
 def test_the_platform_identifiers_are_its_own_and_change_only_on_purpose() -> None:

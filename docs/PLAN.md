@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #200 a product inherits its inputs' laws, and dropping one carries its reason
-- Active branch: none
+- Active branch: feat/m2-law-propagation
 - Last merged PR: #207 ✓ docs(evaluation): threats to validity, and the performance experiments as a
   characterization
 - Next action: implement #200 (ADR 0011) on a new branch `feat/m2-law-propagation` recorded as active

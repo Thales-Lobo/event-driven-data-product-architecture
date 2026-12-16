@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import json
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -214,6 +215,7 @@ def test_the_records_the_catalog_reads_lose_only_what_their_model_does_not_know(
         "reference_period": "2026-01",
         "version": 1,
         "timestamp_used": "2026-02-01T00:00:00Z",
+        "applicable_laws": ["not_applicable"],
     }
     record = DataProductMetadata(
         technical=TechnicalMetadata(source_system="orchestrator"),
@@ -224,6 +226,7 @@ def test_the_records_the_catalog_reads_lose_only_what_their_model_does_not_know(
         ),
         reference_period="2026-01",
         composition_lineage=[lineage],
+        laws_not_inherited=[],
         rule_id="gdp",
     ).model_dump(mode="json")
     newer = {
@@ -276,8 +279,10 @@ def _stored_product() -> dict[str, Any]:
                 "reference_period": "2026-01",
                 "version": 1,
                 "timestamp_used": "2026-02-01T00:00:00Z",
+                "applicable_laws": ["not_applicable"],
             }
         ],
+        laws_not_inherited=[],
         rule_id="gdp",
     ).model_dump(mode="json")
 
@@ -360,3 +365,58 @@ def test_the_published_schema_accepts_a_law_or_its_declared_absence(
     document = _stored_base_data(laws)
     Draft202012Validator(_committed("BaseDataMetadata")).validate(document)
     assert BaseDataMetadata.model_validate(document).governance.applicable_laws == laws
+
+
+_REASON = "No person can be identified from the output."
+
+
+def _products_under_every_combination_of_laws() -> Iterator[tuple[dict[str, Any], bool]]:
+    """Each small product document about laws, and whether ADR 0011 allows it.
+
+    Two inputs, each under the LGPD or under no law; a product that declares it or not;
+    and every way to explain a drop. The rule is restated here rather than imported, so
+    the model and the schema are both checked against it.
+    """
+    codes = ("lgpd", "not_applicable")
+    explanations: list[tuple[list[dict[str, str]], bool]] = [
+        ([], True),
+        ([{"law": "lgpd", "reason": _REASON}], True),
+        ([{"law": "lgpd", "reason": _REASON}, {"law": "lgpd", "reason": "x"}], False),
+        ([{"law": "lgpd", "reason": " "}], False),
+        ([{"law": "not_applicable", "reason": _REASON}], False),
+    ]
+    stored = _stored_product()
+    (entry,) = stored["composition_lineage"]
+    for first, second, declared in itertools.product(codes, repeat=3):
+        dropped = "lgpd" in (first, second) and declared != "lgpd"
+        for explanation, well_formed in explanations:
+            yield (
+                {
+                    **stored,
+                    "governance": {**stored["governance"], "applicable_laws": [declared]},
+                    "composition_lineage": [
+                        {**entry, "applicable_laws": [first]},
+                        {**entry, "applicable_laws": [second]},
+                    ],
+                    "laws_not_inherited": explanation,
+                },
+                well_formed and bool(explanation) == dropped,
+            )
+
+
+def test_the_model_and_the_published_schema_agree_on_every_composition_of_laws() -> None:
+    # ADR 0011, decision 6: the rule relates two values of one document, which JSON Schema
+    # can state here because the laws are a closed set (F-003). So it is in the contract.
+    published = Draft202012Validator(_committed("DataProductMetadata"))
+    verdicts = []
+    for document, allowed in _products_under_every_combination_of_laws():
+        assert published.is_valid(document) == allowed, document
+        try:
+            DataProductMetadata.model_validate(document)
+            accepted = True
+        except ValidationError:
+            accepted = False
+        assert accepted == allowed, document
+        verdicts.append(allowed)
+    # Both verdicts occur, so neither validator can pass by accepting or refusing all.
+    assert (verdicts.count(True), verdicts.count(False)) == (8, 32)

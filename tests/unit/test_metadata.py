@@ -57,12 +57,15 @@ def provenance() -> dict[str, Any]:
     }
 
 
-def lineage_entry(period: str = "2026-01") -> dict[str, Any]:
+def lineage_entry(
+    period: str = "2026-01", laws: list[str] | None = None
+) -> dict[str, Any]:
     return {
         "base_data_id": "base_industrial_production",
         "reference_period": period,
         "version": 1,
         "timestamp_used": AT,
+        "applicable_laws": laws or ["not_applicable"],
     }
 
 
@@ -84,6 +87,7 @@ def product() -> dict[str, Any]:
         "governance": governance(),
         "reference_period": "2026-01",
         "composition_lineage": [lineage_entry()],
+        "laws_not_inherited": [],
         "rule_id": "calc_gdp_weighted_avg",
         "rule_version": "v2.1",
     }
@@ -164,9 +168,10 @@ def test_a_product_must_declare_its_lineage() -> None:
 
 
 @pytest.mark.parametrize(
-    "field", ["base_data_id", "reference_period", "version", "timestamp_used"]
+    "field",
+    ["base_data_id", "reference_period", "version", "timestamp_used", "applicable_laws"],
 )
-def test_a_lineage_entry_pins_id_period_version_and_time(field: str) -> None:
+def test_a_lineage_entry_pins_its_input_the_time_and_the_inputs_laws(field: str) -> None:
     payload = lineage_entry()
     del payload[field]
     with pytest.raises(ValidationError) as exc:
@@ -353,3 +358,100 @@ def test_a_law_or_the_declaration_that_none_applies_is_accepted(laws: list[str])
         {**governance(), "applicable_laws": laws}
     )
     assert declared.applicable_laws == laws
+
+
+LGPD_STOPS = {"law": "lgpd", "reason": "No person can be identified from the output."}
+
+
+def product_under(
+    laws: list[str], *, inputs: list[list[str]], not_inherited: list[dict[str, str]]
+) -> dict[str, Any]:
+    return {
+        **product(),
+        "governance": {**governance(), "applicable_laws": laws},
+        "composition_lineage": [lineage_entry(laws=of_input) for of_input in inputs],
+        "laws_not_inherited": not_inherited,
+    }
+
+
+@pytest.mark.parametrize(
+    ("laws", "inputs", "not_inherited", "problem"),
+    [
+        pytest.param(
+            ["not_applicable"],
+            [["not_applicable"], ["lgpd"]],
+            [],
+            "the inputs are under",
+            id="dropped-without-a-reason",
+        ),
+        pytest.param(
+            ["not_applicable"],
+            [["not_applicable"]],
+            [LGPD_STOPS],
+            "which no input carries",
+            id="a-reason-for-a-law-no-input-carries",
+        ),
+        pytest.param(
+            ["lgpd"],
+            [["lgpd"]],
+            [LGPD_STOPS],
+            "still declares",
+            id="declared-and-dropped",
+        ),
+        pytest.param(
+            ["not_applicable"],
+            [["lgpd"]],
+            [LGPD_STOPS, LGPD_STOPS],
+            "more than once",
+            id="two-reasons-for-one-law",
+        ),
+        pytest.param(
+            ["not_applicable"],
+            [["lgpd"]],
+            [{**LGPD_STOPS, "reason": "  "}],
+            "string_pattern_mismatch",
+            id="a-blank-reason",
+        ),
+        pytest.param(
+            ["not_applicable"],
+            [["not_applicable"]],
+            [{**LGPD_STOPS, "law": "not_applicable"}],
+            "literal_error",
+            id="a-break-for-no-law",
+        ),
+    ],
+)
+def test_a_product_cannot_lose_a_law_without_saying_why(
+    laws: list[str],
+    inputs: list[list[str]],
+    not_inherited: list[dict[str, str]],
+    problem: str,
+) -> None:
+    # ADR 0011, decision 5: the laws the inputs carry and the version does not are exactly
+    # those it gives a reason for.
+    with pytest.raises(ValidationError, match=problem):
+        DataProductMetadata.model_validate(
+            product_under(laws, inputs=inputs, not_inherited=not_inherited)
+        )
+
+
+@pytest.mark.parametrize(
+    ("laws", "inputs", "not_inherited"),
+    [
+        pytest.param(["lgpd"], [["not_applicable"], ["lgpd"]], [], id="inherited"),
+        pytest.param(["not_applicable"], [["lgpd"]], [LGPD_STOPS], id="explained"),
+        pytest.param(["lgpd"], [["not_applicable"]], [], id="added-by-the-product"),
+    ],
+)
+def test_a_product_inherits_explains_or_adds_a_law(
+    laws: list[str], inputs: list[list[str]], not_inherited: list[dict[str, str]]
+) -> None:
+    document = product_under(laws, inputs=inputs, not_inherited=not_inherited)
+    DataProductMetadata.model_validate(document)
+
+
+def test_a_product_that_drops_no_law_must_still_say_so() -> None:
+    undeclared = {k: v for k, v in product().items() if k != "laws_not_inherited"}
+    with pytest.raises(ValidationError) as exc:
+        DataProductMetadata.model_validate(undeclared)
+    assert _error_types(exc) == {"missing"}

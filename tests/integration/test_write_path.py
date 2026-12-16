@@ -15,7 +15,7 @@ from sqlmodel import col
 
 from datamesh.adapters.standards import cloudevents, identity
 from datamesh.adapters.standards.json_schema import SCHEMAS
-from datamesh.api.seed import seed_definitions
+from datamesh.api.seed import gdp_definition, seed_definitions
 from datamesh.application.ingestion_service import IngestionService
 from datamesh.application.product_service import ProductRecalculationService
 from datamesh.config import Settings
@@ -197,6 +197,62 @@ async def test_recalculation_pins_the_exact_upstream_versions(
     )
     # Each message names the version it announces, and nothing the version holds.
     assert events == [gdp_v1.event(), gdp_v2.event()]
+
+
+async def test_gdp_says_why_the_law_of_its_services_input_stops_at_it(
+    session_factory: SessionFactory,
+    producer: CommitCheckingProducer,
+    settings: Settings,
+) -> None:
+    # §2.7's scenario, on the definition the platform ships (ADR 0011).
+    await seed_definitions(session_factory)
+    ingestion = IngestionService(session_factory, producer, settings)
+    recalculation = ProductRecalculationService(session_factory, producer, settings)
+
+    await ingestion.ingest(payload(I, 112.5))
+    await recalculation.recalculate_for_event(
+        await ingestion.ingest(payload(S, 340.8, laws=["lgpd"]))
+    )
+
+    [product] = await _product_rows(session_factory)
+    metadata = product["asset_metadata"]
+    # Each entry repeats what that input version was stored with.
+    assert {
+        e["base_data_id"]: e["applicable_laws"] for e in metadata["composition_lineage"]
+    } == {I: ["not_applicable"], S: ["lgpd"]}
+    assert metadata["governance"]["applicable_laws"] == ["not_applicable"]
+    [stopped] = metadata["laws_not_inherited"]
+    assert stopped["law"] == "lgpd"
+    assert stopped["reason"]
+
+
+async def test_a_law_on_a_new_input_version_reaches_the_product_through_its_event(
+    session_factory: SessionFactory,
+    producer: CommitCheckingProducer,
+    settings: Settings,
+) -> None:
+    # A definition that says nothing about the law inherits it: the input's new version
+    # is an event like any other, so nothing else has to propagate the obligation, and
+    # the product is recomputed rather than refused (ADR 0011, decision 7).
+    silent = gdp_definition()
+    silent.laws_not_inherited = []
+    async with session_factory() as session:
+        session.add(silent)
+        await session.commit()
+    ingestion = IngestionService(session_factory, producer, settings)
+    recalculation = ProductRecalculationService(session_factory, producer, settings)
+
+    await ingestion.ingest(payload(I, 112.5))
+    await recalculation.recalculate_for_event(await ingestion.ingest(payload(S, 340.8)))
+    await recalculation.recalculate_for_event(
+        await ingestion.ingest(payload(S, 340.8, laws=["lgpd"]))
+    )
+
+    before, after = await _product_rows(session_factory)
+    assert before["asset_metadata"]["governance"]["applicable_laws"] == ["not_applicable"]
+    assert after["asset_metadata"]["governance"]["applicable_laws"] == ["lgpd"]
+    assert after["asset_metadata"]["laws_not_inherited"] == []
+    assert before["value"] == after["value"]
 
 
 async def test_a_product_with_a_missing_input_is_skipped_not_zeroed(

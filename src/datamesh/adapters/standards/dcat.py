@@ -44,6 +44,7 @@ from datamesh.adapters.standards.namespaces import (
 from datamesh.domain.metadata import (
     BaseDataMetadata,
     DataProductMetadata,
+    LawNotInherited,
     OperationalMetadata,
     UpdateFrequency,
 )
@@ -395,6 +396,22 @@ def base_data_dataset(
     return _with_context(dataset) if embed_context else dataset
 
 
+def _not_applicable(item: LawNotInherited) -> dict[str, Any]:
+    """A law an input carries and the product does not, with the reason, in DPV's terms.
+
+    Published beside ``dpv:hasApplicableLaw``, so a reader of the catalog who follows the
+    lineage to an input under a law finds why it stops here (ADR 0011, decision 9).
+    """
+    return {
+        "@type": "dpv:NotApplicable",
+        "dct:subject": {"@id": LAW_MAP[item.law]},
+        "dpv:hasJustification": {
+            "@type": "dpv:Justification",
+            "dct:description": item.reason,
+        },
+    }
+
+
 def product_dataset(
     *,
     base: str,
@@ -448,6 +465,10 @@ def product_dataset(
     }
     dataset["prov:generatedAtTime"] = _typed(created_at)
     dataset["prov:wasAttributedTo"] = {"@id": identity.agent_uri(base, "orchestrator")}
+    if metadata.laws_not_inherited:
+        dataset["dpv:hasApplicability"] = [
+            _not_applicable(item) for item in metadata.laws_not_inherited
+        ]
     return _with_context(dataset) if embed_context else dataset
 
 

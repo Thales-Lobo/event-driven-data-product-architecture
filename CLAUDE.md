@@ -79,6 +79,8 @@ the layering or a plane rule.
   `UPDATE` a row — always INSERT a new version.
 - `DataProductMetadata.composition_lineage` requires `min_length=1`. A product
   cannot exist without declaring which exact upstream versions produced it.
+- A product is under every law its inputs are under, except those in `laws_not_inherited`, each with
+  its reason (ADR 0011). The control plane derives both; never let a definition drop a law silently.
 - All metadata models use `extra="forbid"`. Validation is computational
   governance, not decoration — do not relax it for convenience.
 - Publish Kafka events only AFTER the DB commit succeeds.

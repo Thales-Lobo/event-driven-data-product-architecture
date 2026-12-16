@@ -18,6 +18,7 @@ from typing import Any, get_args
 import pytest
 from rdflib import RDF, Graph, Literal, URIRef
 from rdflib.namespace import XSD
+from rdflib.query import ResultRow
 
 from datamesh.adapters.standards import datacube, dcat, identity, openlineage, prov
 from datamesh.adapters.standards.namespaces import (
@@ -40,6 +41,7 @@ from datamesh.domain.metadata import (
     CompositionLineageEntry,
     DataProductMetadata,
     GovernanceMetadata,
+    LawNotInherited,
     OperationalMetadata,
     Provenance,
     SensitivityLevel,
@@ -71,6 +73,9 @@ def _base_data(period: str) -> BaseDataMetadata:
     )
 
 
+REASON = "No person can be identified from the output."
+
+
 def _product(period: str) -> DataProductMetadata:
     return DataProductMetadata(
         technical=TechnicalMetadata(source_system="internal_orchestrator"),
@@ -82,12 +87,21 @@ def _product(period: str) -> DataProductMetadata:
         reference_period=period,
         composition_lineage=[
             CompositionLineageEntry(
-                base_data_id=I, reference_period=period, version=2, timestamp_used=AT
+                base_data_id=I,
+                reference_period=period,
+                version=2,
+                timestamp_used=AT,
+                applicable_laws=["not_applicable"],
             ),
             CompositionLineageEntry(
-                base_data_id=S, reference_period=period, version=1, timestamp_used=AT
+                base_data_id=S,
+                reference_period=period,
+                version=1,
+                timestamp_used=AT,
+                applicable_laws=["lgpd"],
             ),
         ],
+        laws_not_inherited=[LawNotInherited(law="lgpd", reason=REASON)],
         rule_id="calc_gdp_weighted_avg",
         rule_version="v2.1",
         triggered_by=I,
@@ -852,6 +866,55 @@ def test_a_dataset_states_the_laws_that_apply_to_it_in_dpv(
         metadata=metadata,
     )
     assert dataset["dpv:hasApplicableLaw"] == [{"@id": iri} for iri in published]
+
+
+def _dpv_statements(document: dict[str, Any]) -> list[tuple[str, str]]:
+    """What a product's document says about a law that stops at it: (law, reason)."""
+    found = Graph().parse(data=json.dumps(document), format="json-ld")
+    return [
+        (str(row.law), str(row.reason))
+        for row in found.query(
+            """
+            PREFIX dpv: <https://w3id.org/dpv#>
+            PREFIX dct: <http://purl.org/dc/terms/>
+            SELECT ?law ?reason WHERE {
+              ?product dpv:hasApplicableLaw dpv:NotApplicable ;
+                       dpv:hasApplicability ?stop .
+              ?stop a dpv:NotApplicable ;
+                    dct:subject ?law ;
+                    dpv:hasJustification [ a dpv:Justification ;
+                                           dct:description ?reason ] .
+            }
+            """
+        )
+        if isinstance(row, ResultRow)
+    ]
+
+
+def _dcat_product(metadata: DataProductMetadata) -> dict[str, Any]:
+    return dcat.product_dataset(
+        base=BASE,
+        product_id="monthly_gdp",
+        version=2,
+        value=249.68,
+        created_at=AT,
+        metadata=metadata,
+    )
+
+
+@pytest.mark.filterwarnings("ignore:ConjunctiveGraph is deprecated:DeprecationWarning")
+def test_a_product_states_which_inherited_law_stops_at_it_and_why() -> None:
+    # ADR 0011, decision 9. A harvester that follows the lineage to an input under the
+    # LGPD finds here why the product is not, as one question to the published RDF.
+    document = _dcat_product(_product("2026-01"))
+    assert _dpv_statements(document) == [
+        ("urn:lex:br:federal:lei:2018-08-14;13709", REASON)
+    ]
+
+
+def test_a_product_that_drops_no_law_publishes_no_such_statement() -> None:
+    inherits = _product("2026-01").model_copy(update={"laws_not_inherited": []})
+    assert "dpv:hasApplicability" not in _dcat_product(inherits)
 
 
 def test_every_applicable_law_the_domain_allows_has_one_published_iri() -> None:

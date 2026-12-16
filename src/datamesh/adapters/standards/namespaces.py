@@ -312,6 +312,11 @@ TERM_MAP: dict[str, Any] = {
         "@container": "@set",
     },
     **{str(code): iri for code, iri in LAW_MAP.items()},
+    # DPV's relation for "situations where the context is not applicable": here, a law
+    # that an input carries and the product does not, with the reason (ADR 0011).
+    "laws_not_inherited": {"@id": "dpv:hasApplicability", "@container": "@set"},
+    "law": {"@id": "dct:subject", "@type": "@vocab"},
+    "reason": {"@id": "dct:description"},
     # provenance
     "extraction_timestamp": {"@id": "prov:generatedAtTime", "@type": "xsd:dateTime"},
     "reference_period": {"@id": "dct:temporal"},
