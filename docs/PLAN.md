@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #212 a register of the dissertation's claims
-- Active branch: none
+- Active branch: feat/m2-claims-register
 - Last merged PR: #217 ✓ docs(adr): ADR 0012, a derived product is at least as restricted as its inputs
 - Next action: #212 on a new branch `feat/m2-claims-register` recorded as active at once:
   `docs/evaluation/CLAIMS.md`, its check in the `record` job, and a first row for every claim already
