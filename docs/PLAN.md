@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #225 the IBGE series captured on a schedule, committed only when they change
-- Active branch: none
+- Active branch: `ci/m6-capture-ibge-series`, the IBGE series captured (#225)
 - Last merged PR: #227 ✓ docs(evaluation): the expert validation of §4.10.2 and §5.3 is withdrawn
 - Next action: #225 on a new branch `ci/m6-capture-ibge-series` recorded as active at once: a
   scheduled workflow that commits both IBGE series, raw, to the branch `capture/ibge` only when their
