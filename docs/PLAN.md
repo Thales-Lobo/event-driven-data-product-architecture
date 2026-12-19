@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #26 the ODPS and ODCS contracts of a data product, part 2 of 2
-- Active branch: none
+- Active branch: `feat/m2-odps-products`, each product as ODPS (#26, part 2 of 2)
 - Last merged PR: #230 ✓ feat(standards): each asset's data contract, in ODCS v3.2.0
 - Next action: #26's second part on a new branch `feat/m2-odps-products` recorded as active at once:
   each product definition as an ODPS v1.1.0 document at `/data-products/{id}/odps`, its input ports
