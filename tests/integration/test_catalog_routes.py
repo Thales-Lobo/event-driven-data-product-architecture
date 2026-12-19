@@ -14,13 +14,16 @@ period-keyed history of ``conftest.history``, and check what a client relies on:
 
 from __future__ import annotations
 
+import json
 from collections.abc import AsyncIterator
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
 import httpx
 import pytest
+from jsonschema import Draft201909Validator
 from prometheus_client import CONTENT_TYPE_LATEST
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -85,6 +88,16 @@ NATIVE = [
     f"{P}/periods/{JAN}/versions/1",
 ]
 
+#: Every asset's data contract (ODCS, #26), as plain JSON: the standard is not JSON-LD.
+CONTRACTS = [f"{B}/odcs", f"{P}/odcs"]
+#: Bitol's schema, pinned by ``scripts/pin_bitol_schemas.py``.
+ODCS_SCHEMA = (
+    Path(__file__).parents[1]
+    / "unit"
+    / "bitol_schemas"
+    / "odcs-json-schema-v3.2.0-20261029.json"
+)
+
 NO_BASE_DATA = "Base data not found."
 NO_PRODUCT = "Data product not yet computed."
 
@@ -97,6 +110,7 @@ ABSENT = {
             "",
             "/versions",
             "/dcat",
+            "/odcs",
             "/prov",
             "/schema-org",
             f"/periods/{JAN}",
@@ -112,6 +126,7 @@ ABSENT = {
             "",
             "/history",
             "/dcat",
+            "/odcs",
             "/prov",
             "/schema-org",
             "/openlineage",
@@ -399,3 +414,16 @@ async def test_a_products_descriptors_read_its_definition_and_its_inputs(
         if measurement["dqv:isMeasurementOf"]["@id"] == "edp:completenessMetric"
     ]
     assert completeness == 1.0
+
+
+@pytest.mark.usefixtures("history")
+async def test_each_assets_contract_is_valid_odcs_served_where_its_id_says(
+    client: httpx.AsyncClient,
+) -> None:
+    validator = Draft201909Validator(json.loads(ODCS_SCHEMA.read_text(encoding="utf-8")))
+    for path in CONTRACTS:
+        assert await _served(client, path) == (200, JSON), path
+        contract = await _get(client, path)
+        assert [e.message for e in validator.iter_errors(contract)] == [], path
+        # A port that names this contract can be followed to it (#26).
+        assert urlsplit(contract["id"]).path == path

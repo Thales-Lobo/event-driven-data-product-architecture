@@ -26,7 +26,7 @@ from fastapi.responses import JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from datamesh.adapters.standards import datacube, dcat, identity, openlineage, prov
+from datamesh.adapters.standards import datacube, dcat, identity, odcs, openlineage, prov
 from datamesh.adapters.standards.json_schema import read_record
 from datamesh.adapters.standards.namespaces import json_ld_context
 from datamesh.application.catalog_service import CatalogService
@@ -282,6 +282,26 @@ async def base_data_series(base_data_id: str, session: SessionDep) -> JSONRespon
     )
 
 
+@router.get("/base-data/{base_data_id}/odcs", tags=["standards"])
+async def base_data_contract(base_data_id: str, session: SessionDep) -> JSONResponse:
+    """The asset's data contract, in ODCS v3.2.0: what every version of it promises.
+
+    Read from its latest version, as the series is. Usage and limitations are stated per
+    version by ``/dcat``, which the contract names as its canonical description.
+    """
+    records = await _service.list_base_data_versions(session, base_data_id)
+    if not records:
+        raise HTTPException(status_code=404, detail="Base data not found.")
+    return JSONResponse(
+        odcs.contract(
+            base=_base(),
+            identifier=base_data_id,
+            is_product=False,
+            metadata=read_record(BaseDataMetadata, records[-1]),
+        )
+    )
+
+
 @router.get(f"{_BASE_DATA_PERIOD}/dcat", tags=["standards"])
 async def base_data_period_dcat(
     base_data_id: str, reference_period: str, session: SessionDep
@@ -483,6 +503,26 @@ async def product_series(product_id: str, session: SessionDep) -> JSONResponse:
             is_product=True,
             description=metadata.business.description,
             versions=[_series_member(r) for r in records],
+        )
+    )
+
+
+@router.get("/data-products/{product_id}/odcs", tags=["standards"])
+async def product_contract(product_id: str, session: SessionDep) -> JSONResponse:
+    """The product's data contract, in ODCS v3.2.0: what every version of it promises.
+
+    Read from its latest version, as the series is, so it exists once the product has
+    been computed. Usage and limitations are stated per version by ``/dcat``.
+    """
+    records = await _service.list_product_versions(session, product_id)
+    if not records:
+        raise HTTPException(status_code=404, detail="Data product not yet computed.")
+    return JSONResponse(
+        odcs.contract(
+            base=_base(),
+            identifier=product_id,
+            is_product=True,
+            metadata=read_record(DataProductMetadata, records[-1]),
         )
     )
 
