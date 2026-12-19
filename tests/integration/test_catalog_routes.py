@@ -90,6 +90,8 @@ NATIVE = [
 
 #: Every asset's data contract (ODCS, #26), as plain JSON: the standard is not JSON-LD.
 CONTRACTS = [f"{B}/odcs", f"{P}/odcs"]
+#: Bitol's schemas, pinned by ``scripts/pin_bitol_schemas.py``.
+BITOL = Path(__file__).parents[1] / "unit" / "bitol_schemas"
 #: Bitol's schema, pinned by ``scripts/pin_bitol_schemas.py``.
 ODCS_SCHEMA = (
     Path(__file__).parents[1]
@@ -139,6 +141,7 @@ ABSENT = {
         )
     },
     "/data-products/unknown/definition": "Product definition not found.",
+    "/data-products/unknown/odps": "Product definition not found.",
     # A period with nothing in it: not the nearest period's data.
     f"{B}/periods/2025-12": NO_BASE_DATA,
     f"{B}/periods/2025-12/dcat": NO_BASE_DATA,
@@ -427,3 +430,24 @@ async def test_each_assets_contract_is_valid_odcs_served_where_its_id_says(
         assert [e.message for e in validator.iter_errors(contract)] == [], path
         # A port that names this contract can be followed to it (#26).
         assert urlsplit(contract["id"]).path == path
+
+
+@pytest.mark.usefixtures("history")
+async def test_every_port_of_a_product_leads_to_the_contract_it_names(
+    client: httpx.AsyncClient,
+) -> None:
+    # The dependency map of #26: from the product's ODPS document, each port's contract id
+    # is followed on the catalog, with nothing but HTTP, to the contract that carries it.
+    schema = json.loads(
+        (BITOL / "odps-json-schema-v1.1.0.json").read_text(encoding="utf-8")
+    )
+    assert await _served(client, f"{P}/odps") == (200, JSON)
+    document = await _get(client, f"{P}/odps")
+    assert [e.message for e in Draft201909Validator(schema).iter_errors(document)] == []
+    assert urlsplit(document["id"]).path == f"{P}/odps"
+    ports = document["inputPorts"] + document["outputPorts"]
+    assert {port["name"] for port in ports} == {I, S, GDP}
+    for port in ports:
+        contract = await _get(client, urlsplit(port["contractId"]).path)
+        assert contract["id"] == port["contractId"]
+        assert contract["name"] == port["name"]
