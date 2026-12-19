@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: none; the maintainer's batch of 2026-12-19 comes before #26
-- Active branch: none
+- Active branch: `docs/m2-withdraw-expert-review`, the expert validation withdrawn
 - Last merged PR: #223 ✓ fix(ci): the Mutation workflow runs again: mutmut's copy holds the whole repository
 - Next action: on a new branch `docs/m2-withdraw-expert-review` recorded as active at once, withdraw
   §4.10.2's and §5.3's expert validation (maintainer, 2026-12-19): D-052, threat E9, the claims rows
