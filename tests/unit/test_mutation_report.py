@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 
+import subprocess
+import tomllib
 from pathlib import Path
 
 import mutation_report as mr
 import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+# What mutmut 3 copies into its copy of the repository whatever the configuration says.
+MUTMUT_COPIES_ITSELF = {"tests", "pyproject.toml", "uv.lock"}
 
 RESULTS = """\
     datamesh.adapters.standards.identity.x_agent_uri__mutmut_1: killed
@@ -68,3 +74,24 @@ def test_the_report_has_a_row_per_module_and_a_total(
     assert "| `datamesh.domain.metadata` | 2 | 1 | 0 | 0 | 1 | 100.0% |" in out
     assert "| **Total** | 7 | 3 | 1 | 1 | 2 | 60.0% |" in out
     assert summary.read_text() == out.removesuffix("\n")
+
+
+@pytest.mark.skipif(
+    not (ROOT / ".git").exists(),
+    reason="mutmut's own copy has no history; the check runs on the repository in CI",
+)
+def test_mutmuts_copy_holds_every_tracked_top_level_path() -> None:
+    # The unit tests read files of the repository, not only its code. A path missing from
+    # the copy fails the clean run, and the Mutation workflow, not a PR check, stays red
+    # unseen: it did for nine days after #159.
+    tracked = subprocess.run(
+        ["git", "-C", str(ROOT), "ls-files", "-z"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    top_level = {path.split("/", 1)[0] for path in tracked.split("\0") if path}
+    mutmut = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["mutmut"]
+    copied = {path.rstrip("/") for path in mutmut["also_copy"]} | MUTMUT_COPIES_ITSELF
+    mutated = {path.rstrip("/") for path in mutmut["source_paths"]}
+    assert top_level - copied - mutated == set()
