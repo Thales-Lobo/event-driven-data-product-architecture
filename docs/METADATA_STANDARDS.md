@@ -266,6 +266,25 @@ the same fact twice, and only the latest version's. It names the DCAT descriptio
 **No quality rules.** ODCS can state quality checks by dimension. The platform's quality score is a
 constant (threat C3, #35), so a contract would promise a check that nothing runs.
 
+## Data products: ODPS
+
+`GET /data-products/{id}/odps` publishes each product in Bitol's Open Data Product Standard v1.1.0
+(ADR 0007, decision 4; D-056). It is built from the product's definition, the record the orchestrator
+executes, so it describes what runs and exists before the product is first computed.
+
+| Member | From | Note |
+|---|---|---|
+| `id` | the document's own URL | |
+| `inputPorts` | `dependencies` | One port per declared input. Its `contractId` is that input's ODCS contract id, the URL the catalog serves it at |
+| `outputPorts` | the product | One port, the product's versions, governed by the product's own contract |
+| `domain`, `description.purpose`, `tags`, `team.name` | the definition's `business` and `owner_domain` | Read openly, as another plane's output is (ADR 0005). A definition names no schema yet (#176) |
+| `authoritativeDefinitions` | the series and the plan | `canonicalUrl` is the DCAT series; `transformationImplementation` is `/definition`, the versioned rule as a `prov:Plan` |
+| `version` | none | Nothing versions a definition until #31, so none is invented |
+
+**The dependency map.** Following each input port's `contractId` reaches the contract of what the
+product consumes, and a test follows every one on the catalog. This is §4.8's map of dependencies in a
+standard form. Products depend only on Base Data until #38, so no product-to-product edge exists yet.
+
 ## Web discovery: schema.org
 
 `/schema-org` publishes each asset as a schema.org `Dataset`, which web search indexes and DCAT is
@@ -330,6 +349,7 @@ needs which version, and which reader each schema has, is normative in [`SPEC.md
 | A product version's completeness cannot change: product definitions are insert-only until #31 versions them | `tests/unit/test_definitions.py` |
 | Every version the catalog publishes conforms to the DCAT 3 profile of completeness, validity and usage restrictions ([`PROFILE.md`](PROFILE.md)), which mints no property | `tests/unit/test_profile.py`, against the profile's DCTAP table |
 | Every asset's data contract is a valid ODCS v3.2.0 document, served at the URL its `id` names; it keys a version by its period and its revision with the domain's own pattern, does not change when the asset gets a new version, and leaves usage to the DCAT description it names | `tests/unit/test_contracts.py`, offline, against Bitol's schema pinned in `tests/unit/bitol_schemas/` by `scripts/pin_bitol_schemas.py` (by commit, with its SHA-256), with a negative control; `tests/integration/test_catalog_routes.py` validates each served contract (#26) |
+| Every product's ODPS document is a valid ODPS v1.1.0 document built from its definition; each input port names the ODCS contract of one declared dependency, the output port the product's own, and every `contractId` resolves on the catalog to the contract that carries it | `tests/unit/test_products_odps.py`, offline, against Bitol's schema pinned in `tests/unit/bitol_schemas/`, with a negative control; `tests/integration/test_catalog_routes.py` follows every port (#26) |
 | Every OpenLineage event is a valid `RunEvent`, and every facet is valid against its definition and sits where its kind belongs; a recalculation names its inputs at the exact versions used, its rule and its trigger | `tests/unit/test_openlineage.py`, offline, against the spec's schemas pinned in `tests/unit/openlineage_schemas/` by `scripts/pin_openlineage_schemas.py` (with each URL's SHA-256) and the platform's own (#124) |
 | Every control-plane message is a valid CloudEvent whose id is derived from the version it announces and names the same trigger as PROV-O, and whose `dataschema` resolves to the schema that validates its data; a reader gets back exactly the event sent, discards what it does not know, and rejects anything else | `tests/unit/test_cloudevents.py`, offline, against the specification's JSON Schema pinned in `tests/unit/cloudevents_schemas/` by `scripts/pin_cloudevents_schema.py`; `tests/integration/test_write_path.py` reads the records from Kafka (#24) |
 | Every published schema is exactly its model's export, a valid JSON Schema 2020-12 document identified by its own URL, and unchanged once published; each new version is numbered for what its change breaks | `scripts/export_schemas.py --check`, the `schemas` CI job, against the branch it merges into; `tests/unit/test_json_schema.py` and `tests/unit/test_schema_versions.py`, one case per row of `SPEC.md`'s table and reader (#25) |
@@ -340,8 +360,7 @@ which leave the data every endpoint it reads needs (#109). It also runs by hand 
 
 ## What comes next
 
-[ADR 0007](adr/0007-metadata-standards-restated.md) decides the remaining mappings. The alternatives
-rejected are in it and in [ADR 0004](adr/0004-metadata-standards.md), which it supersedes. Each
-mapping lands in this document when it is built:
-
-- #26: each product as a Bitol ODPS document, its ports bound to the ODCS contracts above (D-028).
+[ADR 0007](adr/0007-metadata-standards-restated.md) decided the mappings, and every one is now built.
+The alternatives rejected are in it and in [ADR 0004](adr/0004-metadata-standards.md), which it
+supersedes. What remains is in the issues: products that depend on products (#38), versioned
+definitions (#31), and a contract's quality rules once a quality score is measured (#35).

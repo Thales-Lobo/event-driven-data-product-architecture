@@ -78,11 +78,13 @@ accepts `?profile=jsonld`, which returns the identical payload plus `@context`, 
 | `/{kind}/{id}/periods/{P}/dcat` | DCAT 3 `dcat:Dataset` for one period, its revisions as versions |
 | `/{kind}/{id}/periods/{P}/versions/{v}/dcat` | DCAT 3 `dcat:Dataset` for one revision |
 | `/{kind}/{id}/odcs` | Bitol ODCS v3.2.0 data contract: what every version of the asset promises. Plain JSON, since the standard is not JSON-LD |
+| `/data-products/{id}/odps` | Bitol ODPS v1.1.0 product document, from the product's definition: its input ports name each dependency's ODCS contract, and its output port the product's own. Plain JSON |
 | `/data-products/{id}/cube` | W3C RDF Data Cube `qb:DataSet`, the series as statistics: one observation per period at its current revision, each naming that revision with `prov:wasDerivedFrom`. The DCAT series lists it as a distribution |
 | `/{kind}/{id}/schema-org` | schema.org `Dataset`, for web search |
 | `/context.jsonld` | The JSON-LD `@context` every document uses, dereferenceable |
 
-These documents are `application/ld+json`, except the ODCS contract, which is JSON. What each maps, and why, is
+These documents are `application/ld+json`, except the ODCS and ODPS documents, which are JSON. What each
+maps, and why, is
 [`METADATA_STANDARDS.md`](METADATA_STANDARDS.md).
 
 ### The catalog itself

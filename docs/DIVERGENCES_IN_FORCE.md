@@ -9,7 +9,7 @@ current state without reading a chain.
 
 [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) is the record, and it is append-only; this is
 a view of it ([ADR 0008](adr/0008-the-record-changes-only-forward.md), decision 8).
-Of its 55 rows, 52 are in force and 3 are superseded whole. A row in
+Of its 56 rows, 53 are in force and 3 are superseded whole. A row in
 force may still have a part superseded or corrected by a later row, or its gap closed,
 and its entry says which. Each row's research question and dissertation section are
 in [`THESIS_MAP.md`](THESIS_MAP.md).
@@ -40,7 +40,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | §4.7 | [D-038](#d-038), [D-042](#d-042) |
 | §4.7.1 | [D-003](#d-003), [D-022](#d-022) |
 | §4.7.2 | [D-006](#d-006) |
-| §4.8 | [D-013](#d-013), [D-015](#d-015), [D-028](#d-028), [D-055](#d-055) |
+| §4.8 | [D-013](#d-013), [D-015](#d-015), [D-028](#d-028), [D-055](#d-055), [D-056](#d-056) |
 | §4.10.1 | [D-015](#d-015), [D-047](#d-047) |
 | §4.10.2 | [D-052](#d-052), [D-053](#d-053), [D-054](#d-054) |
 | §5.3 | [D-021](#d-021), [D-023](#d-023), [D-042](#d-042), [D-052](#d-052), [D-053](#d-053), [D-054](#d-054) |
@@ -308,7 +308,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | §1.2 and §4.8 (pp. 27–28): products are formalized as contracts through API catalogs (Swagger/OpenAPI). §4.6 (p. 24): the event carries the updated resource's id and the new version's timestamp. No statistical exchange standard and no event envelope are named. |
 | What holds | **Extends** D-013. The control-plane messages become CloudEvents 1.0.2 in the Kafka binding's structured mode, each with an id derived from the version's key and a thin payload (#24). Each product definition is published as a Bitol ODPS document whose ports reference ODCS contracts (#26). Each indicator is published as a W3C RDF Data Cube dataset with SDMX concepts (#27). SDMX-ML and SDMX-JSON messages, DDI and a runtime schema registry are not adopted (ADR 0004). |
-| Cited by later rows | [D-030](#d-030), [D-042](#d-042), [D-055](#d-055) |
+| Cited by later rows | [D-030](#d-030), [D-042](#d-042), [D-055](#d-055), [D-056](#d-056) |
 | Impact | §4.8: OpenAPI is the API contract, and ODPS with ODCS the data contract that maps dependencies between products. §4.6 names CloudEvents as the envelope. The Ch. 4 standards section can use ADR 0004's table of concerns. |
 | Logged | 2026-12-07, M2 decision: ADR 0004, PR #135 (#23; implementation #24, #26, #27) |
 
@@ -558,8 +558,18 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | §4.8 (pp. 27–28): products are formalized as contracts through API catalogs (Swagger/OpenAPI). D-028 adopted Bitol's ODCS for each port's contract. Neither says what a contract holds. |
 | What holds | **Concretizes** §4.8 and D-028. Each asset, a Base Data series or a product, has one ODCS v3.2.0 contract for every version of it, served by the catalog at its own URL, which is its `id`. It promises the shape of a served version (its period and its revision as the key, the domain's pattern for a period, a numeric value), the owner domain, and the update frequency as the EU concept that DCAT publishes. It does not restate access rights, applicable laws or validity, which DCAT states for each version, and names that description as its canonical URL. It states no quality rule, since none runs (threat C3). Its version is the version of this promise, not of the asset ([`METADATA_STANDARDS.md`](METADATA_STANDARDS.md#data-contracts-odcs)). |
+| Cited by later rows | [D-056](#d-056) |
 | Impact | §4.8 describes a contract as what every version of an asset promises, and divides the work: the contract for shape, owner and frequency, DCAT for each version's usage terms. Ch. 4's standards section lists ODCS with what it leaves out on purpose. |
 | Logged | 2026-12-19, M2, #26 (part 1 of 2) |
+
+### D-056
+
+| | |
+|---|---|
+| Qualification | §4.8 (pp. 27–28): the catalog formalizes products as contracts and maps the dependencies between them, for the "Data Shop" (contribution 4). D-028 adopted Bitol's ODPS for a product and its ports. Neither says what the document is built from. |
+| What holds | **Concretizes** §4.8 and D-028. Each product is published as an ODPS v1.1.0 document built from its definition, the record the orchestrator executes, so it exists before the product is first computed. Each declared dependency is an input port whose `contractId` is that input's ODCS contract id (D-055), the URL the catalog serves it at, and the product's versions are one output port under its own contract. The document carries no `version`, since nothing versions a definition until #31, and links the definition's `prov:Plan` as its transformation implementation ([`METADATA_STANDARDS.md`](METADATA_STANDARDS.md#data-products-odps)). |
+| Impact | §4.8 presents the dependency map as ODPS ports naming ODCS contracts, and says that products depend only on Base Data until #38, so no product-to-product edge is shown yet. Ch. 4's standards section lists ODPS with ODCS. |
+| Logged | 2026-12-19, M2, #26 (part 2 of 2) |
 
 ## Superseded whole
 
