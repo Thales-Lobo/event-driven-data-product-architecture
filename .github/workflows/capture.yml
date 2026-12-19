@@ -1,0 +1,100 @@
+name: Capture
+
+# The observed revision record of the case study's two series (#225, D-053).
+#
+# IBGE revises both series after publishing them, and overwrites the earlier values. A
+# revision history cannot be rebuilt afterwards, so this workflow starts one: every day it
+# downloads both series as IBGE serves them, and commits the raw response to the branch
+# `capture/ibge` under a new timestamped path, ONLY WHEN ITS BYTES DIFFER from the last
+# capture of that table.
+#
+# THE HISTORY OF THAT BRANCH IS THE POINT. Each commit is a change IBGE made to what it
+# serves, dated by the run that saw it, so the branch's log is the record of revisions that
+# really happened. Two "optimisations" would destroy it:
+# - overwriting one file in place keeps only the latest values, which is what IBGE already
+#   does;
+# - committing on every run buries each revision among identical captures.
+# Keep both rules: a new file per change, and no commit without a change.
+#
+# It is deliberately trivial: raw bytes and a date. No parsing, no connector, no schema and
+# no link to the platform, which ingests these files once the implementations are done and
+# reviewed (#226). The one check on the content is that it is a non-empty JSON array, so an
+# error page or a bot challenge is never recorded as a revision. A failed table fails the
+# run, and the other table is still captured.
+#
+# GitHub disables a public repository's schedules after 60 days without activity. A capture
+# commit is activity, and IBGE publishes both series every month, so a quiet repository
+# still keeps this running; if the schedule is ever disabled, the run history shows when.
+#
+# A changed file is not always a revised value. A newly published month changes the bytes
+# too, and so would a change in how IBGE serializes the response. The diff between two
+# captures says which. The series, their source and the terms relied on are in
+# docs/evaluation/README.md ("The case study's real data").
+
+on:
+  schedule:
+    # Daily. IBGE publishes at 09:00 in Brasília (12:00 UTC), so a release day's revision is
+    # captured the same day.
+    - cron: "47 13 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: capture-ibge
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    name: capture
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # pushes to capture/ibge; main is protected by the ruleset
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: capture/ibge
+          persist-credentials: false
+      - name: Download both series, keep each that changed
+        run: |
+          set -euo pipefail
+          stamp=$(date -u +%Y-%m-%dT%H%M%SZ)
+          failed=0
+          mkdir -p ibge # so that git add has a path even when every download fails
+          capture() {
+            local table=$1 url=$2 dir=ibge/$1 tmp last
+            tmp=$(mktemp)
+            if ! curl --fail --silent --show-error --globoff --retry 3 --retry-all-errors \
+                --max-time 120 --output "$tmp" "$url" \
+              || ! jq -e 'type == "array" and length > 0' "$tmp" > /dev/null; then
+              echo "::error::table $table: no valid response from IBGE"
+              failed=1
+              return
+            fi
+            mkdir -p "$dir"
+            # Timestamps in the names sort in time order.
+            last=$(find "$dir" -name '*.json' | sort | tail -n 1)
+            if [ -n "$last" ] && cmp -s "$tmp" "$last"; then
+              echo "table $table: unchanged since $last"
+              return
+            fi
+            mv "$tmp" "$dir/$stamp.json"
+            echo "table $table: changed, kept as $dir/$stamp.json"
+          }
+          # PIM-PF, physical production, general industry, 2022 = 100, São Paulo.
+          capture 8888 "https://servicodados.ibge.gov.br/api/v3/agregados/8888/periodos/all/variaveis/12606?localidades=N3[35]&classificacao=544[129314]"
+          # PMS, nominal revenue and volume of services, 2022 = 100, São Paulo.
+          capture 5906 "https://servicodados.ibge.gov.br/api/v3/agregados/5906/periodos/all/variaveis/7167?localidades=N3[35]&classificacao=11046[56725,56726]"
+          git add ibge
+          if ! git diff --cached --quiet; then
+            changed=$(git diff --cached --name-only | cut -d/ -f2 | sort -u | paste -sd, -)
+            git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit --quiet -m "capture: IBGE tables ${changed} as served at ${stamp}"
+            git push --quiet "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+              HEAD:capture/ibge
+          fi
+          exit "$failed"
+        env:
+          GH_TOKEN: ${{ github.token }}

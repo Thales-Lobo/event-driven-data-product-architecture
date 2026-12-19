@@ -70,20 +70,49 @@ needs no baseline, and it is never written in a results table.
 
 ## The case study's real data
 
-**Public data satisfies §4.10.2's "real socio-economic data".** No access to the institution is needed
-(#226). Both inputs are IBGE indices for the state of São Paulo, which SEADE republishes in its
-[open data repository](https://repositorio.seade.gov.br/dataset/seade-setorial):
+**Public data satisfies §4.10.2's "real socio-economic data"**, and no institution is involved (D-053).
+Both inputs are IBGE indices for the state of São Paulo. They are taken from IBGE directly, not from SEADE's
+republication:
 
 | Input | Series | SIDRA table, variable, category | Available |
 |---|---|---|---|
 | `industrial_production` | PIM-PF, physical production, general industry, 2022 = 100, not seasonally adjusted | [8888](https://sidra.ibge.gov.br/tabela/8888), 12606, 129314 | monthly, from 2002-01 |
 | `services_revenue` | PMS, services, 2022 = 100, not seasonally adjusted | [5906](https://sidra.ibge.gov.br/tabela/5906), 7167, 56726 (volume) or 56725 (nominal revenue) | monthly, from 2011-01 |
 
+**Source.** IBGE's aggregate-data API, version 3 (`servicodados.ibge.gov.br/api/v3/agregados`), at the
+level of the state of São Paulo (`N3[35]`), every period. The two requests are written once, in
+[`capture.yml`](../../.github/workflows/capture.yml): table 8888 with variable 12606 and category 129314 of
+classification 544, and table 5906 with variable 7167 and categories 56725 and 56726 of classification
+11046. The services request takes both indices, because #226 uses volume and the qualification names
+nominal revenue.
+
+**Terms relied on.** IBGE is a federal public foundation, and the federal open-data policy covers what it
+publishes. Decree 8.777/2016, art. 4, as amended by Decree 9.903/2019: "Os dados disponibilizados pelo Poder
+Executivo federal e as informações de transparência ativa são de livre utilização pelos Poderes Públicos e
+pela sociedade." Its art. 2, III defines open data as licensed for free use, "limitando-se a creditar a
+autoria ou a fonte", so every use names IBGE as the source. IBGE's own terms page could not be read on
+2026-12-19: it answers a script with a bot challenge. SEADE's dataset, whose licence field is empty, is
+not used.
+
+**The capture** (#225). From 2026-12-19 a scheduled workflow downloads both series every day, and commits
+each raw response to the branch
+[`capture/ibge`](https://github.com/Thales-Lobo/event-driven-data-product-architecture/tree/capture/ibge)
+under a timestamped path, only when its bytes changed. The branch's history is the observed revision
+record: each commit is a change IBGE made, dated by the run that saw it. Nothing parses the files, and the
+platform does not read them yet.
+
+**When the platform reads them: once the implementations are done and reviewed** (maintainer, 2026-12-19).
+Ingestion needs M3's connector framework, so an ingestion written before it would be thrown away. #226 then
+ingests the captures, replays the revisions they observed through #64, and assesses whether the
+architecture had to change to take real data. Until then no claim rests on real data (CL-031).
+
 **The retroactive corrections are real.** [`series_revisions.csv`](series_revisions.csv) holds the values
 of 2026 as they were published at up to three dates. Every month that appears in more than one publication was
 revised: eight of eight, in both series. Industrial production for May 2026 went from 103.29 to 104.40
 and back to 103.23. The publishers overwrite the earlier values, so this file keeps them, and #64 can
-replay them.
+replay them. Its rows were read before D-053, partly from SEADE's files. Seven months of industrial
+production compare two SEADE files, but every services month compares SEADE's file with IBGE's API, which
+holds only if SEADE copied IBGE's values exactly. The capture observes IBGE alone.
 
 - `published` is the date of the file in SEADE's repository, or of the query to IBGE. It is not IBGE's
   release date.
@@ -91,7 +120,7 @@ replay them.
 - SEADE's file of 2026-09-28 is the one its repository labels as a dictionary. Its columns and its
   separator differ from the next month's, which a connector has to survive (#30).
 
-**Four limits to state with any result:**
+**Three limits to state with any result:**
 
 - **Eq. 4.1 is not SEADE's method.** The weights 0.4 and 0.6 are the qualification's. SEADE estimates the
   monthly GDP from about 300 variables
@@ -102,8 +131,6 @@ replay them.
   does not, and it is the one SEADE republishes. #226 uses volume and records it as a divergence.
 - **Nothing here is restricted.** Both series are public, so real data does not exercise the sensitive
   input of §4.4.3. That scenario stays on sample data (threat E7).
-- **The terms of reuse are not stated.** SEADE's dataset has an empty licence field. They are confirmed
-  before the whole series is stored here.
 
 ## Measures over time
 

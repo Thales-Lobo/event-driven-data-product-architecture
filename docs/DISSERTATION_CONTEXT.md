@@ -197,7 +197,8 @@ explicit end-to-end lineage links.
 
 Governance-first, four phases over 12 months (2025–2026): (1) structural and metadata modeling,
 including the definitive JSON/YAML metadata schema and the GDP model; (2) PostgreSQL and broker setup;
-(3) real SEADE data, automated GDP orchestration, tracing analysis of the lineage array;
+(3) real SEADE data (the series are IBGE's, taken from IBGE: D-053), automated GDP orchestration,
+tracing analysis of the lineage array;
 (4) validation scenarios and architectural review. Dissemination: an intermediate paper and a journal
 article (IEEE, ACM or data-engineering venues).
 
