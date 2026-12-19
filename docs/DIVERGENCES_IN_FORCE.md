@@ -9,7 +9,7 @@ current state without reading a chain.
 
 [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) is the record, and it is append-only; this is
 a view of it ([ADR 0008](adr/0008-the-record-changes-only-forward.md), decision 8).
-Of its 54 rows, 51 are in force and 3 are superseded whole. A row in
+Of its 55 rows, 52 are in force and 3 are superseded whole. A row in
 force may still have a part superseded or corrected by a later row, or its gap closed,
 and its entry says which. Each row's research question and dissertation section are
 in [`THESIS_MAP.md`](THESIS_MAP.md).
@@ -40,7 +40,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | §4.7 | [D-038](#d-038), [D-042](#d-042) |
 | §4.7.1 | [D-003](#d-003), [D-022](#d-022) |
 | §4.7.2 | [D-006](#d-006) |
-| §4.8 | [D-013](#d-013), [D-015](#d-015), [D-028](#d-028) |
+| §4.8 | [D-013](#d-013), [D-015](#d-015), [D-028](#d-028), [D-055](#d-055) |
 | §4.10.1 | [D-015](#d-015), [D-047](#d-047) |
 | §4.10.2 | [D-052](#d-052), [D-053](#d-053), [D-054](#d-054) |
 | §5.3 | [D-021](#d-021), [D-023](#d-023), [D-042](#d-042), [D-052](#d-052), [D-053](#d-053), [D-054](#d-054) |
@@ -308,7 +308,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | §1.2 and §4.8 (pp. 27–28): products are formalized as contracts through API catalogs (Swagger/OpenAPI). §4.6 (p. 24): the event carries the updated resource's id and the new version's timestamp. No statistical exchange standard and no event envelope are named. |
 | What holds | **Extends** D-013. The control-plane messages become CloudEvents 1.0.2 in the Kafka binding's structured mode, each with an id derived from the version's key and a thin payload (#24). Each product definition is published as a Bitol ODPS document whose ports reference ODCS contracts (#26). Each indicator is published as a W3C RDF Data Cube dataset with SDMX concepts (#27). SDMX-ML and SDMX-JSON messages, DDI and a runtime schema registry are not adopted (ADR 0004). |
-| Cited by later rows | [D-030](#d-030), [D-042](#d-042) |
+| Cited by later rows | [D-030](#d-030), [D-042](#d-042), [D-055](#d-055) |
 | Impact | §4.8: OpenAPI is the API contract, and ODPS with ODCS the data contract that maps dependencies between products. §4.6 names CloudEvents as the envelope. The Ch. 4 standards section can use ADR 0004's table of concerns. |
 | Logged | 2026-12-07, M2 decision: ADR 0004, PR #135 (#23; implementation #24, #26, #27) |
 
@@ -551,6 +551,15 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | What holds | **Gap**. **Supersedes part of D-053**: "From 2026-12-19 a scheduled workflow commits each series". The workflow exists, but IBGE's API refused its first run, from GitHub's hosted runner, with HTTP 403 on every request, while it serves the same requests from a workstation. Both of IBGE's API hosts answer through Cloudflare, so the refusal looks like a block on the runner's network. Nothing has been captured, the workflow is disabled, and where it runs is the maintainer's decision (R14 in [`PLAN.md`](PLAN.md)). |
 | Impact | None beyond D-053's while the capture does not run. If it starts later, §4.10.2 says from which date the revisions were observed. If it never runs, #64 replays only the revisions kept in `evaluation/series_revisions.csv`. |
 | Logged | 2026-12-19, M2, #225, its first run |
+
+### D-055
+
+| | |
+|---|---|
+| Qualification | §4.8 (pp. 27–28): products are formalized as contracts through API catalogs (Swagger/OpenAPI). D-028 adopted Bitol's ODCS for each port's contract. Neither says what a contract holds. |
+| What holds | **Concretizes** §4.8 and D-028. Each asset, a Base Data series or a product, has one ODCS v3.2.0 contract for every version of it, served by the catalog at its own URL, which is its `id`. It promises the shape of a served version (its period and its revision as the key, the domain's pattern for a period, a numeric value), the owner domain, and the update frequency as the EU concept that DCAT publishes. It does not restate access rights, applicable laws or validity, which DCAT states for each version, and names that description as its canonical URL. It states no quality rule, since none runs (threat C3). Its version is the version of this promise, not of the asset ([`METADATA_STANDARDS.md`](METADATA_STANDARDS.md#data-contracts-odcs)). |
+| Impact | §4.8 describes a contract as what every version of an asset promises, and divides the work: the contract for shape, owner and frequency, DCAT for each version's usage terms. Ch. 4's standards section lists ODCS with what it leaves out on purpose. |
+| Logged | 2026-12-19, M2, #26 (part 1 of 2) |
 
 ## Superseded whole
 

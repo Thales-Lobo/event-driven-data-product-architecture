@@ -18,11 +18,16 @@ repos:
       - id: check-toml
       - id: check-yaml
       - id: detect-private-key
+      # Pinned third-party schemas are kept byte for byte: their tests compare each file with
+      # the SHA-256 recorded when it was read, so no fixer may touch them.
       - id: end-of-file-fixer
+        exclude: ^tests/unit/bitol_schemas/
       - id: mixed-line-ending
         args: ["--fix=lf"]
+        exclude: ^tests/unit/bitol_schemas/
       - id: trailing-whitespace
         args: ["--markdown-linebreak-ext=md"]
+        exclude: ^tests/unit/bitol_schemas/
 
   # Ruff from uv.lock rather than a second pin here, so this hook and CI's lint job can never
   # disagree about formatting.
