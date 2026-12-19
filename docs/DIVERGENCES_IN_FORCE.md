@@ -9,7 +9,7 @@ current state without reading a chain.
 
 [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) is the record, and it is append-only; this is
 a view of it ([ADR 0008](adr/0008-the-record-changes-only-forward.md), decision 8).
-Of its 53 rows, 50 are in force and 3 are superseded whole. A row in
+Of its 54 rows, 51 are in force and 3 are superseded whole. A row in
 force may still have a part superseded or corrected by a later row, or its gap closed,
 and its entry says which. Each row's research question and dissertation section are
 in [`THESIS_MAP.md`](THESIS_MAP.md).
@@ -42,8 +42,8 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | §4.7.2 | [D-006](#d-006) |
 | §4.8 | [D-013](#d-013), [D-015](#d-015), [D-028](#d-028) |
 | §4.10.1 | [D-015](#d-015), [D-047](#d-047) |
-| §4.10.2 | [D-052](#d-052), [D-053](#d-053) |
-| §5.3 | [D-021](#d-021), [D-023](#d-023), [D-042](#d-042), [D-052](#d-052), [D-053](#d-053) |
+| §4.10.2 | [D-052](#d-052), [D-053](#d-053), [D-054](#d-054) |
+| §5.3 | [D-021](#d-021), [D-023](#d-023), [D-042](#d-042), [D-052](#d-052), [D-053](#d-053), [D-054](#d-054) |
 | Ch. 5 | [D-053](#d-053) |
 | Fig. 4.1 | [D-001](#d-001), [D-007](#d-007), [D-017](#d-017), [D-025](#d-025) |
 | Listing 4.1 | [D-003](#d-003), [D-004](#d-004), [D-006](#d-006), [D-021](#d-021), [D-032](#d-032), [D-036](#d-036) |
@@ -59,6 +59,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | [D-009](#d-009) | Gap / Refines | #38 |
 | [D-011](#d-011) | Gap | #35 |
 | [D-039](#d-039) | Gap | #176, #31 |
+| [D-054](#d-054) | Gap | #64 |
 
 ## Rows in force
 
@@ -538,8 +539,18 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | §4.10.2 (p. 29) runs the GDP case "using real socio-economic data". §5.3 (p. 33): "Instead of hypothetical tests, the platform will be subjected to practical evaluations using the real data pipeline". The roadmap's third phase (Ch. 5), as distilled in [`DISSERTATION_CONTEXT.md`](DISSERTATION_CONTEXT.md), brings in "real SEADE data". |
 | What holds | **Concretizes** §4.10.2 and the roadmap. The real data is IBGE's two public series, PIM-PF (table 8888) and PMS (table 5906) for São Paulo, taken from IBGE's API and not from SEADE's republication, under the federal open-data policy (Decree 8.777/2016, art. 4). From 2026-12-19 a scheduled workflow commits each series, raw, only when its bytes change, so the history of the branch `capture/ibge` is the observed revision record ([`evaluation/`](evaluation/README.md#the-case-studys-real-data)). **Gap** until #226: the platform ingests the series only once the implementations are done and reviewed, and it is then assessed whether the architecture has to adapt to them. |
+| Superseded in part by | [D-054](#d-054): "From 2026-12-19 a scheduled workflow commits each series" |
 | Impact | §4.10.2 names the source, the tables and the terms, and says that the corrections replayed are those observed from 2026-12-19 on. The roadmap's "real SEADE data" becomes IBGE's series. The evaluation chapter reports when the capture started and how many revisions it observed, and that the platform read real data only after its implementations were reviewed. |
 | Logged | 2026-12-19, M2, the maintainer's decision of 2026-12-19 (#225, #226) |
+
+### D-054
+
+| | |
+|---|---|
+| Qualification | §4.10.2 (p. 29) runs the GDP case "using real socio-economic data", and §5.3 (p. 33) replays a retroactive correction on it. |
+| What holds | **Gap**. **Supersedes part of D-053**: "From 2026-12-19 a scheduled workflow commits each series". The workflow exists, but IBGE's API refused its first run, from GitHub's hosted runner, with HTTP 403 on every request, while it serves the same requests from a workstation. Both of IBGE's API hosts answer through Cloudflare, so the refusal looks like a block on the runner's network. Nothing has been captured, the workflow is disabled, and where it runs is the maintainer's decision (R14 in [`PLAN.md`](PLAN.md)). |
+| Impact | None beyond D-053's while the capture does not run. If it starts later, §4.10.2 says from which date the revisions were observed. If it never runs, #64 replays only the revisions kept in `evaluation/series_revisions.csv`. |
+| Logged | 2026-12-19, M2, #225, its first run |
 
 ## Superseded whole
 

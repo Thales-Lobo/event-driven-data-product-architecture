@@ -94,12 +94,15 @@ autoria ou a fonte", so every use names IBGE as the source. IBGE's own terms pag
 2026-12-19: it answers a script with a bot challenge. SEADE's dataset, whose licence field is empty, is
 not used.
 
-**The capture** (#225). From 2026-12-19 a scheduled workflow downloads both series every day, and commits
-each raw response to the branch
+**The capture** (#225) is written, and **does not run yet** (D-054). A scheduled workflow is to download both
+series every day, and commit each raw response to the branch
 [`capture/ibge`](https://github.com/Thales-Lobo/event-driven-data-product-architecture/tree/capture/ibge)
-under a timestamped path, only when its bytes changed. The branch's history is the observed revision
+under a timestamped path, only when its bytes changed. The branch's history is then the observed revision
 record: each commit is a change IBGE made, dated by the run that saw it. Nothing parses the files, and the
-platform does not read them yet.
+platform does not read them yet. Its first run, on 2026-12-19, got HTTP 403 from IBGE's API on every
+request from GitHub's hosted runner, though the same requests succeed from a workstation. The workflow is
+disabled until the maintainer decides where it runs (R14 in [`PLAN.md`](../PLAN.md)). Nothing has been lost
+so far: IBGE still serves the values recorded on 2026-12-16.
 
 **When the platform reads them: once the implementations are done and reviewed** (maintainer, 2026-12-19).
 Ingestion needs M3's connector framework, so an ingestion written before it would be thrown away. #226 then
