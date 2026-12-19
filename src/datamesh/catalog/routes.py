@@ -26,12 +26,25 @@ from fastapi.responses import JSONResponse
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from datamesh.adapters.standards import datacube, dcat, identity, odcs, openlineage, prov
-from datamesh.adapters.standards.json_schema import read_record
+from datamesh.adapters.standards import (
+    datacube,
+    dcat,
+    identity,
+    odcs,
+    odps,
+    openlineage,
+    prov,
+)
+from datamesh.adapters.standards.json_schema import read_open, read_record
 from datamesh.adapters.standards.namespaces import json_ld_context
 from datamesh.application.catalog_service import CatalogService
 from datamesh.config import get_settings
-from datamesh.domain.metadata import BaseDataMetadata, DataProductMetadata
+from datamesh.domain.metadata import (
+    BaseDataMetadata,
+    BusinessMetadata,
+    DataProductMetadata,
+    GovernanceMetadata,
+)
 from datamesh.infrastructure import metrics
 from datamesh.infrastructure.database import get_session
 from datamesh.infrastructure.models import BaseDataRecord, DataProductRecord
@@ -662,6 +675,29 @@ async def product_definition(product_id: str, session: SessionDep) -> JSONRespon
                 dependencies=definition.dependencies,
             ),
         }
+    )
+
+
+@router.get("/data-products/{product_id}/odps", tags=["standards"])
+async def product_odps(product_id: str, session: SessionDep) -> JSONResponse:
+    """The product in ODPS v1.1.0, from its definition: what it consumes and offers.
+
+    Each input port names a dependency's ODCS contract by the URL it is served at, so
+    following the ports is the dependency map. The definition is another plane's output,
+    so its members are read openly (ADR 0005).
+    """
+    definition = await _service.get_definition(session, product_id)
+    if definition is None:
+        raise HTTPException(status_code=404, detail="Product definition not found.")
+    governance = read_open(GovernanceMetadata, definition.governance_metadata)
+    return JSONResponse(
+        odps.product(
+            base=_base(),
+            product_id=definition.product_id,
+            dependencies=definition.dependencies,
+            business=read_open(BusinessMetadata, definition.business_metadata),
+            owner_domain=governance.owner_domain,
+        )
     )
 
 

@@ -53,7 +53,7 @@ The questions are those of §3.1 (p. 11–12), with the requirements of §2.7 ea
 | Proposal: ingestion and refinement | §4.5 | RQ2, RQ4 | — | D-006, D-007, D-011, D-039 | F-001 | `adapters/sources/` |
 | Proposal: messaging | §4.6 | RQ2, RQ4 | ADR 0006 | D-002, D-005, D-009, D-016, D-020, D-028, D-029, D-030, D-031, D-034, D-050 | — | `tests/unit/test_cloudevents.py`, `tests/integration/test_at_least_once.py`, `tests/integration/test_topology.py` |
 | Proposal: persistence and re-runability | §4.7 | RQ4 | ADR 0003, ADR 0009 | D-003, D-006, D-018, D-022, D-038, D-042 | F-001 | `tests/unit/test_definitions.py` |
-| Proposal: discovery | §4.8 | RQ1, RQ2 | ADR 0007 | D-013, D-015, D-028, D-055 | — | `API.md`, `tests/integration/test_catalog_routes.py`, `tests/unit/test_contracts.py` |
+| Proposal: discovery | §4.8 | RQ1, RQ2 | ADR 0007 | D-013, D-015, D-028, D-055, D-056 | — | `API.md`, `tests/integration/test_catalog_routes.py`, `tests/unit/test_contracts.py`, `tests/unit/test_products_odps.py` |
 | Proposal: the deployment view (Fig. 4.1) | Ch. 4 | RQ2 | ADR 0001 | D-001, D-007, D-017, D-025 | — | `ARCHITECTURE.md`, `tests/unit/test_architecture.py` |
 | Evaluation | §4.10, §5.3 | all | — | D-010, D-015, D-018, D-020, D-023, D-047, D-050, D-051, D-052, D-053, D-054 | F-001, F-002, F-003 | `evaluation/`, with its threats to validity, its ledger of measures and the register of claims; #52, #53, #54, #64, #152, #225, #226; `tests/e2e/test_gdp_propagation.py`, `WALKTHROUGH.md` |
 | Method: how the artifact was built and recorded | — (added by the dissertation) | — | ADR 0002, ADR 0008 | — | F-002 | `CONTRIBUTING.md`, `TESTING.md`, `scripts/check_record.py`, `scripts/check_plan_sync.py`, `scripts/check_claims.py` |
