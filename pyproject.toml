@@ -113,9 +113,19 @@ pytest_add_cli_args_test_selection = ["tests/unit/"]
 # appears to import a third-party package. A mutant changes a function body, never an
 # import, so these tests can kill none; they run on the real source in every CI job.
 pytest_add_cli_args = ["--ignore=tests/unit/test_architecture.py"]
-# The unit tests import scripts/ (pythonpath), the connectors read data/, and the
-# OpenLineage tests validate against the platform's own facet schemas in docs/schemas/.
-also_copy = ["scripts/", "data/", "docs/schemas/"]
+# The unit tests run in mutmut's copy of the repository, so the copy is the whole repository
+# with src/ mutated: every tracked top-level path, beyond the tests/, pyproject.toml and
+# uv.lock that mutmut copies itself. Copying only what the tests read left the workflow red
+# for nine days after #159, each new record check adding a file the copy lacked. A unit test
+# (test_mutation_report.py) fails when a tracked top-level path is missing here.
+also_copy = [
+    ".claude/", ".dockerignore", ".editorconfig", ".env.example", ".gitattributes",
+    ".github/", ".gitignore", ".gitleaks.toml", ".markdownlint-cli2.yaml",
+    ".pre-commit-config.yaml", ".python-version", ".release-please-manifest.json",
+    ".vscode/", "CLAUDE.md", "CONTRIBUTING.md", "Dockerfile", "LICENSE", "NOTICE",
+    "README.md", "SECURITY.md", "data/", "docker/", "docker-compose.yml", "docs/",
+    "lychee.toml", "release-please-config.json", "scripts/",
+]
 # A mutant mypy --strict rejects can never pass CI: it is stillborn, not survived, and is
 # left out of the score (Papadakis et al., 2019).
 type_check_command = [
