@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #26 the ODPS and ODCS contracts of a data product
-- Active branch: none
+- Active branch: `feat/m2-odps-odcs`, each asset's ODCS contract first (#26, part 1 of 2)
 - Last merged PR: #229 ✓ docs(evaluation): the capture does not run: IBGE refuses GitHub's runners
 - Next action: #26 on a new branch `feat/m2-odps-odcs` recorded as active at once: publish each data
   product's descriptor and its data contract (ODPS and ODCS), as ADR 0007 decides. Then #178.
