@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #26 the ODPS and ODCS contracts of a data product
-- Active branch: none
+- Active branch: `fix/m2-mutation-copies-claims`, the Mutation workflow red on `main` since #159 ✓
 - Last merged PR: #222 ✓ fix(standards): an annotated record's codes are the concepts DCAT publishes
 - Next action: #26 on a new branch `feat/m2-odps-odcs` recorded as active at once: publish each data
   product's descriptor and its data contract (ODPS and ODCS), as ADR 0007 decides. Then #178.
