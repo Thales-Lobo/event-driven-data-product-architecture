@@ -24,7 +24,8 @@ defined (a qualification section, or the decision that introduced it).
 
 ## Scope: what is general, and what is specific
 
-The architecture is general. A public institution is where it is validated (D-051). Whatever belongs to
+The architecture is general. A public institution's case is where it is validated, on public data and
+without the institution taking part (D-051, D-052). Whatever belongs to
 one sector, one country or the case study should therefore sit outside `domain/`, where another
 deployment can replace it. Two things do not yet:
 

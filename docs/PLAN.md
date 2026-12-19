@@ -6,13 +6,13 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: none; the maintainer's batch of 2026-12-19 comes before #26
+- Active issue: #225 the IBGE series captured on a schedule, committed only when they change
 - Active branch: none
-- Last merged PR: #223 ✓ fix(ci): the Mutation workflow runs again: mutmut's copy holds the whole repository
-- Next action: on a new branch `docs/m2-withdraw-expert-review` recorded as active at once, withdraw
-  §4.10.2's and §5.3's expert validation (maintainer, 2026-12-19): D-052, threat E9, the claims rows
-  checked, #215 and #206 closed with the expert-review statement deleted, R10 and R11 withdrawn. Then
-  #225, then #26.
+- Last merged PR: #227 ✓ docs(evaluation): the expert validation of §4.10.2 and §5.3 is withdrawn
+- Next action: #225 on a new branch `ci/m6-capture-ibge-series` recorded as active at once: a
+  scheduled workflow that commits both IBGE series, raw, to the branch `capture/ibge` only when their
+  bytes change, with the source, the tables and the terms relied on recorded (D-053), and the deferral
+  of real data to #226 in the claims register. Then #26.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -25,11 +25,11 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 · #180 · #181 · #194 ✓ · #198 ✓ · #200 ✓ · #201 ✓ · #202 ✓ · #211 ✓ · #212 ✓ · #213 ✓ · #214 · #221 · #26 · #27 ✓ · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 · #180 · #181 · #194 ✓ · #198 ✓ · #200 ✓ · #201 ✓ · #202 ✓ · #211 ✓ · #212 ✓ · #213 ✓ · #214 · #221 · #223 ✓ · #224 · #227 ✓ · #26 · #27 ✓ · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #203 · #47 · #48 · #49 · #50 · #51 |
-| M6 Evaluation | planned | #204 · #52 · #53 · #54 · #64 · #206 · #215 · #152 · #216 · #153 · #55 |
+| M6 Evaluation | planned | #204 · #52 · #53 · #54 · #64 · #206 ✓ · #215 ✓ · #225 · #226 · #152 · #216 · #153 · #55 |
 
 Issues are the durable backlog (one per planned task, each in its GitHub milestone); this file is the
 working state.
@@ -181,24 +181,24 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    issues checked against it (`FINDINGS.md`, the template). Four gaps for the final report: #201 ✓
    threats to validity, and what the performance experiments can claim; #202 ✓ the ledger of measures,
    before M2 closes; #204 (M6, first) one command regenerates the evaluation. Found by #201 ✓: no issue
-   covered §4.10.2's real data and domain experts, now #206 (R10). Conformance is
+   covered §4.10.2's real data and domain experts, now #206 ✓ (R10). Conformance is
    reported in two categories, verified by a negative control or vacuously satisfied, and no cube
    feature is added to make a constraint bite (#194 ✓). Order: #200 ✓'s ADR (#205 ✓); #201 ✓ (#207 ✓);
    #200 ✓'s implementation (#208 ✓, D-048); #194 ✓ (#209 ✓); #202 ✓ (#210 ✓); the
    maintainer's batch of 2026-12-16: #211 ✓ (#217 ✓, D-049) the rule of ADR 0011 stated once for every
    restriction, with #203 as its application; #212 ✓ (#218 ✓) the claims register, which #216 (M6)
    audits cold;
-   #213 ✓ (#220 ✓, D-051) the scope, a general architecture validated in a public institution; #215 (M6) SEADE's experts,
-   split from #206, which keeps the real data and needs no access (#219 ✓, D-050: the analytical claim
+   #213 ✓ (#220 ✓, D-051) the scope, a general architecture validated in a public institution; #215 ✓ (M6) SEADE's experts,
+   split from #206 ✓, which keeps the real data and needs no access (#219 ✓, D-050: the analytical claim
    about schedules);
    #198 ✓ (#222 ✓), which left #221, five members that state text; #223 ✓ the Mutation workflow,
    red on `main` from #159 ✓ until #223 ✓: mutmut's copy lacked the files the record checks read,
    and the read-path check counted its trampolines; #224 the integrity check reports such a workflow.
    The maintainer's batch of 2026-12-19: no contact with SEADE from this project, and no artifact
-   addressed to it; the expert validation of §4.10.2 and §5.3 is withdrawn, so #215 and #206 close and
-   R10 and R11 are withdrawn; the real series come from IBGE directly; #225 captures them from now on,
+   addressed to it; the expert validation of §4.10.2 and §5.3 is withdrawn (#227 ✓, D-052: #215 ✓ and #206 ✓
+   closed, R10 and R11 withdrawn, threat E9); the real series come from IBGE directly; #225 captures them from now on,
    because their revisions are lost if nobody keeps them; #226 (M6) ingests them once the
-   implementations are done and reviewed, replacing #206. Then #26 ODPS and ODCS;
+   implementations are done and reviewed, replacing #206 ✓. Then #26 ODPS and ODCS;
    #178 the ADR on what a schema promises against the validator, before #28
    SPEC, which follows it; #214 the laws leave the domain model, after #178 and before #28; #189 each
    governance claim converged with its enforcement, after #178; #180 a `dct:conformsTo` that resolves;
@@ -221,8 +221,8 @@ Batched; work continues on everything that does not depend on them (approved by 
 | R7 | Register the project's namespace with w3id.org: a pull request to `perma-id/w3id.org` from the maintainer's account (#155 ✓) | permanent identifiers | **decided** 2026-12-10: not `edp`, which is too generic to claim in a shared registry, but `https://w3id.org/event-driven-data-product-architecture/`; it redirects to GitHub Pages deployed from this repository, now enabled. The pull request is drafted in #155 ✓ (its last comment); opening it needs the maintainer's account. Checked 2026-12-11: every target resolves, and the draft needs nothing beyond the handle; one README bullet now names the profile (#155 ✓, its last comment) |
 | R8 | Enable Zenodo's GitHub integration for this repository (the maintainer's Zenodo account, signed in with GitHub), so every later release is archived with a DOI (#153) | the DOI the dissertation cites | **decided** 2026-12-11: enable now; 0.1.0 is not held for it, since the DOI that matters is the submitted version's. Steps in #153. Open: the toggle |
 | R9 | Decide what a compliance tag is, and whether validation rejects metadata without one (#177 ✓, G-02 of #173 ✓'s gap report) | §4.4.4's rejection of missing compliance tags | **decided** 2026-12-12: a tag is a term of a published, versioned concept scheme, reusing an authority's terms and coining only where none exists, and an unknown term is rejected; the member is required, with an explicit term declaring that no obligation applies, so absence is a declaration, not an oversight (#177 ✓, after #27 ✓). Refined 2026-12-13: a tag asserts that an obligation applies, never that it is met; an attestation, if one is ever needed, carries who attested and when; the W3C Data Privacy Vocabulary is evaluated first, and `edp:` coins only its gaps |
-| R10 | Access to SEADE for the case study's two input series (#206) | #206 (M6) | **not needed** (2026-12-16): both are public IBGE series that SEADE republishes, identified in [`evaluation/`](evaluation/README.md#the-case-studys-real-data), with revisions that really happened. The experts are R11 |
-| R11 | **Deadline: the request leaves the week of 2026-12-16.** The review by SEADE's domain experts (#215), through the advisor. Scheduling takes months, so it is on the critical path of M6. The statement to take to the advisor is ready (#215, its first comment). To bring back: two or three names, a window of dates, whether the interviews need an ethics review (CEP), and SEADE's terms for reusing its files. If it cannot happen, the dissertation says so, §4.10.2 changes and threat E4 stays open | #215 (M6) | open, **due this week**; blocks nothing before M6 |
+| R10 | Access to SEADE for the case study's two input series (#206 ✓) | — | **withdrawn** 2026-12-19 (maintainer): no contact with SEADE from this project, and no artifact addressed to it (D-052). The series are IBGE's, public, and taken from IBGE directly (#225, #226) |
+| R11 | The review by SEADE's domain experts (#215 ✓) | — | **withdrawn** 2026-12-19 (maintainer): the expert validation of §4.10.2 and §5.3 is not part of this dissertation, since institutional contact runs through the advisor and the wider CCDEP project (D-052). Its statement, #215 ✓'s first comment, was deleted. What it leaves unverified is threat E9 |
 | R12 | Ask the graduate committee of IME-USP, in writing, which declaration of AI assistance a dissertation must carry when an AI agent wrote code, tests and documentation, and whether CNPq's Portaria 2.664 applies. No rule of IME-USP was found on 2026-12-16. Some USP units have their own (FFCLRP, EESC, FAU), so one may exist that is not published. The qualification's statement (p. 35) covers translation and fluency only | the dissertation's AI statement; threat I2 | open, not blocking |
 
 ## Pointers

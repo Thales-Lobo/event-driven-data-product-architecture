@@ -9,7 +9,7 @@ current state without reading a chain.
 
 [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) is the record, and it is append-only; this is
 a view of it ([ADR 0008](adr/0008-the-record-changes-only-forward.md), decision 8).
-Of its 51 rows, 48 are in force and 3 are superseded whole. A row in
+Of its 52 rows, 49 are in force and 3 are superseded whole. A row in
 force may still have a part superseded or corrected by a later row, or its gap closed,
 and its entry says which. Each row's research question and dissertation section are
 in [`THESIS_MAP.md`](THESIS_MAP.md).
@@ -42,7 +42,8 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | §4.7.2 | [D-006](#d-006) |
 | §4.8 | [D-013](#d-013), [D-015](#d-015), [D-028](#d-028) |
 | §4.10.1 | [D-015](#d-015), [D-047](#d-047) |
-| §5.3 | [D-021](#d-021), [D-023](#d-023), [D-042](#d-042) |
+| §4.10.2 | [D-052](#d-052) |
+| §5.3 | [D-021](#d-021), [D-023](#d-023), [D-042](#d-042), [D-052](#d-052) |
 | Fig. 4.1 | [D-001](#d-001), [D-007](#d-007), [D-017](#d-017), [D-025](#d-025) |
 | Listing 4.1 | [D-003](#d-003), [D-004](#d-004), [D-006](#d-006), [D-021](#d-021), [D-032](#d-032), [D-036](#d-036) |
 | Listing 4.2 | [D-003](#d-003), [D-004](#d-004), [D-019](#d-019), [D-021](#d-021), [D-022](#d-022), [D-044](#d-044), [D-045](#d-045), [D-046](#d-046), [D-048](#d-048) |
@@ -517,8 +518,18 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | The scope is stated in two ways. General: the Abstract proposes "a reference architecture" for "complex and highly heterogeneous digital ecosystems", with SEADE as "a partner validation environment", and §1.2 (p. 2) calls SEADE "an excellent testbed" and the GDP "a strict stress test". For the public sector: §1.1 (p. 1), "data products in public environments"; §1.2 (p. 1–2), the main objective, "across large-scale public environments", and goals "tailored for government data"; §1.3 (p. 2), "in the public sector"; §3.5 (p. 16–17), "tailored for complex public sector environments". |
 | What holds | **Refines** the scope. **The architecture is general, and a public institution is where it is validated.** Every document states it so. An audit listed what is specific to a sector, a country or the case ([`ARCHITECTURE.md`](ARCHITECTURE.md#scope-what-is-general-and-what-is-specific)). It is outside the domain model, with two exceptions: the code of one Brazilian law (#214), and a period that is always a month (ADR 0003). A test keeps other such terms out. |
+| Superseded in part by | [D-052](#d-052): "a public institution is where it is validated" |
 | Impact | §1.1, §1.2's main objective and goals, §1.3 and §3.5 are rewritten to the general scope, and say why a public institution is a demanding validation. Ch. 4 presents what is specific as replaceable parts of the publication boundary, and names the two exceptions. §5.3 and the threats to validity say that generality is argued from the design, and that one deployment does not demonstrate it. |
 | Logged | 2026-12-16, M2, the maintainer's decision of 2026-12-16 (#213) |
+
+### D-052
+
+| | |
+|---|---|
+| Qualification | §4.10.2 (p. 29): "Validating the generated products with the domain experts at the SEADE Foundation. This qualitative assessment focuses on whether the platform correctly captures the institutional business rules and if the structural separation (Base vs. Product) adequately fulfills their operational requirements for data sovereignty and transparency." §5.3 (p. 33) makes the same commitment, which the distilled specification records as "stakeholder alignment with SEADE domain experts" ([`DISSERTATION_CONTEXT.md`](DISSERTATION_CONTEXT.md)). The Abstract calls SEADE "a partner validation environment". |
+| What holds | **Contradicts** §4.10.2 and §5.3: **the expert validation is withdrawn.** No domain practitioner reviews the design or its products. This project makes no contact with SEADE and produces nothing addressed to it. **Supersedes part of D-051**: "a public institution is where it is validated". The architecture is validated on a public institution's case, the GDP indicator, with public data and without the institution taking part. The case study stays, on IBGE's series (#226). What a review would have shown stays unverified, and threat E9 says what that is ([`evaluation/THREATS.md`](evaluation/THREATS.md)). |
+| Impact | §4.10.2 drops the validation with SEADE's experts, and §5.3 drops the stakeholder alignment. The Abstract and §1.2 stop presenting SEADE as a partner: the GDP indicator is the case, and its data is public. The threats to validity state E9 and what it leaves unverified. No sentence claims that the platform meets an institution's operational requirements, its rules or its needs for sovereignty and transparency. |
+| Logged | 2026-12-19, M2, the maintainer's decision of 2026-12-19 (#215, #206) |
 
 ## Superseded whole
 

@@ -10,7 +10,7 @@ defines one as "a specification for a data catalog that adds additional constrai
 every version that conforms to this profile also conforms to DCAT.
 
 The three descriptors are general: nothing in them is about the public sector. Silva et al. proposed
-theirs for government data, and the platform is validated in a public institution (D-051). Two of the
+theirs for government data, and the platform is validated on a public institution's case (D-051, D-052). Two of the
 values a version states are specific. Its access rights and frequency come from the EU's authority
 tables, and its law is the Brazilian LGPD. Both are mapped in `adapters/standards/`.
 
