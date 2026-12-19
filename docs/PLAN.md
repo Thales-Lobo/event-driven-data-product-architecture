@@ -6,11 +6,13 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #26 the ODPS and ODCS contracts of a data product
-- Active branch: `fix/m2-mutation-copies-claims`, the Mutation workflow red on `main` since #159 ✓
-- Last merged PR: #222 ✓ fix(standards): an annotated record's codes are the concepts DCAT publishes
-- Next action: #26 on a new branch `feat/m2-odps-odcs` recorded as active at once: publish each data
-  product's descriptor and its data contract (ODPS and ODCS), as ADR 0007 decides. Then #178.
+- Active issue: none; the maintainer's batch of 2026-12-19 comes before #26
+- Active branch: none
+- Last merged PR: #223 ✓ fix(ci): the Mutation workflow runs again: mutmut's copy holds the whole repository
+- Next action: on a new branch `docs/m2-withdraw-expert-review` recorded as active at once, withdraw
+  §4.10.2's and §5.3's expert validation (maintainer, 2026-12-19): D-052, threat E9, the claims rows
+  checked, #215 and #206 closed with the expert-review statement deleted, R10 and R11 withdrawn. Then
+  #225, then #26.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -189,7 +191,14 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    #213 ✓ (#220 ✓, D-051) the scope, a general architecture validated in a public institution; #215 (M6) SEADE's experts,
    split from #206, which keeps the real data and needs no access (#219 ✓, D-050: the analytical claim
    about schedules);
-   #198 ✓ (#222 ✓), which left #221, five members that state text; #26 ODPS and ODCS;
+   #198 ✓ (#222 ✓), which left #221, five members that state text; #223 ✓ the Mutation workflow,
+   red on `main` from #159 ✓ until #223 ✓: mutmut's copy lacked the files the record checks read,
+   and the read-path check counted its trampolines; #224 the integrity check reports such a workflow.
+   The maintainer's batch of 2026-12-19: no contact with SEADE from this project, and no artifact
+   addressed to it; the expert validation of §4.10.2 and §5.3 is withdrawn, so #215 and #206 close and
+   R10 and R11 are withdrawn; the real series come from IBGE directly; #225 captures them from now on,
+   because their revisions are lost if nobody keeps them; #226 (M6) ingests them once the
+   implementations are done and reviewed, replacing #206. Then #26 ODPS and ODCS;
    #178 the ADR on what a schema promises against the validator, before #28
    SPEC, which follows it; #214 the laws leave the domain model, after #178 and before #28; #189 each
    governance claim converged with its enforcement, after #178; #180 a `dct:conformsTo` that resolves;
