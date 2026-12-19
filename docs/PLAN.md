@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #26 the ODPS and ODCS contracts of a data product
-- Active branch: none
+- Active branch: `docs/m6-capture-refused`, the record corrected: IBGE refuses the capture
 - Last merged PR: #228 ✓ ci(evaluation): capture IBGE's two series daily, committed only when they change
 - Next action: dispatch the Capture workflow once (`gh workflow run capture.yml`) and confirm its first
   commit on `capture/ibge`; then #26 on a new branch `feat/m2-odps-odcs` recorded as active at once:
