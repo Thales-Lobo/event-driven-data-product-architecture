@@ -18,8 +18,12 @@ it will be used for.
 | Lineage completeness (RQ4) | #53 | Functional verification | Which share of past values can be rebuilt from their lineage alone |
 | Onboarding a source (OS) | #54 | Characterization | What adding one source took, counted in files and lines. Its time is the author's time |
 | Architectural review (§4.10) | #152 | Review | Which requirement is met, by which named evidence, and which is not |
-| The case study on real series (§4.10.2) | #206 | Case study | What happened when the platform ran on public series, through revisions that were really published |
-| The review by SEADE's experts (§4.10.2) | #215 | Expert review | What people who do this work confirmed or contradicted, by role, disagreements included |
+| The case study on real series (§4.10.2) | #226 | Case study | What happened when the platform ran on public series, through revisions that were really published |
+
+**No part involves people outside the project.** The review by domain experts that §4.10.2 and §5.3 promised
+is withdrawn (maintainer, 2026-12-19; D-052): institutional contact runs through the advisor and the wider
+CCDEP project, not through this dissertation. What it leaves unverified is threat
+[E9](THREATS.md#external-validity).
 
 ## Characterization, not comparison
 
@@ -67,7 +71,7 @@ needs no baseline, and it is never written in a results table.
 ## The case study's real data
 
 **Public data satisfies §4.10.2's "real socio-economic data".** No access to the institution is needed
-(#206). Both inputs are IBGE indices for the state of São Paulo, which SEADE republishes in its
+(#226). Both inputs are IBGE indices for the state of São Paulo, which SEADE republishes in its
 [open data repository](https://repositorio.seade.gov.br/dataset/seade-setorial):
 
 | Input | Series | SIDRA table, variable, category | Available |
@@ -95,8 +99,7 @@ replay them.
   output is an illustrative indicator, never "the GDP of São Paulo".
 - **Volume or revenue.** The qualification says *services revenue*, which is the nominal index.
   Averaging it with an index of physical production mixes prices with quantities. The volume index
-  does not, and it is the one SEADE republishes. #206 uses volume and records it as a divergence, and
-  #215 asks the experts.
+  does not, and it is the one SEADE republishes. #226 uses volume and records it as a divergence.
 - **Nothing here is restricted.** Both series are public, so real data does not exercise the sensitive
   input of §4.4.3. That scenario stays on sample data (threat E7).
 - **The terms of reuse are not stated.** SEADE's dataset has an empty licence field. They are confirmed

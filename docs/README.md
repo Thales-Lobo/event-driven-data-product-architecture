@@ -60,7 +60,7 @@ Each arrives with the milestone that needs it.
 | `SPEC.md`, the model | The metadata model field by field, in [`SPEC.md`](SPEC.md) | The metadata model (§4.4) | #28 (M2) |
 | `DESIGN.md` | How is the catalog and lineage explorer designed? | Discovery and the web UI (§4.8) | #43 (M4) |
 | `SECURITY_MODEL.md` | What are the threats, and what mitigates each? | Access control (§4.4.3), requirement SE | #44 (M5) |
-| `evaluation/`, the results | What did the experiments find? Generated, with one command, from raw results | The evaluation (§4.10, §5.3) | #204, then #52–#54, #64, #152, #206 (M6) |
+| `evaluation/`, the results | What did the experiments find? Generated, with one command, from raw results | The evaluation (§4.10, §5.3) | #204, then #52–#54, #64, #152, #226 (M6) |
 
 Markdown here is the only source of truth for documentation, and English is canonical. Rendered
 HTML or PDF is never committed (`.gitignore`); the qualification PDF is the one exception, because

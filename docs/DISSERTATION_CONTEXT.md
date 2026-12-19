@@ -25,6 +25,9 @@ Where the implementation departs from the text, see [`DIVERGENCE_LOG.md`](DIVERG
 > The architecture is general. A public institution is where it is validated, because public data is a
 > demanding test: independent departments, constant revision, and openness in tension with privacy.
 
+Since 2026-12-19 (D-052) that validation is a public institution's case, the GDP indicator, on public data.
+The institution takes no part, and no domain practitioner reviews the work.
+
 | Reading | What the text says |
 |---|---|
 | **General** (adopted) | Abstract: "a reference architecture" for "complex and highly heterogeneous digital ecosystems", with SEADE as "a partner validation environment". §1.2 (p. 2): SEADE is "an excellent testbed", and the GDP "a strict stress test" |
@@ -184,7 +187,7 @@ explicit end-to-end lineage links.
 - **GDP case study with real data** (which series:
   [`evaluation/`](evaluation/README.md#the-case-studys-real-data)): functional verification (triggers
   fire, lineage history kept); stakeholder alignment with SEADE domain experts (business rules, Base vs
-  Product separation, data sovereignty, transparency).
+  Product separation, data sovereignty, transparency), withdrawn by D-052.
 - **System validation:** behaviour under a **retroactive correction** of a Base Data source: does GDP
   react, recalculate and update its governance metadata without human intervention? Also schema
   changes and lineage audits (Phase 4).

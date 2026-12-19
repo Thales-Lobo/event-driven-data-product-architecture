@@ -58,7 +58,8 @@ point of the dissertation's structural argument:
   (DCAT/PROV/schema.org/OpenLineage). It may import `domain`, never
   `infrastructure`. **Standards live at the boundary, never in the domain**: `domain/`
   imports none and names none, and that must stay true.
-- The architecture is general, and a public institution is where it is validated (D-051). A term of one
+- The architecture is general, and a public institution's case is where it is validated, on public data and
+  without the institution taking part (D-051, D-052). A term of one
   country, one sector or the case study never enters `domain/`; `Law` is the one exception (#214).
 
 **Three processes, one image, three planes:**
