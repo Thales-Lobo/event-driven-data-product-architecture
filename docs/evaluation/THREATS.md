@@ -40,6 +40,7 @@ Is the observed effect caused by what the evaluation says causes it?
 | I2 | The same AI agent wrote the implementation and the tests that check it. A misconception shared by both is invisible to the suite: the tests pass because they expect the same mistake | That passing tests confirm the requirement, and not only the agent's reading of it | Only in part; see [below](#i2-what-limits-it-and-how-far) | reduced |
 | I3 | The planes, the broker, the database and the load generator share one host | Latency and throughput: they compete for the same CPU and disk, and no network separates them | The host and the load are reported with each figure. One clock times both ends, so there is no clock skew | accepted |
 | I4 | The scenarios were chosen by someone who knew how the system behaves | That the system handles what it was not designed for | Faults injected while it works (#51), and the revisions that really happened in the case study's series (#226, #64) | open |
+| I5 | A control can stop with nothing to notice. Mutation testing, which I1 and I2 count among what reduces them, failed on every run from 2026-12-10 to 2026-12-19, and no check reported it ([F-003](../FINDINGS.md), instance 5) | Every answer on this page that names a control running after the merge or on a schedule, for as long as nobody watches it, and any statement that such a control holds today | Only in part; see [below](#i5-which-controls-are-watched) | open |
 
 ### I2: what limits it, and how far
 
@@ -49,7 +50,7 @@ The maintainer directs and reviews the work. These limit the threat further, and
 |---|---|---|
 | Checks specified by others: the Data Cube integrity constraints, the OpenLineage and CloudEvents schemas, the published vocabularies | The expected answer does not come from the agent. This is the strongest of the four | The agent chose them, pinned them and wired them to the code. They cover conformance to standards, not the business behaviour |
 | Negative controls | A constraint is shown to fail on a document that breaks it | The agent wrote the broken document too |
-| Mutation testing | The tests notice when the code changes | Not that the code was right. A test that expects the wrong result also kills its mutants |
+| Mutation testing | The tests notice when the code changes | Not that the code was right. A test that expects the wrong result also kills its mutants. And it stopped for nine days with nothing to notice (I5) |
 | A cold reading of the record against the qualification (#173, and #216 at the end) | It found requirements that the tests and the review had both missed | The reader is the same kind of agent, and can share its blind spots |
 
 None of them replaces a person who knows the domain, and no such person reviews this work (E9).
@@ -62,6 +63,26 @@ of IME-USP on the subject was found (2026-12-16), and its wording waits for one 
 In research that CNPq supports, the text names each generative AI tool used, in any phase, and its
 purpose (Art. 9, I, c). The policy as a whole covers users of the Lattes platform (Art. 4, II). Whether it
 binds this dissertation is part of the question.
+
+### I5: which controls are watched
+
+A control is watched when its failure reaches someone before anything relies on it. It is unwatched
+while failing when it fails where nobody looks, and unwatched when stopped when nothing notices it no
+longer runs at all.
+
+| Control | How it runs | What notices a failure | What notices it stop |
+|---|---|---|---|
+| The jobs `ok` requires: hooks, lint and types, the tests and their coverage gate, e2e, docs and links, schemas, the record, the plan | every PR | the merge is blocked | the merge is blocked: `ok` fails without them |
+| The plan's agreement with GitHub | the daily CI run (#67) | GitHub notifies the maintainer | nothing |
+| The mutation score, Pages (the `edp:` namespace and the published schemas, ADR 0006), Release, Scorecard, CodeQL, the capture (#225) | after the merge on `main`, or on a schedule, gating nothing | nothing yet: #224 reports one whose latest run on `main` failed | nothing |
+| A schedule itself | GitHub disables a public repository's schedules after 60 days without activity | — | nothing |
+| Dependabot's weekly updates | GitHub's service | — | nothing: no PR reads the same as nothing to update |
+| The rulesets on `main` and `capture/ibge` | repository settings | — | nothing |
+
+So what this page says a control answers holds while the control runs, and for most of them nothing
+shows that it still does. #224 covers a run that fails. Nothing covers a control that stops: a disabled
+schedule, an ended service, a removed ruleset. A result that rests on one of them is stated with the
+date of the control's last run that shows it held.
 
 ## External validity
 

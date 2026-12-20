@@ -305,7 +305,8 @@ is a description until it gets one.
 - Status: established, 2026-12-12. Named by the maintainer from four instances that the cold-start
   test of the record found (#173). Refined on 2026-12-13 (maintainer): the lossy projection is
   presented as a structural limit, the stronger of the two shapes, and scoped to the loss that is
-  structural.
+  structural. A fifth instance, in the process rather than the platform, was added on 2026-12-20
+  (maintainer).
 - Research questions: RQ3 (GV). Divergence row: D-043.
 
 ### Claim
@@ -326,6 +327,10 @@ both directions:
 
 None of the four failed a check, and review had read each claim. Each stayed hidden until a reading
 went looking for it.
+
+A fifth instance is in the process that builds the platform, not in the platform (instance 5). A
+control that matched its claim when it was built stopped working, and nothing noticed: the first
+direction again, arising in time rather than between two documents.
 
 ### Instances
 
@@ -381,6 +386,27 @@ went looking for it.
   validator.
 - **Open.** #178 decides what the schema promises against the validator.
 
+#### 5. Mutation testing, stopped for nine days with nothing to notice (#223; fixed, mitigation open, #224)
+
+- **The claim.** Threats I1 and I2 count mutation testing among what reduces them: it shows that the
+  tests notice a change in the code, whoever wrote both. `docs/TESTING.md` describes a mutation score
+  per module, and the `Mutation` workflow measures it on every push to `main` that touches the mutated
+  code or its tests.
+- **What ran.** Nothing, from 2026-12-10 to 2026-12-19: 25 consecutive runs failed before scoring a
+  mutant.
+  - #159 made a check of the record read `docs/vocab.ttl`, which mutmut's copy of the repository
+    lacked, so mutmut's baseline run of the tests failed.
+  - A second cause showed once the first was fixed: a test counted mutmut's trampolines as code.
+  - The workflow is not one of the jobs `ok` requires, so no PR was blocked. No check of the record
+    looks at a run after the merge.
+- **How it was found.** By chance, on 2026-12-19. The maintainer asked the session-start check to
+  look at scheduled workflows after an account switch, and the agent listed the latest runs on
+  `main` by hand. No check reported it.
+- **Fixed** in #223: mutmut's copy holds every tracked top-level path, and a test fails when a new one
+  is not copied. **The mitigation is open:** #224 makes the session-start check report a workflow
+  whose latest run on `main` failed. No mutation score was recorded during the outage: M2's were
+  taken on 2026-12-07.
+
 ### Mechanism
 
 The drift took two shapes:
@@ -425,6 +451,13 @@ Instance 4 lost three things, and only one of them is structural:
 Issue #178 removes the two contingent losses. The structural one can only be stated: named in the
 published contract, by generation from the same source.
 
+**In the process too** (instance 5). The first direction also arose in time, from a single source.
+The control matched its claim when it was built. It stopped when the repository changed under it, and
+nothing compared the claim with the control's continued operation. Authored apart is drift between two
+documents; this is drift between a control and its own past. A check written once cannot catch it,
+because the check is what stopped. Only something that watches the control's runs can (#224, and
+threat I5 for the controls nothing watches).
+
 So computation made governance checkable, not checked. Converging claim and enforcement takes one
 source for both. Where the projection from that source loses something, it also takes a statement
 of the loss, generated from the source, or a check of the projection against the source. Generation
@@ -440,6 +473,7 @@ question to answer rule by rule.
 | 2 | `tests/unit/test_metadata.py` and `tests/unit/test_json_schema.py`: the model and the published schema reject the same undeclared laws; `tests/unit/test_vocabulary.py`: the scheme is the model's set |
 | 3 | `tests/unit/test_ingestion_route.py`, for this claim only. No check ties an ADR's confirmation to the tests it names: #189 |
 | 4 | the `schemas` job checks that each file is the model's export. Nothing checks what the export drops: #178 |
+| 5 | #224, open: the session-start check reports a workflow whose latest run on `main` failed. Nothing reports a control that stops running instead of failing (threat I5) |
 | The general question | #189: every governance claim that is written apart from its enforcement is converged with it, or checked against it |
 
 ### Limits
@@ -464,6 +498,10 @@ question to answer rule by rule.
   the mechanism). Presenting them as limits of the language would be wrong, since #178 removes them.
 - **Selection.** The reading looked for gaps in this surface, so it shows that drift happened, not
   how often.
+- **Instance 5 is in the process, not in the platform.** It shows the mechanism acting on the
+  project's own controls. It is not evidence that the platform's governance drifted, and it does not
+  count toward that claim. It was found differently from the other four: by an unrelated look at the
+  runs on `main`, not by #173's reading.
 
 ### In the dissertation
 
