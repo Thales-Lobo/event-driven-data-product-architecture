@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #237 each scalar and each timestamp accepts exactly what its published schema accepts
-- Active branch: none
+- Active branch: `feat/m2-scalars-and-timestamps`
 - Last merged PR: #246 ✓ chore(plan): progress generated from GitHub's milestones, in the README and
   PLAN.md alike
 - Next action: #237 on a new branch `feat/m2-scalars-and-timestamps` recorded as active at once: per ADR
