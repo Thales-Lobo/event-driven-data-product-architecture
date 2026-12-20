@@ -9,7 +9,7 @@ current state without reading a chain.
 
 [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) is the record, and it is append-only; this is
 a view of it ([ADR 0008](adr/0008-the-record-changes-only-forward.md), decision 8).
-Of its 59 rows, 56 are in force and 3 are superseded whole. A row in
+Of its 60 rows, 57 are in force and 3 are superseded whole. A row in
 force may still have a part superseded or corrected by a later row, or its gap closed,
 and its entry says which. Each row's research question and dissertation section are
 in [`THESIS_MAP.md`](THESIS_MAP.md).
@@ -31,7 +31,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | §4.4 | [D-034](#d-034) |
 | §4.4.2 | [D-011](#d-011), [D-019](#d-019), [D-021](#d-021), [D-023](#d-023), [D-038](#d-038) |
 | §4.4.3 | [D-012](#d-012), [D-024](#d-024), [D-049](#d-049) |
-| §4.4.4 | [D-008](#d-008), [D-026](#d-026), [D-033](#d-033), [D-035](#d-035), [D-039](#d-039), [D-041](#d-041), [D-043](#d-043), [D-044](#d-044), [D-045](#d-045), [D-046](#d-046), [D-059](#d-059) |
+| §4.4.4 | [D-008](#d-008), [D-026](#d-026), [D-033](#d-033), [D-035](#d-035), [D-039](#d-039), [D-041](#d-041), [D-043](#d-043), [D-044](#d-044), [D-045](#d-045), [D-046](#d-046), [D-059](#d-059), [D-060](#d-060) |
 | §4.5 | [D-011](#d-011) |
 | §4.5.1 | [D-007](#d-007) |
 | §4.5.2 | [D-007](#d-007) |
@@ -597,8 +597,18 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | §4.4.4 (p. 23): the platform uses "JSON Schema as the formal validation mechanism", which checks mandatory blocks and "that constraints like timestamps adhere to the correct ISO formats". |
 | What holds | **Refines** §4.4.4 and D-041. The Pydantic model is the validation mechanism, and JSON Schema is its published contract, generated from it. The two accept the same documents, except for one rule JSON Schema cannot express: a product's lineage is of its own period. The schema states that rule, generated from the validator and versioned. Coercion is removed type by type, so each scalar accepts what its schema type accepts. A timestamp is RFC 3339 with an offset, in the profile Python can hold, checked by one regular expression that is also the schema's `pattern`. Nothing validates against the schema at runtime. Decided; #237, #238 and #239 build it. |
+| Cited by later rows | [D-060](#d-060) |
 | Impact | §4.4.4 names the model as the mechanism and the schema as its contract. It says which rule the contract states instead of expressing, and that ISO timestamps are checked on input. The discussion presents the stated rule as F-003's structural limit. |
 | Logged | 2026-12-20, M2 decision: ADR 0013 (#178) |
+
+### D-060
+
+| | |
+|---|---|
+| Qualification | §4.4.4 (p. 23): the platform uses "JSON Schema as the formal validation mechanism", which checks mandatory blocks and "that constraints like timestamps adhere to the correct ISO formats". |
+| What holds | **Refines** D-059. The rule JSON Schema cannot express is stated where a program finds it, not only in words. A keyword at the schema's root, `x-edp-unexpressedRules`, names each such rule by an IRI defined in the project's vocabulary, with its version and the schema locations of the members it relates. A schema without the keyword expresses every rule of its model. The maintainer required it when approving ADR 0013. |
+| Impact | §4.4.4 says that the contract's incompleteness is detectable by a program, and the discussion presents the structural limit as detectable, not only documented. |
+| Logged | 2026-12-20, M2 decision: ADR 0013 accepted (#178, #238) |
 
 ## Superseded whole
 

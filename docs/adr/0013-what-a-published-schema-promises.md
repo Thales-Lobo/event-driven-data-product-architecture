@@ -1,11 +1,14 @@
 # ADR 0013: A published schema accepts what its model accepts, and states the one rule it cannot express
 
 - Date: 2026-12-20
-- Status: proposed. The direction is the maintainer's, on #178:
+- Status: accepted (2026-12-20). The direction is the maintainer's, on #178:
   - 2026-12-12: make a divergence between the schema and the validator impossible, not merely
     detectable;
   - 2026-12-13: present the lossy projection as a structural limit, scoped to the loss that is
-    structural.
+    structural;
+  - 2026-12-20: approved, provided the rule the schema cannot express is discoverable by a program,
+    not only stated in words. Decision 5 was written to that requirement before acceptance, as ADR
+    0008 allows while an ADR is proposed.
 
   The decisions within that direction are the agent's.
 - Decides what [ADR 0001](0001-baseline-architecture.md) deferred in its decision 5 (JSON-Schema-first
@@ -69,8 +72,9 @@ classifier never saw two kinds of change:
 - **One source.** The model is what runs, so everything published is generated from it. Two documents
   written apart drift (F-003).
 - **What the language can say, the contract says**, in a keyword every validator asserts.
-- **What it cannot say, the contract states**, where a program reads it, generated from the source.
-  A test fails on a rule left unstated.
+- **What it cannot say, the contract states where a program finds it** without reading a sentence:
+  that a rule is missing, which rule, at which version, and which members it relates. It is generated
+  from the source, and a test fails on a rule left unstated.
 - **The version tells a reader when the promise changes**, including a rule that is only stated.
 - **One validator at runtime.**
 
@@ -97,7 +101,8 @@ classifier never saw two kinds of change:
 
 **How the rule the language cannot express reaches the contract:**
 
-1. **Stated in the schema, as an annotation generated from the validator** (chosen).
+1. **Stated in the schema, in a keyword whose value a program reads, generated from the validator**
+   (chosen).
 2. **Stated in prose, in `SPEC.md`.** Rejected: that is the state D-041 found, written apart from the
    source.
 3. **A validator's extension, such as Ajv's `$data`.** Rejected: a reader with another validator gets
@@ -105,6 +110,24 @@ classifier never saw two kinds of change:
 4. **A second contract in a language that can relate two values**, such as SHACL over the JSON-LD
    projection. Rejected for now. A reader of the JSON contract would still not see the rule. It would be
    published in a second language, about a second representation of the record.
+
+**How a program finds the stated rule:**
+
+1. **A keyword prefixed `x-`, with a structured value** (chosen).
+   - The 2020-12 core says that "Implementations SHOULD treat keywords they do not support as
+     annotations, where the value of the keyword is the value of the annotation". So a standard
+     validator keeps working; python-jsonschema ignores the keyword.
+   - The JSON Schema project names `x-` as the convention for such keywords, and guarantees that no
+     future keyword will follow it
+     ([Stable JSON Schema](https://json-schema.org/blog/posts/stable-json-schema), 2025-01-13).
+2. **A vocabulary of this project's, declared by its own meta-schema in `$schema`.** Rejected:
+   - every reader's validator would have to resolve a non-standard meta-schema;
+   - python-jsonschema already warns on an unknown `$schema` and says it will raise;
+   - the same post demotes vocabularies to a proposal.
+3. **`$comment`.** Rejected: the core reserves it for schema authors, and its value "MUST NOT be
+   collected as an annotation result".
+4. **The statement in `description`.** Rejected: a program would find the rule only by reading the words,
+   which is the maintainer's objection.
 
 ## Decision
 
@@ -146,12 +169,25 @@ classifier never saw two kinds of change:
    - `format: date-time` stays, as an annotation.
    - What the platform writes, UTC with `Z`, matches. So §4.4.4's "correct ISO formats" hold on input as
      they hold on output.
-5. **A rule the language cannot express is stated in the schema.** An annotation keyword lists each such
-   rule: its name, its version, and its statement in words, generated from the validator.
+5. **A rule the language cannot express is stated in the schema, where a program finds it.** The keyword
+   `x-edp-unexpressedRules` sits at the root of the schema of the model whose validator enforces the rule.
+   It lists each such rule with four members:
+   - `rule`: an IRI in the project's namespace (ADR 0006), defined in `vocab.ttl`;
+   - `version`: an integer (decision 6);
+   - `relates`: the schema locations of the members the rule relates, as JSON Pointer fragments that
+     resolve in the same document, as a `$ref` does;
+   - `statement`: the rule in words, for a human reader.
+
+   A program needs none of the words:
+   - the keyword says that the schema leaves a rule unchecked;
+   - `rule` and `version` say which rule;
+   - `relates` says which members carry it.
+
+   All four are generated from the validator.
    - A test fails when a validator of a published model is neither expressed, with the clause that
-     expresses it, nor stated.
+     expresses it, nor listed. So a schema without the keyword expresses every rule of its model.
    - The documents a schema validator accepts are then a superset of the model's only by the rules
-     the schema lists.
+     the keyword lists.
 6. **A stated rule is versioned.** Its version is recorded with a digest of its validator's source, and a
    test fails when the code changes and the digest does not. The developer then acts explicitly: a new rule
    version when the behaviour changed, or the digest re-recorded under the same version when it did not.
@@ -167,8 +203,9 @@ classifier never saw two kinds of change:
 
 - **Good.** A reader in another language that validates against a published schema accepts what the
   platform accepts, and is told about the one rule it must check itself.
-- **Good.** The structural limit becomes a fact of the published artifact, not a footnote. F-003's
-  claim can be checked from a schema file.
+- **Good.** The structural limit becomes a fact of the published artifact, not a footnote. It is
+  detectable, not only documented: from the schema file alone, a reader's program finds that a rule is
+  unchecked, which rule, and where. F-003's claim can be checked the same way.
 - **Good.** The §4.4.4 promise of ISO timestamps is kept on input, by validation, not only by the writer.
 - **Bad.** The pattern narrows the record schemas, so `BaseDataMetadata` and `DataProductMetadata` take a
   new major version. `read_record` refuses stored records of the old major, so the volume is reset, as for
@@ -176,8 +213,14 @@ classifier never saw two kinds of change:
 - **Bad.** The pattern is long, about 300 characters. It is generated from named parts. The spike
   compared it with Python's calendar over every day of years 1 to 2400, and #237 keeps that comparison
   as a test.
-- **Bad.** The annotation keyword is this project's. A standard validator ignores it, so the statement
-  informs a reader and enforces nothing for them. That is the honest form of a structural loss.
+- **Bad.** The keyword is this project's. A validator that follows the core treats it as an annotation,
+  so it tells a reader's program about the rule and checks nothing for it. That is the honest form of a
+  structural loss.
+- **Bad.** Ajv refuses the keyword by default. Its strict mode "fails schema compilation when unknown
+  keywords are used", with no exception for `x-` ([strict mode](https://ajv.js.org/strict-mode.html)).
+  So an Ajv reader of the product schema must declare the keyword (`ajv.addKeyword`) or relax strict
+  mode. No published schema had a non-standard keyword before. Such a reader cannot miss the rule, but
+  it pays a line of code to read the schema at all.
 - **Neutral.** The agreement test samples documents: it shows agreement on its corpus, not on every
   document. The corpus is built member by member, so a new member gets cases of its own.
 
@@ -187,7 +230,8 @@ classifier never saw two kinds of change:
   relation between two values over an open domain, and publishes JSON Schema as its contract (F-003).
   Avro and Protocol Buffers, which constrain types only, lose more.
 - **The method is general.** Classify each rule by whether the target language can express it. Express
-  what it can, remove the source's laxness, and state the rest, generated and versioned.
+  what it can, remove the source's laxness, and state the rest where a program finds it, generated and
+  versioned.
 - **Checked against the open backlog** (2026-12-20):
   - #176 publishes product definitions. Their one cross-member rule, `require_breakable` (a definition
     may not add and break one law), ranges over the small closed set of laws, so it can be expressed.
@@ -212,6 +256,12 @@ classifier never saw two kinds of change:
 - **Every validator is classified, and every stated rule pinned** (#238). A test fails on a validator of a
   published model that is neither expressed nor stated, and on a stated rule whose code changed while
   its digest did not.
+- **A program finds the gap** (#238). A test reads only the published schema files, importing nothing
+  from the platform, and fails unless:
+  - every pointer in `relates` resolves;
+  - every `rule` is defined in `vocab.ttl`;
+  - each stated rule's document in the agreement corpus, which the model rejects and the schema
+    accepts, differs from a valid document only at members that the rule's `relates` names.
 - **The versions follow** (#239). `tests/unit/test_schema_versions.py` requires decisions 6 and 7's
   levels for a stated rule added, removed, re-versioned or reworded, and for an optional member added
   with a non-null default.
