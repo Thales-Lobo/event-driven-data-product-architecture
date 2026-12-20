@@ -6,13 +6,14 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #237 each scalar and each timestamp accepts exactly what its published schema accepts
+- Active issue: #238 the rule the schema cannot express is stated where a program finds it
 - Active branch: none
-- Last merged PR: #240 ✓ docs(adr): what a published schema promises against the validator that runs
-- Next action: #237 on a new branch `feat/m2-scalars-and-timestamps` recorded as active at once: per ADR
-  0013, decisions 3 and 4, each scalar accepts exactly what its schema type accepts and a timestamp is
-  RFC 3339 by one pattern the model also checks (the envelope's `time` too), new majors of both record
-  schemas, and `tests/unit/test_schema_agreement.py` comparing each model with its schema.
+- Last merged PR: #242 ✓ ci(evaluation): a refused capture is not an alert, and a week without one is
+- Next action: ADR 0013 accepted on a new branch `docs/m2-adr-0013-accepted` recorded as active at
+  once: the maintainer approved it on 2026-12-20 provided the stated rule is discoverable by a program,
+  not only in words, so decision 5 says what the keyword holds (the rule's IRI, its version, and the
+  schema locations it relates as JSON Pointers), the status becomes accepted, CL-035 records the
+  stronger claim, and #238's scope follows.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -212,6 +213,11 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    SPEC, which follows it; #214 the laws leave the domain model, after #178 ✓ and before #28; #189 each
    governance claim converged with its enforcement, after #178 ✓; #180 a `dct:conformsTo` that resolves;
    #176 definitions validated, before #31; #181 the mutation score, last before #90.
+   The maintainer's batch of 2026-12-20: #224 stays a red run, and #241 reports a control that stops
+   running, first the capture, whose schedule GitHub disables after 60 days without activity; the
+   capture fails a run only when no run of 7 days captured both tables, a threshold from IBGE's
+   calendar (#242 ✓); ADR 0013 accepted, with the stated rule found by a program; a check that verified
+   nothing, named under F-003; a generated progress view; then #237.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer

@@ -20,11 +20,31 @@ name: Capture
 # no link to the platform, which ingests these files once the implementations are done and
 # reviewed (#226). The one check on the content is that it is a non-empty JSON array, so an
 # error page or a bot challenge is never recorded as a revision. A failed table fails the
-# run, and the other table is still captured.
+# capture job, and the other table is still captured.
 #
-# GitHub disables a public repository's schedules after 60 days without activity. A capture
-# commit is activity, and IBGE publishes both series every month, so a quiet repository
-# still keeps this running; if the schedule is ever disabled, the run history shows when.
+# A REFUSED DAY IS EXPECTED, AND IS NOT AN ALERT. IBGE's API sits behind Cloudflare, which
+# refused every request of the run of 2026-12-19 and none of a probe the next day (D-057).
+# So the capture job may fail without failing the run, and the watch job fails the run only
+# when no run of the last THRESHOLD_DAYS days captured both tables. That failure is the
+# alert: GitHub notifies the user who last re-enabled this workflow or changed its cron line.
+#
+# WHY 7 DAYS. A release's values are lost only if every run fails from that release until
+# the next one replaces them. In IBGE's release calendar for 2025 to early 2027
+# (servicodados.ibge.gov.br/api/v3/calendario, read 2026-12-20), the shortest interval is 21
+# days, between the PIM-PF Regional releases of 2025-03-18 and 2025-04-08, which carry table
+# 8888's São Paulo values; for services (PMS) it is 27 days. 21 days less two weeks to act on
+# the alert leaves 7. Lower it if the calendar ever shows a shorter interval. A count of
+# failed runs would not do: whether three refusals in a row lose anything depends on how far
+# apart the releases are. Until the first capture any refused run fails, since nothing is
+# recorded yet.
+#
+# Inside the run, needs.capture.result reports success for a job allowed to fail (probe run
+# 50674550951), so the watch job reads the capture job's conclusion from GitHub's API.
+#
+# GitHub disables a public repository's schedules after 60 days without "repository
+# activity", which it does not define. Whether a capture commit counts (on capture/ibge, not
+# the default branch, by github-actions[bot]) is not known. A disabled workflow does not run,
+# so the watch job cannot report it: #241.
 #
 # A changed file is not always a revised value. A newly published month changes the bytes
 # too, and so would a change in how IBGE serializes the response. The diff between two
@@ -49,8 +69,11 @@ jobs:
     name: capture
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    continue-on-error: true # a refused day; the watch job decides whether it matters
     permissions:
       contents: write # pushes to capture/ibge; main is protected by the ruleset
+    outputs:
+      captured: ${{ steps.both.outputs.captured }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -98,3 +121,41 @@ jobs:
           exit "$failed"
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Both tables came through
+        id: both
+        run: echo "captured=yes" >> "$GITHUB_OUTPUT"
+
+  watch:
+    name: watch
+    needs: capture
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read # the conclusions of this workflow's earlier runs
+    steps:
+      - name: Fail when no run captured both tables for THRESHOLD_DAYS days
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CAPTURED: ${{ needs.capture.outputs.captured }}
+          THRESHOLD_DAYS: "7" # why 7: this file's header
+        run: |
+          set -euo pipefail
+          if [ "$CAPTURED" = yes ]; then
+            echo "this run captured both tables"
+            exit 0
+          fi
+          since=$(date -u -d "-${THRESHOLD_DAYS} days" +%Y-%m-%dT%H:%M:%SZ)
+          runs=$(gh api -X GET "repos/${GITHUB_REPOSITORY}/actions/workflows/capture.yml/runs" \
+            -f created=">=${since}" -f per_page=100 --jq '.workflow_runs[].id')
+          for run in $runs; do
+            conclusion=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run}/jobs" \
+              --jq '.jobs[] | select(.name == "capture") | .conclusion')
+            if [ "$conclusion" = success ]; then
+              echo "run ${run} captured both tables, within ${THRESHOLD_DAYS} days"
+              exit 0
+            fi
+          done
+          echo "::error::no run has captured both IBGE tables since ${since}." \
+            "A release is lost if this lasts until the next one: see the header of capture.yml."
+          exit 1
