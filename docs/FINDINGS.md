@@ -306,7 +306,8 @@ is a description until it gets one.
   test of the record found (#173). Refined on 2026-12-13 (maintainer): the lossy projection is
   presented as a structural limit, the stronger of the two shapes, and scoped to the loss that is
   structural. A fifth instance, in the process rather than the platform, was added on 2026-12-20
-  (maintainer).
+  (maintainer), and a sixth, in the evidence, the same day. The sixth shares one shape with two
+  earlier cases, and that shape is a finding of its own, F-004 (maintainer, 2026-12-20).
 - Research questions: RQ3 (GV). Divergence row: D-043.
 
 ### Claim
@@ -407,6 +408,22 @@ direction again, arising in time rather than between two documents.
   whose latest run on `main` failed. No mutation score was recorded during the outage: M2's were
   taken on 2026-12-07.
 
+#### 6. A format checker that checked no format (#236; fixed)
+
+- **The claim.** Every asset's contract is a valid ODCS v3.2.0 document, and every product's a valid
+  ODPS v1.1.0 one (CL-032, CL-033). The tests validate each against the standard's pinned JSON Schema,
+  with a format checker.
+- **What ran.** The pinned schemas use the formats `uri` and `date-time`. `jsonschema` checks either
+  only when an optional package is installed, and neither was, so any string passed. The ODCS tests had
+  four negative controls, and none of them broke a format.
+- **How it was found.** While #178 was scoped, on 2026-12-20: a spike showed that `jsonschema` asserts
+  these formats only with the optional packages, and the repository's own environment lacked them.
+- **Fixed** in #236. The packages are installed. A test fails on any format a pinned schema uses that
+  the checker cannot check, and a negative control fails an ODPS document whose URL is not a URI.
+  In ODCS every `uri` is on a server definition, which no contract here has, so there it stays
+  vacuous (threat C6).
+- **What was weaker was the evidence, not the artifact.** Once checked, every document was valid.
+
 ### Mechanism
 
 The drift took two shapes:
@@ -473,7 +490,8 @@ question to answer rule by rule.
 | 2 | `tests/unit/test_metadata.py` and `tests/unit/test_json_schema.py`: the model and the published schema reject the same undeclared laws; `tests/unit/test_vocabulary.py`: the scheme is the model's set |
 | 3 | `tests/unit/test_ingestion_route.py`, for this claim only. No check ties an ADR's confirmation to the tests it names: #189 |
 | 4 | the `schemas` job checks that each file is the model's export. Nothing checks what the export drops: #178 |
-| 5 | #224, open: the session-start check reports a workflow whose latest run on `main` failed. Nothing reports a control that stops running instead of failing (threat I5) |
+| 5 | #224, open: the session-start check reports a workflow whose latest run on `main` failed. Nothing reports a control that stops running instead of failing (threat I5, #241) |
+| 6 | `tests/unit/test_contracts.py`: a format a pinned schema uses that the checker cannot check fails the test; `tests/unit/test_products_odps.py`: a URL that is not a URI fails validation |
 | The general question | #189: every governance claim that is written apart from its enforcement is converged with it, or checked against it |
 
 ### Limits
@@ -502,6 +520,9 @@ question to answer rule by rule.
   project's own controls. It is not evidence that the platform's governance drifted, and it does not
   count toward that claim. It was found differently from the other four: by an unrelated look at the
   runs on `main`, not by #173's reading.
+- **Instance 6 is in the evidence.** The documents were valid. What the tests claimed to check, they
+  did not, so it bears on how far a conformance claim's evidence reaches, not on the platform's
+  governance.
 
 ### In the dissertation
 
@@ -515,3 +536,123 @@ question to answer rule by rule.
   condition it sets is a published statement of each rule the contract cannot express, generated
   from the validator.
 - **The evaluation:** the architectural review (#152) reports GV against the four instances.
+
+## F-004: Three checks passed while verifying nothing, and only a control that made each fail showed it
+
+- Status: established, 2026-12-20. Named by the maintainer as one shape of F-003's first direction,
+  from instances 2 and 3 below and the mutation outage (F-003, instance 5). The outage is not an
+  instance of this shape, and the first mutation baseline is (see the limits).
+- Research questions: RQ3 (GV), and all four through the evaluation's validity. Divergence row: none.
+  It changes no claim of the qualification. It bears on what a passing check is evidence of.
+
+### Claim
+
+A check that passes is evidence only of what it could have failed on. Three checks in this repository
+passed while verifying nothing that mattered, each by a different mechanism:
+
+- **a test suite** ran code and asserted nothing about its effect (instance 1);
+- **a conformance query** asked about a feature the document lacks (instance 2);
+- **a validator** was asked for an assertion it had no code for (instance 3).
+
+The three had the same observable: a pass. They also had the same remedy: a negative control, a
+minimal change that the check must reject and does. The rule they support:
+
+**No verification counts as a control until something proves it can fail.** Its unit is the
+assertion, not the check, because a control proves only the assertion it breaks (instance 3).
+
+### Instances
+
+#### 1. The unit suite, against its first mutants (#121, 2026-12-07)
+
+- **What passed.** The unit suite, and the per-layer coverage gate merged the same day (#120).
+- **What it verified.** Of 1,934 mutants, 959 survived and 188 were reached by no unit test: a score of
+  15.4%. The survivors were claims of the standards projections that the tests executed and never
+  asserted: vocabulary terms, OpenLineage fields, access rights (`TESTING.md`).
+- **The control.** Each mutant is one: a minimal change the tests must reject. #125 added the tests
+  that the survivors asked for (15.4% to 48.8%), #131 and #132 those of the two kinds it left, and
+  mutation testing became a permanent measure.
+
+#### 2. The RDF Data Cube's nineteen constraints (#193, 2026-12-12)
+
+- **What passed.** The Recommendation's nineteen integrity constraints, run as ASK queries over a
+  revised product's cube. All nineteen held, and fourteen had nothing to show that they could fail.
+- **What it verified.** Twelve could not have failed on that cube. Each asks about a feature it does
+  not have: slices, a measure dimension, a code list, components marked required or optional. A query
+  that matches nothing passes.
+- **The control.** #209 gives each of the other seven a negative control, nine in all. It reports the
+  twelve as vacuous and never adds them to the seven (`TESTING.md`, maintainer, 2026-12-15).
+
+#### 3. A format checker that checked no format (#230 and #231, 2026-12-19)
+
+- **What passed.** Every asset's ODCS contract and every product's ODPS document, validated against the
+  standard's pinned schema with a format checker.
+- **What it verified.** No format. The schemas use `uri` and `date-time`, which `jsonschema` checks only
+  with optional packages that were not installed (F-003, instance 6).
+- **The control.** The tests had negative controls, written to the rule of instance 2, and none of them
+  broke a format. #236 adds a test that fails on any format of a pinned schema that the checker cannot
+  check, and a control that fails a URL that is not a URI.
+
+### Mechanism
+
+**Three mechanisms, one observable.**
+
+- A test runs code that it does not assert on.
+- A query asks about what is not there.
+- A validator skips what it has no code for.
+
+Each reports a pass. A pass that could not have been a failure looks exactly like one that could, and
+nothing in the result tells them apart. Only a change that must make the check fail, and does,
+separates them.
+
+**Carried, not rediscovered.** The method came once and was applied again:
+
+- `TESTING.md` calls the cube's controls "the mutation check above, applied to a query language";
+- the Bitol tests were written with controls because of it.
+
+That makes instance 3 the sharper result. The rule was known and applied, and the check still verified
+nothing where it mattered. The controls were made per validator, and none broke a format. A control
+proves only the assertion it breaks. So every assertion that a check claims needs either a control
+that breaks it or a statement that it is vacuous.
+
+**Necessary, not sufficient.** The mutation workflow could fail, and did, 25 times in a row
+(F-003, instance 5). Nobody saw it. A control that can fail also needs two more things, which are
+threat I5's two columns:
+
+- its failure seen (#224);
+- its stopping noticed (#241).
+
+### What fails if it recurs
+
+| Instance | Check |
+|---|---|
+| 1 | the `Mutation` workflow, after each merge that touches the mutated code: a score that drops shows tests that no longer fail. Nothing gates on the score (#181), and nothing reports the workflow stopping (#241) |
+| 2 | `tests/unit/test_datacube.py`: every constraint is verified by a control or is vacuous, and a feature the cube gains fails the test until a control exists |
+| 3 | `tests/unit/test_contracts.py`: a format the checker cannot check fails the test; `tests/unit/test_products_odps.py`: a URL that is not a URI fails validation |
+| A new check | nothing. A check added without a control passes like one that has. `TESTING.md` states the rule for standards conformance only |
+
+### Limits
+
+- **Not independent.** Instances 2 and 3 applied the method of instance 1 (see the mechanism). They show
+  that the shape recurs under different mechanisms, and once even after the rule was written down. They
+  are not three discoveries of the rule.
+- **The rule is not new.** It has established forms, and the dissertation reads them at their origin
+  before citing them:
+  - mutation testing (DeMillo, Lipton and Sayward, 1978);
+  - vacuity detection in model checking (Beer et al., 1997; Kupferman and Vardi, 1999).
+
+  What this finding adds is an observation: the shape recurred in a data platform's governance checks,
+  under three mechanisms, and once after the rule was written down.
+- **The maintainer named the shape with the mutation outage (F-003, instance 5) as its third
+  instance.** The outage has a different observable: 25 runs that failed and were not seen, not a pass.
+  Its remedy is watching (#224), not a control. The first mutation baseline shares both the
+  observable and the remedy, so it is instance 1 here. The outage marks where this rule ends.
+- **Selection.** No audit looked for vacuous passes across every check. Three were found while doing
+  other work, so this shows that the shape occurs, not how often.
+
+### In the dissertation
+
+- **The method:** each check is reported with the control that shows it can fail, or as vacuous.
+  Conformance is reported in two categories (CL-014).
+- **§5.3, the evaluation:** a conformance or test result counts only with its controls, and its
+  vacuous part is stated.
+- **The results and discussion:** a contribution of method, beside F-002, and not a novelty.
