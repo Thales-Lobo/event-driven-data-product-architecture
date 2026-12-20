@@ -12,7 +12,7 @@ cold session resuming the work (`/resume`).
 - Next action: #178 on a new branch `docs/m2-schema-promise-adr` recorded as active at once: an ADR
   deciding what a published JSON Schema promises against the pydantic validator that runs, read
   from #178's last comment and the gaps it names, before #28 SPEC follows it.
-- Blocked on: R14, where the capture of IBGE's series runs (#225). Nothing else waits on it.
+- Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
 of work, and a PR's last commit writes the state as it will be after that PR merges. `#N ✓` means
@@ -197,7 +197,9 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    addressed to it; the expert validation of §4.10.2 and §5.3 is withdrawn (#227 ✓, D-052: #215 ✓ and #206 ✓
    closed, R10 and R11 withdrawn, threat E9); the real series come from IBGE directly; #225 (#228 ✓,
    D-053) is to capture them from now on, because their revisions are lost if nobody keeps them, and
-   IBGE refuses it from GitHub's runners (#229 ✓, D-054, R14); #226 (M6) ingests them once the
+   IBGE refused it from GitHub's runners one day (#229 ✓, D-054) and answered them
+   the next, so it runs there (PRNUM, D-057; R13 done, a ruleset protects its branch); #225 closes
+   on its first capture; #226 (M6) ingests them once the
    implementations are done and reviewed, replacing #206 ✓. Then #26 ✓ ODPS and ODCS, in two PRs: #230 ✓ each asset's ODCS
    contract (D-055), then #231 ✓ each product as an ODPS document whose ports name them (D-056);
    #178 the ADR on what a schema promises against the validator, before #28
@@ -225,8 +227,8 @@ Batched; work continues on everything that does not depend on them (approved by 
 | R10 | Access to SEADE for the case study's two input series (#206 ✓) | — | **withdrawn** 2026-12-19 (maintainer): no contact with SEADE from this project, and no artifact addressed to it (D-052). The series are IBGE's, public, and taken from IBGE directly (#225, #226) |
 | R11 | The review by SEADE's domain experts (#215 ✓) | — | **withdrawn** 2026-12-19 (maintainer): the expert validation of §4.10.2 and §5.3 is not part of this dissertation, since institutional contact runs through the advisor and the wider CCDEP project (D-052). Its statement, #215 ✓'s first comment, was deleted. What it leaves unverified is threat E9 |
 | R12 | Ask the graduate committee of IME-USP, in writing, which declaration of AI assistance a dissertation must carry when an AI agent wrote code, tests and documentation, and whether CNPq's Portaria 2.664 applies. No rule of IME-USP was found on 2026-12-16. Some USP units have their own (FFCLRP, EESC, FAU), so one may exist that is not published. The qualification's statement (p. 35) covers translation and fluency only | the dissertation's AI statement; threat I2 | open, not blocking |
-| R13 | Protect the branch `capture/ibge` from deletion and force-push, with a ruleset of its own (#225). The capture workflow only appends to it, and its history is the observed revision record, which cannot be rebuilt once lost. Today only `main` is protected, and the agent never changes rulesets | the case study's revision record (#226) | open, not blocking |
-| R14 | **Where the capture of IBGE's series runs** (#225). IBGE's API refused the workflow's first run from GitHub's hosted runner, HTTP 403 on every request (2026-12-19), and serves the same requests from the maintainer's machine; both of its API hosts answer through Cloudflare. The workflow is disabled, and nothing is captured. Nothing is lost before IBGE's next release of either series, expected in January: it still serves the values recorded on 2026-12-16 (D-054) | the observed revision record (#226) | open, **decide before January** |
+| R13 | Protect the branch `capture/ibge` from deletion and force-push, with a ruleset of its own (#225). The capture workflow only appends to it, and its history is the observed revision record, which cannot be rebuilt once lost. Today only `main` is protected, and the agent never changes rulesets | the case study's revision record (#226) | **done** 2026-12-20, approved by the maintainer: ruleset 30057484 refuses the branch's deletion and any force-push, with no bypass |
+| R14 | **Where the capture of IBGE's series runs** (#225). IBGE's API refused the workflow's first run from GitHub's hosted runner, HTTP 403 on every request (2026-12-19), and serves the same requests from the maintainer's machine; both of its API hosts answer through Cloudflare. The workflow is disabled, and nothing is captured. Nothing is lost before IBGE's next release of either series, expected in January: it still serves the values recorded on 2026-12-16 (D-054) | the observed revision record (#226) | **settled** 2026-12-20 by test, as the maintainer asked: IBGE's two APIs answered three hosted runners, so the capture runs where it was written, enabled again (D-057). A self-hosted runner is what GitHub advises against for a public repository |
 
 ## Pointers
 
