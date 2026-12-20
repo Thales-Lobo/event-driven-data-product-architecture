@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #238 the rule the schema cannot express is stated where a program finds it
-- Active branch: none
+- Active branch: `docs/m2-adr-0013-accepted`
 - Last merged PR: #242 ✓ ci(evaluation): a refused capture is not an alert, and a week without one is
 - Next action: ADR 0013 accepted on a new branch `docs/m2-adr-0013-accepted` recorded as active at
   once: the maintainer approved it on 2026-12-20 provided the stated rule is discoverable by a program,
