@@ -6,13 +6,13 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #178 the ADR on what a published schema promises against the validator that runs
-- Active branch: `docs/m2-schema-promise-adr`, ADR 0013 on what a published schema promises (#178)
-- Last merged PR: #236 ✓ test(standards): the format checker checks every format the Bitol schemas use
-- Next action: #178 on a new branch `docs/m2-schema-promise-adr` recorded as active at once: an ADR
-  deciding what a published JSON Schema promises against the validator that runs, read from #178's
-  last comment (the structural loss stated, the two contingent losses removed), before #28 SPEC
-  follows it.
+- Active issue: #237 each scalar and each timestamp accepts exactly what its published schema accepts
+- Active branch: none
+- Last merged PR: #240 ✓ docs(adr): what a published schema promises against the validator that runs
+- Next action: #237 on a new branch `feat/m2-scalars-and-timestamps` recorded as active at once: per ADR
+  0013, decisions 3 and 4, each scalar accepts exactly what its schema type accepts and a timestamp is
+  RFC 3339 by one pattern the model also checks (the envelope's `time` too), new majors of both record
+  schemas, and `tests/unit/test_schema_agreement.py` comparing each model with its schema.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -25,7 +25,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 · #180 · #181 · #194 ✓ · #198 ✓ · #200 ✓ · #201 ✓ · #202 ✓ · #211 ✓ · #212 ✓ · #213 ✓ · #214 · #221 · #223 ✓ · #224 · #227 ✓ · #228 ✓ · #229 ✓ · #230 ✓ · #231 ✓ · #232 ✓ · #234 ✓ · #235 ✓ · #236 ✓ · #26 ✓ · #27 ✓ · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 ✓ · #180 · #181 · #194 ✓ · #198 ✓ · #200 ✓ · #201 ✓ · #202 ✓ · #211 ✓ · #212 ✓ · #213 ✓ · #214 · #221 · #223 ✓ · #224 · #227 ✓ · #228 ✓ · #229 ✓ · #230 ✓ · #231 ✓ · #232 ✓ · #234 ✓ · #235 ✓ · #236 ✓ · #237 · #238 · #239 · #240 ✓ · #26 ✓ · #27 ✓ · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #203 · #47 · #48 · #49 · #50 · #51 |
@@ -207,7 +207,8 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    #226 (M6) ingests them once the implementations are done and reviewed, replacing #206 ✓. Then
    #26 ✓ ODPS and ODCS, in two PRs: #230 ✓ each asset's ODCS
    contract (D-055), then #231 ✓ each product as an ODPS document whose ports name them (D-056);
-   #178 the ADR on what a schema promises against the validator, before #28
+   #178 ✓ ADR 0013 on what a schema promises against the validator (#240 ✓, D-059), built by #237
+   scalars and timestamps, #238 the stated rule and #239 the classifier, before #28
    SPEC, which follows it; #214 the laws leave the domain model, after #178 and before #28; #189 each
    governance claim converged with its enforcement, after #178; #180 a `dct:conformsTo` that resolves;
    #176 definitions validated, before #31; #181 the mutation score, last before #90.
