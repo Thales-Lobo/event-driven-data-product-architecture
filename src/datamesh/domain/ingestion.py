@@ -18,6 +18,7 @@ from datamesh.domain.metadata import (
     TechnicalMetadata,
     UpdateFrequency,
 )
+from datamesh.domain.scalars import Number
 
 
 class IngestionPayload(BaseModel):
@@ -26,7 +27,7 @@ class IngestionPayload(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     base_data_id: str
-    value: float
+    value: Number
     reference_period: ReferencePeriod
     raw_data_pointer: str
     #: How often this source publishes. Only its producer knows it, so it is declared

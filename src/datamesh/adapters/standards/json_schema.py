@@ -195,14 +195,14 @@ SCHEMAS: dict[str, Schema] = {
         ),
         Schema(
             "BaseDataMetadata",
-            "2.0.0",
+            "3.0.0",
             "open",
             BaseDataMetadata,
             "The metadata of one Base Data version, as the ingestion plane stores it.",
         ),
         Schema(
             "DataProductMetadata",
-            "3.0.0",
+            "4.0.0",
             "open",
             DataProductMetadata,
             "The metadata of one Data Product version, as the control plane stores it.",

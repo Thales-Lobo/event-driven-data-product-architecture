@@ -10,12 +10,12 @@ event would be a second serialization that a reader could trust instead of the r
 
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
 from datamesh.domain.metadata import ReferencePeriod
+from datamesh.domain.scalars import Integer, Timestamp
 
 
 class BaseDataUpdatedEvent(BaseModel):
@@ -26,8 +26,8 @@ class BaseDataUpdatedEvent(BaseModel):
     event_type: Literal["base_data.updated"] = "base_data.updated"
     base_data_id: str
     reference_period: ReferencePeriod
-    version: int
-    occurred_at: datetime
+    version: Integer
+    occurred_at: Timestamp
 
 
 class DataProductRecalculatedEvent(BaseModel):
@@ -42,5 +42,5 @@ class DataProductRecalculatedEvent(BaseModel):
     event_type: Literal["data_product.recalculated"] = "data_product.recalculated"
     product_id: str
     reference_period: ReferencePeriod
-    version: int
-    occurred_at: datetime
+    version: Integer
+    occurred_at: Timestamp

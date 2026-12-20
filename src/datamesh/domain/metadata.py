@@ -11,18 +11,20 @@ the paper argues cannot rely on "organizational discipline" alone.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Any, Literal, Self, get_args
 
 from pydantic import (
     AfterValidator,
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
     StringConstraints,
     model_validator,
 )
+
+from datamesh.domain.scalars import Integer, Timestamp, not_text_or_boolean
 
 #: The period an observation refers to (ADR 0003, decision 6): a month, ``YYYY-MM``.
 #: It is the case study's frequency, ISO 8601, and a valid SDMX ``TIME_PERIOD``.
@@ -126,8 +128,10 @@ class OperationalMetadata(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     update_frequency: UpdateFrequency = "on_demand"
-    last_refresh: datetime | None = None
-    data_quality_score: float | None = Field(default=None, ge=0, le=100)
+    last_refresh: Timestamp | None = None
+    data_quality_score: (
+        Annotated[float, Field(ge=0, le=100), BeforeValidator(not_text_or_boolean)] | None
+    ) = None
     quality_status: QualityStatus = QualityStatus.PENDING
 
 
@@ -167,7 +171,7 @@ class Provenance(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    extraction_timestamp: datetime
+    extraction_timestamp: Timestamp
     reference_period: ReferencePeriod
     raw_data_pointer: str = Field(
         description="Immutable pointer to the exact raw file/record ingested."
@@ -191,8 +195,8 @@ class CompositionLineageEntry(BaseModel):
 
     base_data_id: str
     reference_period: ReferencePeriod
-    version: int
-    timestamp_used: datetime
+    version: Integer
+    timestamp_used: Timestamp
     applicable_laws: ApplicableLaws = Field(
         description="The laws that the pinned input version declares."
     )
@@ -389,7 +393,7 @@ class DataProductMetadata(BaseModel):
     triggered_by: str | None = Field(
         default=None, description="base_data_id whose update started this recalculation."
     )
-    triggered_by_version: int | None = Field(
+    triggered_by_version: Integer | None = Field(
         default=None, description="Exact version of the triggering base data."
     )
 

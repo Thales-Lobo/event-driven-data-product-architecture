@@ -32,7 +32,6 @@ know.
 from __future__ import annotations
 
 import json
-from datetime import datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -48,6 +47,7 @@ from datamesh.adapters.standards.json_schema import (
 )
 from datamesh.adapters.standards.namespaces import EVENT_TYPE_PREFIX
 from datamesh.domain.events import BaseDataUpdatedEvent, DataProductRecalculatedEvent
+from datamesh.domain.scalars import Timestamp
 
 #: The ``content-type`` of the Kafka record: the JSON event format, structured mode.
 CONTENT_TYPE = "application/cloudevents+json; charset=UTF-8"
@@ -81,7 +81,8 @@ class _Envelope(BaseModel):
     source: str
     type: str
     subject: str
-    time: datetime
+    #: CloudEvents requires RFC 3339, read in the platform's timestamp profile (ADR 0013).
+    time: Timestamp
     datacontenttype: Literal["application/json"]
     #: Absent from events written before #25, which are at version 1.0.0 of their schema.
     dataschema: str | None = None
