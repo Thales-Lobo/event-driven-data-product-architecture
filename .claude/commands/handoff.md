@@ -15,8 +15,11 @@ continue from it. Run it after every discrete unit of work, not only at the end 
    - `Next action`: one concrete, executable sentence (branch, files, command, issue). A reader who
      has never seen this conversation must be able to do it without asking anything.
    - `Blocked on`: the blocker and who can lift it, or "nothing".
-   Also tick (`✓`) finished items in the milestone table and the work queue.
-2. Commit only `docs/PLAN.md` with `docs(plan): <short reason>`:
+   Also tick (`✓`) finished items in the milestone table and the work queue. In a PR's last
+   commit, run `uv run python scripts/progress.py --write --pr <N>` too: it rewrites the progress
+   block, generated from GitHub's milestones, in `docs/PLAN.md` and `README.md` alike.
+2. Commit only `docs/PLAN.md`, and `README.md` when its progress block changed, with
+   `docs(plan): <short reason>`:
    - on the active branch if there is one, then push it, unless a `wip:` commit is below it: the
      pre-push hook refuses that, and the PLAN.md commit goes up with the finished unit;
    - otherwise on a new branch `docs/m<N>-plan-handoff`, push, open a PR with `gh pr create`, and
