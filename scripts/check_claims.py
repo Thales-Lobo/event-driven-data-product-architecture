@@ -49,6 +49,8 @@ STATUSES: dict[str, re.Pattern[str] | None] = {
     "verified by record": re.compile(r"\b[DF]-\d{3}\b"),
     "narrowed": None,
     "refuted": None,
+    #: The divergence row whose decision withdrew it: a claim is never dropped silently.
+    "withdrawn": re.compile(r"\bD-\d{3}\b"),
 }
 CLAIM_CELLS = 7  # ID, kind, claim, asserted in, evidence, refuted by, status
 CHANGE_CELLS = 5  # date, row, from, to, why

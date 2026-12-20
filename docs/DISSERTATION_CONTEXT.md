@@ -13,7 +13,9 @@ Where the implementation departs from the text, see [`DIVERGENCE_LOG.md`](DIVERG
 - **Title:** *Event-Driven Data Product Architecture: Active metadata and federated governance.*
 - **Author:** Thales Vieira e Silva Lobo de Almeida. **Advisor:** Prof.ª Dr.ª Kelly Rosa Braghetto.
   **Program:** Computer Science, IME-USP.
-- **Partner / validation environment:** Fundação SEADE (São Paulo state statistics agency).
+- **Partner / validation environment:** Fundação SEADE (São Paulo state statistics agency), "to
+  demonstrate the technical viability and institutional utility of the proposal" (Abstract). Withdrawn
+  with the institutional utility it was to show (D-052, D-058): no institution takes part.
 - **Case study:** the Gross Domestic Product (GDP) of the State of São Paulo, with real
   socio-economic data (Abstract; §1.2, p. 2).
 

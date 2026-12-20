@@ -9,7 +9,7 @@ current state without reading a chain.
 
 [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) is the record, and it is append-only; this is
 a view of it ([ADR 0008](adr/0008-the-record-changes-only-forward.md), decision 8).
-Of its 57 rows, 54 are in force and 3 are superseded whole. A row in
+Of its 58 rows, 55 are in force and 3 are superseded whole. A row in
 force may still have a part superseded or corrected by a later row, or its gap closed,
 and its entry says which. Each row's research question and dissertation section are
 in [`THESIS_MAP.md`](THESIS_MAP.md).
@@ -42,8 +42,8 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | §4.7.2 | [D-006](#d-006) |
 | §4.8 | [D-013](#d-013), [D-015](#d-015), [D-028](#d-028), [D-055](#d-055), [D-056](#d-056) |
 | §4.10.1 | [D-015](#d-015), [D-047](#d-047) |
-| §4.10.2 | [D-052](#d-052), [D-053](#d-053), [D-054](#d-054), [D-057](#d-057) |
-| §5.3 | [D-021](#d-021), [D-023](#d-023), [D-042](#d-042), [D-052](#d-052), [D-053](#d-053), [D-054](#d-054), [D-057](#d-057) |
+| §4.10.2 | [D-052](#d-052), [D-053](#d-053), [D-054](#d-054), [D-057](#d-057), [D-058](#d-058) |
+| §5.3 | [D-021](#d-021), [D-023](#d-023), [D-042](#d-042), [D-052](#d-052), [D-053](#d-053), [D-054](#d-054), [D-057](#d-057), [D-058](#d-058) |
 | Ch. 5 | [D-053](#d-053) |
 | Fig. 4.1 | [D-001](#d-001), [D-007](#d-007), [D-017](#d-017), [D-025](#d-025) |
 | Listing 4.1 | [D-003](#d-003), [D-004](#d-004), [D-006](#d-006), [D-021](#d-021), [D-032](#d-032), [D-036](#d-036) |
@@ -530,6 +530,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | §4.10.2 (p. 29): "Validating the generated products with the domain experts at the SEADE Foundation. This qualitative assessment focuses on whether the platform correctly captures the institutional business rules and if the structural separation (Base vs. Product) adequately fulfills their operational requirements for data sovereignty and transparency." §5.3 (p. 33) makes the same commitment, which the distilled specification records as "stakeholder alignment with SEADE domain experts" ([`DISSERTATION_CONTEXT.md`](DISSERTATION_CONTEXT.md)). The Abstract calls SEADE "a partner validation environment". |
 | What holds | **Contradicts** §4.10.2 and §5.3: **the expert validation is withdrawn.** No domain practitioner reviews the design or its products. This project makes no contact with SEADE and produces nothing addressed to it. **Supersedes part of D-051**: "a public institution is where it is validated". The architecture is validated on a public institution's case, the GDP indicator, with public data and without the institution taking part. The case study stays, on IBGE's series (#226). What a review would have shown stays unverified, and threat E9 says what that is ([`evaluation/THREATS.md`](evaluation/THREATS.md)). |
+| Cited by later rows | [D-058](#d-058) |
 | Impact | §4.10.2 drops the validation with SEADE's experts, and §5.3 drops the stakeholder alignment. The Abstract and §1.2 stop presenting SEADE as a partner: the GDP indicator is the case, and its data is public. The threats to validity state E9 and what it leaves unverified. No sentence claims that the platform meets an institution's operational requirements, its rules or its needs for sovereignty and transparency. |
 | Logged | 2026-12-19, M2, the maintainer's decision of 2026-12-19 (#215, #206) |
 
@@ -580,6 +581,15 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | What holds | **Concretizes** §4.10.2. **Supersedes part of D-054**: "Nothing has been captured, the workflow is disabled, and where it runs is the maintainer's decision". The refusal did not recur. On 2026-12-20 a probe on three of GitHub's hosted runners fetched each of IBGE's access paths twice ([run 50655762048](https://github.com/Thales-Lobo/event-driven-data-product-architecture/actions/runs/50655762048)). Both APIs answered HTTP 200, with the same bytes on every fetch. SIDRA's web export answers every client, a workstation too, with a bot challenge. The file server, the one host without Cloudflare, holds a PDF booklet per release, not the series. The capture runs where it was written, on GitHub's hosted runners, with its requests unchanged, enabled again on 2026-12-20. |
 | Impact | §4.10.2 dates the observed revisions from the capture's first commit, and reports the runs IBGE refused. If a whole interval between two releases is ever lost, it names the release that is missing. |
 | Logged | 2026-12-20, M2, #225, R14 (maintainer, 2026-12-20: test IBGE's other access paths before choosing where the capture runs) |
+
+### D-058
+
+| | |
+|---|---|
+| Qualification | Abstract: "To demonstrate the technical viability and institutional utility of the proposal, Fundação SEADE serves as a partner validation environment." The Resumo says the same: "Para demonstrar a viabilidade e a utilidade institucional da proposta, a Fundação SEADE atua como ambiente parceiro de validação." D-052 quotes the sentence's second half, and contradicts only §4.10.2 and §5.3. |
+| What holds | **Contradicts** the Abstract and the Resumo, extending D-052 to them: **the demonstration of institutional utility is withdrawn**, with the partner environment that was to provide it. Institutional utility was to be shown by the Foundation's participation, and nothing else in the evaluation shows it, so it has no evidence base at all. The register holds it as withdrawn (CL-034), a status added for this case, which must cite the row that withdrew the claim. Technical viability stays: the tests and the case study on public data are its evidence (CL-031). |
+| Impact | The Abstract and the Resumo drop the sentence, as §1.2 drops the partner (D-052). The evaluation shows technical viability on a public institution's case, with public data, and no sentence claims institutional utility. Their closing sentences, on the public sector and the Brazilian governmental context, are expectations of the design: none may be worded as shown by an institution. |
+| Logged | 2026-12-20, M2, the maintainer's decision of 2026-12-20 (#233) |
 
 ## Superseded whole
 

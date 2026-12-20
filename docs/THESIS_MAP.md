@@ -41,7 +41,7 @@ The questions are those of §3.1 (p. 11–12), with the requirements of §2.7 ea
 
 | Dissertation section (provisional) | Qualification | RQ | Decisions | Divergences | Findings | Evidence |
 |---|---|---|---|---|---|---|
-| Introduction: objectives and contributions | §1.2, §1.3 | all | ADR 0007 | D-013, D-015, D-027, D-028, D-037, D-047, D-050, D-051, D-052 | F-001 | `PROFILE.md` |
+| Introduction: objectives and contributions | §1.2, §1.3 | all | ADR 0007 | D-013, D-015, D-027, D-028, D-037, D-047, D-050, D-051, D-052, D-058 | F-001 | `PROFILE.md` |
 | Background: the metadata dimensions | §2.4 | RQ1, RQ4 | ADR 0010 | D-004, D-032, D-040, D-044, D-045, D-046 | — | `domain/metadata.py` |
 | Background: standards | §2.5 | RQ2 | ADR 0004 (superseded), ADR 0006, ADR 0007, ADR 0009, ADR 0010 | D-013, D-027, D-034, D-036, D-037, D-042, D-044 | — | `METADATA_STANDARDS.md`, `PROFILE.md`, `vocab.ttl`, `tests/unit/test_datacube.py` |
 | Background: governance and the requirements | §2.6, §2.7, §3.5 | RQ3 | ADR 0010, ADR 0011, ADR 0012 | D-017, D-024, D-043, D-044, D-048, D-049 | F-003 | `tests/unit/test_restrictions.py` |
@@ -55,6 +55,6 @@ The questions are those of §3.1 (p. 11–12), with the requirements of §2.7 ea
 | Proposal: persistence and re-runability | §4.7 | RQ4 | ADR 0003, ADR 0009 | D-003, D-006, D-018, D-022, D-038, D-042 | F-001 | `tests/unit/test_definitions.py` |
 | Proposal: discovery | §4.8 | RQ1, RQ2 | ADR 0007 | D-013, D-015, D-028, D-055, D-056 | — | `API.md`, `tests/integration/test_catalog_routes.py`, `tests/unit/test_contracts.py`, `tests/unit/test_products_odps.py` |
 | Proposal: the deployment view (Fig. 4.1) | Ch. 4 | RQ2 | ADR 0001 | D-001, D-007, D-017, D-025 | — | `ARCHITECTURE.md`, `tests/unit/test_architecture.py` |
-| Evaluation | §4.10, §5.3 | all | — | D-010, D-015, D-018, D-020, D-023, D-047, D-050, D-051, D-052, D-053, D-054, D-057 | F-001, F-002, F-003 | `evaluation/`, with its threats to validity, its ledger of measures and the register of claims; #52, #53, #54, #64, #152, #225, #226; `tests/e2e/test_gdp_propagation.py`, `WALKTHROUGH.md` |
+| Evaluation | §4.10, §5.3 | all | — | D-010, D-015, D-018, D-020, D-023, D-047, D-050, D-051, D-052, D-053, D-054, D-057, D-058 | F-001, F-002, F-003 | `evaluation/`, with its threats to validity, its ledger of measures and the register of claims; #52, #53, #54, #64, #152, #225, #226; `tests/e2e/test_gdp_propagation.py`, `WALKTHROUGH.md` |
 | Method: how the artifact was built and recorded | — (added by the dissertation) | — | ADR 0002, ADR 0008 | — | F-002 | `CONTRIBUTING.md`, `TESTING.md`, `scripts/check_record.py`, `scripts/check_plan_sync.py`, `scripts/check_claims.py` |
 | Results and discussion | — (added by the dissertation) | all | — | D-018, D-035, D-038, D-043, D-046 | F-001, F-002, F-003 | `FINDINGS.md` |
