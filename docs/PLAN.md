@@ -6,13 +6,14 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: none: F-004, a check that verified nothing, named under F-003 (maintainer, 2026-12-20)
-- Active branch: `docs/m2-checks-that-could-not-fail`
-- Last merged PR: #243 ✓ docs(adr): ADR 0013 accepted, with the unexpressed rule found by a program
-- Next action: F-004 on a new branch `docs/m2-checks-that-could-not-fail` recorded as active at once:
-  three checks passed while verifying nothing (the first mutation baseline, the cube's vacuous
-  constraints, the Bitol format checker), each shown by a negative control; #236 ✓ becomes F-003's
-  sixth instance; CL-037 and THESIS_MAP follow.
+- Active issue: #244 progress generated from GitHub's milestones, in the README and PLAN.md alike
+- Active branch: none
+- Last merged PR: #245 ✓ docs(findings): three checks passed while verifying nothing, F-004
+- Next action: #244 on a new branch `chore/m2-progress-from-milestones` recorded as active at once:
+  `scripts/progress.py` renders milestones closed of M0 to M6, and per milestone the issues closed of
+  those known (withdrawn ones left out), into one marked block written to both files by `--write`; the
+  `plan` job checks it on a PR against the post-merge counts and elsewhere only that the two copies
+  are identical; unit tests on fixed responses.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -25,7 +26,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 ✓ · #180 · #181 · #194 ✓ · #198 ✓ · #200 ✓ · #201 ✓ · #202 ✓ · #211 ✓ · #212 ✓ · #213 ✓ · #214 · #221 · #223 ✓ · #224 · #227 ✓ · #228 ✓ · #229 ✓ · #230 ✓ · #231 ✓ · #232 ✓ · #234 ✓ · #235 ✓ · #236 ✓ · #237 · #238 · #239 · #240 ✓ · #26 ✓ · #27 ✓ · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 ✓ · #180 · #181 · #194 ✓ · #198 ✓ · #200 ✓ · #201 ✓ · #202 ✓ · #211 ✓ · #212 ✓ · #213 ✓ · #214 · #221 · #223 ✓ · #224 · #227 ✓ · #228 ✓ · #229 ✓ · #230 ✓ · #231 ✓ · #232 ✓ · #234 ✓ · #235 ✓ · #236 ✓ · #237 · #238 · #239 · #240 ✓ · #26 ✓ · #27 ✓ · #28 · #90 · #241 · #242 ✓ · #243 ✓ · #244 · #245 ✓ |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #203 · #47 · #48 · #49 · #50 · #51 |
@@ -216,7 +217,8 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    running, first the capture, whose schedule GitHub disables after 60 days without activity; the
    capture fails a run only when no run of 7 days captured both tables, a threshold from IBGE's
    calendar (#242 ✓); ADR 0013 accepted, with the stated rule found by a program (#243 ✓, D-060); a check that verified
-   nothing, named under F-003; a generated progress view; then #237.
+   nothing, named under F-003 (#245 ✓, F-004; #236 ✓ is F-003's sixth instance); a generated progress
+   view (#244); then #237.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer
