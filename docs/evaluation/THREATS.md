@@ -74,14 +74,15 @@ longer runs at all.
 |---|---|---|---|
 | The jobs `ok` requires: hooks, lint and types, the tests and their coverage gate, e2e, docs and links, schemas, the record, the plan | every PR | the merge is blocked | the merge is blocked: `ok` fails without them |
 | The plan's agreement with GitHub | the daily CI run (#67) | GitHub notifies the maintainer | nothing |
-| The mutation score, Pages (the `edp:` namespace and the published schemas, ADR 0006), Release, Scorecard, CodeQL, the capture (#225) | after the merge on `main`, or on a schedule, gating nothing | nothing yet: #224 reports one whose latest run on `main` failed | nothing |
-| A schedule itself | GitHub disables a public repository's schedules after 60 days without activity | — | nothing |
+| The mutation score, Pages (the `edp:` namespace and the published schemas, ADR 0006), Release, Scorecard, CodeQL | after the merge on `main`, or on a schedule, gating nothing | nothing yet: #224 reports one whose latest run on `main` failed | nothing |
+| The capture (#225) | daily, on a schedule | its own run fails when no run of the last 7 days captured both tables, and GitHub notifies the maintainer; a refused day alone is expected | nothing: #241 |
+| A schedule itself | GitHub disables a public repository's schedules after 60 days without activity, which it does not define | — | nothing: #241 |
 | Dependabot's weekly updates | GitHub's service | — | nothing: no PR reads the same as nothing to update |
 | The rulesets on `main` and `capture/ibge` | repository settings | — | nothing |
 
 So what this page says a control answers holds while the control runs, and for most of them nothing
-shows that it still does. #224 covers a run that fails. Nothing covers a control that stops: a disabled
-schedule, an ended service, a removed ruleset. A result that rests on one of them is stated with the
+shows that it still does. #224 covers a run that fails. Nothing covers a control that stops yet: a disabled
+schedule, an ended service, a removed ruleset (#241). A result that rests on one of them is stated with the
 date of the control's last run that shows it held.
 
 ## External validity

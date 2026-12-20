@@ -126,15 +126,27 @@ access paths twice
 
 **What a refused run costs: nothing, unless every run fails from one release to the next.**
 
-- Both series are monthly, and IBGE publishes at 09:00 in Brasília. Through 2026 the services booklets
-  on IBGE's file server are dated 24 to 34 days apart. The industry booklets' dates mix releases with
-  later uploads, so they give no interval.
+- Both series are monthly, and IBGE publishes at 09:00 in Brasília. IBGE's release calendar
+  (`servicodados.ibge.gov.br/api/v3/calendario`, read 2026-12-20) dates every release from January 2025
+  to February 2027, the last two scheduled:
+  - services (PMS): 27 to 34 days apart;
+  - the regional industry results (PIM-PF Regional): 21 to 37 days apart. They carry São Paulo's values
+    of table 8888, whose periods were all last modified on the Regional release of 2026-12-09.
+
+  The booklets' upload dates on IBGE's file server, which this paragraph gave before, put services at 24
+  to 34 days. Those are upload dates, not release dates.
 - A release replaces the values served. Between releases the API served the same bytes to every fetch of
   the probe. Whether IBGE ever changes a value between two releases is not known: the capture would show
   it as a commit on a day with no release.
 - So a version is lost only if every daily run fails for a whole interval between two releases. Even
   then, the file server keeps that release's booklet: its tables in a PDF, mostly rates of change of
   recent months, not the revised level of every month.
+- **So a refused run is not an alert, and a week of them is.** A run fails only when no run of the last
+  7 days captured both tables: the shortest interval, 21 days, less two weeks to act. A count of failed
+  runs would not do, since what three refusals cost depends on how far apart the releases are. The
+  derivation is in the workflow's header.
+- **A capture that stops running reports nothing.** GitHub disables a public repository's schedules after
+  60 days without activity, and does not say whether the capture's own commits count. That is #241.
 
 **When the platform reads them: once the implementations are done and reviewed** (maintainer, 2026-12-19).
 Ingestion needs M3's connector framework, so an ingestion written before it would be thrown away. #226 then
