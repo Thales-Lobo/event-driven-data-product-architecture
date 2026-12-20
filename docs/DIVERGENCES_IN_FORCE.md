@@ -9,7 +9,7 @@ current state without reading a chain.
 
 [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) is the record, and it is append-only; this is
 a view of it ([ADR 0008](adr/0008-the-record-changes-only-forward.md), decision 8).
-Of its 58 rows, 55 are in force and 3 are superseded whole. A row in
+Of its 59 rows, 56 are in force and 3 are superseded whole. A row in
 force may still have a part superseded or corrected by a later row, or its gap closed,
 and its entry says which. Each row's research question and dissertation section are
 in [`THESIS_MAP.md`](THESIS_MAP.md).
@@ -31,7 +31,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | §4.4 | [D-034](#d-034) |
 | §4.4.2 | [D-011](#d-011), [D-019](#d-019), [D-021](#d-021), [D-023](#d-023), [D-038](#d-038) |
 | §4.4.3 | [D-012](#d-012), [D-024](#d-024), [D-049](#d-049) |
-| §4.4.4 | [D-008](#d-008), [D-026](#d-026), [D-033](#d-033), [D-035](#d-035), [D-039](#d-039), [D-041](#d-041), [D-043](#d-043), [D-044](#d-044), [D-045](#d-045), [D-046](#d-046) |
+| §4.4.4 | [D-008](#d-008), [D-026](#d-026), [D-033](#d-033), [D-035](#d-035), [D-039](#d-039), [D-041](#d-041), [D-043](#d-043), [D-044](#d-044), [D-045](#d-045), [D-046](#d-046), [D-059](#d-059) |
 | §4.5 | [D-011](#d-011) |
 | §4.5.1 | [D-007](#d-007) |
 | §4.5.2 | [D-007](#d-007) |
@@ -423,7 +423,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | §4.4.4 (p. 23): the platform uses "JSON Schema as the formal validation mechanism", which checks mandatory blocks and "that constraints like timestamps adhere to the correct ISO formats". |
 | What holds | **Refines** D-026 and D-033. The validator that runs is the Pydantic model, and the published JSON Schema, its export, promises less. Three rules hold in the model only: a product's lineage must be of its own period (a model validator, which JSON Schema 2020-12 cannot express); a timestamp must parse, while the schema's `format: date-time` is an annotation that a schema validator does not assert by default; and the models run in Pydantic's lax mode, which coerces values the schema types strictly. So each accepts documents the other rejects. The version classifier compares schemas, so a change to a validator alone needs no new version. ISO timestamps hold by construction, not by validation: the platform sets every timestamp, and the writing model serializes it as ISO 8601. What the schema promises against the validator, and how a validator change is versioned, is decided in #178. |
-| Cited by later rows | [D-043](#d-043) |
+| Cited by later rows | [D-043](#d-043), [D-059](#d-059) |
 | Impact | §4.4.4 should name the model as the validator and the schema as its published contract, list what the schema does not express and how a validator change is versioned (#178), and say that ISO timestamps are guaranteed by the writer, not checked on input. |
 | Logged | 2026-12-12, M2, #173 (its gap report: G-03, G-11) |
 
@@ -590,6 +590,15 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | What holds | **Contradicts** the Abstract and the Resumo, extending D-052 to them: **the demonstration of institutional utility is withdrawn**, with the partner environment that was to provide it. Institutional utility was to be shown by the Foundation's participation, and nothing else in the evaluation shows it, so it has no evidence base at all. The register holds it as withdrawn (CL-034), a status added for this case, which must cite the row that withdrew the claim. Technical viability stays: the tests and the case study on public data are its evidence (CL-031). |
 | Impact | The Abstract and the Resumo drop the sentence, as §1.2 drops the partner (D-052). The evaluation shows technical viability on a public institution's case, with public data, and no sentence claims institutional utility. Their closing sentences, on the public sector and the Brazilian governmental context, are expectations of the design: none may be worded as shown by an institution. |
 | Logged | 2026-12-20, M2, the maintainer's decision of 2026-12-20 (#233) |
+
+### D-059
+
+| | |
+|---|---|
+| Qualification | §4.4.4 (p. 23): the platform uses "JSON Schema as the formal validation mechanism", which checks mandatory blocks and "that constraints like timestamps adhere to the correct ISO formats". |
+| What holds | **Refines** §4.4.4 and D-041. The Pydantic model is the validation mechanism, and JSON Schema is its published contract, generated from it. The two accept the same documents, except for one rule JSON Schema cannot express: a product's lineage is of its own period. The schema states that rule, generated from the validator and versioned. Coercion is removed type by type, so each scalar accepts what its schema type accepts. A timestamp is RFC 3339 with an offset, in the profile Python can hold, checked by one regular expression that is also the schema's `pattern`. Nothing validates against the schema at runtime. Decided; #237, #238 and #239 build it. |
+| Impact | §4.4.4 names the model as the mechanism and the schema as its contract. It says which rule the contract states instead of expressing, and that ISO timestamps are checked on input. The discussion presents the stated rule as F-003's structural limit. |
+| Logged | 2026-12-20, M2 decision: ADR 0013 (#178) |
 
 ## Superseded whole
 
