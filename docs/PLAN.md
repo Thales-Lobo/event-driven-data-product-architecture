@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #178 the ADR on what a published schema promises against the validator that runs
-- Active branch: none
+- Active branch: `docs/m2-schema-promise-adr`, ADR 0013 on what a published schema promises (#178)
 - Last merged PR: #236 ✓ test(standards): the format checker checks every format the Bitol schemas use
 - Next action: #178 on a new branch `docs/m2-schema-promise-adr` recorded as active at once: an ADR
   deciding what a published JSON Schema promises against the validator that runs, read from #178's
