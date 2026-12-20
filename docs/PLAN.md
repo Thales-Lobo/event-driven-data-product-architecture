@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #178 the ADR on what a published schema promises against the validator that runs
-- Active branch: none
+- Active branch: `docs/m2-abstract-withdrawn`, the Abstract's institutional utility withdrawn
 - Last merged PR: #232 ✓ docs(evaluation): the capture runs on GitHub's runners after all, and the
   revision record starts with it
 - Next action: the maintainer's batch of 2026-12-20, two PRs, then #178. First, on a new branch
