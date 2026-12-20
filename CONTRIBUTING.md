@@ -102,7 +102,7 @@ scripts/
 ├── trigger_demo.py        # the GDP case end to end, over HTTP
 ├── validate_standards.py  # the published documents parse as RDF
 ├── check_plan_sync.py     # docs/PLAN.md agrees with GitHub (the plan CI job)
-├── progress.py            # the progress block in the README and PLAN.md, from GitHub's milestones
+├── progress.py            # the progress in the README and PLAN.md, and its bars, from GitHub's milestones
 ├── check_session.py      # what an unclean stop left: /resume's first step, and the pre-push hook
 ├── start_stack.sh                                         # start, return once healthy
 └── watch_table.sh, watch_kafka_topic.sh, format_kafka_line.py  # live views of tables and topics

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="816" height="44" viewBox="0 0 816 44" role="img" aria-labelledby="title">
+  <title id="title">Milestones completed: M0 and M1, of M0 to M6</title>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="central">
+    <rect x="0" y="0" width="108" height="44" rx="6" fill="#238636"/>
+    <text x="54" y="22" fill="#ffffff">M0</text>
+    <rect x="118" y="0" width="108" height="44" rx="6" fill="#238636"/>
+    <text x="172" y="22" fill="#ffffff">M1</text>
+    <rect x="237" y="1" width="106" height="42" rx="5" fill="none" stroke="#768390" stroke-width="2"/>
+    <text x="290" y="22" fill="#768390">M2</text>
+    <rect x="355" y="1" width="106" height="42" rx="5" fill="none" stroke="#768390" stroke-width="2"/>
+    <text x="408" y="22" fill="#768390">M3</text>
+    <rect x="473" y="1" width="106" height="42" rx="5" fill="none" stroke="#768390" stroke-width="2"/>
+    <text x="526" y="22" fill="#768390">M4</text>
+    <rect x="591" y="1" width="106" height="42" rx="5" fill="none" stroke="#768390" stroke-width="2"/>
+    <text x="644" y="22" fill="#768390">M5</text>
+    <rect x="709" y="1" width="106" height="42" rx="5" fill="none" stroke="#768390" stroke-width="2"/>
+    <text x="762" y="22" fill="#768390">M6</text>
+  </g>
+</svg>
