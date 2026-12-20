@@ -143,7 +143,7 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    auditable, with a fourth instance found in D-007; F-002, claims held once checked; D-038), and
    the thesis map; #169 ✓ (#174 ✓) the divergence log in force, generated; #173 ✓ a cold-start test
    whose gap report is the deliverable: posted on #173 ✓, which routes each gap to a fix in the
-   record or to #176 (before #31), #177 ✓ (R9), #178, #179 (M5), #180 or #181; G-04 fixed in
+   record or to #176 (before #31), #177 ✓ (R9), #178 ✓, #179 (M5), #180 or #181; G-04 fixed in
    #183 ✓, G-01 to G-03, G-08, G-11 and G-12 recorded in #185 ✓ (D-039 to D-041),
    G-03, G-07 to G-09, G-11 and G-13 stated in #186 ✓, G-15 and ADR 0003 in #187 ✓. #182 ✓
    (#184 ✓) an unclean stop is harmless: commit discipline, and an integrity check as
@@ -160,7 +160,7 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    the catalog, and #123 ✓'s term check extended to `qb:` and SDMX-RDF. The maintainer's steer of
    2026-12-13, in #195 ✓: F-003's lossy projection presented as a structural limit of publishing
    contracts in a standard language, scoped to period alignment (the format and the coercion are
-   contingent), and #178 framed so in its last comment; a standards conformance check proves that
+   contingent), and #178 ✓ framed so in its last comment; a standards conformance check proves that
    each of its constraints can fail (`TESTING.md`), and #194 ✓ was to prove the cube's fourteen
    unproven constraints, a method withdrawn on 2026-12-15;
    #177 ✓'s ADR settles first that a tag asserts that an obligation applies, never that it
@@ -209,8 +209,8 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    contract (D-055), then #231 ✓ each product as an ODPS document whose ports name them (D-056);
    #178 ✓ ADR 0013 on what a schema promises against the validator (#240 ✓, D-059), built by #237
    scalars and timestamps, #238 the stated rule and #239 the classifier, before #28
-   SPEC, which follows it; #214 the laws leave the domain model, after #178 and before #28; #189 each
-   governance claim converged with its enforcement, after #178; #180 a `dct:conformsTo` that resolves;
+   SPEC, which follows it; #214 the laws leave the domain model, after #178 ✓ and before #28; #189 each
+   governance claim converged with its enforcement, after #178 ✓; #180 a `dct:conformsTo` that resolves;
    #176 definitions validated, before #31; #181 the mutation score, last before #90.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
