@@ -122,6 +122,25 @@ def test_the_pinned_schemas_are_the_bytes_that_were_read() -> None:
         assert hashlib.sha256((PINNED / name).read_bytes()).hexdigest() == digest, name
 
 
+def _formats(node: Any) -> set[str]:
+    """Every ``format`` a schema asks a validator to check, at any depth."""
+    if isinstance(node, dict):
+        found = {node["format"]} if isinstance(node.get("format"), str) else set()
+        return found.union(*(_formats(value) for value in node.values()))
+    if isinstance(node, list):
+        return set().union(*(_formats(item) for item in node))
+    return set()
+
+
+@pytest.mark.parametrize("name", sorted(p.name for p in PINNED.glob("*.json")))
+def test_the_format_checker_checks_every_format_a_pinned_schema_uses(name: str) -> None:
+    # jsonschema passes a format it has no checker for, and its checkers for "uri" and
+    # "date-time" come from optional packages. Without them, these tests asked for both
+    # checks and got neither, silently.
+    schema = json.loads((PINNED / name).read_text(encoding="utf-8"))
+    assert _formats(schema) <= set(Draft201909Validator.FORMAT_CHECKER.checkers)
+
+
 def test_every_contract_is_valid_odcs_3_2_0() -> None:
     assert {kind: _errors(c) for kind, c in _contracts().items()} == {
         "base data": [],
