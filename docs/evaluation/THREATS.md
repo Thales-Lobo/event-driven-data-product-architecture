@@ -68,14 +68,16 @@ binds this dissertation is part of the question.
 
 A control is watched when its failure reaches someone before anything relies on it. It is unwatched
 while failing when it fails where nobody looks, and unwatched when stopped when nothing notices it no
-longer runs at all.
+longer runs at all. These are the second and third of the three properties a control needs (F-004). A
+notice GitHub sends counts only once the maintainer has confirmed that it arrives (R15 in `PLAN.md`):
+until then an alert reads as coverage while providing none.
 
 | Control | How it runs | What notices a failure | What notices it stop |
 |---|---|---|---|
 | The jobs `ok` requires: hooks, lint and types, the tests and their coverage gate, e2e, docs and links, schemas, the record, the plan | every PR | the merge is blocked | the merge is blocked: `ok` fails without them |
-| The plan's agreement with GitHub | the daily CI run (#67) | GitHub notifies the maintainer | nothing |
+| The plan's agreement with GitHub | the daily CI run (#67) | GitHub notifies the maintainer, if the account's notification settings send failed runs: unconfirmed (R15) | nothing |
 | The mutation score, Pages (the `edp:` namespace and the published schemas, ADR 0006), Release, Scorecard, CodeQL | after the merge on `main`, or on a schedule, gating nothing | nothing yet: #224 reports one whose latest run on `main` failed | nothing |
-| The capture (#225) | daily, on a schedule | its own run fails when no run of the last 7 days captured both tables, and GitHub notifies the maintainer; a refused day alone is expected | nothing: #241 |
+| The capture (#225) | daily, on a schedule | its own run fails when no run of the last 7 days captured both tables, and GitHub notifies the maintainer, if the account's notification settings send failed runs: unconfirmed (R15); a refused day alone is expected | nothing: #241, deferred until merges stop for more than a few weeks |
 | A schedule itself | GitHub disables a public repository's schedules after 60 days without activity, which it does not define | — | nothing: #241 |
 | Dependabot's weekly updates | GitHub's service | — | nothing: no PR reads the same as nothing to update |
 | The rulesets on `main` and `capture/ibge` | repository settings | — | nothing |

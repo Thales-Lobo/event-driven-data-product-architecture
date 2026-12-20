@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #249 F-004 structured by its three properties, with #237 ✓'s unpublished bounds as instance 7
-- Active branch: none
+- Active branch: `docs/m2-f004-three-properties`
 - Last merged PR: #251 ✓ chore(plan): progress at two levels, every bar an SVG that reads in both themes
 - Next action: #249 on a new branch `docs/m2-f004-three-properties` recorded as active at once: in
   `docs/FINDINGS.md`, F-004 is restructured around its three properties (a check can fail, its failures

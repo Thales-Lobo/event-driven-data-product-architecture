@@ -144,9 +144,12 @@ access paths twice
 - **So a refused run is not an alert, and a week of them is.** A run fails only when no run of the last
   7 days captured both tables: the shortest interval, 21 days, less two weeks to act. A count of failed
   runs would not do, since what three refusals cost depends on how far apart the releases are. The
-  derivation is in the workflow's header.
+  derivation is in the workflow's header. The failed run reaches the maintainer only if the account's
+  notification settings send it, which is unconfirmed until R15 in [`PLAN.md`](../PLAN.md) is.
 - **A capture that stops running reports nothing.** GitHub disables a public repository's schedules after
-  60 days without activity, and does not say whether the capture's own commits count. That is #241.
+  60 days without activity, and does not say whether the capture's own commits count. That is #241,
+  deferred with its trigger: if merges stop for more than a few weeks, the capture gets a watcher before
+  the quiet period, not during it (maintainer, 2026-12-20).
 
 **When the platform reads them: once the implementations are done and reviewed** (maintainer, 2026-12-19).
 Ingestion needs M3's connector framework, so an ingestion written before it would be thrown away. #226 then
