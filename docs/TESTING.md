@@ -308,7 +308,7 @@ What survives, by kind:
 | `e2e (compose stack)` | Builds the image, starts the three planes with Postgres and Kafka, runs `-m e2e`, then `scripts/validate_standards.py` over the data they leave (every published document is valid RDF, and the auditor's SPARQL query answers), prints the service logs on failure, always tears down with volumes. Marquez is left out, which also shows that lineage emission is fail-open |
 | `lint` | `ruff format --check`, `ruff check`, `mypy src scripts tests` |
 | `schemas` | `scripts/export_schemas.py --check`: every declared JSON Schema is exactly its model's export, every file under `docs/schemas/` is a valid 2020-12 schema whose `$id` is its own URL, no file the base branch has was changed or removed, and each version of a schema moved its number by at least what its change needs, by `docs/SPEC.md`'s table, without reusing a retired member (ADR 0005). Fetches the whole history, to read the base branch |
-| `docs` | markdownlint over every Markdown file, then lychee (`lychee.toml`) over every link in them: relative file links, their anchors (`file.md#section`, within and across files), and external URLs (2xx or 429 accepted, three retries). Excluded, each for a reason given in `lychee.toml`: `localhost` (the stack is not running in the job), URL templates such as `{version}`, repository pages that need a login or do not exist before a release, ACM's DOIs (its site refuses automated requests), SEADE's data repository (unreachable from GitHub's runners), and the generated `CHANGELOG.md`. The link check also runs daily, so link rot is reported when no PR is open |
+| `docs` | markdownlint over every Markdown file, then lychee (`lychee.toml`) over every link in them: relative file links, their anchors (`file.md#section`, within and across files), and external URLs (2xx or 429 accepted, three retries). A 429 says the host is up, so on that run the path behind it is not verified. The DOIs of ACM and SBC are checked at doi.org's registry, and the links the check skips are listed [below](#links-the-check-skips), each with how it was checked instead. The generated `CHANGELOG.md` is not read. The link check also runs daily, so link rot is reported when no PR is open |
 
 All of them are required through the single `ok` check (ADR 0002). Three workflows run outside it,
 on `main`:
@@ -318,3 +318,31 @@ on `main`:
 - `Pages`, which deploys `docs/schemas/` and `docs/vocab.ttl` to GitHub Pages, where the project's
   namespace resolves (ADR 0006). The unit suite checks the vocabulary before it is deployed
   (`tests/unit/test_vocabulary.py`).
+
+### Links the check skips
+
+A link that `lychee.toml` excludes is verified nowhere in CI. A checker that excludes whatever fails
+converges on a green result that verifies nothing (F-004), so every exclusion is listed here, with why
+it exists and how its links were checked instead (#250). `tests/unit/test_skipped_links.py` fails on an
+exclusion this table does not list, on a row that `lychee.toml` does not have, and on an exclusion
+that skips no link. `scripts/check_skipped_links.py` prints the links each one skips, and with
+`--request` requests them from where it runs.
+
+| Exclusion | What it skips | Why | Checked instead |
+|---|---|---|---|
+| `^https?://(127\.0\.0\.1\|localhost)` | 8 links: the stack's own addresses, in `DEPLOYMENT.md`, `OBSERVABILITY.md` and `API.md` | The stack is not running in the job | Not requested from a running stack: on 2026-12-20 another project held port 5432 on the workstation, so the stack did not start. Read against `docker-compose.yml` the same day: each is the port Compose publishes for the service the document names. The e2e job requests the API and the catalog (8000, 8001) on every PR, at `/health`; Marquez, Metabase, Grafana, Prometheus and the orchestrator's metrics are requested by nothing in CI |
+| `^https://github\.com/Thales-Lobo/event-driven-data-product-architecture/security/advisories/new` | 1 link: the form for a private vulnerability report, in `SECURITY.md` | It needs a login. Without one GitHub redirects to its login page, which answers 200 whatever the path, so a check would verify nothing | From a workstation in Brazil, 2026-12-20: redirected to the login page. The form exists when private vulnerability reporting is on, which GitHub's API answered: `{"enabled":true}` |
+| `^https://api\.securityscorecards\.dev/projects/` | 1 link: the Scorecard badge's image, in the README | A status service that times out under load (#138). The badge's link, `scorecard.dev`, is what a reader opens, and the job checks it | From a workstation in Brazil, 2026-12-20: 200, redirected to the badge on `img.shields.io` |
+| `^https://repositorio\.seade\.gov\.br/` | 1 link: SEADE's monthly GDP dataset, in `evaluation/README.md` | It times out from GitHub's runners, and answers from Brazil (2026-12-16) | From a workstation in Brazil, 2026-12-20: 200 |
+| `^https://sidra\.ibge\.gov\.br/` | 2 links: SIDRA tables 5906 and 8888, in `evaluation/README.md` and `evaluation/CLAIMS.md` | Some requests from GitHub's runners get a bot challenge, a 403, which a browser passes (2026-12-20) | From a workstation in Brazil, 2026-12-20: 200 for both. The capture (#225) requests the same two tables from IBGE's API every day |
+| `^https://(www\.)?lexml\.gov\.br/` | 1 link: LexML's home page, in `METADATA_STANDARDS.md` | It timed out from GitHub's runners twice on 2026-12-20 (#247), and answers a workstation in under a second | From a workstation in Brazil, 2026-12-20: 200 |
+
+**Checked at the registry, not skipped.** ACM's digital library answers every script with a 403 and a
+browser challenge, from GitHub's runners and from a workstation alike, and SBC's times out from the
+runners. Their DOIs (`10.1145/`, `10.5753/`) are remapped to doi.org's handle API, which answers 404
+for a DOI that is not registered: a check that can fail, tried on a made-up DOI on 2026-12-20. It
+verifies the DOI, the citation's permanent address, and not that the publisher's page is up.
+
+**What this leaves.** Each "checked instead" is one check, on its date: a link can rot after it. Run
+`scripts/check_skipped_links.py --request` again before citing one of these links, and the cold-start
+audit (#216) runs it once more.

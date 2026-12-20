@@ -6,15 +6,16 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #250 every link the check skips is tracked, with its reason and a check made from elsewhere
+- Active issue: #238 the rule the schema cannot express is stated where a program finds it
 - Active branch: none
-- Last merged PR: #252 ✓ docs(findings): F-004 by the three properties a control needs, and #247's bounds as
-  its fourth instance
-- Next action: #250 on a new branch `ci/m2-link-exclusions` recorded as active at once: `docs/TESTING.md`
-  lists every exclusion in `lychee.toml` with why it exists, and for each one skipped because GitHub's
-  runners fail it, the result of checking its links from a workstation (a small script that extracts
-  the links each exclusion skips and requests them, run once, its date and result recorded); a unit
-  test fails on an exclusion the list lacks, or one that matches no link. Then #238.
+- Last merged PR: #253 ✓ ci(docs): every link the check skips is listed, with why and how it was checked
+  instead
+- Next action: #238 on a new branch `feat/m2-unexpressed-rules` recorded as active at once: per ADR 0013,
+  decisions 5 and 6, and the scope comment on #238, the product schema gains `x-edp-unexpressedRules`
+  (the rule's IRI defined in `vocab.ttl`, its version pinned by a digest of its validator, the JSON
+  Pointers it relates, its statement), a classification test fails on a validator neither expressed
+  nor listed, and a test reading only `docs/schemas/` finds the gap; `test_schema_agreement.py` then
+  reads the stated rule from the schema instead of recognizing it itself.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -29,7 +30,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | yes | ![M0: 8 of 8 issues closed](progress/M0.svg) 8 of 8 |
 | M1 Quality and CI | yes | ![M1: 16 of 16 issues closed](progress/M1.svg) 16 of 16 |
-| M2 Metadata standards | no | ![M2: 55 of 67 issues closed](progress/M2.svg) 55 of 67 |
+| M2 Metadata standards | no | ![M2: 56 of 67 issues closed](progress/M2.svg) 56 of 67 |
 | M3 Pluggable ingestion | no | ![M3: 0 of 9 issues closed](progress/M3.svg) 0 of 9 |
 | M4 Observability | no | ![M4: 0 of 6 issues closed](progress/M4.svg) 0 of 6 |
 | M5 Security and resilience | no | ![M5: 0 of 10 issues closed](progress/M5.svg) 0 of 10 |
@@ -43,7 +44,7 @@ GitHub's when the last pull request merged.
 <!-- progress state: title, completed, issues closed, issues known
 ["M0 Baseline", true, 8, 8]
 ["M1 Quality and CI", true, 16, 16]
-["M2 Metadata standards", false, 55, 67]
+["M2 Metadata standards", false, 56, 67]
 ["M3 Pluggable ingestion", false, 0, 9]
 ["M4 Observability", false, 0, 6]
 ["M5 Security and resilience", false, 0, 10]
@@ -55,7 +56,7 @@ GitHub's when the last pull request merged.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 ✓ · #180 · #181 · #194 ✓ · #198 ✓ · #200 ✓ · #201 ✓ · #202 ✓ · #211 ✓ · #212 ✓ · #213 ✓ · #214 · #221 · #223 ✓ · #224 · #227 ✓ · #228 ✓ · #229 ✓ · #230 ✓ · #231 ✓ · #232 ✓ · #234 ✓ · #235 ✓ · #236 ✓ · #237 ✓ · #238 · #239 · #240 ✓ · #26 ✓ · #27 ✓ · #28 · #90 · #242 ✓ · #243 ✓ · #244 ✓ · #245 ✓ · #246 ✓ · #247 ✓ · #248 ✓ · #251 ✓ · #249 ✓ · #252 ✓ · #250 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 ✓ · #180 · #181 · #194 ✓ · #198 ✓ · #200 ✓ · #201 ✓ · #202 ✓ · #211 ✓ · #212 ✓ · #213 ✓ · #214 · #221 · #223 ✓ · #224 · #227 ✓ · #228 ✓ · #229 ✓ · #230 ✓ · #231 ✓ · #232 ✓ · #234 ✓ · #235 ✓ · #236 ✓ · #237 ✓ · #238 · #239 · #240 ✓ · #26 ✓ · #27 ✓ · #28 · #90 · #242 ✓ · #243 ✓ · #244 ✓ · #245 ✓ · #246 ✓ · #247 ✓ · #248 ✓ · #251 ✓ · #249 ✓ · #252 ✓ · #250 ✓ · #253 ✓ |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #203 · #47 · #48 · #49 · #50 · #51 |
@@ -251,10 +252,11 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    The maintainer's second batch of 2026-12-20: the progress view split by level, the milestones
    completed in the README and the table in PLAN.md, every bar an SVG checked by rendering in both
    themes (#248 ✓, #251 ✓); #249 ✓ F-004 structured by its three properties, with #247 ✓'s bounds as
-   its fourth instance and F-003's seventh, CL-037 narrowed (#252 ✓); #250 every link the check skips
-   tracked, with its reason and a check from elsewhere; #241 accepted and deferred to M6, no
-   infrastructure now, its trigger merges stopping for more than a few weeks (its last comment); R15
-   the capture's alert unconfirmed until the maintainer checks. Then #238.
+   its fourth instance and F-003's seventh, CL-037 narrowed (#252 ✓); #250 ✓ every link the check skips
+   listed, with its reason and a check from elsewhere, ACM's and SBC's DOIs checked at doi.org
+   (#253 ✓); #241 accepted and deferred to M6, no infrastructure now, its trigger merges stopping for
+   more than a few weeks (its last comment); R15 the capture's alert unconfirmed until the maintainer
+   checks. Then #238.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer
