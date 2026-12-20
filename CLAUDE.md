@@ -23,7 +23,7 @@ uv run python scripts/validate_standards.py               # published docs are v
 uv run python scripts/export_schemas.py                   # write a newly declared schema version
 uv run python scripts/export_vocabulary.py                # rewrite docs/vocab.ttl after an edp: term change
 uv run python scripts/export_divergences.py               # rewrite docs/DIVERGENCES_IN_FORCE.md after a new row
-uv run python scripts/progress.py --write --pr N          # the progress block, in PR N's merge-time commit
+uv run python scripts/progress.py --write --pr N          # the progress view, in PR N's merge-time commit
 uv run ruff format --check . && uv run ruff check . && uv run mypy src scripts tests  # CI lint
 uv run pytest -m unit                                    # fast, no Docker
 uv run pytest -m "unit or integration" --cov            # CI test job + gate (Docker)
@@ -145,7 +145,7 @@ between any two steps, so it must be true at every moment:
 - **Merge-time state.** A PR's last commit, pushed just before merging, writes the state as it will
   be after the merge: `Last merged PR` is this PR, the issues it closes are ticked, `Active branch`
   is none, `Next action` is the next task, and `scripts/progress.py --write --pr N` has rewritten the
-  progress block in PLAN.md and the README. Then `gh pr merge --auto --squash`: GitHub merges once
+  progress in PLAN.md, the README and `docs/progress/`. Then `gh pr merge --auto --squash`: GitHub merges once
   `ok` is green on that commit, and work moves to the next unit without waiting.
 - **Closing a milestone.** The PR that marks it done in PLAN.md appends its measures to
   `docs/evaluation/metrics.csv` (the commands are in `docs/evaluation/README.md`); the `record` job
