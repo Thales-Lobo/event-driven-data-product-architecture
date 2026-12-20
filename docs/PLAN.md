@@ -8,11 +8,15 @@ cold session resuming the work (`/resume`).
 - Active milestone: M2 Metadata standards
 - Active issue: #178 the ADR on what a published schema promises against the validator that runs
 - Active branch: none
-- Last merged PR: #231 ✓ feat(standards): each product in ODPS v1.1.0, its ports naming ODCS contracts
-- Next action: #178 on a new branch `docs/m2-schema-promise-adr` recorded as active at once: an ADR
-  deciding what a published JSON Schema promises against the pydantic validator that runs, read
-  from #178's last comment and the gaps it names, before #28 SPEC follows it.
-- Blocked on: R14, where the capture of IBGE's series runs (#225). Nothing else waits on it.
+- Last merged PR: #232 ✓ docs(evaluation): the capture runs on GitHub's runners after all, and the
+  revision record starts with it
+- Next action: the maintainer's batch of 2026-12-20, two PRs, then #178. First, on a new branch
+  `docs/m2-abstract-withdrawn` recorded as active at once: a divergence row extends D-052 to the
+  Abstract, `scripts/check_claims.py` gains a `withdrawn` status that must cite its D-NNN, and the
+  claim of institutional utility enters the register withdrawn. Second: the mutation workflow's ten
+  silent days become F-003's fifth instance, with #224 as its mitigation and a threat for every
+  control whose operation nobody watches.
+- Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
 of work, and a PR's last commit writes the state as it will be after that PR merges. `#N ✓` means
@@ -24,7 +28,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 · #180 · #181 · #194 ✓ · #198 ✓ · #200 ✓ · #201 ✓ · #202 ✓ · #211 ✓ · #212 ✓ · #213 ✓ · #214 · #221 · #223 ✓ · #224 · #227 ✓ · #228 ✓ · #229 ✓ · #230 ✓ · #231 ✓ · #26 ✓ · #27 ✓ · #28 · #90 |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 · #180 · #181 · #194 ✓ · #198 ✓ · #200 ✓ · #201 ✓ · #202 ✓ · #211 ✓ · #212 ✓ · #213 ✓ · #214 · #221 · #223 ✓ · #224 · #227 ✓ · #228 ✓ · #229 ✓ · #230 ✓ · #231 ✓ · #232 ✓ · #26 ✓ · #27 ✓ · #28 · #90 |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #203 · #47 · #48 · #49 · #50 · #51 |
@@ -197,7 +201,9 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    addressed to it; the expert validation of §4.10.2 and §5.3 is withdrawn (#227 ✓, D-052: #215 ✓ and #206 ✓
    closed, R10 and R11 withdrawn, threat E9); the real series come from IBGE directly; #225 (#228 ✓,
    D-053) is to capture them from now on, because their revisions are lost if nobody keeps them, and
-   IBGE refuses it from GitHub's runners (#229 ✓, D-054, R14); #226 (M6) ingests them once the
+   IBGE refused it from GitHub's runners one day (#229 ✓, D-054) and answered them
+   the next, so it runs there (#232 ✓, D-057; R13 done, a ruleset protects its branch); #225 closes
+   on its first capture; #226 (M6) ingests them once the
    implementations are done and reviewed, replacing #206 ✓. Then #26 ✓ ODPS and ODCS, in two PRs: #230 ✓ each asset's ODCS
    contract (D-055), then #231 ✓ each product as an ODPS document whose ports name them (D-056);
    #178 the ADR on what a schema promises against the validator, before #28
@@ -225,8 +231,8 @@ Batched; work continues on everything that does not depend on them (approved by 
 | R10 | Access to SEADE for the case study's two input series (#206 ✓) | — | **withdrawn** 2026-12-19 (maintainer): no contact with SEADE from this project, and no artifact addressed to it (D-052). The series are IBGE's, public, and taken from IBGE directly (#225, #226) |
 | R11 | The review by SEADE's domain experts (#215 ✓) | — | **withdrawn** 2026-12-19 (maintainer): the expert validation of §4.10.2 and §5.3 is not part of this dissertation, since institutional contact runs through the advisor and the wider CCDEP project (D-052). Its statement, #215 ✓'s first comment, was deleted. What it leaves unverified is threat E9 |
 | R12 | Ask the graduate committee of IME-USP, in writing, which declaration of AI assistance a dissertation must carry when an AI agent wrote code, tests and documentation, and whether CNPq's Portaria 2.664 applies. No rule of IME-USP was found on 2026-12-16. Some USP units have their own (FFCLRP, EESC, FAU), so one may exist that is not published. The qualification's statement (p. 35) covers translation and fluency only | the dissertation's AI statement; threat I2 | open, not blocking |
-| R13 | Protect the branch `capture/ibge` from deletion and force-push, with a ruleset of its own (#225). The capture workflow only appends to it, and its history is the observed revision record, which cannot be rebuilt once lost. Today only `main` is protected, and the agent never changes rulesets | the case study's revision record (#226) | open, not blocking |
-| R14 | **Where the capture of IBGE's series runs** (#225). IBGE's API refused the workflow's first run from GitHub's hosted runner, HTTP 403 on every request (2026-12-19), and serves the same requests from the maintainer's machine; both of its API hosts answer through Cloudflare. The workflow is disabled, and nothing is captured. Nothing is lost before IBGE's next release of either series, expected in January: it still serves the values recorded on 2026-12-16 (D-054) | the observed revision record (#226) | open, **decide before January** |
+| R13 | Protect the branch `capture/ibge` from deletion and force-push, with a ruleset of its own (#225). The capture workflow only appends to it, and its history is the observed revision record, which cannot be rebuilt once lost. Today only `main` is protected, and the agent never changes rulesets | the case study's revision record (#226) | **done** 2026-12-20, approved by the maintainer: ruleset 30057484 refuses the branch's deletion and any force-push, with no bypass |
+| R14 | **Where the capture of IBGE's series runs** (#225). IBGE's API refused the workflow's first run from GitHub's hosted runner, HTTP 403 on every request (2026-12-19), and serves the same requests from the maintainer's machine; both of its API hosts answer through Cloudflare. The workflow is disabled, and nothing is captured. Nothing is lost before IBGE's next release of either series, expected in January: it still serves the values recorded on 2026-12-16 (D-054) | the observed revision record (#226) | **settled** 2026-12-20 by test, as the maintainer asked: IBGE's two APIs answered three hosted runners, so the capture runs where it was written, enabled again (D-057). A self-hosted runner is what GitHub advises against for a public repository |
 
 ## Pointers
 

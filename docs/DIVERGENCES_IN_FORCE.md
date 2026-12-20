@@ -9,7 +9,7 @@ current state without reading a chain.
 
 [`DIVERGENCE_LOG.md`](DIVERGENCE_LOG.md) is the record, and it is append-only; this is
 a view of it ([ADR 0008](adr/0008-the-record-changes-only-forward.md), decision 8).
-Of its 56 rows, 53 are in force and 3 are superseded whole. A row in
+Of its 57 rows, 54 are in force and 3 are superseded whole. A row in
 force may still have a part superseded or corrected by a later row, or its gap closed,
 and its entry says which. Each row's research question and dissertation section are
 in [`THESIS_MAP.md`](THESIS_MAP.md).
@@ -42,8 +42,8 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | §4.7.2 | [D-006](#d-006) |
 | §4.8 | [D-013](#d-013), [D-015](#d-015), [D-028](#d-028), [D-055](#d-055), [D-056](#d-056) |
 | §4.10.1 | [D-015](#d-015), [D-047](#d-047) |
-| §4.10.2 | [D-052](#d-052), [D-053](#d-053), [D-054](#d-054) |
-| §5.3 | [D-021](#d-021), [D-023](#d-023), [D-042](#d-042), [D-052](#d-052), [D-053](#d-053), [D-054](#d-054) |
+| §4.10.2 | [D-052](#d-052), [D-053](#d-053), [D-054](#d-054), [D-057](#d-057) |
+| §5.3 | [D-021](#d-021), [D-023](#d-023), [D-042](#d-042), [D-052](#d-052), [D-053](#d-053), [D-054](#d-054), [D-057](#d-057) |
 | Ch. 5 | [D-053](#d-053) |
 | Fig. 4.1 | [D-001](#d-001), [D-007](#d-007), [D-017](#d-017), [D-025](#d-025) |
 | Listing 4.1 | [D-003](#d-003), [D-004](#d-004), [D-006](#d-006), [D-021](#d-021), [D-032](#d-032), [D-036](#d-036) |
@@ -549,6 +549,7 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 |---|---|
 | Qualification | §4.10.2 (p. 29) runs the GDP case "using real socio-economic data", and §5.3 (p. 33) replays a retroactive correction on it. |
 | What holds | **Gap**. **Supersedes part of D-053**: "From 2026-12-19 a scheduled workflow commits each series". The workflow exists, but IBGE's API refused its first run, from GitHub's hosted runner, with HTTP 403 on every request, while it serves the same requests from a workstation. Both of IBGE's API hosts answer through Cloudflare, so the refusal looks like a block on the runner's network. Nothing has been captured, the workflow is disabled, and where it runs is the maintainer's decision (R14 in [`PLAN.md`](PLAN.md)). |
+| Superseded in part by | [D-057](#d-057): "Nothing has been captured, the workflow is disabled, and where it runs is the maintainer's decision" |
 | Impact | None beyond D-053's while the capture does not run. If it starts later, §4.10.2 says from which date the revisions were observed. If it never runs, #64 replays only the revisions kept in `evaluation/series_revisions.csv`. |
 | Logged | 2026-12-19, M2, #225, its first run |
 
@@ -570,6 +571,15 @@ in [`THESIS_MAP.md`](THESIS_MAP.md).
 | What holds | **Concretizes** §4.8 and D-028. Each product is published as an ODPS v1.1.0 document built from its definition, the record the orchestrator executes, so it exists before the product is first computed. Each declared dependency is an input port whose `contractId` is that input's ODCS contract id (D-055), the URL the catalog serves it at, and the product's versions are one output port under its own contract. The document carries no `version`, since nothing versions a definition until #31, and links the definition's `prov:Plan` as its transformation implementation ([`METADATA_STANDARDS.md`](METADATA_STANDARDS.md#data-products-odps)). |
 | Impact | §4.8 presents the dependency map as ODPS ports naming ODCS contracts, and says that products depend only on Base Data until #38, so no product-to-product edge is shown yet. Ch. 4's standards section lists ODPS with ODCS. |
 | Logged | 2026-12-19, M2, #26 (part 2 of 2) |
+
+### D-057
+
+| | |
+|---|---|
+| Qualification | §4.10.2 (p. 29) runs the GDP case "using real socio-economic data", and §5.3 (p. 33) replays a retroactive correction on it. |
+| What holds | **Concretizes** §4.10.2. **Supersedes part of D-054**: "Nothing has been captured, the workflow is disabled, and where it runs is the maintainer's decision". The refusal did not recur. On 2026-12-20 a probe on three of GitHub's hosted runners fetched each of IBGE's access paths twice ([run 50655762048](https://github.com/Thales-Lobo/event-driven-data-product-architecture/actions/runs/50655762048)). Both APIs answered HTTP 200, with the same bytes on every fetch. SIDRA's web export answers every client, a workstation too, with a bot challenge. The file server, the one host without Cloudflare, holds a PDF booklet per release, not the series. The capture runs where it was written, on GitHub's hosted runners, with its requests unchanged, enabled again on 2026-12-20. |
+| Impact | §4.10.2 dates the observed revisions from the capture's first commit, and reports the runs IBGE refused. If a whole interval between two releases is ever lost, it names the release that is missing. |
+| Logged | 2026-12-20, M2, #225, R14 (maintainer, 2026-12-20: test IBGE's other access paths before choosing where the capture runs) |
 
 ## Superseded whole
 

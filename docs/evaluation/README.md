@@ -94,28 +94,68 @@ autoria ou a fonte", so every use names IBGE as the source. IBGE's own terms pag
 2026-12-19: it answers a script with a bot challenge. SEADE's dataset, whose licence field is empty, is
 not used.
 
-**The capture** (#225) is written, and **does not run yet** (D-054). A scheduled workflow is to download both
-series every day, and commit each raw response to the branch
+**The capture** (#225) runs every day on GitHub's hosted runners (D-057). It downloads both series, and
+commits each raw response to the branch
 [`capture/ibge`](https://github.com/Thales-Lobo/event-driven-data-product-architecture/tree/capture/ibge)
-under a timestamped path, only when its bytes changed. The branch's history is then the observed revision
+under a timestamped path, only when its bytes changed. The branch's history is the observed revision
 record: each commit is a change IBGE made, dated by the run that saw it. Nothing parses the files, and the
-platform does not read them yet. Its first run, on 2026-12-19, got HTTP 403 from IBGE's API on every
-request from GitHub's hosted runner, though the same requests succeed from a workstation. The workflow is
-disabled until the maintainer decides where it runs (R14 in [`PLAN.md`](../PLAN.md)). Nothing has been lost
-so far: IBGE still serves the values recorded on 2026-12-16.
+platform does not read them yet. A ruleset refuses the branch's deletion and any force-push (R13), because
+its history cannot be rebuilt from any source.
+
+**Its first run, on 2026-12-19, got HTTP 403** from IBGE's API on every request
+([run 50537149885](https://github.com/Thales-Lobo/event-driven-data-product-architecture/actions/runs/50537149885)),
+and the workflow was disabled (D-054).
+
+**The refusal did not recur.** On 2026-12-20 a probe on three hosted runners fetched each of IBGE's
+access paths twice
+([run 50655762048](https://github.com/Thales-Lobo/event-driven-data-product-architecture/actions/runs/50655762048)):
+
+| Path | In front of it | From GitHub's runners | What it holds |
+|---|---|---|---|
+| API v3, `servicodados.ibge.gov.br/api/v3/agregados` | Cloudflare | 200, the same bytes every time | the series: the capture's source |
+| SIDRA API, `apisidra.ibge.gov.br/values` | Cloudflare | 200, the same bytes every time | the series |
+| SIDRA's web export, `sidra.ibge.gov.br/geratabela` | Cloudflare | 403, a bot challenge, which a workstation gets too | nothing a script can read |
+| File server, `ftp.ibge.gov.br` over HTTPS | nothing (Apache) | 200 | a PDF booklet per release, not the series |
+
+- **Enabled again on 2026-12-20.** The two runs dispatched by hand that day stayed queued on GitHub's
+  side with no job created, while other workflows ran. The first capture is due from the schedule,
+  on 2026-12-21 at 13:47 UTC.
+- **A self-hosted runner was not needed, and would not be neutral.** GitHub's hardening guide says that
+  self-hosted runners "should almost never be used for public repositories", because anyone can open a
+  pull request whose workflow runs on them.
+
+**What a refused run costs: nothing, unless every run fails from one release to the next.**
+
+- Both series are monthly, and IBGE publishes at 09:00 in Brasília. Through 2026 the services booklets
+  on IBGE's file server are dated 24 to 34 days apart. The industry booklets' dates mix releases with
+  later uploads, so they give no interval.
+- A release replaces the values served. Between releases the API served the same bytes to every fetch of
+  the probe. Whether IBGE ever changes a value between two releases is not known: the capture would show
+  it as a commit on a day with no release.
+- So a version is lost only if every daily run fails for a whole interval between two releases. Even
+  then, the file server keeps that release's booklet: its tables in a PDF, mostly rates of change of
+  recent months, not the revised level of every month.
 
 **When the platform reads them: once the implementations are done and reviewed** (maintainer, 2026-12-19).
 Ingestion needs M3's connector framework, so an ingestion written before it would be thrown away. #226 then
 ingests the captures, replays the revisions they observed through #64, and assesses whether the
 architecture had to change to take real data. Until then no claim rests on real data (CL-031).
 
-**The retroactive corrections are real.** [`series_revisions.csv`](series_revisions.csv) holds the values
-of 2026 as they were published at up to three dates. Every month that appears in more than one publication was
-revised: eight of eight, in both series. Industrial production for May 2026 went from 103.29 to 104.40
-and back to 103.23. The publishers overwrite the earlier values, so this file keeps them, and #64 can
-replay them. Its rows were read before D-053, partly from SEADE's files. Seven months of industrial
-production compare two SEADE files, but every services month compares SEADE's file with IBGE's API, which
-holds only if SEADE copied IBGE's values exactly. The capture observes IBGE alone.
+**What we have is not a revision record. The real one starts when the capture starts.**
+[`series_revisions.csv`](series_revisions.csv) holds the values of 2026 as they were read at up to three
+dates, before D-053. Wherever a month was read more than once its value differs: eight of eight, in both
+series. Industrial production for May 2026 read 103.29, then 104.40, then 103.23. But no pair of these
+values is two observations of IBGE:
+
+- seven months of industrial production compare two of SEADE's files. They show SEADE's republication
+  changing, dated by SEADE's files, not by IBGE's releases, and SEADE is not the source (D-053);
+- every services month, and every last industry value, compares SEADE's file with IBGE's API. A
+  difference in copying would read as a revision.
+
+So the file shows that published values change, which is why the capture exists. It does not show IBGE
+revising either series. The first record of that is the history of `capture/ibge`, from its first commit,
+and #64 replays what it observes. The file stays, because the values it holds can no longer be read
+anywhere else.
 
 - `published` is the date of the file in SEADE's repository, or of the query to IBGE. It is not IBGE's
   release date.
