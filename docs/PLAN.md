@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #250 every link the check skips is tracked, with its reason and a check made from elsewhere
-- Active branch: none
+- Active branch: `ci/m2-link-exclusions`
 - Last merged PR: #252 ✓ docs(findings): F-004 by the three properties a control needs, and #247's bounds as
   its fourth instance
 - Next action: #250 on a new branch `ci/m2-link-exclusions` recorded as active at once: `docs/TESTING.md`
