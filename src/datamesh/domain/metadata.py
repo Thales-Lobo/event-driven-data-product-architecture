@@ -220,11 +220,13 @@ class LawNotInherited(BaseModel):
 def require_aligned(
     reference_period: str, lineage: Sequence[CompositionLineageEntry]
 ) -> None:
-    """Reject lineage whose inputs refer to a period other than the product's.
+    """Every entry of a product's composition lineage refers to the product's own
+    reference period.
 
     A value computed from January industrial production and February services revenue
     is not a GDP figure for either month (ADR 0003). Enforcing alignment in the model
-    makes such a value impossible to persist or announce, whatever the caller does.
+    makes such a value impossible to persist or announce, whatever the caller does. The
+    first paragraph is the rule's statement wherever it is published.
     """
     for entry in lineage:
         if entry.reference_period != reference_period:

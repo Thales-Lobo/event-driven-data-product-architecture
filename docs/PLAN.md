@@ -8,14 +8,14 @@ cold session resuming the work (`/resume`).
 - Active milestone: M2 Metadata standards
 - Active issue: #238 the rule the schema cannot express is stated where a program finds it
 - Active branch: none
-- Last merged PR: #253 ✓ ci(docs): every link the check skips is listed, with why and how it was checked
-  instead
-- Next action: #238 on a new branch `feat/m2-unexpressed-rules` recorded as active at once: per ADR 0013,
-  decisions 5 and 6, and the scope comment on #238, the product schema gains `x-edp-unexpressedRules`
-  (the rule's IRI defined in `vocab.ttl`, its version pinned by a digest of its validator, the JSON
-  Pointers it relates, its statement), a classification test fails on a validator neither expressed
-  nor listed, and a test reading only `docs/schemas/` finds the gap; `test_schema_agreement.py` then
-  reads the stated rule from the schema instead of recognizing it itself.
+- Last merged PR: #254 ✓ feat(standards): a schema states each rule it cannot express, classified and
+  pinned
+- Next action: #238's second PR, on a new branch `feat/m2-unexpressed-rules-reader` recorded as active
+  at once: a test that reads only `docs/schemas/` and `docs/vocab.ttl`, importing nothing from the
+  platform, fails unless every `relates` pointer resolves, every `rule` is defined in the vocabulary,
+  and each stated rule's breaking document (`BREAKS` in `test_schema_agreement.py`, as a fixture both
+  read) differs from a valid one only at the locations its `relates` names; CL-036 then moves from
+  proposed, with its Changes line, and the PR closes #238.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
@@ -56,7 +56,7 @@ GitHub's when the last pull request merged.
 |---|---|---|
 | M0 Baseline | **done** (2026-12-06) | #3 ✓ · #4 ✓ · #5 ✓ · #6 ✓ · #7 ✓ · #8 ✓ · #9 ✓ · #10 ✓ |
 | M1 Quality and CI | **done** (2026-12-07) | #65 ✓ · #66 ✓ · #17 ✓ · #11 ✓ · #67 ✓ · #12 ✓ · #14 ✓ · #18 ✓ · #15 ✓ · #13 ✓ · #16 ✓ · #19 ✓ · #20 ✓ · #21 ✓ · #22 ✓ · #83 ✓ |
-| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 ✓ · #180 · #181 · #194 ✓ · #198 ✓ · #200 ✓ · #201 ✓ · #202 ✓ · #211 ✓ · #212 ✓ · #213 ✓ · #214 · #221 · #223 ✓ · #224 · #227 ✓ · #228 ✓ · #229 ✓ · #230 ✓ · #231 ✓ · #232 ✓ · #234 ✓ · #235 ✓ · #236 ✓ · #237 ✓ · #238 · #239 · #240 ✓ · #26 ✓ · #27 ✓ · #28 · #90 · #242 ✓ · #243 ✓ · #244 ✓ · #245 ✓ · #246 ✓ · #247 ✓ · #248 ✓ · #251 ✓ · #249 ✓ · #252 ✓ · #250 ✓ · #253 ✓ |
+| M2 Metadata standards | active | #37 ✓ · #63 ✓ · #95 ✓ · #96 ✓ · #97 ✓ · #107 ✓ · #98 ✓ · #99 ✓ · #100 ✓ · #101 ✓ · #115 ✓ · #102 ✓ · #103 ✓ · #109 ✓ · #110 ✓ · #113 ✓ · #119 ✓ · #123 ✓ · #124 ✓ · #23 ✓ · #24 ✓ · #138 ✓ · #142 ✓ · #140 ✓ · #104 ✓ · #133 ✓ · #146 ✓ · #141 ✓ · #148 ✓ · #149 ✓ · #150 ✓ · #151 ✓ · #25 ✓ · #154 ✓ · #158 ✓ · #159 ✓ · #155 ✓ · #160 ✓ · #156 ✓ · #161 ✓ · #157 ✓ · #162 ✓ · #163 ✓ · #164 ✓ · #165 ✓ · #134 ✓ · #170 ✓ · #166 ✓ · #171 ✓ · #167 ✓ · #172 ✓ · #168 ✓ · #174 ✓ · #169 ✓ · #175 ✓ · #173 ✓ · #182 ✓ · #176 · #177 ✓ · #178 ✓ · #180 · #181 · #194 ✓ · #198 ✓ · #200 ✓ · #201 ✓ · #202 ✓ · #211 ✓ · #212 ✓ · #213 ✓ · #214 · #221 · #223 ✓ · #224 · #227 ✓ · #228 ✓ · #229 ✓ · #230 ✓ · #231 ✓ · #232 ✓ · #234 ✓ · #235 ✓ · #236 ✓ · #237 ✓ · #238 · #239 · #240 ✓ · #26 ✓ · #27 ✓ · #28 · #90 · #242 ✓ · #243 ✓ · #244 ✓ · #245 ✓ · #246 ✓ · #247 ✓ · #248 ✓ · #251 ✓ · #249 ✓ · #252 ✓ · #250 ✓ · #253 ✓ · #254 ✓ |
 | M3 Pluggable ingestion | planned | #29 · #30 · #31 · #32 · #33 · #34 · #35 · #36 · #38 |
 | M4 Observability | planned | #114 · #39 · #40 · #41 · #42 · #43 |
 | M5 Security and resilience | planned | #44 · #45 · #46 · #203 · #47 · #48 · #49 · #50 · #51 |
@@ -256,7 +256,9 @@ Ordering approved by the maintainer (2026-12-06); items 3 and 4 are theirs (2026
    listed, with its reason and a check from elsewhere, ACM's and SBC's DOIs checked at doi.org
    (#253 ✓); #241 accepted and deferred to M6, no infrastructure now, its trigger merges stopping for
    more than a few weeks (its last comment); R15 the capture's alert unconfirmed until the maintainer
-   checks. Then #238.
+   checks. Then #238, in two PRs: #254 ✓ the keyword, every validator classified and each stated rule
+   pinned by a digest, with SPEC.md's section rewritten and Ajv's one call recorded; then the test
+   that reads only the published files, which closes it.
 6. #90 dependency pass at the end of the milestone, with the image majors carried over from M1.
 
 ## Requests for the maintainer

@@ -511,7 +511,7 @@ question to answer rule by rule.
 | 4 | the `schemas` job checks that each file is the model's export. Nothing checks what the export drops: #178 |
 | 5 | #224, open: the session-start check reports a workflow whose latest run on `main` failed. Nothing reports a control that stops running instead of failing (threat I5, #241) |
 | 6 | `tests/unit/test_contracts.py`: a format a pinned schema uses that the checker cannot check fails the test; `tests/unit/test_products_odps.py`: a URL that is not a URI fails validation |
-| 7 | `tests/unit/test_schema_agreement.py`: a keyword outside JSON Schema 2020-12 in a published schema fails the test, and so does a value the model rejects and the schema accepts |
+| 7 | `tests/unit/test_schema_agreement.py`: a keyword outside JSON Schema 2020-12 in a published schema fails the test, except the project's one keyword at the root (#238), and so does a value the model rejects and the schema accepts |
 | The general question | #189: every governance claim that is written apart from its enforcement is converged with it, or checked against it |
 
 ### Limits
@@ -695,7 +695,7 @@ limits). The claim the evidence carries is the weaker one: a control is local, a
 | 1 | the `Mutation` workflow, after each merge that touches the mutated code: a score that drops shows tests that no longer fail. Nothing gates on the score (#181), nothing yet reports a failed run (#224), and nothing reports the workflow stopping (#241) |
 | 2 | `tests/unit/test_datacube.py`: every constraint is verified by a control or is vacuous, and a feature the cube gains fails the test until a control exists |
 | 3 | `tests/unit/test_contracts.py`: a format the checker cannot check fails the test; `tests/unit/test_products_odps.py`: a URL that is not a URI fails validation |
-| 4 | `tests/unit/test_schema_agreement.py`: a keyword outside JSON Schema 2020-12 in any published schema fails the test, and a value the model rejects that the schema accepts fails it too |
+| 4 | `tests/unit/test_schema_agreement.py`: a keyword outside JSON Schema 2020-12 in any published schema fails the test, except the project's one keyword at the root (#238), and a value the model rejects that the schema accepts fails it too |
 | A link the check skips | `tests/unit/test_skipped_links.py`: an exclusion in `lychee.toml` that `TESTING.md` does not list, with why and how its links were checked instead, fails, and so does one that skips no link (#250) |
 | A new check | nothing. A check added without a control passes like one that has. `TESTING.md` states the rule for standards conformance only |
 

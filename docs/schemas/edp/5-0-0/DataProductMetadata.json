@@ -1,0 +1,426 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Thales-Lobo/event-driven-data-product-architecture/main/docs/schemas/edp/5-0-0/DataProductMetadata.json",
+  "title": "DataProductMetadata",
+  "description": "The metadata of one Data Product version, as the control plane stores it.",
+  "x-edp-unexpressedRules": [
+    {
+      "rule": "https://w3id.org/event-driven-data-product-architecture/vocab#alignedLineage",
+      "version": 1,
+      "relates": [
+        "#/properties/reference_period",
+        "#/$defs/CompositionLineageEntry/properties/reference_period"
+      ],
+      "statement": "Every entry of a product's composition lineage refers to the product's own reference period."
+    }
+  ],
+  "$defs": {
+    "BusinessMetadata": {
+      "additionalProperties": false,
+      "description": "Contextual/semantic information bridging data and its real-world meaning.",
+      "properties": {
+        "domain": {
+          "title": "Domain",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "semantic_tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Semantic Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "domain",
+        "description"
+      ],
+      "title": "BusinessMetadata",
+      "type": "object"
+    },
+    "CompositionLineageEntry": {
+      "additionalProperties": false,
+      "description": "A single upstream dependency actually consumed by a product version.\n\nCaptures not merely *which* base data was used, but the exact version -- the\n``(reference_period, version)`` pair that identifies it (ADR 0003) -- and\n``timestamp_used``. This is what enables re-runability: an auditor can prove\nwhy an indicator held value X at moment Y even after sources were revised.\n\n``applicable_laws`` repeats what the pinned version declared. That version never\nchanges, so the copy cannot go stale, and it lets one document show which input\nbrought a law to the product (ADR 0011).",
+      "properties": {
+        "base_data_id": {
+          "title": "Base Data Id",
+          "type": "string"
+        },
+        "reference_period": {
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+          "title": "Reference Period",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "integer"
+        },
+        "timestamp_used": {
+          "format": "date-time",
+          "pattern": "^(?:(?:000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:0[48]|[2468][048]|[13579][26])00)-02-29)[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,6})?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$",
+          "title": "Timestamp Used",
+          "type": "string"
+        },
+        "applicable_laws": {
+          "description": "The laws that the pinned input version declares.",
+          "if": {
+            "contains": {
+              "const": "not_applicable"
+            }
+          },
+          "items": {
+            "enum": [
+              "lgpd",
+              "not_applicable"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "then": {
+            "maxItems": 1
+          },
+          "title": "Applicable Laws",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "base_data_id",
+        "reference_period",
+        "version",
+        "timestamp_used",
+        "applicable_laws"
+      ],
+      "title": "CompositionLineageEntry",
+      "type": "object"
+    },
+    "GovernanceMetadata": {
+      "additionalProperties": false,
+      "description": "Access control, ownership, and the laws that apply.\n\n``applicable_laws`` is the qualification's ``compliance_tags`` (Listing 4.2), renamed\nfor what it asserts: which laws bind the version, never that they are met (ADR 0010).\nThe platform can validate and act on applicability; it could not verify compliance.",
+      "properties": {
+        "owner_domain": {
+          "title": "Owner Domain",
+          "type": "string"
+        },
+        "sensitivity_level": {
+          "$ref": "#/$defs/SensitivityLevel",
+          "default": "internal"
+        },
+        "access_control": {
+          "default": "restricted_internal",
+          "title": "Access Control",
+          "type": "string"
+        },
+        "applicable_laws": {
+          "description": "The laws that apply to the version, never a claim that they are met. not_applicable declares that none does.",
+          "if": {
+            "contains": {
+              "const": "not_applicable"
+            }
+          },
+          "items": {
+            "enum": [
+              "lgpd",
+              "not_applicable"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "then": {
+            "maxItems": 1
+          },
+          "title": "Applicable Laws",
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "owner_domain",
+        "applicable_laws"
+      ],
+      "title": "GovernanceMetadata",
+      "type": "object"
+    },
+    "LawNotInherited": {
+      "additionalProperties": false,
+      "description": "A law that an input carries and the product does not, and why (ADR 0011).\n\nThe reason is the domain's claim about the output, for instance that no person can be\nidentified from it. The platform checks that it is given, never that it is true. Who\nmakes it is the version's ``owner_domain``.",
+      "properties": {
+        "law": {
+          "const": "lgpd",
+          "title": "Law",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why the law stops at this product.",
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "law",
+        "reason"
+      ],
+      "title": "LawNotInherited",
+      "type": "object"
+    },
+    "OperationalMetadata": {
+      "additionalProperties": false,
+      "description": "Freshness and observability metrics.",
+      "properties": {
+        "update_frequency": {
+          "default": "on_demand",
+          "enum": [
+            "on_demand",
+            "continuous",
+            "daily",
+            "weekly",
+            "monthly",
+            "quarterly",
+            "annual",
+            "irregular"
+          ],
+          "title": "Update Frequency",
+          "type": "string"
+        },
+        "last_refresh": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "pattern": "^(?:(?:000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:0[48]|[2468][048]|[13579][26])00)-02-29)[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,6})?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Refresh"
+        },
+        "data_quality_score": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Data Quality Score"
+        },
+        "quality_status": {
+          "$ref": "#/$defs/QualityStatus",
+          "default": "pending"
+        }
+      },
+      "title": "OperationalMetadata",
+      "type": "object"
+    },
+    "QualityStatus": {
+      "description": "Operational health signal exposed to downstream consumers.",
+      "enum": [
+        "pending",
+        "validated",
+        "failed"
+      ],
+      "title": "QualityStatus",
+      "type": "string"
+    },
+    "SensitivityLevel": {
+      "description": "Governance sensitivity, driving API gateway routing/restriction.",
+      "enum": [
+        "public",
+        "internal",
+        "restricted"
+      ],
+      "title": "SensitivityLevel",
+      "type": "string"
+    },
+    "TechnicalMetadata": {
+      "additionalProperties": false,
+      "description": "Schema/storage details that make an asset machine-readable.",
+      "properties": {
+        "source_system": {
+          "description": "External system that produced the asset.",
+          "title": "Source System",
+          "type": "string"
+        },
+        "storage_format": {
+          "default": "json",
+          "title": "Storage Format",
+          "type": "string"
+        },
+        "compression": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Compression"
+        },
+        "schema_version": {
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_system"
+      ],
+      "title": "TechnicalMetadata",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "else": {
+        "properties": {
+          "laws_not_inherited": {
+            "not": {
+              "contains": {
+                "properties": {
+                  "law": {
+                    "const": "lgpd"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "composition_lineage": {
+            "contains": {
+              "properties": {
+                "applicable_laws": {
+                  "contains": {
+                    "const": "lgpd"
+                  }
+                }
+              }
+            }
+          },
+          "governance": {
+            "not": {
+              "properties": {
+                "applicable_laws": {
+                  "contains": {
+                    "const": "lgpd"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "laws_not_inherited": {
+            "contains": {
+              "properties": {
+                "law": {
+                  "const": "lgpd"
+                }
+              }
+            },
+            "maxContains": 1
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "technical": {
+      "$ref": "#/$defs/TechnicalMetadata"
+    },
+    "operational": {
+      "$ref": "#/$defs/OperationalMetadata"
+    },
+    "business": {
+      "$ref": "#/$defs/BusinessMetadata"
+    },
+    "governance": {
+      "$ref": "#/$defs/GovernanceMetadata"
+    },
+    "reference_period": {
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+      "title": "Reference Period",
+      "type": "string"
+    },
+    "composition_lineage": {
+      "items": {
+        "$ref": "#/$defs/CompositionLineageEntry"
+      },
+      "minItems": 1,
+      "title": "Composition Lineage",
+      "type": "array"
+    },
+    "laws_not_inherited": {
+      "description": "The laws that an input carries and this version does not, and why.",
+      "items": {
+        "$ref": "#/$defs/LawNotInherited"
+      },
+      "title": "Laws Not Inherited",
+      "type": "array"
+    },
+    "rule_id": {
+      "title": "Rule Id",
+      "type": "string"
+    },
+    "rule_version": {
+      "default": "v1.0",
+      "title": "Rule Version",
+      "type": "string"
+    },
+    "triggered_by": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "base_data_id whose update started this recalculation.",
+      "title": "Triggered By"
+    },
+    "triggered_by_version": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Exact version of the triggering base data.",
+      "title": "Triggered By Version"
+    }
+  },
+  "required": [
+    "technical",
+    "operational",
+    "business",
+    "governance",
+    "reference_period",
+    "composition_lineage",
+    "laws_not_inherited",
+    "rule_id"
+  ],
+  "type": "object"
+}

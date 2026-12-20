@@ -4,8 +4,11 @@ The model is the platform's validator, and the schema its published contract. Ea
 valid example below is mutated member by member, and each mutant is judged by the model,
 in both the modes it is read in, and by the published schema with no format assertion,
 as a standard validator reads it. The two must agree, except where the model rejects a
-document for a rule that JSON Schema cannot express and the schema states instead (#238).
-One document per such rule shows that the schema really cannot express it.
+document for a rule that JSON Schema cannot express and the schema states instead, under
+``x-edp-unexpressedRules`` (#238). Such a disagreement is excused by the schema's own
+statement, read from the published document: the model's errors are all the root's,
+and the mutant differs from the example only at members the stated rule relates. One
+document per stated rule shows that the schema really cannot express it.
 
 The corpus samples documents: it shows agreement on these mutants, not on every
 document. Every member of an example is mutated, and a test fails when a published
@@ -28,6 +31,8 @@ from pydantic import BaseModel, ValidationError
 
 from datamesh.adapters.standards import cloudevents
 from datamesh.adapters.standards.json_schema import EVENT_ATTRIBUTES, SCHEMAS
+from datamesh.adapters.standards.namespaces import EDP
+from datamesh.adapters.standards.schema_rules import KEYWORD
 from datamesh.domain.events import BaseDataUpdatedEvent
 from datamesh.domain.metadata import Provenance
 from datamesh.domain.scalars import TIMESTAMP_PATTERN
@@ -178,27 +183,26 @@ REPLACEMENTS: tuple[Any, ...] = (
     1767225600,
 )
 
-#: The rules JSON Schema cannot express, each with a test of whether a document breaks
-#: it. #238 reads them from the schema's own statement instead.
-STATED: dict[str, Callable[[dict[str, Any]], bool]] = {
-    "DataProductMetadata": lambda doc: any(
-        isinstance(entry, dict)
-        and entry.get("reference_period") != doc.get("reference_period")
-        for entry in doc.get("composition_lineage") or []
-        if isinstance(doc.get("composition_lineage"), list)
+#: For each rule a schema states, a document that breaks only that rule, by its schema's
+#: name and the members it changes in that schema's example.
+BREAKS: dict[str, tuple[str, dict[tuple[Any, ...], Any]]] = {
+    f"{EDP}alignedLineage": (
+        "DataProductMetadata",
+        {("composition_lineage", 0, "reference_period"): "2025-12"},
     ),
 }
 
 
-def _model_accepts(name: str, document: Any) -> bool:
-    """The model's judgement, in python mode on parsed JSON and in JSON mode alike."""
+def _errors(name: str, document: Any) -> list[tuple[Any, ...]] | None:
+    """Where the model rejects a document, in python mode on parsed JSON and in JSON
+    mode alike: None if it accepts the document."""
     schema = SCHEMAS[name]
     model: type[BaseModel] = schema.model
     if schema.event_data and isinstance(document, dict):
         # The event's own attributes travel in the envelope, not in the data.
         document = {**document, "occurred_at": AT}
     text = json.dumps(document)
-    verdicts = []
+    verdicts: list[list[tuple[Any, ...]] | None] = []
     modes: tuple[Callable[[], BaseModel], ...] = (
         lambda: model.model_validate(json.loads(text)),
         lambda: model.model_validate_json(text),
@@ -206,11 +210,75 @@ def _model_accepts(name: str, document: Any) -> bool:
     for validate in modes:
         try:
             validate()
-            verdicts.append(True)
-        except ValidationError:
-            verdicts.append(False)
+            verdicts.append(None)
+        except ValidationError as error:
+            verdicts.append(sorted(tuple(each["loc"]) for each in error.errors()))
     assert verdicts[0] == verdicts[1], f"{name}: python and JSON modes differ on {text}"
     return verdicts[0]
+
+
+def _model_accepts(name: str, document: Any) -> bool:
+    return _errors(name, document) is None
+
+
+def _differences(a: Any, b: Any, path: tuple[Any, ...] = ()) -> Iterator[tuple[Any, ...]]:
+    """The instance locations at which two JSON documents differ."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        for key in sorted(a.keys() | b.keys()):
+            if key not in a or key not in b:
+                yield (*path, key)
+            else:
+                yield from _differences(a[key], b[key], (*path, key))
+    elif isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        for index, (x, y) in enumerate(zip(a, b, strict=True)):
+            yield from _differences(x, y, (*path, index))
+    elif type(a) is not type(b) or a != b:
+        yield path
+
+
+def _locations(
+    schema: dict[str, Any], path: tuple[Any, ...], node: Any = None, at: str = "#"
+) -> set[str]:
+    """The schema locations an instance location may be validated at: each subschema
+    reached by ``properties`` and ``items``, through ``$ref`` and each ``anyOf`` branch.
+    A location under a ``$ref`` is the referenced definition's, as ``relates`` names it.
+    """
+    node = schema if node is None else node
+    if not isinstance(node, dict):
+        return set()
+    if isinstance(reference := node.get("$ref"), str) and reference.startswith("#/"):
+        target: Any = schema
+        for token in reference[2:].split("/"):
+            target = target[token]
+        return _locations(schema, path, target, reference)
+    found: set[str] = set()
+    for index, branch in enumerate(node.get("anyOf", [])):
+        found |= _locations(schema, path, branch, f"{at}/anyOf/{index}")
+    if not path:
+        return found | {at}
+    head, rest = path[0], path[1:]
+    if isinstance(head, str) and head in node.get("properties", {}):
+        found |= _locations(
+            schema, rest, node["properties"][head], f"{at}/properties/{head}"
+        )
+    if isinstance(head, int) and isinstance(node.get("items"), dict):
+        found |= _locations(schema, rest, node["items"], f"{at}/items")
+    return found
+
+
+def _excused(schema: dict[str, Any], example: Any, mutant: Any, name: str) -> bool:
+    """Whether the schema's own statement accounts for the model rejecting a document
+    that the schema accepts: a stated rule relates every member that changed, and the
+    model's errors are all the root's, where the stated rules are checked."""
+    relates = {pointer for rule in schema.get(KEYWORD, []) for pointer in rule["relates"]}
+    changed = list(_differences(example, mutant))
+    errors = _errors(name, mutant)
+    return (
+        errors is not None
+        and set(errors) == {()}
+        and bool(changed)
+        and all(_locations(schema, path) & relates for path in changed)
+    )
 
 
 def _mutants(document: Any, path: tuple[Any, ...] = ()) -> Iterator[tuple[str, Any]]:
@@ -276,7 +344,8 @@ def test_every_member_of_a_schema_is_in_its_example(name: str) -> None:
 
 @pytest.mark.parametrize("name", sorted(SCHEMAS))
 def test_the_model_and_its_schema_agree_on_every_mutant(name: str) -> None:
-    validator = Draft202012Validator(SCHEMAS[name].export())
+    published = SCHEMAS[name].export()
+    validator = Draft202012Validator(published)
     example = EXAMPLES[name]
     assert _model_accepts(name, example) and validator.is_valid(example)
     disagreements = []
@@ -284,22 +353,74 @@ def test_the_model_and_its_schema_agree_on_every_mutant(name: str) -> None:
         model, schema = _model_accepts(name, mutant), validator.is_valid(mutant)
         if model == schema:
             continue
-        stated = STATED.get(name)
-        if not model and schema and stated is not None and stated(mutant):
+        if not model and schema and _excused(published, example, mutant, name):
             continue  # a rule the schema states it cannot express
         disagreements.append(f"{label}: model {model}, schema {schema}")
     assert disagreements == []
 
 
-def test_each_stated_rule_is_one_the_schema_cannot_express() -> None:
+def _stated() -> list[tuple[str, str]]:
+    return [
+        (name, rule["rule"])
+        for name in sorted(SCHEMAS)
+        for rule in SCHEMAS[name].export().get(KEYWORD, [])
+    ]
+
+
+def _broken(name: str, changes: dict[tuple[Any, ...], Any]) -> dict[str, Any]:
+    document = copy.deepcopy(EXAMPLES[name])
+    for path, value in changes.items():
+        parent: Any = document
+        for key in path[:-1]:
+            parent = parent[key]
+        parent[path[-1]] = value
+    return document
+
+
+def test_every_stated_rule_has_a_document_that_breaks_it() -> None:
+    assert {rule for _, rule in _stated()} == set(BREAKS)
+
+
+@pytest.mark.parametrize(("name", "rule"), _stated())
+def test_each_stated_rule_is_one_the_schema_cannot_express(name: str, rule: str) -> None:
     # A rule the schema could express would be rejected by it here, and fail the test.
-    misaligned = copy.deepcopy(EXAMPLES["DataProductMetadata"])
-    misaligned["composition_lineage"][0]["reference_period"] = "2025-12"
-    assert STATED["DataProductMetadata"](misaligned)
-    assert not _model_accepts("DataProductMetadata", misaligned)
-    assert Draft202012Validator(SCHEMAS["DataProductMetadata"].export()).is_valid(
-        misaligned
+    assert BREAKS[rule][0] == name
+    schema = SCHEMAS[name].export()
+    broken = _broken(name, BREAKS[rule][1])
+    assert not _model_accepts(name, broken)
+    assert Draft202012Validator(schema).is_valid(broken)
+    assert _excused(schema, EXAMPLES[name], broken, name)
+
+
+def test_a_disagreement_elsewhere_is_not_excused() -> None:
+    # The negative control: the model rejects each of these, and a stated rule accounts
+    # for none of them.
+    name = "DataProductMetadata"
+    schema = SCHEMAS[name].export()
+    broken = _broken(name, BREAKS[f"{EDP}alignedLineage"][1])
+    elsewhere = _broken(name, {("rule_id",): "another_rule"})
+    elsewhere["composition_lineage"] = broken["composition_lineage"]
+    assert _excused(schema, EXAMPLES[name], broken, name)
+    assert not _excused(schema, EXAMPLES[name], elsewhere, name)
+    assert not _excused({**schema, KEYWORD: []}, EXAMPLES[name], broken, name)
+    # Only a related member changed, but the model refuses it as a member, not by a
+    # stated rule: its error is the member's, not the root's.
+    malformed = _broken(name, {("reference_period",): "2026-13"})
+    assert _errors(name, malformed) == [("reference_period",)]
+    assert not _excused(schema, EXAMPLES[name], malformed, name)
+
+
+def test_a_member_is_located_through_its_reference_and_each_branch() -> None:
+    schema = SCHEMAS["DataProductMetadata"].export()
+    entry = ("composition_lineage", 0, "reference_period")
+    assert _locations(schema, entry) == {
+        "#/$defs/CompositionLineageEntry/properties/reference_period"
+    }
+    assert _locations(schema, ("reference_period",)) == {"#/properties/reference_period"}
+    assert "#/$defs/TechnicalMetadata/properties/compression/anyOf/0" in _locations(
+        schema, ("technical", "compression")
     )
+    assert _locations(schema, ("not_a_member",)) == set()
 
 
 #: JSON Schema 2020-12's keywords, by vocabulary (core, applicator, unevaluated,
@@ -362,11 +483,13 @@ def _keywords(schema: Any, at: str = "#") -> Iterator[tuple[str, str]]:
 def test_a_schema_holds_no_keyword_outside_json_schema(name: str) -> None:
     # A constraint pydantic cannot place on the type it guards is exported under its own
     # name, such as `ge`, which no validator knows: the contract would silently drop it.
-    # This happened to the quality score's bounds while #237 was written.
+    # This happened to the quality score's bounds while #237 was written. The one keyword
+    # of the project's own is the statement of the rules a schema cannot express, at its
+    # root (ADR 0013, decision 5).
     unknown = [
         f"{at}: {keyword}"
         for at, keyword in _keywords(SCHEMAS[name].export())
-        if keyword not in KEYWORDS_2020_12
+        if keyword not in KEYWORDS_2020_12 and (at, keyword) != ("#", KEYWORD)
     ]
     assert unknown == []
 
