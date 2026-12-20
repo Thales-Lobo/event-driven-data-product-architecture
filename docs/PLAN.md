@@ -30,7 +30,7 @@ closed or merged; a bare `#N` means open. A cold session starts with `/resume`.
 |---|---|---|
 | M0 Baseline | yes | ![M0: 8 of 8 issues closed](progress/M0.svg) 8 of 8 |
 | M1 Quality and CI | yes | ![M1: 16 of 16 issues closed](progress/M1.svg) 16 of 16 |
-| M2 Metadata standards | no | ![M2: 57 of 67 issues closed](progress/M2.svg) 57 of 67 |
+| M2 Metadata standards | no | ![M2: 56 of 67 issues closed](progress/M2.svg) 56 of 67 |
 | M3 Pluggable ingestion | no | ![M3: 0 of 9 issues closed](progress/M3.svg) 0 of 9 |
 | M4 Observability | no | ![M4: 0 of 6 issues closed](progress/M4.svg) 0 of 6 |
 | M5 Security and resilience | no | ![M5: 0 of 10 issues closed](progress/M5.svg) 0 of 10 |
@@ -44,7 +44,7 @@ GitHub's when the last pull request merged.
 <!-- progress state: title, completed, issues closed, issues known
 ["M0 Baseline", true, 8, 8]
 ["M1 Quality and CI", true, 16, 16]
-["M2 Metadata standards", false, 57, 67]
+["M2 Metadata standards", false, 56, 67]
 ["M3 Pluggable ingestion", false, 0, 9]
 ["M4 Observability", false, 0, 6]
 ["M5 Security and resilience", false, 0, 10]
