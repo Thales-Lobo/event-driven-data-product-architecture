@@ -6,13 +6,14 @@ cold session resuming the work (`/resume`).
 ## Current state
 
 - Active milestone: M2 Metadata standards
-- Active issue: #237 each scalar and each timestamp accepts exactly what its published schema accepts
-- Active branch: none
+- Active issue: #225 the capture fails a run only when no run has captured both tables for 7 days
+- Active branch: `ci/m2-capture-alert-threshold`
 - Last merged PR: #240 ✓ docs(adr): what a published schema promises against the validator that runs
-- Next action: #237 on a new branch `feat/m2-scalars-and-timestamps` recorded as active at once: per ADR
-  0013, decisions 3 and 4, each scalar accepts exactly what its schema type accepts and a timestamp is
-  RFC 3339 by one pattern the model also checks (the envelope's `time` too), new majors of both record
-  schemas, and `tests/unit/test_schema_agreement.py` comparing each model with its schema.
+- Next action: finish the capture's alert on this branch: the capture job may fail without failing the
+  run, a `watch` job fails it when no run of the last 7 days captured both tables (7 = IBGE's
+  shortest interval between releases, 21 days, less two weeks to act), the header's unchecked claim
+  that a capture commit is activity corrected (#241), and the README's intervals taken from IBGE's
+  calendar; then open the PR.
 - Blocked on: nothing.
 
 This block is true at every moment (`CLAUDE.md`, working protocol): it is updated after every unit
