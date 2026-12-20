@@ -32,8 +32,9 @@ validated by no model (D-039). #176 gives it both.
 ### What a schema does not express
 
 A schema is the published contract of its model, not the model. A document valid against one can
-be rejected by the other, in both directions (D-041). Until #178 decides what a schema promises
-against the validator, a schema's verdict is not the platform's.
+be rejected by the other, in both directions (D-041). [ADR 0013](adr/0013-what-a-published-schema-promises.md)
+decides what a schema promises against the validator, and #237, #238 and #239 build it. Until then, a
+schema's verdict is not the platform's.
 
 - **Rules across members.** `DataProductMetadata` requires every lineage entry to be of the
   product's reference period (`require_aligned`, `domain/metadata.py`). JSON Schema 2020-12 has no
