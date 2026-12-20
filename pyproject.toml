@@ -27,7 +27,7 @@ dev = [
     "testcontainers>=4.15.0",
     "pre-commit>=4.7.0",
     "mutmut>=3.10.0",
-    "jsonschema>=4.26.0",
+    "jsonschema[format-nongpl]>=4.26.0",
     "types-jsonschema>=4.26.0.20261006",
     "pyld>=3.0",
 ]

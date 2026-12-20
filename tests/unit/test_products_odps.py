@@ -73,6 +73,11 @@ def test_every_product_document_is_valid_odps_1_1_0() -> None:
         (lambda d: d.update(kind="DataContract"), "kind"),
         (lambda d: d["inputPorts"][0].pop("name"), "inputPorts.name"),
         (lambda d: d["outputPorts"][0].update(contract="x"), "outputPorts.contract"),
+        # A format, not a structure: it fails only if the checker knows "uri".
+        (
+            lambda d: d["authoritativeDefinitions"][0].update(url="not a uri"),
+            "authoritativeDefinitions.url",
+        ),
     ],
 )
 def test_the_validator_rejects_a_document_that_breaks_the_standard(
