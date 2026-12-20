@@ -263,6 +263,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: python3 scripts/check_plan_sync.py ${PR_NUMBER:+--pr "$PR_NUMBER"}
+      # On a PR, the counts as they will be after the merge; elsewhere only that the two
+      # copies agree, since GitHub's counts move between merges (#244).
+      - name: The progress block is GitHub's, in the README and PLAN.md alike
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: python3 scripts/progress.py --check ${PR_NUMBER:+--pr "$PR_NUMBER"}
 
   ok:
     name: ok
