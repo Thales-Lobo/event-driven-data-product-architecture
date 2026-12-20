@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #244 progress generated from GitHub's milestones, in the README and PLAN.md alike
-- Active branch: none
+- Active branch: `chore/m2-progress-from-milestones`
 - Last merged PR: #245 ✓ docs(findings): three checks passed while verifying nothing, F-004
 - Next action: #244 on a new branch `chore/m2-progress-from-milestones` recorded as active at once:
   `scripts/progress.py` renders milestones closed of M0 to M6, and per milestone the issues closed of
