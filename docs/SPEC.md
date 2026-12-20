@@ -49,9 +49,11 @@ that the schema neither expresses nor states.
   - `relates`: the members the rule relates, as JSON Pointer fragments that resolve in the schema;
   - `statement`: the rule in words.
 
-  A schema without the keyword expresses every rule of its model. The rule on inherited laws also
-  compares two members, and it *is* in the schema: the laws are a small closed set, so the schema has
-  one clause per law (ADR 0011; F-003).
+  A schema without the keyword expresses every rule of its model. `tests/unit/test_unexpressed_rules.py`
+  reads the keyword as a reader would, from the published files alone, with
+  `scripts/schema_locations.py` mapping a document's members to the schema locations `relates` names.
+  The rule on inherited laws also compares two members, and it *is* in the schema: the laws are a
+  small closed set, so the schema has one clause per law (ADR 0011; F-003).
 - **An Ajv reader declares the keyword.** JSON Schema 2020-12 lets a validator collect an unknown
   keyword as an annotation, as Python's `jsonschema` does. Ajv's default strict mode refuses one, `x-`
   prefix included, so an Ajv reader calls `ajv.addKeyword("x-edp-unexpressedRules")` before compiling
