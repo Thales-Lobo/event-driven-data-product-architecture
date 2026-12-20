@@ -1,0 +1,8 @@
+{
+  "https://w3id.org/event-driven-data-product-architecture/vocab#alignedLineage": {
+    "schema": "DataProductMetadata",
+    "changes": {
+      "/composition_lineage/0/reference_period": "2025-12"
+    }
+  }
+}

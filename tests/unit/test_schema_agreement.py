@@ -23,11 +23,13 @@ import json
 import re
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 import pytest
 from jsonschema import Draft202012Validator
 from pydantic import BaseModel, ValidationError
+from schema_locations import differences, locations, path
 
 from datamesh.adapters.standards import cloudevents
 from datamesh.adapters.standards.json_schema import EVENT_ATTRIBUTES, SCHEMAS
@@ -39,114 +41,12 @@ from datamesh.domain.scalars import TIMESTAMP_PATTERN
 
 AT = "2026-02-01T08:00:00Z"
 
+CORPUS = Path(__file__).parent / "schema_corpus"
 #: One valid document per published schema, with every optional member set, so that
-#: every member is mutated.
-EXAMPLES: dict[str, dict[str, Any]] = {
-    "IngestionPayload": {
-        "base_data_id": "base_industrial_production",
-        "value": 101.5,
-        "reference_period": "2026-01",
-        "raw_data_pointer": "file:///data/industrial_production.csv",
-        "update_frequency": "monthly",
-        "technical": {
-            "source_system": "FIESP_Inbound_API",
-            "storage_format": "csv",
-            "compression": "gzip",
-            "schema_version": "1.0",
-        },
-        "business": {
-            "domain": "industry",
-            "description": "An index.",
-            "semantic_tags": ["x"],
-        },
-        "governance": {
-            "owner_domain": "economic_indicators",
-            "sensitivity_level": "public",
-            "access_control": "open",
-            "applicable_laws": ["lgpd"],
-        },
-    },
-    "BaseDataMetadata": {
-        "technical": {
-            "source_system": "FIESP_Inbound_API",
-            "storage_format": "csv",
-            "compression": None,
-            "schema_version": "1.0",
-        },
-        "operational": {
-            "update_frequency": "monthly",
-            "last_refresh": AT,
-            "data_quality_score": 99.0,
-            "quality_status": "validated",
-        },
-        "business": {
-            "domain": "industry",
-            "description": "An index.",
-            "semantic_tags": [],
-        },
-        "governance": {
-            "owner_domain": "economic_indicators",
-            "sensitivity_level": "restricted",
-            "access_control": "restricted_internal",
-            "applicable_laws": ["lgpd"],
-        },
-        "provenance": {
-            "extraction_timestamp": AT,
-            "reference_period": "2026-01",
-            "raw_data_pointer": "file:///data/industrial_production.csv",
-        },
-    },
-    "DataProductMetadata": {
-        "technical": {
-            "source_system": "orchestrator",
-            "storage_format": "parquet",
-            "compression": "snappy",
-            "schema_version": "2.0",
-        },
-        "operational": {
-            "update_frequency": "monthly",
-            "last_refresh": AT,
-            "data_quality_score": 100,
-            "quality_status": "pending",
-        },
-        "business": {
-            "domain": "macro",
-            "description": "Monthly GDP.",
-            "semantic_tags": ["gdp"],
-        },
-        "governance": {
-            "owner_domain": "economic_indicators",
-            "sensitivity_level": "public",
-            "access_control": "open",
-            "applicable_laws": ["not_applicable"],
-        },
-        "reference_period": "2026-01",
-        "composition_lineage": [
-            {
-                "base_data_id": "base_industrial_production",
-                "reference_period": "2026-01",
-                "version": 2,
-                "timestamp_used": AT,
-                "applicable_laws": ["lgpd"],
-            }
-        ],
-        "laws_not_inherited": [{"law": "lgpd", "reason": "an aggregate names no person"}],
-        "rule_id": "calc_gdp_weighted_avg",
-        "rule_version": "v2.1",
-        "triggered_by": "base_industrial_production",
-        "triggered_by_version": 2,
-    },
-    "BaseDataUpdated": {
-        "base_data_id": "base_industrial_production",
-        "reference_period": "2026-01",
-        "version": 1,
-    },
-    "DataProductRecalculated": {
-        "product_id": "monthly_gdp",
-        "reference_period": "2026-01",
-        "version": 1,
-    },
-}
+#: every member is mutated. In JSON, as the stated rules' documents below are, so that a
+#: reader importing nothing from the platform reads the same corpus
+#: (tests/unit/test_unexpressed_rules.py).
+EXAMPLES: dict[str, dict[str, Any]] = json.loads((CORPUS / "examples.json").read_text())
 
 #: What each member is replaced with. Each value probes a place where a model and a
 #: schema can differ: a coercible wrong type, an integral float, a bound, another period,
@@ -183,14 +83,9 @@ REPLACEMENTS: tuple[Any, ...] = (
     1767225600,
 )
 
-#: For each rule a schema states, a document that breaks only that rule, by its schema's
-#: name and the members it changes in that schema's example.
-BREAKS: dict[str, tuple[str, dict[tuple[Any, ...], Any]]] = {
-    f"{EDP}alignedLineage": (
-        "DataProductMetadata",
-        {("composition_lineage", 0, "reference_period"): "2025-12"},
-    ),
-}
+#: For each rule a schema states, by its IRI: the schema, and the members to change in its
+#: example, by JSON Pointer, so that the document breaks that rule and no other.
+BREAKS: dict[str, dict[str, Any]] = json.loads((CORPUS / "stated_rules.json").read_text())
 
 
 def _errors(name: str, document: Any) -> list[tuple[Any, ...]] | None:
@@ -221,63 +116,18 @@ def _model_accepts(name: str, document: Any) -> bool:
     return _errors(name, document) is None
 
 
-def _differences(a: Any, b: Any, path: tuple[Any, ...] = ()) -> Iterator[tuple[Any, ...]]:
-    """The instance locations at which two JSON documents differ."""
-    if isinstance(a, dict) and isinstance(b, dict):
-        for key in sorted(a.keys() | b.keys()):
-            if key not in a or key not in b:
-                yield (*path, key)
-            else:
-                yield from _differences(a[key], b[key], (*path, key))
-    elif isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
-        for index, (x, y) in enumerate(zip(a, b, strict=True)):
-            yield from _differences(x, y, (*path, index))
-    elif type(a) is not type(b) or a != b:
-        yield path
-
-
-def _locations(
-    schema: dict[str, Any], path: tuple[Any, ...], node: Any = None, at: str = "#"
-) -> set[str]:
-    """The schema locations an instance location may be validated at: each subschema
-    reached by ``properties`` and ``items``, through ``$ref`` and each ``anyOf`` branch.
-    A location under a ``$ref`` is the referenced definition's, as ``relates`` names it.
-    """
-    node = schema if node is None else node
-    if not isinstance(node, dict):
-        return set()
-    if isinstance(reference := node.get("$ref"), str) and reference.startswith("#/"):
-        target: Any = schema
-        for token in reference[2:].split("/"):
-            target = target[token]
-        return _locations(schema, path, target, reference)
-    found: set[str] = set()
-    for index, branch in enumerate(node.get("anyOf", [])):
-        found |= _locations(schema, path, branch, f"{at}/anyOf/{index}")
-    if not path:
-        return found | {at}
-    head, rest = path[0], path[1:]
-    if isinstance(head, str) and head in node.get("properties", {}):
-        found |= _locations(
-            schema, rest, node["properties"][head], f"{at}/properties/{head}"
-        )
-    if isinstance(head, int) and isinstance(node.get("items"), dict):
-        found |= _locations(schema, rest, node["items"], f"{at}/items")
-    return found
-
-
 def _excused(schema: dict[str, Any], example: Any, mutant: Any, name: str) -> bool:
     """Whether the schema's own statement accounts for the model rejecting a document
     that the schema accepts: a stated rule relates every member that changed, and the
     model's errors are all the root's, where the stated rules are checked."""
     relates = {pointer for rule in schema.get(KEYWORD, []) for pointer in rule["relates"]}
-    changed = list(_differences(example, mutant))
+    changed = list(differences(example, mutant))
     errors = _errors(name, mutant)
     return (
         errors is not None
         and set(errors) == {()}
         and bool(changed)
-        and all(_locations(schema, path) & relates for path in changed)
+        and all(locations(schema, path) & relates for path in changed)
     )
 
 
@@ -367,13 +217,14 @@ def _stated() -> list[tuple[str, str]]:
     ]
 
 
-def _broken(name: str, changes: dict[tuple[Any, ...], Any]) -> dict[str, Any]:
+def _broken(name: str, changes: dict[str, Any]) -> dict[str, Any]:
     document = copy.deepcopy(EXAMPLES[name])
-    for path, value in changes.items():
+    for pointer, value in changes.items():
+        *steps, last = path(document, pointer)
         parent: Any = document
-        for key in path[:-1]:
-            parent = parent[key]
-        parent[path[-1]] = value
+        for step in steps:
+            parent = parent[step]
+        parent[last] = value
     return document
 
 
@@ -384,9 +235,9 @@ def test_every_stated_rule_has_a_document_that_breaks_it() -> None:
 @pytest.mark.parametrize(("name", "rule"), _stated())
 def test_each_stated_rule_is_one_the_schema_cannot_express(name: str, rule: str) -> None:
     # A rule the schema could express would be rejected by it here, and fail the test.
-    assert BREAKS[rule][0] == name
+    assert BREAKS[rule]["schema"] == name
     schema = SCHEMAS[name].export()
-    broken = _broken(name, BREAKS[rule][1])
+    broken = _broken(name, BREAKS[rule]["changes"])
     assert not _model_accepts(name, broken)
     assert Draft202012Validator(schema).is_valid(broken)
     assert _excused(schema, EXAMPLES[name], broken, name)
@@ -397,30 +248,17 @@ def test_a_disagreement_elsewhere_is_not_excused() -> None:
     # for none of them.
     name = "DataProductMetadata"
     schema = SCHEMAS[name].export()
-    broken = _broken(name, BREAKS[f"{EDP}alignedLineage"][1])
-    elsewhere = _broken(name, {("rule_id",): "another_rule"})
+    broken = _broken(name, BREAKS[f"{EDP}alignedLineage"]["changes"])
+    elsewhere = _broken(name, {"/rule_id": "another_rule"})
     elsewhere["composition_lineage"] = broken["composition_lineage"]
     assert _excused(schema, EXAMPLES[name], broken, name)
     assert not _excused(schema, EXAMPLES[name], elsewhere, name)
     assert not _excused({**schema, KEYWORD: []}, EXAMPLES[name], broken, name)
     # Only a related member changed, but the model refuses it as a member, not by a
     # stated rule: its error is the member's, not the root's.
-    malformed = _broken(name, {("reference_period",): "2026-13"})
+    malformed = _broken(name, {"/reference_period": "2026-13"})
     assert _errors(name, malformed) == [("reference_period",)]
     assert not _excused(schema, EXAMPLES[name], malformed, name)
-
-
-def test_a_member_is_located_through_its_reference_and_each_branch() -> None:
-    schema = SCHEMAS["DataProductMetadata"].export()
-    entry = ("composition_lineage", 0, "reference_period")
-    assert _locations(schema, entry) == {
-        "#/$defs/CompositionLineageEntry/properties/reference_period"
-    }
-    assert _locations(schema, ("reference_period",)) == {"#/properties/reference_period"}
-    assert "#/$defs/TechnicalMetadata/properties/compression/anyOf/0" in _locations(
-        schema, ("technical", "compression")
-    )
-    assert _locations(schema, ("not_a_member",)) == set()
 
 
 #: JSON Schema 2020-12's keywords, by vocabulary (core, applicator, unevaluated,
