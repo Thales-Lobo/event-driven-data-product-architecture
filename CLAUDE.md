@@ -209,8 +209,11 @@ between any two steps, so it must be true at every moment:
   producing to it fails. A topic left with another partition count stops the api and the
   orchestrator at startup (`TopologyMismatchError`); `docker compose down` clears it.
 - A model with a published JSON Schema (`adapters/standards/json_schema.py`) changes its schema with
-  any edit, a nested model's docstring included. Declare the new version there (`docs/SPEC.md`
-  says MAJOR, MINOR or PATCH), then run `scripts/export_schemas.py`. Never edit a file under
+  any edit, a nested model's docstring included, and so does the first paragraph of a stated rule's
+  docstring. Declare the new version there (`docs/SPEC.md` says MAJOR, MINOR or PATCH), then run
+  `scripts/export_schemas.py`. A new validator on such a model is classified in
+  `adapters/standards/schema_rules.py`, and a stated rule's code is pinned there by a digest
+  (ADR 0013): a test fails on either until it is recorded. Never edit a file under
   `docs/schemas/`: published versions are immutable, and the `schemas` job fails.
 - An `edp:` term added, removed or redefined in `adapters/standards/namespaces.py` changes
   `docs/vocab.ttl`, which the project's namespace resolves to (ADR 0006): run

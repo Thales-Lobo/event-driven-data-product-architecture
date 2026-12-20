@@ -31,27 +31,39 @@ validated by no model (D-039). #176 gives it both.
 
 ### What a schema does not express
 
-A schema is the published contract of its model, not the model. A document valid against one can
-be rejected by the other, in both directions (D-041). [ADR 0013](adr/0013-what-a-published-schema-promises.md)
-decides what a schema promises against the validator, and #237, #238 and #239 build it. Until then, a
-schema's verdict is not the platform's.
+A schema is the published contract of its model, not the model. [ADR 0013](adr/0013-what-a-published-schema-promises.md)
+decides what it promises against the validator: the two accept the same JSON documents, except where
+the model enforces a rule that JSON Schema 2020-12 cannot express, and the schema states each such
+rule where a program finds it. `tests/unit/test_schema_agreement.py` shows that they agree on a corpus
+of mutated documents, and `tests/unit/test_schema_rules.py` fails on a validator of a published model
+that the schema neither expresses nor states.
 
 - **Rules across members.** `DataProductMetadata` requires every lineage entry to be of the
   product's reference period (`require_aligned`, `domain/metadata.py`). JSON Schema 2020-12 has no
-  keyword that compares two members, so a schema validator accepts a product computed from another
-  period's input. The rule on inherited laws also compares two members, and it *is* in the schema:
-  the laws are a small closed set, so the schema has one clause per law (ADR 0011; F-003).
-- **Formats.** The schemas say `format: date-time`, which JSON Schema 2020-12 treats as an
-  annotation: a validator does not assert it unless configured to, and accepts `"yesterday"`.
-- **Coercion.** The models validate in Pydantic's lax mode, which accepts values the schema's types
-  reject: a Unix epoch number, or a date with no time, for a timestamp; a numeric string for a
-  number.
-- **Versions.** The `schemas` job classifies a version by its schema, so a change to a model's
-  validator that leaves its export unchanged needs no new version. #178 decides how such a change
-  is versioned.
-- **Timestamps are ISO 8601 by construction.** The platform's own code sets every timestamp, and
-  the writing model serializes it as ISO 8601 (`model_dump(mode="json")`). The qualification's ISO
-  formats hold for what the platform writes. On input, a timestamp is only parsed, as above.
+  keyword that compares two members over an open domain, so a schema validator accepts a product
+  computed from another period's input. The schema states the rule at its root, in
+  `x-edp-unexpressedRules`. Each item has four members:
+  - `rule`: an IRI defined in [`vocab.ttl`](vocab.ttl);
+  - `version`: pinned by a digest of the validator's code, so a change to that code fails a test until
+    it is recorded;
+  - `relates`: the members the rule relates, as JSON Pointer fragments that resolve in the schema;
+  - `statement`: the rule in words.
+
+  A schema without the keyword expresses every rule of its model. The rule on inherited laws also
+  compares two members, and it *is* in the schema: the laws are a small closed set, so the schema has
+  one clause per law (ADR 0011; F-003).
+- **An Ajv reader declares the keyword.** JSON Schema 2020-12 lets a validator collect an unknown
+  keyword as an annotation, as Python's `jsonschema` does. Ajv's default strict mode refuses one, `x-`
+  prefix included, so an Ajv reader calls `ajv.addKeyword("x-edp-unexpressedRules")` before compiling
+  a product schema. It already registered `date-time`, which Ajv's strict mode also refuses unknown
+  (`ajv-formats`). Checked with Ajv 8.20.0 and ajv-formats 3.0.1 on 2026-12-20.
+- **Timestamps and scalars (#237).** A timestamp's form is a `pattern`, the same expression the model
+  checks, and `format: date-time` stays an annotation that a validator need not assert. Each scalar
+  accepts what its schema type accepts: no numeric string for a number, no Unix epoch for a time.
+- **Versions.** The `schemas` job classifies a version by its schema. Until #239 gives a stated rule's
+  changes their levels (ADR 0013, decision 6), any change to the keyword is MAJOR, the level the
+  classifier gives what it cannot classify: never too lenient, and too strict for a rewording, which
+  decision 6 makes PATCH.
 
 ### Readers
 
