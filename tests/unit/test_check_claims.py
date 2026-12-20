@@ -75,10 +75,19 @@ def test_a_complete_row_is_accepted() -> None:
             "verified against the literature",
             "cites nothing of that kind",
         ),
+        ("verified by test", "withdrawn", "cites nothing of that kind"),
     ],
 )
 def test_an_incomplete_row_is_reported(old: str, new: str, problem: str) -> None:
     assert problem in _form(ROW.replace(old, new))
+
+
+def test_a_withdrawn_claim_cites_the_decision_that_withdrew_it() -> None:
+    withdrawn = ROW.replace("verified by test (2026-12-07)", "withdrawn (2026-12-20)")
+    assert _form(withdrawn.replace("`tests/unit/test_x.py`", "None since D-001")) == ""
+    assert "cites nothing of that kind" in _form(
+        withdrawn.replace("`tests/unit/test_x.py`", "F-001")
+    )
 
 
 def test_what_a_row_cites_exists(tmp_path: Path) -> None:
