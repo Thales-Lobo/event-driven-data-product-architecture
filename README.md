@@ -103,7 +103,7 @@ One cell per milestone, M0 to M6. Their number is fixed, so this bar never moves
 |---|---|
 | M0 Baseline | `██████████` 8 of 8 |
 | M1 Quality and CI | `██████████` 16 of 16 |
-| M2 Metadata standards | `███████░░░` 51 of 65 |
+| M2 Metadata standards | `████████░░` 52 of 65 |
 | M3 Pluggable ingestion | `░░░░░░░░░░` 0 of 9 |
 | M4 Observability | `░░░░░░░░░░` 0 of 6 |
 | M5 Security and resilience | `░░░░░░░░░░` 0 of 10 |
