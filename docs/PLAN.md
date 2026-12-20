@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: none: F-004, a check that verified nothing, named under F-003 (maintainer, 2026-12-20)
-- Active branch: none
+- Active branch: `docs/m2-checks-that-could-not-fail`
 - Last merged PR: #243 ✓ docs(adr): ADR 0013 accepted, with the unexpressed rule found by a program
 - Next action: F-004 on a new branch `docs/m2-checks-that-could-not-fail` recorded as active at once:
   three checks passed while verifying nothing (the first mutation baseline, the cube's vacuous
