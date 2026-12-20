@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #178 the ADR on what a published schema promises against the validator that runs
-- Active branch: none
+- Active branch: `docs/m2-capture-hosted-runners`, R14 settled by test and R13 done (#225)
 - Last merged PR: #231 ✓ feat(standards): each product in ODPS v1.1.0, its ports naming ODCS contracts
 - Next action: #178 on a new branch `docs/m2-schema-promise-adr` recorded as active at once: an ADR
   deciding what a published JSON Schema promises against the pydantic validator that runs, read
