@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #238 the rule the schema cannot express is stated where a program finds it
-- Active branch: none
+- Active branch: `feat/m2-unexpressed-rules-reader`
 - Last merged PR: #254 ✓ feat(standards): a schema states each rule it cannot express, classified and
   pinned
 - Next action: #238's second PR, on a new branch `feat/m2-unexpressed-rules-reader` recorded as active
