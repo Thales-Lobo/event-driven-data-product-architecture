@@ -1,0 +1,123 @@
+{
+  "IngestionPayload": {
+    "base_data_id": "base_industrial_production",
+    "value": 101.5,
+    "reference_period": "2026-01",
+    "raw_data_pointer": "file:///data/industrial_production.csv",
+    "update_frequency": "monthly",
+    "technical": {
+      "source_system": "FIESP_Inbound_API",
+      "storage_format": "csv",
+      "compression": "gzip",
+      "schema_version": "1.0"
+    },
+    "business": {
+      "domain": "industry",
+      "description": "An index.",
+      "semantic_tags": [
+        "x"
+      ]
+    },
+    "governance": {
+      "owner_domain": "economic_indicators",
+      "sensitivity_level": "public",
+      "access_control": "open",
+      "applicable_laws": [
+        "lgpd"
+      ]
+    }
+  },
+  "BaseDataMetadata": {
+    "technical": {
+      "source_system": "FIESP_Inbound_API",
+      "storage_format": "csv",
+      "compression": null,
+      "schema_version": "1.0"
+    },
+    "operational": {
+      "update_frequency": "monthly",
+      "last_refresh": "2026-02-01T08:00:00Z",
+      "data_quality_score": 99.0,
+      "quality_status": "validated"
+    },
+    "business": {
+      "domain": "industry",
+      "description": "An index.",
+      "semantic_tags": []
+    },
+    "governance": {
+      "owner_domain": "economic_indicators",
+      "sensitivity_level": "restricted",
+      "access_control": "restricted_internal",
+      "applicable_laws": [
+        "lgpd"
+      ]
+    },
+    "provenance": {
+      "extraction_timestamp": "2026-02-01T08:00:00Z",
+      "reference_period": "2026-01",
+      "raw_data_pointer": "file:///data/industrial_production.csv"
+    }
+  },
+  "DataProductMetadata": {
+    "technical": {
+      "source_system": "orchestrator",
+      "storage_format": "parquet",
+      "compression": "snappy",
+      "schema_version": "2.0"
+    },
+    "operational": {
+      "update_frequency": "monthly",
+      "last_refresh": "2026-02-01T08:00:00Z",
+      "data_quality_score": 100,
+      "quality_status": "pending"
+    },
+    "business": {
+      "domain": "macro",
+      "description": "Monthly GDP.",
+      "semantic_tags": [
+        "gdp"
+      ]
+    },
+    "governance": {
+      "owner_domain": "economic_indicators",
+      "sensitivity_level": "public",
+      "access_control": "open",
+      "applicable_laws": [
+        "not_applicable"
+      ]
+    },
+    "reference_period": "2026-01",
+    "composition_lineage": [
+      {
+        "base_data_id": "base_industrial_production",
+        "reference_period": "2026-01",
+        "version": 2,
+        "timestamp_used": "2026-02-01T08:00:00Z",
+        "applicable_laws": [
+          "lgpd"
+        ]
+      }
+    ],
+    "laws_not_inherited": [
+      {
+        "law": "lgpd",
+        "reason": "an aggregate names no person"
+      }
+    ],
+    "rule_id": "calc_gdp_weighted_avg",
+    "rule_version": "v2.1",
+    "triggered_by": "base_industrial_production",
+    "triggered_by_version": 2
+  },
+  "BaseDataUpdated": {
+    "base_data_id": "base_industrial_production",
+    "reference_period": "2026-01",
+    "version": 1
+  },
+  "DataProductRecalculated": {
+    "product_id": "monthly_gdp",
+    "reference_period": "2026-01",
+    "version": 1
+  }
+}
