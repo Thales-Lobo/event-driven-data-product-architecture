@@ -7,7 +7,7 @@ cold session resuming the work (`/resume`).
 
 - Active milestone: M2 Metadata standards
 - Active issue: #178 the ADR on what a published schema promises against the validator that runs
-- Active branch: none
+- Active branch: `docs/m2-mutation-unwatched`, the mutation outage as F-003's fifth instance
 - Last merged PR: #234 ✓ docs(evaluation): the Abstract's institutional utility is withdrawn with the
   partner that was to show it
 - Next action: on a new branch `docs/m2-mutation-unwatched` recorded as active at once: the mutation
