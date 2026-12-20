@@ -21,6 +21,7 @@ from rdflib.namespace import XSD
 from rdflib.query import ResultRow
 
 from datamesh.adapters.standards import datacube, dcat, identity, openlineage, prov
+from datamesh.adapters.standards.json_schema import SCHEMAS
 from datamesh.adapters.standards.namespaces import (
     EDP,
     EDP_CLASSES,
@@ -34,6 +35,7 @@ from datamesh.adapters.standards.namespaces import (
     SCHEMA,
     json_ld_context,
 )
+from datamesh.adapters.standards.schema_rules import KEYWORD
 from datamesh.domain.metadata import (
     ApplicableLaw,
     BaseDataMetadata,
@@ -1371,7 +1373,8 @@ def test_every_value_published_in_the_platform_namespace_is_one_it_declares() ->
         for _, predicate, value in _graph(document)
         if predicate != RDF.type and str(value).startswith(EDP)
     }
-    assert values == {f"{EDP}{term}" for term in EDP_INDIVIDUALS}
+    # A rule a schema states and cannot express is published there, not in RDF.
+    assert values | set(_stated_rules()) == {f"{EDP}{term}" for term in EDP_INDIVIDUALS}
 
 
 def test_every_term_the_context_declares_is_a_property_of_its_vocabulary() -> None:
@@ -1399,11 +1402,25 @@ def test_every_literal_has_a_datatype_rdf_defines() -> None:
 
 
 @parses_json_ld
+def _stated_rules() -> list[str]:
+    """The rules the published schemas state and cannot express (ADR 0013): each an
+    ``edp:`` individual, of the class ``edp:UnexpressedRule``."""
+    return [
+        str(entry["rule"])
+        for schema in SCHEMAS.values()
+        for entry in schema.export().get(KEYWORD, [])
+    ]
+
+
+@parses_json_ld
 def test_every_edp_term_declared_is_published() -> None:
     # The converse: the declaration lists the platform's vocabulary, not terms once used.
-    published = _published_terms(_linked_data(BASE)) | {
-        (iri, "property") for iri in _context_terms().values()
-    }
+    # A schema's statement of a rule publishes the rule's class too.
+    published = (
+        _published_terms(_linked_data(BASE))
+        | {(iri, "property") for iri in _context_terms().values()}
+        | ({(f"{EDP}UnexpressedRule", "class")} if _stated_rules() else set())
+    )
     used = {(t.removeprefix(EDP), kind) for t, kind in published if t.startswith(EDP)}
     declared = {(t, "class") for t in EDP_CLASSES} | {
         (t, "property") for t in EDP_PROPERTIES

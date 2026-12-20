@@ -20,6 +20,7 @@ from typing import Annotated, Any, Literal, Protocol, Union, get_args, get_origi
 from pydantic import BaseModel
 
 from datamesh.adapters.standards.namespaces import EVENT_TYPE_PREFIX
+from datamesh.adapters.standards.schema_rules import KEYWORD, stated
 from datamesh.domain.events import BaseDataUpdatedEvent, DataProductRecalculatedEvent
 from datamesh.domain.ingestion import IngestionPayload
 from datamesh.domain.metadata import BaseDataMetadata, DataProductMetadata
@@ -160,22 +161,30 @@ class Schema:
     def major(self) -> int:
         return int(self.version.split(".")[0])
 
+    @property
+    def left_out(self) -> tuple[str, ...]:
+        """The model's members that the schema does not publish."""
+        return EVENT_ATTRIBUTES if self.event_data else ()
+
     def export(self) -> dict[str, Any]:
-        """The schema document: the model's validation schema, under this name and id."""
+        """The schema document: the model's validation schema, under this name and id,
+        stating at its root each rule of the model that it cannot express (ADR 0013)."""
         schema = self.model.model_json_schema()
         for annotation in ("title", "description"):
             schema.pop(annotation, None)
-        if self.event_data:
-            for member in EVENT_ATTRIBUTES:
-                del schema["properties"][member]
+        for member in self.left_out:
+            del schema["properties"][member]
+        if self.left_out:
             schema["required"] = [
-                member for member in schema["required"] if member not in EVENT_ATTRIBUTES
+                member for member in schema["required"] if member not in self.left_out
             ]
+        rules = [rule.entry() for rule in stated(self.model, self.left_out)]
         return {
             "$schema": DIALECT,
             "$id": self.id,
             "title": self.name,
             "description": self.description,
+            **({KEYWORD: rules} if rules else {}),
             **schema,
         }
 
@@ -202,7 +211,7 @@ SCHEMAS: dict[str, Schema] = {
         ),
         Schema(
             "DataProductMetadata",
-            "4.0.0",
+            "5.0.0",
             "open",
             DataProductMetadata,
             "The metadata of one Data Product version, as the control plane stores it.",

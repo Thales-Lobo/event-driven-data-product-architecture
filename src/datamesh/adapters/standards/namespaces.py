@@ -14,10 +14,11 @@ use (DCAT-AP reuses dcterms/foaf/adms and mints its own terms the same way).
 
 from __future__ import annotations
 
+import inspect
 from dataclasses import dataclass
 from typing import Any
 
-from datamesh.domain.metadata import ApplicableLaw, UpdateFrequency
+from datamesh.domain.metadata import ApplicableLaw, UpdateFrequency, require_aligned
 
 # --- Established vocabularies -------------------------------------------------
 DCAT = "http://www.w3.org/ns/dcat#"
@@ -67,7 +68,7 @@ EVENT_TYPE_PREFIX = f"org.w3id.{NAMESPACE.removeprefix('https://w3id.org/').stri
 #: use an ``edp:`` class or predicate only if it is listed here, as what it is, so a
 #: misspelling cannot mint a new term unnoticed (tests/unit/test_projections.py); this is
 #: also the vocabulary the namespace resolves to (``docs/vocab.ttl``, ADR 0006).
-EDP_CLASSES = frozenset({"ControlPlaneEvent"})
+EDP_CLASSES = frozenset({"ControlPlaneEvent", "UnexpressedRule"})
 EDP_PROPERTIES = frozenset(
     {
         # the native payload's own keys (TERM_MAP)
@@ -100,11 +101,24 @@ EDP_PROPERTIES = frozenset(
 EDP_INDIVIDUALS: dict[str, str] = {
     "completenessMetric": f"{DQV}Metric",
     "dataQualityScoreMetric": f"{DQV}Metric",
+    # A rule a published schema states and cannot express (ADR 0013, decision 5).
+    "alignedLineage": f"{EDP}UnexpressedRule",
 }
 
 #: The dimension each metric measures, where it measures one (``dqv:inDimension``). The
 #: data quality score aggregates checks across dimensions, so it names none.
 METRIC_DIMENSIONS: dict[str, str] = {"completenessMetric": f"{LDQD}completeness"}
+
+
+def statement(function: Any) -> str:
+    """A validator's rule in words: the first paragraph of its docstring, on one line.
+
+    One source for the words, so the schema's statement and the vocabulary's definition
+    of a stated rule cannot drift from the code that enforces it.
+    """
+    paragraph = inspect.cleandoc(function.__doc__ or "").split("\n\n", 1)[0]
+    return " ".join(paragraph.split())
+
 
 #: What each ``edp:`` term means: one entry for every class, property and individual
 #: above, published as its ``rdfs:comment`` in the vocabulary document.
@@ -113,6 +127,13 @@ EDP_DEFINITIONS: dict[str, str] = {
         "A control-plane notification that a version of Base Data or of a Data Product"
         " was written. A recalculation is started by one (prov:wasStartedBy)."
     ),
+    "UnexpressedRule": (
+        "A rule that the platform enforces on a document and that the document's"
+        " published JSON Schema cannot express. The schema states each one in its"
+        " x-edp-unexpressedRules keyword, with the members the rule relates, so that a"
+        " reader's program finds it."
+    ),
+    "alignedLineage": statement(require_aligned),
     "compression": "The compression of the stored data, if any.",
     "dataQualityScore": "The data quality score of a version, from 0 to 100.",
     "qualityStatus": (

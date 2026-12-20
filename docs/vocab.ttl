@@ -20,6 +20,11 @@ edp:ControlPlaneEvent a rdfs:Class ;
     rdfs:comment "A control-plane notification that a version of Base Data or of a Data Product was written. A recalculation is started by one (prov:wasStartedBy)."@en ;
     rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
 
+edp:UnexpressedRule a rdfs:Class ;
+    rdfs:label "unexpressed rule"@en ;
+    rdfs:comment "A rule that the platform enforces on a document and that the document's published JSON Schema cannot express. The schema states each one in its x-edp-unexpressedRules keyword, with the members the rule relates, so that a reader's program finds it."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
 edp:accessControl a rdf:Property ;
     rdfs:label "access control"@en ;
     rdfs:comment "The name of the access-control policy that governs an asset. The catalog publishes the policy itself in ODRL (odrl:hasPolicy)."@en ;
@@ -113,6 +118,11 @@ edp:triggeredByVersion a rdf:Property ;
 edp:versionCount a rdf:Property ;
     rdfs:label "version count"@en ;
     rdfs:comment "The number of versions a dataset holds, or a dataset series across its periods."@en ;
+    rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
+
+edp:alignedLineage a edp:UnexpressedRule ;
+    rdfs:label "aligned lineage"@en ;
+    rdfs:comment "Every entry of a product's composition lineage refers to the product's own reference period."@en ;
     rdfs:isDefinedBy <https://w3id.org/event-driven-data-product-architecture/vocab> .
 
 edp:completenessMetric a dqv:Metric ;
